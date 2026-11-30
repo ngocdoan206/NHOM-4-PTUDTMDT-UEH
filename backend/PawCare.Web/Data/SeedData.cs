@@ -34,23 +34,35 @@ public static class SeedData
         await SeedSimpleTableAsync<ShippingZone>(db, seedDir, "shipping-zones.json");
         await SeedSimpleTableAsync<BreedCareCycle>(db, seedDir, "breed-care.json");
         await SeedSimpleTableAsync<Voucher>(db, seedDir, "vouchers.json");
+        await SeedSimpleTableAsync<Banner>(db, seedDir, "banners.json");
         await SeedAdminAsync(services, config, logger);
     }
 
-    // Danh mục và mặt hàng: danh mục được tạo tự động từ tên danh mục ghi trong products.json
+    // Danh mục và mặt hàng: danh mục con lấy từ cột "category", nhóm (danh mục cha) lấy từ cột "group" trong products.json
     private static async Task SeedCatalogAsync(ApplicationDbContext db, string seedDir)
     {
         if (await db.Products.AnyAsync()) return;
 
         var items = Read<List<ProductSeed>>(seedDir, "products.json");
+        var groups = new Dictionary<string, Category>();
         var categories = new Dictionary<string, Category>();
         var order = 0;
 
         foreach (var item in items)
         {
+            // Tạo nhóm (danh mục cha) nếu chưa có
+            Category group = null;
+            if (!string.IsNullOrWhiteSpace(item.Group) && !groups.TryGetValue(item.Group, out group))
+            {
+                group = new Category { Name = item.Group, Type = item.Type, SortOrder = ++order };
+                groups[item.Group] = group;
+                db.Categories.Add(group);
+            }
+
+            // Tạo danh mục con nếu chưa có, gắn vào nhóm
             if (!categories.TryGetValue(item.Category, out var category))
             {
-                category = new Category { Name = item.Category, Type = item.Type, SortOrder = ++order };
+                category = new Category { Name = item.Category, Type = item.Type, SortOrder = ++order, Parent = group };
                 categories[item.Category] = category;
                 db.Categories.Add(category);
             }
@@ -63,6 +75,10 @@ public static class SeedData
                 Category = category,
                 Species = item.Species,
                 Price = item.Price,
+                SalePrice = item.SalePrice,
+                SaleStartAt = item.SaleStartAt,
+                SaleEndAt = item.SaleEndAt,
+                LowStockThreshold = item.LowStockThreshold ?? 10,
                 IsPriceFrom = item.IsPriceFrom,
                 SurchargeMultiplier = item.SurchargeMultiplier,
                 DurationMinutes = item.DurationMinutes,
@@ -185,6 +201,11 @@ public static class SeedData
         public string Name { get; set; }
         public ItemType Type { get; set; }
         public string Category { get; set; }
+        public string Group { get; set; }
+        public decimal? SalePrice { get; set; }
+        public DateTime? SaleStartAt { get; set; }
+        public DateTime? SaleEndAt { get; set; }
+        public int? LowStockThreshold { get; set; }
         public PetSpecies? Species { get; set; }
         public decimal Price { get; set; }
         public bool IsPriceFrom { get; set; }

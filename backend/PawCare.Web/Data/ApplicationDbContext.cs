@@ -27,6 +27,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<ShippingZone> ShippingZones => Set<ShippingZone>();
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<GroomingReport> GroomingReports => Set<GroomingReport>();
+    public DbSet<Banner> Banners => Set<Banner>();
+    public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
+    public DbSet<ProductView> ProductViews => Set<ProductView>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -53,6 +56,13 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<Payment>().HasIndex(p => p.TxnRef).IsUnique();
         builder.Entity<CartItem>().HasIndex(c => new { c.UserId, c.ProductId }).IsUnique();
         builder.Entity<Review>().HasIndex(r => new { r.UserId, r.ProductId, r.OrderId }).IsUnique();
+        builder.Entity<WishlistItem>().HasIndex(w => new { w.UserId, w.ProductId }).IsUnique();
+        builder.Entity<ProductView>().HasIndex(v => new { v.UserId, v.ProductId }).IsUnique();
+
+        // Danh mục cha - con (nhóm sản phẩm)
+        builder.Entity<Category>()
+            .HasOne(c => c.Parent).WithMany(c => c.Children)
+            .HasForeignKey(c => c.ParentId);
 
         // Chỉ mục giúp tìm nhanh lịch của một groomer khi kiểm tra trùng giờ (F08)
         builder.Entity<Appointment>().HasIndex(a => new { a.GroomerId, a.StartAt, a.EndAt });

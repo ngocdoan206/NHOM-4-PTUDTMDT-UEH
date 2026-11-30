@@ -17,8 +17,10 @@ public class Voucher
     [Precision(18, 0)] public decimal? MaxDiscount { get; set; } // Mức giảm tối đa khi giảm theo %
     [Precision(18, 0)] public decimal MinOrder { get; set; }     // Giá trị đơn tối thiểu
 
-    public int? UsageLimit { get; set; }      // Để trống = không giới hạn số lượt
+    public int? UsageLimit { get; set; }      // Tổng số lượt dùng tối đa; để trống = không giới hạn
     public int UsedCount { get; set; }
+    public int? PerUserLimit { get; set; }    // Số lượt tối đa cho mỗi tài khoản; để trống = không giới hạn
+    public VoucherAudience Audience { get; set; } = VoucherAudience.TatCa;
     public DateTime StartAt { get; set; }
     public DateTime EndAt { get; set; }
     public bool IsActive { get; set; } = true;

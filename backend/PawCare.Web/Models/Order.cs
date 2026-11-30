@@ -27,6 +27,10 @@ public class Order
     public OrderStatus Status { get; set; } = OrderStatus.ChoThanhToan;
     public PaymentMethod PaymentMethod { get; set; }
 
+    // Chỉ có giá trị khi đơn có sản phẩm cần giao; đơn chỉ có dịch vụ thì để trống (F17)
+    public DeliveryStatus? DeliveryStatus { get; set; }
+    public DateTime? DeliveredAt { get; set; }
+
     // Các khoản tiền được tính ở server và lưu lại tại thời điểm đặt
     [Precision(18, 0)] public decimal Subtotal { get; set; }
     [Precision(18, 0)] public decimal Discount { get; set; }
