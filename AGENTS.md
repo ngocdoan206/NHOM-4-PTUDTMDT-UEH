@@ -5,17 +5,18 @@
 Đây là dự án website thương mại điện tử của sinh viên.
 
 - Tên dự án: PawCare, website spa, grooming và cửa hàng thú cưng tại TP.HCM.
-- Khách đặt lịch dịch vụ theo giờ trống của groomer và mua sản phẩm trong cùng một giỏ hàng.
-- Công nghệ dự kiến: ASP.NET Core MVC, Entity Framework Core, SQLite, Bootstrap 5 (chi tiết trong README.md, mục 5).
-- Tài liệu cần đọc trước khi làm việc: README.md, REQUIREMENTS.md, PROJECT_PLAN.md, docs/business-workflow.md.
+- Khách đặt lịch dịch vụ theo giờ trống của groomer; giỏ hàng chỉ chứa sản phẩm, lịch hẹn đi luồng riêng, hai loại đơn dùng chung bước đặt hàng và thanh toán.
+- Công nghệ: ASP.NET Core MVC (.NET 10), Entity Framework Core, SQL Server (LocalDB khi phát triển, Somee khi triển khai), ASP.NET Core Identity, Bootstrap 5, Chart.js, VNPay sandbox (chi tiết trong README.md, mục 4).
+- Mã backend: `backend/PawCare.Web`. Bản frontend tĩnh trong `frontend/` là baseline, không sửa nữa.
+- Tài liệu cần đọc trước khi làm việc: README.md, docs/requirements.md, docs/architecture.md, docs/database-design.md, docs/business-workflow.md.
 
 ## 2. Scope
 
 Chỉ triển khai các chức năng đã được nhóm thống nhất
-trong REQUIREMENTS.md.
+trong docs/requirements.md (F01–F23).
 
 - Không tự thêm chức năng mới. Có ý tưởng thì đề xuất để nhóm quyết định.
-- Chức năng ghi "ngoài phạm vi" trong REQUIREMENTS.md thì không làm.
+- Chức năng ghi "ngoài phạm vi" trong docs/requirements.md thì không làm.
 
 ## 3. Coding principles
 
@@ -24,6 +25,10 @@ trong REQUIREMENTS.md.
 - Không tự ý xóa chức năng đang hoạt động.
 - Ưu tiên thay đổi nhỏ, có thể kiểm tra.
 - Khi dùng hoặc sửa mã từ nguồn mẫu, ghi rõ file nào được kế thừa, file nào đã chỉnh sửa.
+- Chú thích trong code viết bằng tiếng Việt.
+- Mọi tính toán tiền (giá, phụ thu, khuyến mãi, voucher, phí giao, tổng tiền) và kiểm tra trùng lịch làm ở Controller/Service phía máy chủ; không nhận giá từ trình duyệt.
+- Dùng lại các hàm có sẵn trong Model (`Product.CurrentPrice()`, `IsOnSale()`, `DiscountPercent()`, `IsLowStock`) thay vì tự viết công thức khác.
+- Không tự thêm hoặc sửa bảng; cần đổi Model thì báo nhóm trước khi tạo migration.
 
 ## 4. Workflow
 
@@ -43,7 +48,7 @@ Ghi nhận việc dùng AI: mỗi lần dùng AI cho việc quan trọng, thành
 
 ## 5. Security
 
-- Không đưa mật khẩu, API key hoặc token vào mã nguồn.
+- Không đưa mật khẩu, API key hoặc token vào mã nguồn. Cấu hình bí mật đặt trong `dotnet user-secrets` (máy phát triển) hoặc `appsettings.Production.json` (đã chặn trong .gitignore).
 - Không tự ý vô hiệu hóa kiểm tra bảo mật.
 - Không sử dụng dữ liệu cá nhân thật khi chưa được phép.
 
