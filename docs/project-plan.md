@@ -12,15 +12,17 @@
  
 Vai trò là vai trò chính, không giới hạn công việc. Các thành viên phối hợp, hỗ trợ nhau khi tích hợp và kiểm thử, và phải giải thích được phần việc mình phụ trách.
  
-| STT | Họ tên | Vai trò | Trách nhiệm |
+| STT | Họ tên | Phần code (cập nhật 30/11/2026) | Việc khác |
 |---:|---|---|---|
-| 1 | Ngọc Đoàn | Trưởng nhóm / BA / Backend | Phân tích yêu cầu, đặc tả nghiệp vụ và API, quản lý tiến độ; phát triển backend Voucher và Shipping, phối hợp tích hợp các module |
-| 2 | Hà | UI/UX / Frontend đặt lịch | Thiết kế UI/UX, xây dựng giao diện đặt lịch theo groomer và khung giờ trống, đảm bảo trải nghiệm người dùng và responsive |
-| 3 | Hạnh | Frontend mua hàng / Innovation | Xây dựng giao diện danh mục và chi tiết sản phẩm; phát triển Lộ trình chăm sóc cá nhân hóa dựa trên hồ sơ thú cưng và lịch sử sử dụng dịch vụ |
-| 4 | Ngọc Phạm | Backend / Database | Thiết kế cơ sở dữ liệu, phát triển nghiệp vụ lịch trống, kiểm tra xung đột lịch, giữ chỗ và đảm bảo tính nhất quán dữ liệu đặt lịch |
-| 5 | Đạt | Backend / Tích hợp thanh toán | Phát triển giỏ hàng chung cho dịch vụ và sản phẩm, xử lý checkout, tính tổng tiền, tạo đơn hàng và tích hợp thanh toán VNPay |
-| 6 | Giao | Admin / Dashboard | Phát triển trang quản trị, Dashboard thống kê, phiếu kết quả grooming và chức năng quản lý Review, phối hợp xử lý dữ liệu báo cáo |
-| 7 | Nghi | Authentication / QA / DevOps | Phát triển đăng nhập, đăng ký và phân quyền; quản lý môi trường phát triển chung, kiểm thử tích hợp, kiểm tra bảo mật cơ bản, triển khai và tài liệu kỹ thuật |
+| 1 | Ngọc Đoàn | Model, CSDL, dữ liệu mẫu; F01, F02; F11 VNPay, F16 Voucher, F12 Theo dõi và hủy đơn | Trưởng nhóm, điều phối, tổng hợp báo cáo |
+| 2 | Hà | F03 Hồ sơ bé, F07 Báo giá, F21 Phiếu kết quả, F22 Lộ trình chăm sóc | Giao diện, responsive, hiệu ứng; slide |
+| 3 | Hạnh | F04, F05, F06, F19, F18 (danh mục, chi tiết, tìm kiếm, trang chủ, đánh giá) | |
+| 4 | Ngọc Phạm | F09 Giỏ hàng, F10 Đặt hàng, F17 Phí giao hàng | Format báo cáo |
+| 5 | Đạt | F14 Groomer và ca làm, F08 Giờ trống, giữ chỗ, chống trùng | |
+| 6 | Giao | F13 Quản lý dịch vụ, sản phẩm; F15 Quản lý đơn, lịch hẹn; F20 Dashboard | |
+| 7 | Nghi | F23 Yêu thích, đã xem gần đây; triển khai Somee | Kiểm thử tích hợp, bảo mật (Chương IV) |
+
+> Vai trò ban đầu (19/10) đã điều chỉnh ngày 30/11/2026 theo [biên bản họp](meetings/2026-11-30.md). Người viết mục Chương III là người code chức năng đó.
  
 ### Quy ước làm việc
  
@@ -46,6 +48,23 @@ Giai đoạn 3 và 4 chỉ bắt đầu sau khi thiết kế giao diện, cơ s�
  
 ---
  
+## 2A. Kế hoạch giai đoạn backend (điều chỉnh ngày 30/11/2026)
+
+Các bảng Giai đoạn 3 đến 6 bên dưới là kế hoạch ban đầu, giữ lại để đối chiếu. Thay đổi được ghi trong Change Log (Phụ lục 9 báo cáo).
+
+| Thời gian | Việc | Người làm | Đầu ra |
+|---|---|---|---|
+| 30/11 – 01/12 | Model, CSDL, dữ liệu mẫu, bổ sung theo Quy định V2 | Ngọc Đoàn | PR `feat/nen-tang-models` |
+| 01/12 – 03/12 | Thử nghiệm chống trùng lịch (giao dịch + UPDLOCK) | Đạt | Kết quả thử với hai yêu cầu đồng thời |
+| 02/12 | Deploy bản đầu lên Somee | Nghi, Ngọc Đoàn | Link Somee chạy được |
+| 02/12 – 06/12 | Đợt 1: F01–F15 | Theo bảng mục 1 | Mỗi chức năng một PR |
+| 06/12 – 08/12 | Đợt 2: F16–F21, F23; F22 | Theo bảng mục 1 | Mỗi chức năng một PR |
+| 07/12 – 09/12 | Kiểm thử tích hợp, bảo mật; sửa lỗi | Nghi (điều phối), cả nhóm | Bảng test case, danh sách lỗi đã sửa |
+| 08/12 | Đóng băng mã nguồn | Cả nhóm | Chỉ sửa lỗi, không thêm chức năng |
+| 10/12 | Xong nội dung báo cáo | Cả nhóm | Chương I–V, phụ lục |
+| 11/12 – 13/12 | Format, kiểm tra link, nộp LMS | Ngọc Phạm (phối hợp Giao) | Báo cáo nộp LMS |
+| 13/12 – 15/12 | Slide, tập dượt, chuẩn bị sửa code trực tiếp | Hà, cả nhóm | Slide, kịch bản demo |
+
 ## 3. Công việc
  
 ### Giai đoạn 1: Khảo sát và xác định yêu cầu

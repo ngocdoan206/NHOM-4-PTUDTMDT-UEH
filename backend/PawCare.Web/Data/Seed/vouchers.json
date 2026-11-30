@@ -1,0 +1,26 @@
+[
+  {
+    "code": "PAWCARE10",
+    "discountType": "PhanTram",
+    "value": 10,
+    "maxDiscount": 50000,
+    "minOrder": 200000,
+    "usageLimit": 100,
+    "startAt": "2026-12-01T00:00:00",
+    "endAt": "2026-12-31T23:59:59",
+    "perUserLimit": 1,
+    "audience": "TatCa"
+  },
+  {
+    "code": "KHACHMOI",
+    "discountType": "SoTien",
+    "value": 30000,
+    "maxDiscount": null,
+    "minOrder": 150000,
+    "usageLimit": 200,
+    "perUserLimit": 1,
+    "audience": "KhachMoi",
+    "startAt": "2026-12-01T00:00:00",
+    "endAt": "2026-12-31T23:59:59"
+  }
+]

@@ -1,67 +1,67 @@
-# Phân tích đối thủ cạnh tranh PawCare
+# Khảo sát website tương tự – PawCare
 
-## 1. Ba website được chọn
+> Cập nhật ngày 30/11/2026, thay cho bản khảo sát ngày 19/10/2026 (Pet Mart, Dog Paradise, Groomit). Bản cũ chọn website theo cảm nhận của nhóm; bản này chọn mẫu bằng công cụ kiểm chứng lại được, theo góp ý của giảng viên. Nội dung đầy đủ, ảnh chụp và phân tích chi tiết nằm ở mục 2.1 của báo cáo.
 
-| STT | Website | Đường dẫn | Dùng để học |
-| --- | --- | --- | --- |
-| 1 | Pet Mart | https://www.petmart.vn/ | Trang chủ, danh mục sản phẩm, tìm kiếm và điều hướng |
-| 2 | Dog Paradise | https://dogparadise.vn/blogs/dich-vu/dich-vu-grooming-cat-tia-long-cho-meo | Cách trình bày dịch vụ, bảng giá, chính sách và thông tin đặt hàng |
-| 3 | Groomit (ứng dụng tại Mỹ) |https://www.groomit.me/pet-grooming-prices| Đặt lịch số hóa, tra cứu giá động theo đặc điểm thú cưng & vị trí | 
-**Ngày khảo sát:** 19/10/2026  
-**Lưu ý:** Groomit là ứng dụng phục vụ thị trường Mỹ, tập trung vào grooming tại nhà và xe lưu động. Nhóm chỉ tham khảo thông tin công khai để nghiên cứu quy trình đặt lịch, không xem đây là website thương mại điện tử Việt Nam tương đương hai đối tượng còn lại.
+## 1. Cách chọn mẫu
 
+| Bước | Công cụ | Thiết lập | Kết quả |
+|---|---|---|---|
+| 1 | SimilarWeb – Website rankings (bản giới hạn) | Ngành Pet Food and Supplies, Việt Nam, tháng 10/2026 | Trong 5 website hiển thị tên, chỉ petmart.vn thuộc lĩnh vực thú cưng (các website còn lại bị phân loại sai ngành) |
+| 2 | SimilarWeb – Similar sites | petmart.vn, tháng 8–10/2026 | paddy.vn, tropicpet.vn, lolipet.net, 2vet.vn, helipet.vn |
+| 3 | Google, chế độ ẩn danh | Từ khóa "spa grooming thú cưng TP.HCM" | cunsieupham.com, fagopet.vn, petmart.vn |
+| 4 | Google, chế độ ẩn danh | Từ khóa "pet grooming" | petpro.com.vn, petsaigon.vn |
+| 5 | [[ghi nguồn tìm thấy puchi.pet: từ khóa, kênh, ngày]] | | puchi.pet |
 
-## 2. Bảng so sánh
+Giới hạn: số liệu SimilarWeb là ước tính; bản giới hạn chỉ hiện tên 5 website đầu và chỉ lọc được phạm vi toàn cầu ở bước 2.
 
-| Tiêu chí | Pet Mart | Dog Paradise | Groomit | Đề xuất cho PawCare |
-| --- | --- | --- | --- | --- |
-| **Trang chủ** | Kết hợp giới thiệu sản phẩm, dịch vụ và thông tin cửa hàng | Trang khảo sát tập trung vào nội dung grooming | Mô tả ứng dụng nhấn mạnh sự tiện lợi khi đặt lịch | Hai CTA chính: “Đặt lịch grooming” và “Mua sản phẩm” |
-| **Danh mục sản phẩm** | Nhiều nhóm sản phẩm cho chó và mèo | Không áp dụng trực tiếp với trang dịch vụ được khảo sát | Không phải trọng tâm trong mô tả ứng dụng | Danh mục gọn theo chó/mèo và nhu cầu chăm sóc |
-| **Tìm kiếm và lọc** | Có tìm kiếm và điều hướng theo danh mục | Nội dung dịch vụ dài; bảng giá dạng ảnh khó tìm nhanh | Hỗ trợ lựa chọn groomer theo mô tả công khai | Tìm theo tên; lọc theo loại (dịch vụ/sản phẩm), danh mục, khoảng giá, loài, điểm đánh giá|
-| **Chi tiết sản phẩm** | Hiển thị hình ảnh, tên, giá và thông tin sản phẩm | Tập trung mô tả dịch vụ, giá và điều kiện sử dụng | Cung cấp thông tin dịch vụ và groomer theo mô tả công khai | Tách trang sản phẩm và trang dịch vụ; trình bày giá, thời lượng và lưu ý rõ ràng |
-| **Giỏ hàng và đặt hàng** | Có chức năng mua hàng trực tuyến | Có thông tin mua hàng; trang grooming khuyến khích liên hệ/đặt trước | Hỗ trợ đặt lịch grooming theo mô tả ứng dụng | Một giỏ hàng chung cho dịch vụ đặt lịch và sản phẩm, thanh toán một lần |
-| **Điểm có thể cải thiện** | Quy mô danh mục và hệ thống lớn có thể vượt nhu cầu của tiệm nhỏ | Bảng giá dạng ảnh kém thuận tiện khi tra cứu | Mô hình tại nhà và điều phối dịch vụ bước đầu có thể khó triển khai tại PawCare | Ưu tiên website gọn, bảng giá dễ đọc và lịch hẹn được xác nhận rõ ràng |
+Ảnh chụp từng bước: `docs/screenshots/khao-sat/`.
 
-*Nguồn: Nhóm tổng hợp từ các đường dẫn khảo sát. Những tính năng chưa được kiểm chứng trực tiếp cần được hiểu theo thông tin công khai, không mặc định là kết quả trải nghiệm thực tế.*
+## 2. Sàng lọc
 
+Điều kiện giữ lại: có dịch vụ spa/grooming, có bán sản phẩm trực tuyến, phục vụ khách tại TP.HCM. Sau sàng lọc còn 6 website.
 
-## 3. Học được gì, chưa phù hợp gì?
+| Website | Spa / grooming | Bán hàng trực tuyến | Đặt lịch | Giá trước khi đặt |
+|---|---|---|---|---|
+| Pet Mart (petmart.vn) | Có, nhiều dịch vụ | Có, niêm yết giá | Nhắn tin hoặc gọi hotline | Bảng giá theo dịch vụ và cân nặng |
+| TropicPet (tropicpet.vn) | Có, kèm thú y | Trưng bày, đa số "Liên hệ" | Form online, hotline, fanpage | Chỉ giá khởi điểm |
+| 2Vet (2vet.vn) | Có, kèm thú y | Chủ yếu bán tại cơ sở | Form online, Messenger, Zalo, hotline | Không công khai bảng giá chi tiết |
+| Junie Spa (cunsieupham.com) | Có | Có giỏ hàng | Form online, chờ nhân viên gọi xác nhận | Bảng giá theo dịch vụ và cân nặng |
+| PetSaigon (petsaigon.vn) | Có | Có, niêm yết giá | Form ở cuối trang, chờ gọi xác nhận | Bảng giá theo dịch vụ và cân nặng |
+| PuchiPet (puchi.pet) | Có | Có, niêm yết giá tham khảo | Đặt lịch online, chọn khung giờ còn trống | Không công khai bảng giá dịch vụ |
 
-### Đáng học hỏi
-- **Pet Mart:** Cách tổ chức danh mục và kết hợp bán sản phẩm với dịch vụ chăm sóc thú cưng.
-- **Dog Paradise:** Cách công khai giá, mô tả quy trình grooming và giải đáp thắc mắc qua FAQ.
-- **Groomit:** Ý tưởng minh bạch thông tin chi phí trước khi đặt lịch và tối ưu hóa quy trình đặt lịch số hóa theo đặc điểm từng bé.
+Ngày khảo sát: [[dd/mm/2026]]. Nhóm chỉ quan sát giao diện, không gửi lịch hẹn hay đơn hàng thật cho tiệm.
 
-### Chưa phù hợp với PawCare
-PawCare chưa cần triển khai danh mục hàng hóa quá rộng, hệ thống tự động khóa lịch/điều phối groomer theo thời gian thực, mô hình grooming tận nhà/xe lưu động hoặc dịch vụ đặt lịch định kỳ trừ tiền tự động. Những tính năng này đòi hỏi vốn đầu tư lớn, nhân sự di động và quy trình vận hành phức tạp vượt quá nguồn lực tiệm đơn lẻ ban đầu.
+## 3. Ba website phân tích sâu và lý do chọn
 
-### Phương án PawCare chọn
-PawCare ưu tiên website kết hợp dịch vụ grooming và cửa hàng trực tuyến, với hai luồng chính là đặt lịch và mua sản phẩm. Các tính năng nền tảng gồm bảng giá minh bạch, danh mục dễ tìm, hồ sơ thú cưng và đặt lịch theo giờ trống của từng groomer, giữ chỗ 10 phút khi đặt hàng để tránh trùng giờ. Điểm sáng tạo là **Lộ trình chăm sóc**, lập lịch grooming định kỳ và chi phí dự tính theo hồ sơ của bé. 
+| Website | Lý do chọn |
+|---|---|
+| Junie Spa (cunsieupham.com) | Có cả form đặt lịch, bảng giá theo cân nặng và giỏ hàng; đại diện mô hình website WooCommerce phổ biến của tiệm nhỏ |
+| PetSaigon (petsaigon.vn) | Phần thương mại điện tử đầy đủ nhất trong mẫu: tìm kiếm gợi ý, bộ lọc nhiều thuộc tính, giỏ hàng, thanh toán một trang |
+| PuchiPet (puchi.pet) | Duy nhất trong mẫu cho khách tự chọn khung giờ còn trống, gần nhất với chức năng đặt lịch của PawCare |
 
-## 4. Ảnh tham khảo
+Loại Pet Mart vì đặt lịch hoàn toàn qua hotline; loại TropicPet và 2Vet vì thiên về thú y và chưa bán hàng trực tuyến đầy đủ.
 
-<img width="692" height="303" alt="image" src="https://github.com/user-attachments/assets/ecd92158-3fa2-462f-944f-0c17c6886c78" />
+## 4. Khoảng trống PawCare giải quyết
 
-**Hình 1. Trang chủ Pet Mart, thể hiện cách tổ chức điều hướng và giới thiệu sản phẩm, dịch vụ.**
+| Điểm còn thiếu ở các website khảo sát | PawCare | Mã yêu cầu |
+|---|---|---|
+| Đặt lịch qua form xong vẫn phải chờ tiệm gọi xác nhận (Junie Spa, PetSaigon) | Chọn giờ còn trống, giữ chỗ 10 phút, xác nhận trên hệ thống | F08, F10 |
+| Cả ba website phân tích sâu đều chưa cho chọn groomer | Chọn groomer cụ thể hoặc "Bất kỳ" | F08, F14 |
+| Bảng giá tĩnh, khách tự tra; PuchiPet không công khai giá | Báo giá tự động theo loài, cân nặng, độ dài lông | F07 |
+| Junie Spa không có bộ lọc; PuchiPet không có tìm kiếm | Tìm kiếm và ít nhất 5 bộ lọc kết hợp | F06 |
+| Junie Spa chỉ có COD, chưa có voucher, chưa tính phí ship | VNPay sandbox, trả tại tiệm, COD; voucher; phí giao theo khu vực | F11, F16, F17 |
+| Junie Spa còn banner cũ, sản phẩm hết hàng ở trang chủ | Banner tự ẩn theo ngày; thanh tồn kho, nhãn "Sắp hết hàng" | F19, F05 |
 
----
+## 5. Điểm học hỏi
 
-<img width="691" height="333" alt="image" src="https://github.com/user-attachments/assets/bdfbbc7d-6581-4b79-a993-dfd9b81a6c58" />
+| Học từ | Điểm học hỏi | Áp dụng ở PawCare | Mã yêu cầu |
+|---|---|---|---|
+| Junie Spa | Tách Spa & Grooming và Cửa hàng ngay trên menu chính; trang dịch vụ có quy trình và bảng giá | Menu tách Dịch vụ / Sản phẩm; trang chi tiết dịch vụ có mô tả quy trình và giá từ | F04, F05 |
+| Junie Spa, PetSaigon | Ô tìm kiếm ở đầu trang, gợi ý tức thì, tìm được tiếng Việt không dấu | Ô tìm kiếm trên header, chuẩn hóa không dấu | F06 |
+| PetSaigon | Bộ lọc nhiều thuộc tính kết hợp sắp xếp; trang chi tiết có đánh giá và sản phẩm tương tự | Bộ lọc loại, danh mục, loài, khoảng giá, điểm đánh giá; khối sản phẩm mua cùng; đánh giá 1–5 sao | F05, F06, F18 |
+| PetSaigon | Nhãn % giảm giá trên thẻ sản phẩm; thanh toán một trang | Nhãn % giảm, giá gạch ngang; trang đặt hàng một trang | F04, F10 |
+| PuchiPet | Đưa "Đặt hẹn" lên đầu menu; cho khách tự chọn khung giờ còn trống | Nút "Đặt lịch" nổi bật trên header; lưới giờ trống theo groomer | F08 |
 
-**Hình 2. Trang sản phẩm Pet Mart, dùng để tham khảo cách trình bày danh mục và giá bán.**
+## 6. Hạn chế của khảo sát
 
----
-
-<img width="692" height="812" alt="image" src="https://github.com/user-attachments/assets/b48e487d-c950-463d-bf4e-1572e4ec1d2d" />
-
-**Hình 3. Trang dịch vụ grooming Dog Paradise, thể hiện cách giới thiệu dịch vụ và bảng giá.**
-
----
-
-<img width="780" height="375" alt="image" src="https://github.com/user-attachments/assets/13d907c3-4d1e-489a-b51d-d2ffd6ced6b1" />
-
-**Hình 4.  Giao diện giới thiệu dịch vụ grooming tận nhà/xe lưu động và công cụ tra cứu giá theo khu vực của Groomit.**
-
-## 5. Hạn chế của khảo sát
-
-Khảo sát chủ yếu dựa trên các trang công khai được cung cấp. Nhóm chưa kiểm thử đầy đủ toàn bộ quy trình mua hàng và đặt lịch trên từng nền tảng. Riêng Groomit, phân tích dựa trên mô tả, không phải kết quả trải nghiệm thực tế toàn bộ website. Vì vậy, các tính năng chưa có đủ bằng chứng được ghi nhận thận trọng và chỉ sử dụng làm cơ sở tham khảo cho việc đề xuất PawCare.
+Khảo sát dựa trên quan sát giao diện công khai tại thời điểm khảo sát. Nhóm không thực hiện giao dịch thật nên chưa kiểm chứng được phần xử lý sau khi gửi form (thời gian tiệm phản hồi, cách xếp lịch nội bộ). Mẫu gồm 6 website chọn qua SimilarWeb và Google, không đại diện cho toàn bộ thị trường.

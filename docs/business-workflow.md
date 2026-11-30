@@ -17,9 +17,9 @@
 
 6. **Xem lại đơn** – Khách xem lại toàn bộ thông tin đơn — dịch vụ, groomer, giờ hẹn, giá dự tính, ghi chú — và tick xác nhận điều kiện tiếp nhận (không nhận thú đang mang thai, đang điều trị bệnh hoặc mới phẫu thuật).
 
-7. **(Tùy chọn) Thêm sản phẩm** – Khách có thể thêm sản phẩm (thức ăn, snack, phụ kiện) vào cùng giỏ hàng với dịch vụ trước khi thanh toán một lần duy nhất.
+7. **Sản phẩm mua kèm (luồng riêng)** – Giỏ hàng chỉ chứa sản phẩm (thức ăn, snack, phụ kiện). Khách mua sản phẩm qua giỏ hàng và đặt hàng riêng; lịch hẹn không đi qua giỏ hàng. Cả hai loại đơn dùng chung bước đặt hàng, thanh toán và theo dõi đơn. *(Điều chỉnh ngày 30/11/2026, trước đây là giỏ hàng gộp.)*
 
-8. **Đặt hàng và thanh toán** – Khi khách bấm đặt hàng, hệ thống giữ chỗ trong 10 phút để khách hoàn tất thanh toán; trong thời gian này khung giờ đó không còn hiển thị là trống với khách khác. Nếu hai khách cùng bấm đặt một khung giờ thì chỉ một người giữ được chỗ, người còn lại được báo và gợi ý khung giờ lân cận. Khách thanh toán bằng một trong ba hình thức: VNPay sandbox, trả tại tiệm, hoặc COD khi giỏ hàng có sản phẩm cần giao. Với VNPay, thanh toán thành công trong 10 phút thì đơn được xác nhận, quá 10 phút thì chỗ được nhả và đơn bị hủy. Với trả tại tiệm hoặc COD, đơn được xác nhận ngay khi đặt hàng.
+8. **Đặt hàng và thanh toán** – Khi khách bấm đặt hàng, hệ thống giữ chỗ trong 10 phút để khách hoàn tất thanh toán; trong thời gian này khung giờ đó không còn hiển thị là trống với khách khác. Nếu hai khách cùng bấm đặt một khung giờ thì chỉ một người giữ được chỗ, người còn lại được báo và gợi ý khung giờ lân cận. Khách thanh toán bằng một trong ba hình thức: VNPay sandbox, trả tại tiệm (đơn lịch hẹn), hoặc COD (đơn có sản phẩm cần giao). Với VNPay, thanh toán thành công trong 10 phút thì đơn được xác nhận, quá 10 phút thì chỗ được nhả và đơn bị hủy. Với trả tại tiệm hoặc COD, đơn được xác nhận ngay khi đặt hàng.
 
 9. **Theo dõi đơn** – Khách vào mục "Đơn của tôi" để theo dõi trạng thái đơn; mỗi khách chỉ xem được đơn của chính mình.
 
@@ -41,6 +41,10 @@ Khách đến trực tiếp chưa đặt lịch thì Admin tạo lịch nhanh t�
 | Hoàn tất | Khách đã nhận lại bé | Admin |
 | Đã hủy | Hủy trước khi check-in, hoặc hết 10 phút giữ chỗ mà chưa thanh toán | Khách, Admin hoặc Hệ thống |
 | Không đến | Khách không đến đúng giờ đã đặt | Admin |
+
+## Đơn sản phẩm: trạng thái giao hàng
+
+Đơn có sản phẩm cần giao có thêm trạng thái giao: **Chờ lấy hàng → Đang giao → Đã giao** (hoặc **Giao thất bại**), do Admin cập nhật. Phí giao tính theo hai khu vực nội thành và ngoại thành TP.HCM; đơn chỉ có dịch vụ thì phí giao bằng 0.
 
 ## Sơ đồ tóm tắt
 

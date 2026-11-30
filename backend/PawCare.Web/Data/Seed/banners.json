@@ -1,0 +1,18 @@
+[
+  {
+    "title": "Spa & grooming cho bé, đặt lịch theo giờ trống",
+    "subtitle": "Xem giá dự kiến trước khi đặt",
+    "imageUrl": "/images/pages/banner-trangchu.jpg",
+    "linkUrl": "/Booking",
+    "sortOrder": 1
+  },
+  {
+    "title": "Flash sale thức ăn hạt cho chó",
+    "subtitle": "Giá giảm đến hết 15/12",
+    "imageUrl": "/images/pages/gioithieu-cuahang.jpg",
+    "linkUrl": "/Products",
+    "startAt": null,
+    "endAt": "2026-12-15T23:59:59",
+    "sortOrder": 2
+  }
+]
