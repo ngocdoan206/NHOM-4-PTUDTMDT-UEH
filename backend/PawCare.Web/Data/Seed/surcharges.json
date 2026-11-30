@@ -1,0 +1,65 @@
+[
+  {
+    "species": null,
+    "minKg": 0,
+    "maxKg": 5,
+    "coat": "Ngan",
+    "amount": 0
+  },
+  {
+    "species": null,
+    "minKg": 0,
+    "maxKg": 5,
+    "coat": "Dai",
+    "amount": 60000
+  },
+  {
+    "species": null,
+    "minKg": 5,
+    "maxKg": 10,
+    "coat": "Ngan",
+    "amount": 60000
+  },
+  {
+    "species": null,
+    "minKg": 5,
+    "maxKg": 10,
+    "coat": "Dai",
+    "amount": 140000
+  },
+  {
+    "species": null,
+    "minKg": 10,
+    "maxKg": 20,
+    "coat": "Ngan",
+    "amount": 140000
+  },
+  {
+    "species": null,
+    "minKg": 10,
+    "maxKg": 20,
+    "coat": "Dai",
+    "amount": 240000
+  },
+  {
+    "species": null,
+    "minKg": 20,
+    "maxKg": null,
+    "coat": "Ngan",
+    "amount": 240000
+  },
+  {
+    "species": null,
+    "minKg": 20,
+    "maxKg": null,
+    "coat": "Dai",
+    "amount": 380000
+  },
+  {
+    "species": "Meo",
+    "minKg": null,
+    "maxKg": null,
+    "coat": null,
+    "amount": 50000
+  }
+]

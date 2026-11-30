@@ -1,0 +1,222 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using PawCare.Web.Models;
+
+namespace PawCare.Web.Data;
+
+// Nạp dữ liệu mẫu khi khởi động website.
+// Dữ liệu nằm trong các file JSON ở thư mục Data/Seed để thành viên thêm sản phẩm mà không phải sửa code.
+// Mỗi phần chỉ nạp khi bảng tương ứng còn trống, nên chạy lại nhiều lần cũng không bị nhân đôi dữ liệu.
+public static class SeedData
+{
+    public const string AdminRole = "Admin";
+
+    // Đọc JSON: không phân biệt hoa thường tên trường, enum ghi bằng chữ (ví dụ "DichVu", "Meo")
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        Converters = { new JsonStringEnumConverter() }
+    };
+
+    public static async Task InitializeAsync(IServiceProvider services)
+    {
+        var db = services.GetRequiredService<ApplicationDbContext>();
+        var env = services.GetRequiredService<IWebHostEnvironment>();
+        var config = services.GetRequiredService<IConfiguration>();
+        var logger = services.GetRequiredService<ILogger<ApplicationDbContext>>();
+        var seedDir = Path.Combine(env.ContentRootPath, "Data", "Seed");
+
+        await SeedCatalogAsync(db, seedDir);
+        await SeedGroomersAsync(db, seedDir);
+        await SeedSimpleTableAsync<SurchargeRule>(db, seedDir, "surcharges.json");
+        await SeedSimpleTableAsync<ShippingZone>(db, seedDir, "shipping-zones.json");
+        await SeedSimpleTableAsync<BreedCareCycle>(db, seedDir, "breed-care.json");
+        await SeedSimpleTableAsync<Voucher>(db, seedDir, "vouchers.json");
+        await SeedAdminAsync(services, config, logger);
+    }
+
+    // Danh mục và mặt hàng: danh mục được tạo tự động từ tên danh mục ghi trong products.json
+    private static async Task SeedCatalogAsync(ApplicationDbContext db, string seedDir)
+    {
+        if (await db.Products.AnyAsync()) return;
+
+        var items = Read<List<ProductSeed>>(seedDir, "products.json");
+        var categories = new Dictionary<string, Category>();
+        var order = 0;
+
+        foreach (var item in items)
+        {
+            if (!categories.TryGetValue(item.Category, out var category))
+            {
+                category = new Category { Name = item.Category, Type = item.Type, SortOrder = ++order };
+                categories[item.Category] = category;
+                db.Categories.Add(category);
+            }
+
+            var product = new Product
+            {
+                Sku = item.Sku,
+                Name = item.Name,
+                Type = item.Type,
+                Category = category,
+                Species = item.Species,
+                Price = item.Price,
+                IsPriceFrom = item.IsPriceFrom,
+                SurchargeMultiplier = item.SurchargeMultiplier,
+                DurationMinutes = item.DurationMinutes,
+                Stock = item.Stock,
+                ImageUrl = item.ImageUrl,
+                Description = item.Description,
+                IsFeatured = item.IsFeatured
+            };
+
+            var sort = 0;
+            foreach (var url in item.Images ?? new List<string>())
+                product.Images.Add(new ProductImage { Url = url, SortOrder = ++sort });
+
+            db.Products.Add(product);
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    // Groomer, dịch vụ groomer làm được (theo mã SKU), ca làm việc hằng tuần và ngày nghỉ riêng
+    private static async Task SeedGroomersAsync(ApplicationDbContext db, string seedDir)
+    {
+        if (await db.Groomers.AnyAsync()) return;
+
+        var items = Read<List<GroomerSeed>>(seedDir, "groomers.json");
+        var services = await db.Products.Where(p => p.Type == ItemType.DichVu)
+                                        .ToDictionaryAsync(p => p.Sku);
+
+        foreach (var item in items)
+        {
+            var groomer = new Groomer
+            {
+                Name = item.Name,
+                Title = item.Title,
+                ExperienceYears = item.ExperienceYears,
+                Bio = item.Bio,
+                PhotoUrl = item.PhotoUrl,
+                Specialties = item.Specialties
+            };
+
+            foreach (var sku in item.ServiceSkus)
+                if (services.TryGetValue(sku, out var service))
+                    groomer.Services.Add(new GroomerService { Product = service });
+
+            foreach (var s in item.Shifts)
+                groomer.Shifts.Add(new WorkShift
+                {
+                    DayOfWeek = (DayOfWeek)s.DayOfWeek,
+                    StartTime = TimeOnly.Parse(s.Start),
+                    EndTime = TimeOnly.Parse(s.End),
+                    BreakStart = s.BreakStart == null ? null : TimeOnly.Parse(s.BreakStart),
+                    BreakEnd = s.BreakEnd == null ? null : TimeOnly.Parse(s.BreakEnd)
+                });
+
+            foreach (var day in item.DaysOff ?? new List<string>())
+                groomer.DaysOff.Add(new GroomerDayOff { Date = DateOnly.Parse(day) });
+
+            db.Groomers.Add(groomer);
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    // Bảng đơn giản: tên trường trong JSON trùng tên thuộc tính trong Model nên đọc thẳng
+    private static async Task SeedSimpleTableAsync<T>(ApplicationDbContext db, string seedDir, string file)
+        where T : class
+    {
+        if (await db.Set<T>().AnyAsync()) return;
+        db.Set<T>().AddRange(Read<List<T>>(seedDir, file));
+        await db.SaveChangesAsync();
+    }
+
+    // Vai trò Admin và một tài khoản Admin.
+    // Email và mật khẩu đọc từ cấu hình (user-secrets trên máy, biến môi trường trên Somee),
+    // không viết thẳng trong code. Chưa cấu hình mật khẩu thì bỏ qua và ghi cảnh báo.
+    private static async Task SeedAdminAsync(IServiceProvider services, IConfiguration config, ILogger logger)
+    {
+        var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+
+        if (!await roleManager.RoleExistsAsync(AdminRole))
+            await roleManager.CreateAsync(new IdentityRole(AdminRole));
+
+        var email = config["Seed:AdminEmail"];
+        var password = config["Seed:AdminPassword"];
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        {
+            logger.LogWarning("Chưa cấu hình Seed:AdminEmail / Seed:AdminPassword nên chưa tạo tài khoản Admin.");
+            return;
+        }
+
+        if (await userManager.FindByEmailAsync(email) != null) return;
+
+        var admin = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            EmailConfirmed = true,
+            FullName = "Quản trị PawCare"
+        };
+
+        var result = await userManager.CreateAsync(admin, password);
+        if (result.Succeeded)
+            await userManager.AddToRoleAsync(admin, AdminRole);
+        else
+            logger.LogWarning("Không tạo được Admin: {Errors}",
+                string.Join("; ", result.Errors.Select(e => e.Description)));
+    }
+
+    private static T Read<T>(string seedDir, string file)
+    {
+        var json = File.ReadAllText(Path.Combine(seedDir, file));
+        return JsonSerializer.Deserialize<T>(json, JsonOptions);
+    }
+
+    // Cấu trúc một dòng trong products.json
+    private class ProductSeed
+    {
+        public string Sku { get; set; }
+        public string Name { get; set; }
+        public ItemType Type { get; set; }
+        public string Category { get; set; }
+        public PetSpecies? Species { get; set; }
+        public decimal Price { get; set; }
+        public bool IsPriceFrom { get; set; }
+        public int SurchargeMultiplier { get; set; }
+        public int? DurationMinutes { get; set; }
+        public int? Stock { get; set; }
+        public string ImageUrl { get; set; }
+        public List<string> Images { get; set; }
+        public string Description { get; set; }
+        public bool IsFeatured { get; set; }
+    }
+
+    // Cấu trúc một dòng trong groomers.json
+    private class GroomerSeed
+    {
+        public string Name { get; set; }
+        public string Title { get; set; }
+        public int ExperienceYears { get; set; }
+        public string Bio { get; set; }
+        public string PhotoUrl { get; set; }
+        public string Specialties { get; set; }
+        public List<string> ServiceSkus { get; set; }
+        public List<ShiftSeed> Shifts { get; set; }
+        public List<string> DaysOff { get; set; }
+    }
+
+    private class ShiftSeed
+    {
+        public int DayOfWeek { get; set; }
+        public string Start { get; set; }
+        public string End { get; set; }
+        public string BreakStart { get; set; }
+        public string BreakEnd { get; set; }
+    }
+}
