@@ -1,0 +1,68 @@
+@model GroomingReportForm
+@{
+    ViewData["Title"] = "Lập phiếu kết quả";
+    var appt = (Appointment)ViewBag.Appointment;
+}
+
+<link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+
+<section class="section">
+    <div class="container">
+        <h1>Lập phiếu kết quả grooming</h1>
+
+        <div class="panel">
+            <dl class="summary">
+                <dt>Mã đơn</dt><dd>@appt.Order.Code</dd>
+                <dt>Bé</dt><dd>@appt.PetName</dd>
+                <dt>Dịch vụ</dt><dd>@appt.Service.Name</dd>
+                <dt>Groomer</dt><dd>@appt.Groomer.Name</dd>
+                <dt>Thời gian</dt><dd>@appt.StartAt.ToString("dd/MM/yyyy HH:mm") – @appt.EndAt.ToString("HH:mm")</dd>
+            </dl>
+        </div>
+
+        <form method="post" asp-action="Create" asp-route-appointmentId="@appt.Id" class="panel">
+            <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+            <input type="hidden" asp-for="AppointmentId" value="@appt.Id" />
+
+            <div class="field">
+                <label asp-for="Skin">Da</label>
+                <input asp-for="Skin" maxlength="300" placeholder="Ví dụ: da sạch, không đỏ, không gàu" />
+                <span asp-validation-for="Skin" class="form-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Coat">Lông</label>
+                <input asp-for="Coat" maxlength="300" placeholder="Ví dụ: lông mượt, hơi rối ở chân sau" />
+                <span asp-validation-for="Coat" class="form-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Ears">Tai</label>
+                <input asp-for="Ears" maxlength="300" placeholder="Ví dụ: tai sạch, không có mùi" />
+                <span asp-validation-for="Ears" class="form-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Nails">Móng</label>
+                <input asp-for="Nails" maxlength="300" placeholder="Ví dụ: đã cắt gọn" />
+                <span asp-validation-for="Nails" class="form-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Teeth">Răng</label>
+                <input asp-for="Teeth" maxlength="300" placeholder="Ví dụ: có cao răng nhẹ" />
+                <span asp-validation-for="Teeth" class="form-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="NoteForOwner">Ghi chú cho chủ</label>
+                <textarea asp-for="NoteForOwner" rows="4" maxlength="1000" placeholder="Lời dặn chăm sóc tại nhà, lịch hẹn lần sau..."></textarea>
+                <span asp-validation-for="NoteForOwner" class="form-error"></span>
+            </div>
+
+            <div class="actions">
+                <a class="btn btn-outline" asp-action="Index">Quay lại</a>
+                <button type="submit" class="btn btn-primary">Lưu phiếu</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
