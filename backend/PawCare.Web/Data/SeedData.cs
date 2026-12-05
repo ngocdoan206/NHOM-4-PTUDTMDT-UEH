@@ -1,243 +1,119 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using PawCare.Web.Models;
 
-namespace PawCare.Web.Data;
-
-// Nạp dữ liệu mẫu khi khởi động website.
-// Dữ liệu nằm trong các file JSON ở thư mục Data/Seed để thành viên thêm sản phẩm mà không phải sửa code.
-// Mỗi phần chỉ nạp khi bảng tương ứng còn trống, nên chạy lại nhiều lần cũng không bị nhân đôi dữ liệu.
-public static class SeedData
+namespace PawCare.Web.Areas.Identity.Pages.Account
 {
-    public const string AdminRole = "Admin";
-
-    // Đọc JSON: không phân biệt hoa thường tên trường, enum ghi bằng chữ (ví dụ "DichVu", "Meo")
-    private static readonly JsonSerializerOptions JsonOptions = new()
+    public class RegisterModel : PageModel
     {
-        PropertyNameCaseInsensitive = true,
-        Converters = { new JsonStringEnumConverter() }
-    };
+        private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ILogger<RegisterModel> _logger;
 
-    public static async Task InitializeAsync(IServiceProvider services)
-    {
-        var db = services.GetRequiredService<ApplicationDbContext>();
-        var env = services.GetRequiredService<IWebHostEnvironment>();
-        var config = services.GetRequiredService<IConfiguration>();
-        var logger = services.GetRequiredService<ILogger<ApplicationDbContext>>();
-        var seedDir = Path.Combine(env.ContentRootPath, "Data", "Seed");
-
-        await SeedCatalogAsync(db, seedDir);
-        await SeedGroomersAsync(db, seedDir);
-        await SeedSimpleTableAsync<SurchargeRule>(db, seedDir, "surcharges.json");
-        await SeedSimpleTableAsync<ShippingZone>(db, seedDir, "shipping-zones.json");
-        await SeedSimpleTableAsync<BreedCareCycle>(db, seedDir, "breed-care.json");
-        await SeedSimpleTableAsync<Voucher>(db, seedDir, "vouchers.json");
-        await SeedSimpleTableAsync<Banner>(db, seedDir, "banners.json");
-        await SeedAdminAsync(services, config, logger);
-    }
-
-    // Danh mục và mặt hàng: danh mục con lấy từ cột "category", nhóm (danh mục cha) lấy từ cột "group" trong products.json
-    private static async Task SeedCatalogAsync(ApplicationDbContext db, string seedDir)
-    {
-        if (await db.Products.AnyAsync()) return;
-
-        var items = Read<List<ProductSeed>>(seedDir, "products.json");
-        var groups = new Dictionary<string, Category>();
-        var categories = new Dictionary<string, Category>();
-        var order = 0;
-
-        foreach (var item in items)
+        public RegisterModel(
+            UserManager<ApplicationUser> userManager,
+            SignInManager<ApplicationUser> signInManager,
+            ILogger<RegisterModel> logger)
         {
-            // Tạo nhóm (danh mục cha) nếu chưa có
-            Category group = null;
-            if (!string.IsNullOrWhiteSpace(item.Group) && !groups.TryGetValue(item.Group, out group))
-            {
-                group = new Category { Name = item.Group, Type = item.Type, SortOrder = ++order };
-                groups[item.Group] = group;
-                db.Categories.Add(group);
-            }
-
-            // Tạo danh mục con nếu chưa có, gắn vào nhóm
-            if (!categories.TryGetValue(item.Category, out var category))
-            {
-                category = new Category { Name = item.Category, Type = item.Type, SortOrder = ++order, Parent = group };
-                categories[item.Category] = category;
-                db.Categories.Add(category);
-            }
-
-            var product = new Product
-            {
-                Sku = item.Sku,
-                Name = item.Name,
-                Type = item.Type,
-                Category = category,
-                Species = item.Species,
-                Price = item.Price,
-                SalePrice = item.SalePrice,
-                SaleStartAt = item.SaleStartAt,
-                SaleEndAt = item.SaleEndAt,
-                LowStockThreshold = item.LowStockThreshold ?? 10,
-                IsPriceFrom = item.IsPriceFrom,
-                SurchargeMultiplier = item.SurchargeMultiplier,
-                DurationMinutes = item.DurationMinutes,
-                Stock = item.Stock,
-                ImageUrl = item.ImageUrl,
-                Description = item.Description,
-                IsFeatured = item.IsFeatured
-            };
-
-            var sort = 0;
-            foreach (var url in item.Images ?? new List<string>())
-                product.Images.Add(new ProductImage { Url = url, SortOrder = ++sort });
-
-            db.Products.Add(product);
+            _userManager = userManager;
+            _signInManager = signInManager;
+            _logger = logger;
         }
 
-        await db.SaveChangesAsync();
-    }
+        [BindProperty]
+        public InputModel Input { get; set; } = new();
 
-    // Groomer, dịch vụ groomer làm được (theo mã SKU), ca làm việc hằng tuần và ngày nghỉ riêng
-    private static async Task SeedGroomersAsync(ApplicationDbContext db, string seedDir)
-    {
-        if (await db.Groomers.AnyAsync()) return;
+        public string? ReturnUrl { get; set; }
 
-        var items = Read<List<GroomerSeed>>(seedDir, "groomers.json");
-        var services = await db.Products.Where(p => p.Type == ItemType.DichVu)
-                                        .ToDictionaryAsync(p => p.Sku);
-
-        foreach (var item in items)
+        public class InputModel
         {
-            var groomer = new Groomer
+            [Required(ErrorMessage = "Vui lòng nhập họ và tên.")]
+            [StringLength(100, ErrorMessage = "Họ và tên không được vượt quá 100 ký tự.")]
+            [Display(Name = "Họ và tên")]
+            public string FullName { get; set; } = string.Empty;
+
+            [Required(ErrorMessage = "Vui lòng nhập địa chỉ Email.")]
+            [EmailAddress(ErrorMessage = "Định dạng Email không hợp lệ.")]
+            [Display(Name = "Email")]
+            public string Email { get; set; } = string.Empty;
+
+            [Required(ErrorMessage = "Vui lòng nhập số điện thoại.")]
+            [RegularExpression(@"^(03|05|07|08|09)\d{8}$",
+                ErrorMessage = "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 03, 05, 07, 08 hoặc 09.")]
+            [Display(Name = "Số điện thoại")]
+            public string PhoneNumber { get; set; } = string.Empty;
+
+            [Required(ErrorMessage = "Vui lòng nhập mật khẩu.")]
+            [StringLength(100, ErrorMessage = "{0} phải có độ dài từ {2} đến {1} ký tự.", MinimumLength = 6)]
+            [DataType(DataType.Password)]
+            [Display(Name = "Mật khẩu")]
+            public string Password { get; set; } = string.Empty;
+
+            [DataType(DataType.Password)]
+            [Display(Name = "Xác nhận mật khẩu")]
+            [Compare("Password", ErrorMessage = "Mật khẩu xác nhận không khớp.")]
+            public string ConfirmPassword { get; set; } = string.Empty;
+        }
+
+        public void OnGet(string? returnUrl = null)
+        {
+            ReturnUrl = returnUrl;
+        }
+
+        public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
+        {
+            returnUrl ??= Url.Content("~/");
+
+            if (ModelState.IsValid)
             {
-                Name = item.Name,
-                Title = item.Title,
-                ExperienceYears = item.ExperienceYears,
-                Bio = item.Bio,
-                PhotoUrl = item.PhotoUrl,
-                Specialties = item.Specialties
-            };
-
-            foreach (var sku in item.ServiceSkus)
-                if (services.TryGetValue(sku, out var service))
-                    groomer.Services.Add(new GroomerService { Product = service });
-
-            foreach (var s in item.Shifts)
-                groomer.Shifts.Add(new WorkShift
+                // 1. Kiểm tra Email đã tồn tại trong hệ thống chưa
+                var existingUser = await _userManager.FindByEmailAsync(Input.Email);
+                if (existingUser != null)
                 {
-                    DayOfWeek = (DayOfWeek)s.DayOfWeek,
-                    StartTime = TimeOnly.Parse(s.Start),
-                    EndTime = TimeOnly.Parse(s.End),
-                    BreakStart = s.BreakStart == null ? null : TimeOnly.Parse(s.BreakStart),
-                    BreakEnd = s.BreakEnd == null ? null : TimeOnly.Parse(s.BreakEnd)
-                });
+                    ModelState.AddModelError("Input.Email", "Email này đã được đăng ký. Vui lòng sử dụng email khác.");
+                    return Page();
+                }
 
-            foreach (var day in item.DaysOff ?? new List<string>())
-                groomer.DaysOff.Add(new GroomerDayOff { Date = DateOnly.Parse(day) });
+                // 2. Tạo đối tượng khách hàng mới
+                var user = new ApplicationUser
+                {
+                    UserName = Input.Email,
+                    Email = Input.Email,
+                    FullName = Input.FullName,
+                    PhoneNumber = Input.PhoneNumber,
+                    EmailConfirmed = true
+                };
 
-            db.Groomers.Add(groomer);
+                // 3. Lưu vào DB (UserManager tự động băm mật khẩu trước khi lưu)
+                var result = await _userManager.CreateAsync(user, Input.Password);
+
+                if (result.Succeeded)
+                {
+                    _logger.LogInformation("Khách hàng mới đã tạo tài khoản thành công.");
+                    await _signInManager.SignInAsync(user, isPersistent: false);
+                    return LocalRedirect(returnUrl);
+                }
+
+                // Việt hóa thông báo lỗi mặc định của Identity
+                foreach (var error in result.Errors)
+                {
+                    string message = error.Code switch
+                    {
+                        "DuplicateUserName" or "DuplicateEmail" => "Email này đã tồn tại trong hệ thống.",
+                        "PasswordTooShort" => "Mật khẩu phải có ít nhất 6 ký tự.",
+                        "PasswordRequiresNonAlphanumeric" => "Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt.",
+                        "PasswordRequiresDigit" => "Mật khẩu phải chứa ít nhất 1 chữ số (0-9).",
+                        "PasswordRequiresUpper" => "Mật khẩu phải chứa ít nhất 1 chữ cái in hoa (A-Z).",
+                        "PasswordRequiresLower" => "Mật khẩu phải chứa ít nhất 1 chữ cái in thường (a-z).",
+                        _ => error.Description
+                    };
+                    ModelState.AddModelError(string.Empty, message);
+                }
+            }
+
+            return Page();
         }
-
-        await db.SaveChangesAsync();
-    }
-
-    // Bảng đơn giản: tên trường trong JSON trùng tên thuộc tính trong Model nên đọc thẳng
-    private static async Task SeedSimpleTableAsync<T>(ApplicationDbContext db, string seedDir, string file)
-        where T : class
-    {
-        if (await db.Set<T>().AnyAsync()) return;
-        db.Set<T>().AddRange(Read<List<T>>(seedDir, file));
-        await db.SaveChangesAsync();
-    }
-
-    // Vai trò Admin và một tài khoản Admin.
-    // Email và mật khẩu đọc từ cấu hình (user-secrets trên máy, biến môi trường trên Somee),
-    // không viết thẳng trong code. Chưa cấu hình mật khẩu thì bỏ qua và ghi cảnh báo.
-    private static async Task SeedAdminAsync(IServiceProvider services, IConfiguration config, ILogger logger)
-    {
-        var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
-
-        if (!await roleManager.RoleExistsAsync(AdminRole))
-            await roleManager.CreateAsync(new IdentityRole(AdminRole));
-
-        var email = config["Seed:AdminEmail"];
-        var password = config["Seed:AdminPassword"];
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-        {
-            logger.LogWarning("Chưa cấu hình Seed:AdminEmail / Seed:AdminPassword nên chưa tạo tài khoản Admin.");
-            return;
-        }
-
-        if (await userManager.FindByEmailAsync(email) != null) return;
-
-        var admin = new ApplicationUser
-        {
-            UserName = email,
-            Email = email,
-            EmailConfirmed = true,
-            FullName = "Quản trị PawCare"
-        };
-
-        var result = await userManager.CreateAsync(admin, password);
-        if (result.Succeeded)
-            await userManager.AddToRoleAsync(admin, AdminRole);
-        else
-            logger.LogWarning("Không tạo được Admin: {Errors}",
-                string.Join("; ", result.Errors.Select(e => e.Description)));
-    }
-
-    private static T Read<T>(string seedDir, string file)
-    {
-        var json = File.ReadAllText(Path.Combine(seedDir, file));
-        return JsonSerializer.Deserialize<T>(json, JsonOptions);
-    }
-
-    // Cấu trúc một dòng trong products.json
-    private class ProductSeed
-    {
-        public string Sku { get; set; }
-        public string Name { get; set; }
-        public ItemType Type { get; set; }
-        public string Category { get; set; }
-        public string Group { get; set; }
-        public decimal? SalePrice { get; set; }
-        public DateTime? SaleStartAt { get; set; }
-        public DateTime? SaleEndAt { get; set; }
-        public int? LowStockThreshold { get; set; }
-        public PetSpecies? Species { get; set; }
-        public decimal Price { get; set; }
-        public bool IsPriceFrom { get; set; }
-        public int SurchargeMultiplier { get; set; }
-        public int? DurationMinutes { get; set; }
-        public int? Stock { get; set; }
-        public string ImageUrl { get; set; }
-        public List<string> Images { get; set; }
-        public string Description { get; set; }
-        public bool IsFeatured { get; set; }
-    }
-
-    // Cấu trúc một dòng trong groomers.json
-    private class GroomerSeed
-    {
-        public string Name { get; set; }
-        public string Title { get; set; }
-        public int ExperienceYears { get; set; }
-        public string Bio { get; set; }
-        public string PhotoUrl { get; set; }
-        public string Specialties { get; set; }
-        public List<string> ServiceSkus { get; set; }
-        public List<ShiftSeed> Shifts { get; set; }
-        public List<string> DaysOff { get; set; }
-    }
-
-    private class ShiftSeed
-    {
-        public int DayOfWeek { get; set; }
-        public string Start { get; set; }
-        public string End { get; set; }
-        public string BreakStart { get; set; }
-        public string BreakEnd { get; set; }
     }
 }
