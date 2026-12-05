@@ -1,0 +1,69 @@
+@model Order
+@using PawCare.Web.Services
+@{
+    ViewData["Title"] = "Đang giữ chỗ";
+    int secondsLeft = ViewBag.SecondsLeft;
+    var holding = Model.Status == OrderStatus.ChoThanhToan && secondsLeft > 0;
+    var first = Model.Appointments.OrderBy(a => a.StartAt).FirstOrDefault();
+    var last = Model.Appointments.OrderBy(a => a.EndAt).LastOrDefault();
+}
+
+<link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+
+<section class="section">
+    <div class="container">
+        <h1>Giữ chỗ lịch hẹn</h1>
+
+        <div class="hold-bar @(holding ? "" : "is-expired")" id="hold-bar" role="status" data-seconds="@secondsLeft">
+            @if (holding)
+            {
+                <span>Đang giữ chỗ cho bạn. Còn lại: <strong id="hold-left">--:--</strong></span>
+            }
+            else if (Model.Status == OrderStatus.DaHuy)
+            {
+                <span>Lịch giữ chỗ đã hết hạn hoặc đã được hủy. Khung giờ đã mở lại cho khách khác.</span>
+            }
+            else
+            {
+                <span>Lịch hẹn đã được xác nhận.</span>
+            }
+        </div>
+
+        <div class="panel">
+            <h2>Mã đơn @Model.Code</h2>
+            @if (first != null)
+            {
+                <dl class="summary">
+                    <dt>Groomer</dt><dd>@first.Groomer.Name</dd>
+                    <dt>Ngày</dt><dd>@first.StartAt.ToString("dd/MM/yyyy")</dd>
+                    <dt>Giờ</dt><dd>@first.StartAt.ToString("HH:mm") – @last.EndAt.ToString("HH:mm")</dd>
+                    <dt>Bé</dt><dd>@first.PetName</dd>
+                    <dt>Dịch vụ</dt>
+                    <dd>
+                        @foreach (var a in Model.Appointments.OrderBy(a => a.StartAt))
+                        {
+                            <span>@a.StartAt.ToString("HH:mm") – @a.EndAt.ToString("HH:mm"): @a.Service.Name</span><br />
+                        }
+                    </dd>
+                    <dt>Tạm tính</dt><dd>@Model.Total.ToString("N0") ₫</dd>
+                </dl>
+            }
+
+            <p class="note">Thanh toán trực tuyến (F11) sẽ làm ở bước sau. Hiện tại trang này chỉ giữ chỗ.</p>
+
+            <div class="actions">
+                <a class="btn btn-outline" asp-action="Index">Đặt lịch khác</a>
+                @if (holding)
+                {
+                    <form method="post" asp-action="CancelHold" asp-route-id="@Model.Id">
+                        <button type="submit" class="btn btn-outline">Bỏ giữ chỗ</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/booking-held.js" asp-append-version="true"></script>
+}
