@@ -270,6 +270,52 @@ a.cart-box {
 }
  
  
+/* ---------- 3b. KHU TÀI KHOẢN VÀ LIÊN KẾT BỎ QUA MENU (bản MVC) ---------- */
+
+.header-account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.header-account form {
+  margin: 0;
+}
+
+.account-link {
+  color: var(--color-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.account-link:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+.account-btn {
+  min-height: 40px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Chỉ hiện khi người dùng Tab vào; giúp bàn phím nhảy thẳng tới nội dung */
+.skip-link {
+  position: absolute;
+  top: -48px;
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-on-primary);
+  background-color: var(--color-primary-hover);
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  top: var(--space-1);
+}
+
+
 /* ---------- 4. FOOTER ---------- */
  
 .site-footer {
@@ -349,6 +395,12 @@ a.cart-box {
   .search {
     margin-left: auto;
   }
+
+  /* Khu tài khoản: nếu không đủ chỗ ở hàng một thì xuống hàng riêng, căn phải */
+  .header-account {
+    order: 4;
+    margin-left: auto;
+  }
  
   /* 4 cột → 2 cột */
   .grid-4 {
@@ -378,6 +430,14 @@ a.cart-box {
  
   .header-btn {
     margin-left: auto;
+  }
+
+  /* Điện thoại: khu tài khoản nằm hàng riêng, sau menu */
+  .header-account {
+    order: 6;
+    flex-basis: 100%;
+    justify-content: flex-end;
+    margin-left: 0;
   }
  
   .search {
