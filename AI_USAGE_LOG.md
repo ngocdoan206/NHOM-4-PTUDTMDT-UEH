@@ -3067,6 +3067,25 @@ Sau đó rà soát kế hoạch qua nhiều vòng cho đến khi không còn l�
 ### Nhật ký của Nguyễn Thị Huỳnh Giao
 
 ### Nhật ký của Nguyễn Hoàng Bảo Nghi
+
+### Nhật ký hỗ trợ triển khai F04–F06 (Codex)
+
+#### 2026-12-06 – Chuyển danh mục, chi tiết và tìm kiếm sang Razor MVC
+
+- **Công cụ:** OpenAI Codex (GPT-6)
+- **Mục đích:** Thực hiện các yêu cầu F04, F05, F06 cho backend ASP.NET Core MVC; giữ nguyên frontend baseline và schema hiện tại.
+- **Prompt (nguyên văn):** “vậy nên hãy làm theo các yêu cầu trên viết mã nguồn, bỏ qua file zip đi” (cùng đặc tả F04–F06 ở yêu cầu ngay trước đó).
+- **Kết quả:** Bổ sung service truy vấn catalog, chuẩn hóa tìm kiếm tiếng Việt không dấu, view models, controller, danh sách/chi tiết, card dùng chung, trang chủ có dữ liệu nổi bật, bộ lọc kết hợp bằng query string, giá khuyến mãi và trạng thái kho, header/footer tiếng Việt.
+- **Kiểm tra:** `dotnet build` thành công (0 lỗi, 0 cảnh báo); chạy ứng dụng với dữ liệu seed xác nhận trang chủ/danh sách/bộ lọc kết hợp/chi tiết/AccessDenied trả 200 và ID không tồn tại trả 404. Bộ lọc “thuc an + sản phẩm + mèo” chỉ trả thức ăn cho mèo.
+- **Cập nhật giao diện theo yêu cầu tiếp:** Bỏ ô tìm kiếm khỏi vùng lọc; chuyển loại, danh mục, loài, đánh giá và khoảng giá thành checklist nhiều lựa chọn ở sidebar; đưa sắp xếp lên thanh kết quả với A–Z mặc định và đủ hai chiều giá/đánh giá/tên.
+- **Prompt cập nhật (nguyên văn):** “Ở phần Lọc và tìm kiếm bỏ thanh TÌm kiếm; các bộ lọc Loại, Danh mục, Loài thú cưng, Đánh giá, Khoảng giá thành dạng checklist ở bên trái các dịch vụ & sản phẩm như ảnh … thanh sắp xếp bố trí như ảnh vs các option … (Sắp xếp A đến Z là mặc định).”
+- **Kiểm tra cập nhật:** Build 0 lỗi/0 cảnh báo; HTTP smoke test danh sách và bốn tổ hợp filter/sort trả 200; xác nhận có 2 lựa chọn loại, 9 danh mục, 2 loài, 5 mức đánh giá, 5 khoảng giá, A–Z được chọn mặc định và không còn ô tìm kiếm trong sidebar.
+- **Cập nhật F09 theo yêu cầu:** Thêm form thêm sản phẩm vào CartItem phía máy chủ, kiểm tra sản phẩm/tồn kho/số lượng, trang xem và xóa dòng giỏ, icon header và tính tạm tính bằng giá hiện hành từ database.
+- **Prompt cập nhật (nguyên văn):** “Thêm Nút "Thêm vào giỏ hàng" trong các trang Chi tiết của sản phẩm, thêm icon Giỏ hàng vào header”
+- **Kiểm tra F09:** Build 0 lỗi/0 cảnh báo; trang chủ và chi tiết trả 200, header có link giỏ, chi tiết sản phẩm khách chưa đăng nhập có liên kết đăng nhập, chi tiết dịch vụ không hiện nút thêm sản phẩm; `/Cart` chuyển khách chưa đăng nhập đến trang đăng nhập.
+- **Giới hạn dữ liệu:** Model hiện tại không có trường thành phần sản phẩm hoặc quy trình spa chi tiết; không thêm cột/bảng hay tự tạo nội dung. Bảng tham khảo được dựng từ `SurchargeRule` hiện có.
+- **Quyết định của nhóm:** Chưa ghi nhận; chờ nhóm rà soát thay đổi. Nhóm cần bổ sung dữ liệu nội dung sản phẩm/dịch vụ nếu muốn hiển thị thành phần và quy trình riêng cho từng mặt hàng.
+
 # B2-CS-02 – # BỔ SUNG HIỆU ỨNG HOVER CHO WEBSITE PAWCARE
 
 **Công cụ:** Claude

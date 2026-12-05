@@ -1,0 +1,61 @@
+@model PawCare.Web.ViewModels.CartViewModel
+@using PawCare.Web.Services
+@{
+    ViewData["Title"] = "Giỏ hàng";
+}
+
+<main class="container cart-page">
+    <header class="page-head"><p class="eyebrow">PawCare</p><h1>Giỏ hàng</h1></header>
+
+    @if (TempData["CartSuccess"] is string success)
+    {
+        <p class="cart-feedback cart-feedback-success" role="status">@success</p>
+    }
+
+    @if (Model.Items.Count == 0)
+    {
+        <section class="cart-empty empty-message">
+            <h2>Giỏ hàng của bạn đang trống</h2>
+            <p>Khám phá thức ăn và phụ kiện cho thú cưng.</p>
+            <a class="btn btn-primary" asp-controller="Products" asp-action="Index" asp-route-Types="SanPham">Xem sản phẩm</a>
+        </section>
+    }
+    else
+    {
+        <div class="cart-content">
+            <section class="cart-items" aria-label="Sản phẩm trong giỏ">
+                @foreach (var item in Model.Items)
+                {
+                    <article class="cart-line">
+                        <a class="cart-line-image" asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">
+                            <img src="@(item.ImageUrl ?? "/images/logo/logo-icon.png")" alt="@item.Name" width="120" height="120" />
+                        </a>
+                        <div class="cart-line-info">
+                            <h2><a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">@item.Name</a></h2>
+                            @if (item.IsAvailable)
+                            {
+                                <p>@TextHelper.FormatCurrency(item.UnitPrice) × @item.Quantity</p>
+                                <strong>@TextHelper.FormatCurrency(item.LineTotal)</strong>
+                            }
+                            else
+                            {
+                                <p class="out-of-stock">Sản phẩm hiện không còn khả dụng.</p>
+                            }
+                        </div>
+                        <form asp-controller="Cart" asp-action="Remove" method="post">
+                            <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                            <button class="btn btn-outline" type="submit">Xóa</button>
+                        </form>
+                    </article>
+                }
+            </section>
+
+            <aside class="cart-summary" aria-labelledby="cart-summary-title">
+                <h2 id="cart-summary-title">Tạm tính</h2>
+                <p><span>Tổng cộng</span><strong>@TextHelper.FormatCurrency(Model.Total)</strong></p>
+                <p class="card-note">Giá và tồn kho sẽ được kiểm tra lại khi đặt hàng.</p>
+                <a class="btn btn-outline" asp-controller="Products" asp-action="Index">Tiếp tục mua sắm</a>
+            </aside>
+        </div>
+    }
+</main>

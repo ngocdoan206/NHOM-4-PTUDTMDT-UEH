@@ -1,8 +1,34 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model PawCare.Web.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Chăm sóc thú cưng";
+    var banner = Model.Banners.FirstOrDefault();
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<main>
+    <section class="hero">
+        <div class="container hero-inner">
+            <div>
+                <p class="eyebrow">PawCare · Spa &amp; Grooming</p>
+                <h1 class="hero-title">Chăm chút từng khoảnh khắc bên bé</h1>
+                <p class="page-desc">Dịch vụ grooming, spa và sản phẩm chăm sóc dành cho chó mèo.</p>
+                <div class="hero-actions"><a class="btn btn-primary" asp-controller="Products" asp-action="Index" asp-route-Types="DichVu">Khám phá dịch vụ</a><a class="btn btn-outline" asp-controller="Products" asp-action="Index">Xem cửa hàng</a></div>
+            </div>
+            @if (banner != null)
+            {
+                <a class="hero-img" href="@(banner.LinkUrl ?? Url.Action("Index", "Products"))"><img src="@banner.ImageUrl" alt="@banner.Title" width="720" height="405" /><span><strong>@banner.Title</strong>@if (!string.IsNullOrWhiteSpace(banner.Subtitle)) { <span>@banner.Subtitle</span> }</span></a>
+            }
+            else
+            {
+                <img class="home-banner" src="~/images/pages/banner-trangchu.jpg" alt="Không gian chăm sóc thú cưng PawCare" width="720" height="405" />
+            }
+        </div>
+    </section>
+    @if (Model.FeaturedServices.Count > 0)
+    {
+        <section class="container section"><div class="section-head"><h2>Dịch vụ nổi bật</h2><a asp-controller="Products" asp-action="Index" asp-route-Types="DichVu">Xem tất cả</a></div><div class="grid grid-4">@foreach (var item in Model.FeaturedServices) { <partial name="_ProductCard" model="item" /> }</div></section>
+    }
+    @if (Model.FeaturedProducts.Count > 0)
+    {
+        <section class="container section"><div class="section-head"><h2>Sản phẩm nổi bật</h2><a asp-controller="Products" asp-action="Index" asp-route-Types="SanPham">Xem tất cả</a></div><div class="grid grid-4">@foreach (var item in Model.FeaturedProducts) { <partial name="_ProductCard" model="item" /> }</div></section>
+    }
+</main>
