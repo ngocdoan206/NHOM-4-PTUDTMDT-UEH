@@ -3133,3 +3133,7 @@ Không sử dụng JavaScript hoặc framework CSS.
 Không tự ý tạo thêm màu sắc hoặc thay đổi thiết kế ban đầu.
 Chỉ cung cấp phần mã CSS cần bổ sung hoặc chỉnh sửa, không viết lại toàn bộ file.
 ```
+### [F03] Quản lý hồ sơ bé – Nghi (06/12/2026)
+- **Công cụ AI:** ChatGPT
+- **Mục đích sử dụng:** Hỗ trợ xây dựng chức năng CRUD hồ sơ thú cưng (`PetsController.cs`), các giao diện Razor Views (`Index.cshtml`, `Create.cshtml`, `Edit.cshtml`, `_PetFormFields.cshtml`), phân quyền theo chủ sở hữu (`OwnerId`) kết hợp xóa mềm (`IsActive = false`), và bộ liên kết `DecimalModelBinder` để nhận số thập phân cả dấu chấm lẫn dấu phẩy (`6.5` / `6,5`) trong môi trường `vi-VN`.
+- **Kiểm chứng:** Đã đối chiếu kiểu dữ liệu với `Models/Pet.cs` của dự án, tự kiểm thử các kịch bản thêm, sửa, xóa và chặn truy cập trái phép trên trình duyệt, đồng thời khôi phục cấu hình SQL Server gốc trước khi đẩy lên GitHub.
