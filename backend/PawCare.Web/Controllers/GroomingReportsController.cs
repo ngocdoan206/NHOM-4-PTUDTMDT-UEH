@@ -1,9 +1,8 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PawCare.Web.Data;
 using PawCare.Web.Models;
-using PawCare.Web.Services;
 
 namespace PawCare.Web.Controllers;
 
@@ -78,7 +77,7 @@ public class GroomingReportsController(ApplicationDbContext db) : Controller
             Nails = form.Nails.Trim(),
             Teeth = form.Teeth.Trim(),
             NoteForOwner = string.IsNullOrWhiteSpace(form.NoteForOwner) ? null : form.NoteForOwner.Trim(),
-            CreatedAt = BookingRules.Now()
+            CreatedAt = DateTime.UtcNow.AddHours(7) // giờ Việt Nam (UTC+7, không có giờ mùa hè)
         });
         try
         {
