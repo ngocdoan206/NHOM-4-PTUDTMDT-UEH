@@ -481,3 +481,22 @@ a.cart-box {
   }
 }
  
+/* Màn hình rộng: header thêm khu tài khoản nên thu gọn để menu không xuống hàng */
+@media (min-width: 1024px) {
+  .main-nav {
+    min-width: 0;
+  }
+
+  .nav-list {
+    flex-wrap: nowrap;
+  }
+
+  .nav-list a {
+    padding: var(--space-1) 12px;
+    white-space: nowrap;
+  }
+
+  .search input {
+    width: 170px;
+  }
+}
