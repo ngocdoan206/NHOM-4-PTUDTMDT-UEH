@@ -20,6 +20,9 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 
+builder.Services.Configure<PawCare.Web.Services.VnPayOptions>(
+    builder.Configuration.GetSection("VnPay"));
+builder.Services.AddScoped<PawCare.Web.Services.VnPayService>();
 var app = builder.Build();
 
 // Nạp dữ liệu mẫu (danh mục, mặt hàng, groomer, phụ thu, phí giao hàng, voucher, tài khoản Admin).
