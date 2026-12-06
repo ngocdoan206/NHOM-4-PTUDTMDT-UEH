@@ -1,0 +1,29 @@
+@model List<Pet>
+@{
+    ViewData["Title"] = "Lịch sử làm đẹp";
+}
+
+<link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+
+<section class="section">
+    <div class="container">
+        <h1>Lịch sử làm đẹp</h1>
+
+        @if (Model.Count == 0)
+        {
+            <p class="note">Bạn chưa có hồ sơ bé nào, nên chưa có lịch sử làm đẹp.</p>
+        }
+        else
+        {
+            <div class="panel">
+                <p>Chọn bé để xem lịch sử:</p>
+                <ul>
+                    @foreach (var p in Model)
+                    {
+                        <li><a asp-action="Pet" asp-route-id="@p.Id">@p.Name</a></li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+</section>
