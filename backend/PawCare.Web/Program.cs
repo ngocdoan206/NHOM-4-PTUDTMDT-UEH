@@ -18,6 +18,15 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+builder.Services.AddControllersWithViews(options =>
+{
+// Đăng ký bộ đọc số thập phân hỗ trợ cả dấu chấm (6.5) và dấu phẩy (6,5)
+    options.ModelBinderProviders.Insert(0, new PawCare.Web.Services.DecimalModelBinderProvider());
+});
+
+// Đăng ký Service tính báo giá tự động (F07)
+builder.Services.AddScoped<PawCare.Web.Services.IPricingService, PawCare.Web.Services.PricingService>();
+
 builder.Services.AddControllersWithViews();
 
 builder.Services.Configure<PawCare.Web.Services.VnPayOptions>(
