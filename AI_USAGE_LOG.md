@@ -3133,3 +3133,8 @@ Không sử dụng JavaScript hoặc framework CSS.
 Không tự ý tạo thêm màu sắc hoặc thay đổi thiết kế ban đầu.
 Chỉ cung cấp phần mã CSS cần bổ sung hoặc chỉnh sửa, không viết lại toàn bộ file.
 ```
+### [F02] Đăng nhập & Đăng xuất – Nghi (06/12/2026)
+
+* **Công cụ AI:** Claude AI
+* **Mục đích sử dụng:** Hỗ trợ thiết lập môi trường .NET 10 để chạy thử trên GitHub Codespaces, xây dựng luồng xử lý đăng nhập và đăng xuất bằng ASP.NET Core Identity kết hợp `Session` (`AccountController.cs`), tạo giao diện trang đăng nhập tiếng Việt (`Login.cshtml`), và cập nhật thanh điều hướng (`_LoginPartial.cshtml`) hiển thị họ tên người dùng (`FullName`).
+* **Kiểm chứng:** Đã rà soát toàn bộ mã nguồn, chạy thử nghiệm trực tiếp trên trình duyệt các kịch bản (sai thông tin báo lỗi tiếng Việt, đăng nhập thành công hiển thị lời chào, đăng xuất xóa phiên làm việc), và khôi phục cấu hình SQL Server chuẩn trước khi commit lên nhánh `feat/f02-dang-nhap`.
