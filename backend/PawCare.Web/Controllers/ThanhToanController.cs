@@ -64,10 +64,13 @@ namespace PawCare.Web.Controllers
             if (kq.ChuKyHopLe)
                 await CapNhatKetQua(kq);   // localhost không nhận được IPN nên Return cũng cập nhật
 
-            var payment = await _db.Payments.Include(p => p.Order)
-                                            .FirstOrDefaultAsync(p => p.TxnRef == kq.TxnRef);
-            ViewBag.MaDon = payment?.Order?.Code;
-            ViewBag.OrderId = payment?.OrderId;
+            if (kq.ChuKyHopLe)   // chữ ký sai thì không tra cứu, không hiện thông tin đơn
+            {
+                var payment = await _db.Payments.Include(p => p.Order)
+                                                .FirstOrDefaultAsync(p => p.TxnRef == kq.TxnRef);
+                ViewBag.MaDon = payment?.Order?.Code;
+                ViewBag.OrderId = payment?.OrderId;
+            }
             return View("KetQua", kq);
         }
 
@@ -124,6 +127,11 @@ namespace PawCare.Web.Controllers
                     don.UpdatedAt = DateTime.Now;
                     foreach (var lh in don.Appointments.Where(a => a.Status == OrderStatus.ChoThanhToan))
                         lh.Status = OrderStatus.DaXacNhan;
+                                        // Các lần bấm thanh toán trước đó của cùng đơn mà chưa có kết quả -> đánh dấu thất bại
+                    var lanThuCu = await _db.Payments
+                        .Where(p => p.OrderId == don.Id && p.Id != payment.Id && p.Status == PaymentStatus.ChoXuLy)
+                        .ToListAsync();
+                    foreach (var p in lanThuCu) p.Status = PaymentStatus.ThatBai;
                 }
             }
             else
