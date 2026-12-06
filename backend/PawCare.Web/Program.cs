@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PawCare.Web.Data;
 using PawCare.Web.Models;
+using PawCare.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,10 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
+
+// F08: tính giờ trống, giữ chỗ 10 phút, tự mở lại giờ quá hạn
+builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddHostedService<HoldCleanupService>();
 
 var app = builder.Build();
 
