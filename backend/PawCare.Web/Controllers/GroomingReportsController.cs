@@ -25,7 +25,7 @@ public class GroomingReportsController(ApplicationDbContext db) : Controller
             .Where(a => a.Report == null && DoneStatuses.Contains(a.Status))
             .OrderByDescending(a => a.EndAt)
             .Take(200)
-            .AsNoTracking()
+            .AsNoTrackingWithIdentityResolution() // Order <-> Appointments tham chiếu vòng nên cần ghép định danh
             .ToListAsync();
         ViewBag.Waiting = candidates.Where(IsLastOfSession).ToList();
 
@@ -112,7 +112,7 @@ public class GroomingReportsController(ApplicationDbContext db) : Controller
         db.Appointments
             .Include(a => a.Service).Include(a => a.Groomer).Include(a => a.Report)
             .Include(a => a.Order).ThenInclude(o => o.Appointments)
-            .AsNoTracking()
+            .AsNoTrackingWithIdentityResolution() // Order <-> Appointments tham chiếu vòng nên cần ghép định danh
             .FirstOrDefaultAsync(a => a.Id == id);
 
     // Dịch vụ cuối của buổi: lịch chưa bị hủy có giờ kết thúc muộn nhất trong cùng đơn
