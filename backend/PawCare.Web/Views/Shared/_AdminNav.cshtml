@@ -1,0 +1,45 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom mb-3">
+    <div class="container">
+        <span class="navbar-brand fw-bold text-primary">PawCare Admin</span>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="adminNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Admin" && action == "Index" ? "active fw-bold text-primary" : "")"
+                       asp-controller="Admin" asp-action="Index">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "AdminOrders" && action is "Index" or "Details" ? "active fw-bold text-primary" : "")"
+                       asp-controller="AdminOrders" asp-action="Index">Đơn &amp; lịch hẹn</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "AdminOrders" && action == "Schedule" ? "active fw-bold text-primary" : "")"
+                       asp-controller="AdminOrders" asp-action="Schedule">Lịch theo ngày/tuần</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "AdminOrders" && action == "WalkIn" ? "active fw-bold text-primary" : "")"
+                       asp-controller="AdminOrders" asp-action="WalkIn">Tạo lịch tại quầy</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "AdminProducts" ? "active fw-bold text-primary" : "")"
+                       asp-controller="AdminProducts" asp-action="Index">Dịch vụ &amp; sản phẩm</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "AdminGroomers" ? "active fw-bold text-primary" : "")"
+                       asp-controller="AdminGroomers" asp-action="Index">Groomer &amp; ca làm</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ctrl == "Admin" && action == "Vouchers" ? "active fw-bold text-primary" : "")"
+                       asp-controller="Admin" asp-action="Vouchers">Voucher</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
