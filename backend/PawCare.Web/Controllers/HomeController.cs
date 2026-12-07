@@ -1,14 +1,16 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using PawCare.Web.Models;
+using PawCare.Web.Services;
 
 namespace PawCare.Web.Controllers;
 
-public class HomeController : Controller
+public class HomeController(IPricingService pricingService) : Controller
 {
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        return View();
+        var services = await pricingService.GetActiveServicesForQuoteAsync();
+        return View(services);
     }
 
     public IActionResult Privacy()

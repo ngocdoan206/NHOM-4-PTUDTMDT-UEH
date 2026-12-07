@@ -1,0 +1,89 @@
+@model List<PawCare.Web.ViewModels.PetListItemViewModel>
+@using PawCare.Web.Models
+@{
+    ViewData["Title"] = "Hồ sơ thú cưng của tôi";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Hồ sơ thú cưng của tôi</h1>
+            <p class="text-muted small mb-0">Lưu thông tin các bé để xem báo giá nhanh và đặt lịch grooming thuận tiện.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/BaoGia" class="btn btn-outline-primary">Xem báo giá dịch vụ</a>
+            <a asp-action="Create" class="btn btn-primary">+ Thêm hồ sơ bé</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="card border-0 shadow-sm text-center py-5">
+            <div class="card-body">
+                <h2 class="h5 fw-bold mb-2">Bạn chưa có hồ sơ bé nào</h2>
+                <p class="text-muted mb-4">Hãy thêm thông tin cân nặng, loài và độ dài lông của bé để tính giá spa tự động.</p>
+                <a asp-action="Create" class="btn btn-primary">+ Tạo hồ sơ bé đầu tiên</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var pet in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h2 class="h5 fw-bold mb-0">@pet.Name</h2>
+                                    <span class="badge @(pet.Species == PetSpecies.Cho ? "bg-primary-subtle text-primary border" : "bg-warning-subtle text-warning-emphasis border")">
+                                        @(pet.Species == PetSpecies.Cho ? "Chó" : "Mèo")
+                                    </span>
+                                </div>
+
+                                <div class="small text-muted mb-3">
+                                    @(string.IsNullOrEmpty(pet.Breed) ? "Chưa rõ giống" : pet.Breed)
+                                    · @pet.AgeDisplay
+                                </div>
+
+                                <ul class="list-unstyled small mb-3">
+                                    <li class="mb-1"><strong>Cân nặng:</strong> @pet.WeightKg.ToString("0.##") kg</li>
+                                    <li class="mb-1"><strong>Độ dài lông:</strong> @(pet.Coat == CoatLength.Dai ? "Lông dài" : "Lông ngắn")</li>
+                                    @if (pet.BirthDate.HasValue)
+                                    {
+                                        <li class="mb-1"><strong>Ngày sinh:</strong> @pet.BirthDate.Value.ToString("dd/MM/yyyy")</li>
+                                    }
+                                    @if (!string.IsNullOrEmpty(pet.Note))
+                                    {
+                                        <li class="mt-2 p-2 bg-light rounded border">
+                                            <strong>Lưu ý:</strong> @pet.Note
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+
+                            <div class="pt-3 border-top d-flex flex-wrap gap-2">
+                                <a href="/BaoGia?petId=@pet.Id" class="btn btn-sm btn-primary flex-fill">Báo giá cho bé</a>
+                                <a asp-action="Edit" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-secondary">Sửa</a>
+                                <form asp-action="Delete" asp-route-id="@pet.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xác nhận xóa hồ sơ bé @pet.Name?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

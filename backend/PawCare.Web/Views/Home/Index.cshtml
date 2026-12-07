@@ -7,3 +7,66 @@
     <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
 </div>
 
+@model List<PawCare.Web.ViewModels.QuoteServiceOption>
+@using PawCare.Web.Models
+@{
+    ViewData["Title"] = "Trang chủ - PawCare";
+}
+
+<div class="py-4">
+    <div class="p-4 p-md-5 mb-4 rounded-3 bg-light border">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <h1 class="display-6 fw-bold mb-3">Chăm sóc &amp; Spa thú cưng chuẩn chuyên gia tại TP.HCM</h1>
+                <p class="lead text-muted mb-4">Tắm sấy, cắt tỉa tạo kiểu, vệ sinh tai móng và phụ kiện chính hãng cho chó mèo.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="/BaoGia" class="btn btn-primary btn-lg px-4">Xem báo giá dịch vụ</a>
+                    <a href="/Pets" class="btn btn-outline-secondary btn-lg px-4">Quản lý hồ sơ bé</a>
+                </div>
+            </div>
+
+            <!-- Khối Báo giá nhanh (điều hướng sang /BaoGia và tự điền thông số) -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h2 class="h6 fw-bold mb-0">Báo giá nhanh cho bé yêu</h2>
+                    </div>
+                    <div class="card-body">
+                        <form action="/BaoGia" method="get" class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Dịch vụ quan tâm</label>
+                                <select name="serviceId" class="form-select">
+                                    @foreach (var s in Model ?? new List<PawCare.Web.ViewModels.QuoteServiceOption>())
+                                    {
+                                        <option value="@s.Id">@s.Name (từ @s.AppliedPrice.ToString("N0") đ)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold">Loài</label>
+                                <select name="species" class="form-select">
+                                    <option value="@PetSpecies.Cho">Chó</option>
+                                    <option value="@PetSpecies.Meo">Mèo</option>
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold">Cân nặng (kg)</label>
+                                <input type="text" inputmode="decimal" name="weight" value="5" class="form-control" required />
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold">Độ dài lông</label>
+                                <select name="furLength" class="form-select">
+                                    <option value="@CoatLength.Ngan">Lông ngắn</option>
+                                    <option value="@CoatLength.Dai">Lông dài</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary w-100">Xem báo giá chi tiết →</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
