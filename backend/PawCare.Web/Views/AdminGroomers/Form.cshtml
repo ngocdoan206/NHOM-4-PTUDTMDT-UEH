@@ -1,0 +1,93 @@
+@model PawCare.Web.Models.AdminGroomerFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? $"Chỉnh sửa Groomer – {Model.FullName}" : "Thêm Groomer mới";
+    var formAction = Model.IsEdit ? "Edit" : "Create";
+}
+
+<section class="section" aria-labelledby="groomer-form-title">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h1 id="groomer-form-title" class="h2 mb-1">@ViewData["Title"]</h1>
+                <p class="card-text mb-0">Thiết lập thông tin hồ sơ và phân công các dịch vụ Groomer được phép thực hiện.</p>
+            </div>
+            <a class="btn btn-outline" asp-action="Index">← Quay lại danh sách</a>
+        </div>
+
+        <form asp-action="@formAction" asp-route-id="@(Model.IsEdit ? Model.Id : null)" method="post" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card p-4">
+                        <h2 class="h5 card-title mb-3">1. Thông tin cá nhân &amp; chuyên môn</h2>
+
+                        <div class="mb-3">
+                            <label asp-for="FullName" class="form-label fw-semibold">Họ và tên Groomer <span class="text-danger">*</span></label>
+                            <input asp-for="FullName" class="form-control" placeholder="VD: Nguyễn Minh Khôi" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Phone" class="form-label fw-semibold">Số điện thoại liên hệ</label>
+                            <input asp-for="Phone" class="form-control" placeholder="VD: 0901234567" />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Bio" class="form-label fw-semibold">Kinh nghiệm &amp; chuyên môn</label>
+                            <textarea asp-for="Bio" rows="4" class="form-control"
+                                      placeholder="VD: 4 năm kinh nghiệm cắt tỉa tạo kiểu Poodle, Pomeranian, xử lý bé nhát nước..."></textarea>
+                            <span asp-validation-for="Bio" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-check form-switch">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label fw-semibold">Đang làm việc (mở nhận lịch đặt F08)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card p-4 mb-3">
+                        <h2 class="h5 card-title mb-2">2. Phân công dịch vụ đảm nhiệm</h2>
+                        <p class="card-note mb-3">Khách hàng đặt lịch (F08) chỉ nhìn thấy Groomer này khi chọn đúng dịch vụ được tick bên dưới.</p>
+                        <span asp-validation-for="SelectedServiceIds" class="text-danger small d-block mb-2"></span>
+
+                        <div class="d-flex flex-column gap-2">
+                            @foreach (var svc in Model.AvailableServices)
+                            {
+                                <div class="form-check border rounded p-2 ps-4">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="SelectedServiceIds"
+                                           value="@svc.Id"
+                                           id="svc-@svc.Id"
+                                           checked="@(svc.IsSelected ? "checked" : null)" />
+                                    <label class="form-check-label d-flex justify-content-between align-items-center pe-2" for="svc-@svc.Id">
+                                        <span><strong>@svc.Name</strong> <small class="card-note">(@svc.Sku)</small></span>
+                                        <span class="badge bg-light text-dark border">@svc.DurationMinutes phút</span>
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            @(Model.IsEdit ? "Lưu thay đổi" : "Thêm Groomer")
+                        </button>
+                        <a class="btn btn-outline" asp-action="Index">Hủy</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

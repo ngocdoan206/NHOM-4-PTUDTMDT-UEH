@@ -1,0 +1,113 @@
+@model List<PawCare.Web.Models.AdminGroomerListItemDto>
+@{
+    ViewData["Title"] = "Quản lý Groomer & Lịch làm việc";
+}
+
+<section class="section" aria-labelledby="groomer-list-title">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+                <h1 id="groomer-list-title" class="h2 mb-1">Quản lý Groomer &amp; Lịch làm việc</h1>
+                <p class="card-text mb-0">Quản lý hồ sơ nhân viên grooming, phân công dịch vụ đảm nhiệm, ca làm hằng tuần và ngày nghỉ.</p>
+            </div>
+            <a class="btn btn-primary" asp-action="Create">+ Thêm Groomer mới</a>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="status">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+
+        <div class="card p-3">
+            <div class="table-wrap">
+                <table class="price-table align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width: 95px;">Mã</th>
+                            <th>Họ tên &amp; Chuyên môn</th>
+                            <th>Dịch vụ đảm nhiệm</th>
+                            <th style="width: 120px;">Ca làm/tuần</th>
+                            <th style="width: 135px;">Trạng thái</th>
+                            <th style="width: 250px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var g in Model)
+                        {
+                            <tr class="@(!g.IsActive ? "opacity-75" : "")">
+                                <td class="fw-semibold">@g.Code</td>
+                                <td>
+                                    <div class="fw-semibold">@g.FullName</div>
+                                    @if (!string.IsNullOrWhiteSpace(g.Phone))
+                                    {
+                                        <div class="card-note">SĐT: @g.Phone</div>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(g.Bio))
+                                    {
+                                        <div class="card-note">@g.Bio</div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (g.ServiceNames.Any())
+                                    {
+                                        <div class="d-flex flex-wrap gap-1">
+                                            @foreach (var s in g.ServiceNames)
+                                            {
+                                                <span class="badge bg-light text-dark border">@s</span>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="card-note">Chưa phân công dịch vụ</span>
+                                    }
+                                </td>
+                                <td>@g.WorkingDaysCount / 7 ngày</td>
+                                <td>
+                                    @if (g.IsActive)
+                                    {
+                                        <span class="badge bg-success">Đang làm việc</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Ngưng làm việc</span>
+                                    }
+                                    @if (g.UpcomingAppointmentsCount > 0)
+                                    {
+                                        <div class="card-note mt-1">@g.UpcomingAppointmentsCount lịch sắp tới</div>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <a class="btn btn-primary btn-sm" asp-action="Schedule" asp-route-id="@g.Id">
+                                            Lịch làm việc
+                                        </a>
+                                        <a class="btn btn-outline btn-sm" asp-action="Edit" asp-route-id="@g.Id">
+                                            Sửa
+                                        </a>
+                                        <form asp-action="ToggleActive" asp-route-id="@g.Id" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline btn-sm">
+                                                @(g.IsActive ? "Ngưng làm" : "Kích hoạt")
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
