@@ -1,115 +1,103 @@
 @model PawCare.Web.Models.WalkInBookingViewModel
-@using PawCare.Web.Models
 @{
-    ViewData["Title"] = "Tạo lịch hẹn nhanh tại quầy";
+    ViewData["Title"] = "Tạo lịch tại quầy (Walk-in) – PawCare";
 }
 
-<section class="section">
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div>
-                <h1 class="h2 mb-1">Tạo lịch hẹn nhanh tại quầy (Walk-in)</h1>
-                <p class="card-text mb-0">Không cần tài khoản khách hàng, không giới hạn đặt trước 60 phút, xác nhận ngay và gắn nhãn đơn tại quầy.</p>
-            </div>
-            <a class="btn btn-outline" asp-action="Index">← Danh sách đơn</a>
-        </div>
-
-        <form asp-action="WalkIn" method="post" class="card p-4">
-            @Html.AntiForgeryToken()
-            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
-
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label asp-for="CustomerName" class="form-label fw-semibold">Tên khách hàng *</label>
-                    <input asp-for="CustomerName" class="form-control" required />
-                </div>
-                <div class="col-md-6">
-                    <label asp-for="CustomerPhone" class="form-label fw-semibold">Số điện thoại *</label>
-                    <input asp-for="CustomerPhone" class="form-control" required />
-                </div>
-
-                <div class="col-md-4">
-                    <label asp-for="PetName" class="form-label fw-semibold">Tên thú cưng *</label>
-                    <input asp-for="PetName" class="form-control" required />
-                </div>
-                <div class="col-md-3">
-                    <label asp-for="PetSpecies" class="form-label fw-semibold">Loài</label>
-                    <select asp-for="PetSpecies" class="form-select">
-                        <option value="@((int)PetSpecies.Cho)">Chó</option>
-                        <option value="@((int)PetSpecies.Meo)">Mèo</option>
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label asp-for="PetWeightKg" class="form-label fw-semibold">Cân nặng (kg)</label>
-                    <input asp-for="PetWeightKg" type="number" step="0.1" min="0.1" class="form-control" />
-                </div>
-                <div class="col-md-3">
-                    <label asp-for="PetCoat" class="form-label fw-semibold">Độ dài lông</label>
-                    <select asp-for="PetCoat" class="form-select">
-                        <option value="@((int)CoatLength.Ngan)">Lông ngắn</option>
-                        <option value="@((int)CoatLength.Dai)">Lông dài</option>
-                    </select>
-                </div>
-
-                <div class="col-md-4">
-                    <label asp-for="ServiceId" class="form-label fw-semibold">Dịch vụ *</label>
-                    <select asp-for="ServiceId" id="WalkInService" asp-items="ViewBag.Services" class="form-select"></select>
-                </div>
-                <div class="col-md-3">
-                    <label asp-for="GroomerId" class="form-label fw-semibold">Groomer phụ trách</label>
-                    <select asp-for="GroomerId" id="WalkInGroomer" asp-items="ViewBag.Groomers" class="form-select">
-                        <option value="">-- Bất kỳ Groomer trống --</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label asp-for="Date" class="form-label fw-semibold">Ngày hẹn *</label>
-                    <input asp-for="Date" id="WalkInDate" type="date" value="@Model.Date.ToString("yyyy-MM-dd")" class="form-control" required />
-                </div>
-                <div class="col-md-2">
-                    <label asp-for="TimeSlot" class="form-label fw-semibold">Khung giờ trống *</label>
-                    <select asp-for="TimeSlot" id="WalkInTimeSlot" class="form-select" required></select>
-                </div>
-
-                <div class="col-12">
-                    <label asp-for="Note" class="form-label fw-semibold">Ghi chú tình trạng bé</label>
-                    <input asp-for="Note" class="form-control" placeholder="VD: Khách mang bé đến trực tiếp, thanh toán tại quầy" />
-                </div>
-            </div>
-
-            <div class="mt-4 d-flex gap-2">
-                <button type="submit" class="btn btn-primary">Tạo &amp; Xác nhận lịch tại quầy</button>
-                <a class="btn btn-outline" asp-action="Index">Hủy</a>
-            </div>
-        </form>
+<main class="container py-3" style="max-width: 760px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h2 mb-0">Tạo lịch tại quầy (Walk-in)</h1>
+        <a class="btn btn-outline-secondary" asp-controller="AdminOrders" asp-action="Schedule">← Quay lại lịch</a>
     </div>
-</section>
 
-@section Scripts {
-    <script>
-        async function loadWalkInSlots() {
-            const serviceId = document.getElementById("WalkInService").value;
-            const groomerId = document.getElementById("WalkInGroomer").value;
-            const date = document.getElementById("WalkInDate").value;
-            const slotSelect = document.getElementById("WalkInTimeSlot");
-            if (!serviceId || !date) return;
+    <form method="post" asp-controller="AdminOrders" asp-action="WalkIn" class="card card-body shadow-sm">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
-            const res = await fetch(`/Admin/Orders/WalkInSlots?serviceId=${serviceId}&groomerId=${groomerId}&date=${date}`);
-            const slots = await res.json();
-            slotSelect.innerHTML = "";
-            if (!slots.length) {
-                slotSelect.innerHTML = '<option value="">Hết giờ trống</option>';
-                return;
-            }
-            slots.forEach(t => {
-                const opt = document.createElement("option");
-                opt.value = t;
-                opt.textContent = t;
-                slotSelect.appendChild(opt);
-            });
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="CustomerName" class="form-label fw-semibold">Tên khách hàng</label>
+                <input asp-for="CustomerName" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="CustomerPhone" class="form-label fw-semibold">Số điện thoại</label>
+                <input asp-for="CustomerPhone" class="form-control" required />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="PetName" class="form-label fw-semibold">Tên thú cưng</label>
+                <input asp-for="PetName" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PetSpecies" class="form-label fw-semibold">Loài</label>
+                <select asp-for="PetSpecies" class="form-select">
+                    <option value="1">Chó</option>
+                    <option value="2">Mèo</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PetWeightKg" class="form-label fw-semibold">Cân nặng (kg)</label>
+                <input asp-for="PetWeightKg" type="number" step="0.1" min="0.5" class="form-control" required />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ServiceId" class="form-label fw-semibold">Dịch vụ</label>
+                <select asp-for="ServiceId" asp-items="ViewBag.Services" class="form-select" id="wi-service" required>
+                    <option value="">-- Chọn dịch vụ --</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="GroomerId" class="form-label fw-semibold">Groomer (Tùy chọn)</label>
+                <select asp-for="GroomerId" asp-items="ViewBag.Groomers" class="form-select" id="wi-groomer">
+                    <option value="">Tự động chọn Groomer trống</option>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Date" class="form-label fw-semibold">Ngày hẹn</label>
+                <input asp-for="Date" type="date" class="form-control" id="wi-date" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="TimeSlot" class="form-label fw-semibold">Khung giờ trống</label>
+                <select asp-for="TimeSlot" class="form-select" id="wi-slot" required>
+                    <option value="">-- Chọn dịch vụ và ngày để tải giờ trống --</option>
+                </select>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Note" class="form-label fw-semibold">Ghi chú</label>
+                <textarea asp-for="Note" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="col-12 d-flex justify-content-end gap-2">
+                <a class="btn btn-outline-secondary" asp-controller="AdminOrders" asp-action="Schedule">Hủy</a>
+                <button type="submit" class="btn btn-primary">Xác nhận tạo lịch</button>
+            </div>
+        </div>
+    </form>
+</main>
+
+<script>
+    async function loadWalkInSlots() {
+        const serviceId = document.getElementById('wi-service').value;
+        const groomerId = document.getElementById('wi-groomer').value;
+        const date = document.getElementById('wi-date').value;
+        const slotSelect = document.getElementById('wi-slot');
+
+        if (!serviceId || !date) return;
+        slotSelect.innerHTML = '<option value="">Đang tải khung giờ...</option>';
+
+        const url = `/Admin/Orders/WalkInSlots?serviceId=${serviceId}&groomerId=${groomerId}&date=${date}`;
+        const res = await fetch(url);
+        const slots = await res.json();
+
+        if (!slots || slots.length === 0) {
+            slotSelect.innerHTML = '<option value="">Không còn khung giờ trống</option>';
+            return;
         }
-        ["WalkInService", "WalkInGroomer", "WalkInDate"].forEach(id => {
-            document.getElementById(id)?.addEventListener("change", loadWalkInSlots);
-        });
-        document.addEventListener("DOMContentLoaded", loadWalkInSlots);
-    </script>
-}
+        slotSelect.innerHTML = slots.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    document.getElementById('wi-service').addEventListener('change', loadWalkInSlots);
+    document.getElementById('wi-groomer').addEventListener('change', loadWalkInSlots);
+    document.getElementById('wi-date').addEventListener('change', loadWalkInSlots);
+</script>

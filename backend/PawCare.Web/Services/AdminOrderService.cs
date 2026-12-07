@@ -24,7 +24,6 @@ public interface IAdminOrderService
 
 public class AdminOrderService(ApplicationDbContext db) : IAdminOrderService
 {
-    // Trình tự bắt buộc lịch hẹn: DaXacNhan -> DaCheckIn -> DangThucHien -> SanSangDon -> HoanTat
     public string NextFor(string currentStatus) => currentStatus switch
     {
         "DaXacNhan" => "DaCheckIn",
@@ -34,7 +33,6 @@ public class AdminOrderService(ApplicationDbContext db) : IAdminOrderService
         _ => null
     };
 
-    // Trình tự giao hàng đơn sản phẩm: ChoLayHang -> DangGiao -> DaGiao (HoanTat) | GiaoThatBai -> DangGiaoLai
     public string NextDeliveryStepFor(DeliveryStatus? currentDelivery) => currentDelivery switch
     {
         null or DeliveryStatus.ChoLayHang => "DangGiao",
