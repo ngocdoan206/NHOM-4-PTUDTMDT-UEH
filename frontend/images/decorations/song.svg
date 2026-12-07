@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1440 100"
+     preserveAspectRatio="none">
+
+  <path
+    fill="#B8DCD7"
+    d="M0 35
+       C240 -25 420 90 720 40
+       S1200 -10 1440 35
+       V100 H0 Z"/>
+
+  <path
+    fill="#E8F5F3"
+    d="M0 55
+       C280 0 480 100 800 55
+       S1200 15 1440 50
+       V100 H0 Z"/>
+
+</svg>

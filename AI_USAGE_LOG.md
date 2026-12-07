@@ -801,6 +801,219 @@ NHIỆM VỤ: Viết 3 hàm:
 2. getBasePrice(product): trả về giá gốc.
 3. calculatePrice(product, options): tính giá tạm tính = giá gốc + phụ thu cân nặng (<5kg, 5-10kg, 10-20kg, >20kg) + phụ thu lông (short/long) + phụ thu Mèo (+50.000đ).
 RÀNG BUỘC: Không đụng DOM/giao diện, không đụng localStorage, gán 3 hàm vào window, dịch vụ cố định trả về giá gốc.
+B4-TH-01 – Phân tích yêu cầu và triển khai hiệu ứng giao diện (Issue #112)
+
+Công cụ: ChatGPT.
+
+Bước đề bài: Hoàn thiện hiệu ứng giao diện, responsive và trang trí (Issue #112); chuẩn bị nội dung báo cáo mục 3.12.
+
+Mục đích: Phân tích yêu cầu công việc, xác định các hiệu ứng phù hợp với website PawCare và xây dựng phương án triển khai không ảnh hưởng đến logic nghiệp vụ.
+
+Prompt (tóm lược nội dung yêu cầu, không phải nguyên văn):
+
+Dựa trên yêu cầu Issue #112, tài liệu thiết kế giao diện docs/ui-design.md và cấu trúc mã nguồn hiện tại của PawCare, hướng dẫn chi tiết từng bước triển khai các công việc được giao.
+
+Yêu cầu:
+
+Triển khai tối thiểu ba hiệu ứng có mục đích UX rõ ràng.
+
+Tuân thủ bảng màu, kiểu chữ và phong cách thiết kế đã được nhóm thống nhất.
+
+Đảm bảo giao diện responsive tại các kích thước 1366px, 768px và 390px.
+
+Hỗ trợ prefers-reduced-motion.
+
+Chỉ thay đổi các thành phần liên quan đến giao diện, không can thiệp vào Controller, Service hoặc logic nghiệp vụ.
+
+Hướng dẫn từng bước thực hiện và kiểm tra kết quả trên Visual Studio Code và trình duyệt.
+
+Kết quả & kiểm tra:
+
+AI đề xuất và hỗ trợ xây dựng ba hiệu ứng:
+
+Hero Carousel: Sử dụng CSS Animation và JavaScript để tự động chuyển banner sau 6 giây, hỗ trợ điều hướng thủ công và tạm dừng chuyển động.
+
+Scroll Reveal: Sử dụng Intersection Observer API kết hợp CSS Transition để nội dung xuất hiện nhẹ nhàng khi người dùng cuộn trang.
+
+Booking Stepper: Sử dụng CSS Transition và các trạng thái is-current, is-done để thể hiện bước hiện tại và các bước đã hoàn thành trong quy trình đặt lịch.
+
+Các hiệu ứng được triển khai thử nghiệm trong frontend/css/effects.css và frontend/js/components/effects.js.
+
+Thành viên trực tiếp bổ sung mã nguồn, chạy thử trên trình duyệt, kiểm tra hoạt động của từng hiệu ứng và phản hồi các vấn đề phát sinh để điều chỉnh.
+
+Quyết định: Áp dụng ba hiệu ứng trên bản thử nghiệm frontend. Chưa tích hợp chính thức vào ASP.NET Core MVC do các Views chức năng chưa được merge đầy đủ vào nhánh main.
+
+B4-TH-02 – Tạo hình ảnh và triển khai thành phần trang trí giao diện
+
+Công cụ: ChatGPT và công cụ tạo hình ảnh AI.
+
+Bước đề bài: Hoàn thiện trang trí giao diện (Issue #112).
+
+Mục đích: Tăng tính nhận diện thương hiệu PawCare, tạo sự thân thiện và đồng nhất về mặt thị giác giữa các trang.
+
+Prompt (tóm lược nội dung yêu cầu, không phải nguyên văn):
+
+Dựa trên tài liệu thiết kế giao diện và các tài liệu triển khai chức năng của nhóm, tạo hình ảnh và hướng dẫn tích hợp ba thành phần trang trí:
+
+Hình chó ló đầu tại biểu mẫu đặt lịch (.tt-lo-dau).
+
+Họa tiết dấu chân trên banner trang chủ (.tt-nen-chan).
+
+Đường sóng chuyển tiếp vào footer (.tt-song).
+
+Các thành phần trang trí phải phù hợp với lĩnh vực chăm sóc thú cưng, sử dụng bảng màu của PawCare, không che khuất nội dung, không gây tràn ngang và không ảnh hưởng đến khả năng tương tác của người dùng.
+
+Tách riêng các tài nguyên hình ảnh để thuận tiện quản lý và tái sử dụng. Điều chỉnh kích thước, vị trí và khoảng cách dựa trên kết quả hiển thị thực tế.
+
+Kết quả & kiểm tra:
+
+AI hỗ trợ tạo hình ảnh trang trí và xây dựng mã CSS trong frontend/css/trang-tri.css.
+
+Tài nguyên hình ảnh được lưu tại frontend/images/decorations/.
+
+Triển khai hình chó ló đầu tại biểu mẫu đặt lịch, điều chỉnh kích thước và vị trí để hai chân chó nằm sát mép biểu mẫu.
+
+Triển khai họa tiết dấu chân làm nền banner trang chủ.
+
+Thiết kế đường sóng chuyển tiếp vào footer với màu xanh mint đồng nhất với hệ thống nhận diện PawCare.
+
+Đồng bộ thành phần sóng footer trên cả bảy trang frontend: trang chủ, danh sách sản phẩm, chi tiết sản phẩm, giới thiệu, giỏ hàng, đặt lịch và nhân viên.
+
+Thành viên trực tiếp đánh giá giao diện qua nhiều lần chạy thử, yêu cầu điều chỉnh những thành phần chưa phù hợp và lựa chọn phương án thiết kế cuối cùng.
+
+Quyết định:
+
+Không sử dụng hình nền dấu chân PNG do xuất hiện đường nối giữa các ảnh lặp, khoảng cách thiếu tự nhiên và họa tiết quá nổi bật. Thay thế bằng SVG có độ trong suốt thấp.
+
+Không sử dụng ảnh sóng footer PNG ban đầu do tạo cảm giác hình ảnh bị tách rời khỏi bố cục website. Thay thế bằng SVG có màu sắc liền mạch với nền footer.
+
+Giữ hình chó ló đầu PNG, điều chỉnh vị trí và kích thước bằng CSS.
+
+Sử dụng chung một tệp trang-tri.css để thuận tiện bảo trì và đảm bảo tính nhất quán giữa các trang.
+
+B4-TH-03 – Rà soát và khắc phục lỗi giao diện trong quá trình triển khai
+
+Công cụ: ChatGPT.
+
+Bước đề bài: Tích hợp và kiểm thử giao diện (Issue #112).
+
+Mục đích: Xác định nguyên nhân và khắc phục các lỗi bố cục phát sinh khi bổ sung hiệu ứng và thành phần trang trí.
+
+Prompt (tóm lược nội dung yêu cầu, không phải nguyên văn):
+
+Phân tích ảnh chụp giao diện, mã nguồn HTML/CSS và kết quả kiểm tra bằng Chrome DevTools để xác định nguyên nhân các vấn đề sau:
+
+Banner trang chủ mất bố cục hai cột sau khi bổ sung CSS trang trí.
+
+Hình ảnh banner hiển thị quá lớn so với thiết kế ban đầu.
+
+Họa tiết dấu chân xuất hiện đường nối giữa các ảnh lặp.
+
+Trình duyệt vẫn sử dụng hình ảnh PNG sau khi đã tạo tài nguyên SVG.
+
+Hình chó ló đầu chưa nằm sát mép biểu mẫu đặt lịch.
+
+Sóng footer chưa đồng nhất với màu nền và bố cục website.
+
+Đề xuất phương án khắc phục với phạm vi thay đổi nhỏ nhất, ưu tiên kiểm tra nguyên nhân trước khi sửa mã nguồn. Không viết lại toàn bộ CSS dùng chung hoặc thay đổi các chức năng đã được triển khai.
+
+Kết quả & kiểm tra:
+
+Sử dụng Chrome DevTools để kiểm tra Computed Styles, thuộc tính Grid, kích thước phần tử và danh sách stylesheet đang được trình duyệt sử dụng.
+
+Sử dụng document.styleSheets, getComputedStyle() và Fetch API để kiểm tra việc nạp tài nguyên CSS.
+
+Phát hiện trang chủ thiếu liên kết nạp pages.css trong quá trình chỉnh sửa HTML.
+
+Khôi phục liên kết pages.css và giữ trang-tri.css là tệp CSS bổ sung, qua đó khôi phục bố cục banner ban đầu.
+
+Kiểm tra và cập nhật đường dẫn tài nguyên từ PNG sang SVG.
+
+Điều chỉnh kích thước, vị trí hình chó ló đầu và khoảng cách giữa sóng trang trí với nội dung footer.
+
+Sử dụng PowerShell và Git Diff để kiểm tra các tệp HTML đã được cập nhật, hạn chế việc ghi đè mã nguồn không liên quan.
+
+Thành viên trực tiếp thực hiện các thao tác sửa mã, tải lại trang và kiểm tra kết quả hiển thị sau mỗi lần điều chỉnh.
+
+Quyết định: Không áp dụng phương án viết lại toàn bộ CSS bố cục. Giữ nguyên các stylesheet gốc, khôi phục những liên kết bị thiếu và giới hạn phần bổ sung trong các tệp hiệu ứng, trang trí cùng các class HTML cần thiết.
+
+B4-TH-04 – Kiểm thử responsive và khả năng giảm chuyển động
+
+Công cụ: ChatGPT.
+
+Bước đề bài: Kiểm thử giao diện và chuẩn bị báo cáo mục 3.12 (Issue #112).
+
+Mục đích: Đánh giá khả năng hiển thị trên nhiều kích thước màn hình, kiểm tra hiện tượng tràn ngang và khả năng hỗ trợ người dùng có nhu cầu giảm chuyển động.
+
+Prompt (tóm lược nội dung yêu cầu, không phải nguyên văn):
+
+Hướng dẫn kiểm thử toàn bộ các trang PawCare bằng Chrome DevTools tại ba kích thước màn hình:
+
+Desktop: 1366px.
+
+Tablet: 768px.
+
+Mobile: 390px.
+
+Kiểm tra khả năng hiển thị của header, banner, danh sách sản phẩm, biểu mẫu đặt lịch, thanh tiến trình và footer. Hướng dẫn sử dụng JavaScript trong Console để phát hiện hiện tượng tràn ngang.
+
+Kiểm tra hoạt động của các hiệu ứng khi bật chế độ prefers-reduced-motion, hướng dẫn lưu ảnh minh chứng và tổng hợp bảng hiệu ứng, kỹ thuật triển khai, mục đích UX phục vụ báo cáo mục 3.12.
+
+Kết quả & kiểm tra:
+
+Thành viên trực tiếp kiểm thử bảy trang frontend tại ba kích thước màn hình, tương ứng 21 trường hợp kiểm thử responsive.
+
+Sử dụng document.documentElement.scrollWidth và document.documentElement.clientWidth để kiểm tra hiện tượng tràn ngang.
+
+Kết quả kiểm tra tràn ngang được thành viên xác nhận là false.
+
+Kiểm thử chế độ prefers-reduced-motion thông qua Chrome DevTools.
+
+AI hỗ trợ tổng hợp bảng hiệu ứng, kỹ thuật triển khai và mục đích UX phục vụ báo cáo mục 3.12.
+
+Lưu năm ảnh minh chứng tại docs/screenshots/responsive-va-effect/:
+
+ket-qua-test-responsive.png
+
+responsive-laptop-effect.png
+
+responsive-mobile-effect-reduced.png
+
+responsive-tablet.png
+
+thanh-tien-trinh.png
+
+Quyết định: Ghi nhận kết quả kiểm thử trên bản frontend thử nghiệm. Cần thực hiện lại các trường hợp kiểm thử sau khi tích hợp vào website ASP.NET Core MVC để đảm bảo kết quả phản ánh đúng hệ thống chính thức.
+
+B4-TH-05 – Rà soát trạng thái repository và lập phương án tích hợp MVC
+
+Công cụ: ChatGPT.
+
+Bước đề bài: Tích hợp giao diện sau khi các Views được merge (Issue #112).
+
+Mục đích: Kiểm tra mức độ sẵn sàng của mã nguồn backend, xác định phạm vi tích hợp và hạn chế xung đột với công việc của các thành viên khác.
+
+Prompt (tóm lược nội dung yêu cầu, không phải nguyên văn):
+
+Dựa trên kết quả kiểm tra Git, danh sách branch, cấu trúc thư mục backend, tài liệu triển khai các chức năng và quy định trong AGENTS.md, xác định những công việc có thể hoàn thành trước và những công việc cần chờ các thành viên khác merge mã nguồn.
+
+Hướng dẫn phương án chuyển các hiệu ứng CSS, JavaScript và tài nguyên trang trí từ bản thử nghiệm frontend sang ASP.NET Core MVC mà không ghi đè các Views hoặc thay đổi logic nghiệp vụ của thành viên khác.
+
+Kết quả & kiểm tra:
+
+Thành viên thực hiện các lệnh git status, git fetch origin, git log, git ls-tree và git diff để kiểm tra trạng thái repository.
+
+Xác nhận đang làm việc trên branch riêng feat/ui-effects-responsive.
+
+Tại thời điểm kiểm tra, nhánh origin/main chưa có đầy đủ các Views chức năng cần thiết để tích hợp.
+
+Qua rà soát AGENTS.md, xác định thư mục frontend/ là bản baseline và không phải mã nguồn triển khai chính thức.
+
+AI đề xuất sử dụng các tài nguyên đã xây dựng trên bản thử nghiệm để chuẩn bị tích hợp vào thư mục backend/PawCare.Web/wwwroot/.
+
+Chưa thay đổi Controller, Service, Model hoặc cơ sở dữ liệu.
+
+Quyết định: Giữ lại kết quả thử nghiệm để phục vụ tích hợp, không merge các thay đổi vào baseline frontend khi chưa được nhóm xác nhận. Chờ các Views chức năng được merge đầy đủ, sau đó tích hợp hiệu ứng và thành phần trang trí vào Views Razor, kiểm thử lại trên MVC trước khi hoàn thiện Pull Request và đóng Issue #112.
 
 ### Nhật ký của Nguyễn Hồng Hạnh
 
