@@ -1,0 +1,235 @@
+@model PawCare.Web.Models.AdminCatalogFormViewModel
+@using PawCare.Web.Models
+@{
+    var isService = Model.Type == ItemType.DichVu;
+    var typeLabel = isService ? "dịch vụ" : "sản phẩm";
+    ViewData["Title"] = Model.IsEdit ? $"Chỉnh sửa {typeLabel}" : $"Thêm {typeLabel} mới";
+    var formAction = Model.IsEdit ? "Edit" : "Create";
+    var initialPreview = string.IsNullOrWhiteSpace(Model.CurrentImageUrl)
+        ? "/images/logo/logo-icon.png"
+        : (Model.CurrentImageUrl.StartsWith("/") ? Model.CurrentImageUrl : "/" + Model.CurrentImageUrl);
+}
+
+<section class="section" aria-labelledby="catalog-form-title">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h1 id="catalog-form-title" class="h2 mb-1">@ViewData["Title"]</h1>
+                <p class="card-text mb-0">Điền đầy đủ thông tin bên dưới. Các trường đánh dấu (*) là bắt buộc.</p>
+            </div>
+            <a class="btn btn-outline" asp-action="Index" asp-route-tab="@Model.Type">← Quay lại danh sách</a>
+        </div>
+
+        <form id="admin-catalog-form" asp-action="@formAction" asp-route-id="@(Model.IsEdit ? Model.Id : null)"
+              method="post" enctype="multipart/form-data" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="CurrentImageUrl" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row g-4">
+                <!-- CỘT TRÁI: THÔNG TIN CHUNG & QUY TẮC GIÁ -->
+                <div class="col-lg-8">
+                    <!-- NHÓM 1: THÔNG TIN CƠ BẢN -->
+                    <div class="card p-4 mb-4">
+                        <h2 class="h5 card-title mb-3">1. Thông tin chung</h2>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label asp-for="Type" class="form-label fw-semibold">Loại mặt hàng <span class="text-danger">*</span></label>
+                                @if (Model.IsEdit)
+                                {
+                                    <input type="hidden" asp-for="Type" />
+                                    <input type="text" class="form-control" value="@(isService ? "Dịch vụ Spa/Grooming" : "Sản phẩm cửa hàng")" disabled />
+                                }
+                                else
+                                {
+                                    <select asp-for="Type" id="ItemTypeSelect" class="form-select">
+                                        <option value="@((int)ItemType.DichVu)">Dịch vụ Spa/Grooming</option>
+                                        <option value="@((int)ItemType.SanPham)">Sản phẩm cửa hàng</option>
+                                    </select>
+                                }
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Sku" class="form-label fw-semibold">Mã SKU <span class="text-danger">*</span></label>
+                                <input asp-for="Sku" class="form-control" placeholder="VD: SPA-008 hoặc PET-010" />
+                                <span asp-validation-for="Sku" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Species" class="form-label fw-semibold">Loài áp dụng</label>
+                                <select asp-for="Species" class="form-select">
+                                    <option value="">Tất cả (Chó &amp; Mèo)</option>
+                                    <option value="@((int)PetSpecies.Cho)">Chỉ dành cho Chó</option>
+                                    <option value="@((int)PetSpecies.Meo)">Chỉ dành cho Mèo</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-7">
+                                <label asp-for="Name" class="form-label fw-semibold">Tên dịch vụ / sản phẩm <span class="text-danger">*</span></label>
+                                <input asp-for="Name" class="form-control" placeholder="Nhập tên hiển thị cho khách hàng" />
+                                <span asp-validation-for="Name" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-5">
+                                <label asp-for="CategoryId" class="form-label fw-semibold">Danh mục <span class="text-danger">*</span></label>
+                                <select asp-for="CategoryId" id="CategorySelect" class="form-select"
+                                        asp-items="@(isService ? Model.ServiceCategories : Model.ProductCategories)">
+                                    <option value="">-- Chọn danh mục --</option>
+                                </select>
+                                <!-- Danh mục dự phòng để JS hoán đổi khi thêm mới chuyển giữa Dịch vụ / Sản phẩm -->
+                                <select id="HiddenServiceCategories" class="d-none" asp-items="Model.ServiceCategories"></select>
+                                <select id="HiddenProductCategories" class="d-none" asp-items="Model.ProductCategories"></select>
+                                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label asp-for="Description" class="form-label fw-semibold">Mô tả chi tiết</label>
+                            <textarea asp-for="Description" rows="4" class="form-control"
+                                      placeholder="Mô tả quy trình dịch vụ, lợi ích hoặc thành phần sản phẩm..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- NHÓM 2: GIÁ BÁN & QUY TẮC TÍNH GIÁ DỊCH VỤ (F07) / TỒN KHO SẢN PHẨM -->
+                    <div class="card p-4 mb-4">
+                        <h2 class="h5 card-title mb-3">2. Giá cơ bản &amp; thông số vận hành</h2>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Price" class="form-label fw-semibold" id="PriceLabel">
+                                    @(isService ? "Giá cơ bản dịch vụ (VNĐ) *" : "Giá bán niêm yết (VNĐ) *")
+                                </label>
+                                <input asp-for="Price" type="number" step="1000" min="0" class="form-control" />
+                                <span asp-validation-for="Price" class="text-danger small"></span>
+                            </div>
+
+                            <!-- KHỐI RIÊNG CHO DỊCH VỤ -->
+                            <div class="col-md-6 js-service-only @(isService ? "" : "d-none")">
+                                <label asp-for="DurationMinutes" class="form-label fw-semibold">Thời lượng thực hiện (phút) <span class="text-danger">*</span></label>
+                                <input asp-for="DurationMinutes" type="number" min="5" max="600" step="5" class="form-control" />
+                                <span asp-validation-for="DurationMinutes" class="text-danger small"></span>
+                            </div>
+
+                            <!-- KHỐI RIÊNG CHO SẢN PHẨM -->
+                            <div class="col-md-3 js-product-only @(!isService ? "" : "d-none")">
+                                <label asp-for="Stock" class="form-label fw-semibold">Tồn kho <span class="text-danger">*</span></label>
+                                <input asp-for="Stock" type="number" min="0" class="form-control" />
+                                <span asp-validation-for="Stock" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-3 js-product-only @(!isService ? "" : "d-none")">
+                                <label asp-for="LowStockThreshold" class="form-label fw-semibold">Ngưỡng sắp hết</label>
+                                <input asp-for="LowStockThreshold" type="number" min="0" class="form-control" />
+                                <span asp-validation-for="LowStockThreshold" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- QUY TẮC TÍNH GIÁ CƠ BẢN CHO F07 -->
+                        <div class="js-service-only @(isService ? "" : "d-none") border-top pt-3">
+                            <label asp-for="SurchargeMultiplier" class="form-label fw-semibold">Quy tắc tính giá &amp; phụ thu cân nặng/lông (F07)</label>
+                            <select asp-for="SurchargeMultiplier" class="form-select mb-2">
+                                <option value="0">Giá cố định – Không cộng phụ thu cân nặng/lông/loài (VD: Vệ sinh tai, Cắt móng)</option>
+                                <option value="1">Dịch vụ chuẩn – Giá cơ bản + 1 lần phụ thu từ bảng SurchargeRule</option>
+                                <option value="2">Gói Combo – Giá cơ bản + 2 lần phụ thu từ bảng SurchargeRule (×2)</option>
+                            </select>
+                            <span asp-validation-for="SurchargeMultiplier" class="text-danger small"></span>
+
+                            <div class="form-check mt-2">
+                                <input asp-for="IsPriceFrom" class="form-check-input" />
+                                <label asp-for="IsPriceFrom" class="form-check-label">
+                                    Hiển thị nhãn <strong>"Từ ... ₫"</strong> trên thẻ dịch vụ (áp dụng cho dịch vụ có phụ thu theo kích cỡ bé)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NHÓM 3: CHƯƠNG TRÌNH GIẢM GIÁ / FLASH SALE (F04 & F19) -->
+                    <div class="card p-4">
+                        <h2 class="h5 card-title mb-2">3. Giá giảm &amp; thời gian khuyến mãi (tùy chọn)</h2>
+                        <p class="card-note mb-3">Để trống nếu không chạy khuyến mãi. Hệ thống chỉ áp dụng giá giảm khi đang nằm trong khoảng thời gian hiệu lực.</p>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="SalePrice" class="form-label fw-semibold">Giá giảm (VNĐ)</label>
+                                <input asp-for="SalePrice" type="number" step="1000" min="0" class="form-control" placeholder="Nhỏ hơn giá niêm yết" />
+                                <span asp-validation-for="SalePrice" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="SaleStartAt" class="form-label fw-semibold">Bắt đầu khuyến mãi</label>
+                                <input asp-for="SaleStartAt" type="datetime-local" class="form-control"
+                                       value="@(Model.SaleStartAt?.ToString("yyyy-MM-ddTHH:mm"))" />
+                                <span asp-validation-for="SaleStartAt" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="SaleEndAt" class="form-label fw-semibold">Kết thúc khuyến mãi</label>
+                                <input asp-for="SaleEndAt" type="datetime-local" class="form-control"
+                                       value="@(Model.SaleEndAt?.ToString("yyyy-MM-ddTHH:mm"))" />
+                                <span asp-validation-for="SaleEndAt" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT PHẢI: ẢNH ĐẠI DIỆN & TRẠNG THÁI HIỂN THỊ -->
+                <div class="col-lg-4">
+                    <div class="card p-4 mb-4">
+                        <h2 class="h5 card-title mb-3">4. Ảnh đại diện @(Model.IsEdit ? "" : "*")</h2>
+
+                        <div class="mb-3 text-center">
+                            <img id="ImagePreview" src="@initialPreview" alt="Xem trước ảnh đại diện"
+                                 class="card-img"
+                                 style="max-height: 220px; border: 1px solid var(--color-border);" />
+                        </div>
+
+                        <div class="mb-2">
+                            <label asp-for="ImageFile" class="form-label fw-semibold">
+                                @(Model.IsEdit ? "Chọn ảnh mới (để trống nếu giữ ảnh cũ)" : "Tải ảnh từ máy tính")
+                            </label>
+                            <input asp-for="ImageFile" id="ImageFileInput" type="file"
+                                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                   class="form-control" />
+                            <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                            <div id="ImageClientError" class="text-danger small mt-1 d-none"></div>
+                        </div>
+                        <p class="card-note mb-0">Hỗ trợ JPG, JPEG, PNG, WEBP. Dung lượng tối đa 5 MB.</p>
+                    </div>
+
+                    <div class="card p-4 mb-4">
+                        <h2 class="h5 card-title mb-3">5. Hiển thị trên website</h2>
+
+                        <div class="form-check form-switch mb-2">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label fw-semibold">Đang hiển thị cho khách hàng</label>
+                        </div>
+                        <p class="card-note mb-3">Nếu tắt, mục này sẽ ẩn khỏi trang Dịch vụ &amp; Sản phẩm (F04) và Trang chủ (F19) nhưng vẫn giữ nguyên dữ liệu đơn hàng cũ.</p>
+
+                        <div class="form-check form-switch">
+                            <input asp-for="IsFeatured" class="form-check-input" />
+                            <label asp-for="IsFeatured" class="form-check-label fw-semibold">Ghim nổi bật trên Trang chủ (F19)</label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" id="BtnSaveCatalog" class="btn btn-primary btn-large" style="max-width: none;">
+                            @(Model.IsEdit ? "Lưu thay đổi" : "Lưu & tạo mới")
+                        </button>
+                        <a class="btn btn-outline" asp-action="Index" asp-route-tab="@Model.Type">Hủy bỏ</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/admin-catalog.js" asp-append-version="true"></script>
+}
