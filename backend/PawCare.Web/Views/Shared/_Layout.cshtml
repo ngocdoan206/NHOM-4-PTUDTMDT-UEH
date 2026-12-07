@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/cart.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/PawCare.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
@@ -32,6 +33,7 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                     </ul>
+                    @await Component.InvokeAsync("CartCount")
                     <partial name="_LoginPartial" />
                 </div>
             </div>
