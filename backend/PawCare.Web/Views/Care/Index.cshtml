@@ -1,0 +1,109 @@
+@using PawCare.Web.Models
+@model PawCare.Web.ViewModels.CareResultViewModel
+@{
+    ViewData["Title"] = "Lộ trình chăm sóc";
+    var f = (PawCare.Web.ViewModels.CareForm)ViewBag.Form;
+}
+@functions {
+    static string Vnd(decimal d) => d.ToString("N0") + " ₫";
+}
+
+<h1>Lộ trình chăm sóc</h1>
+<p class="text-muted">Nhập thông tin bé để xem gợi ý lịch làm đẹp định kỳ và chi phí dự kiến.</p>
+
+<form method="get" asp-controller="Care" asp-action="Index" class="row g-3 mb-4">
+    <input type="hidden" name="go" value="1" />
+    <div class="col-md-3">
+        <label for="Species" class="form-label">Loài</label>
+        <select id="Species" name="Species" class="form-select">
+            <option value="1" selected="@(f.Species == PetSpecies.Cho)">Chó</option>
+            <option value="2" selected="@(f.Species == PetSpecies.Meo)">Mèo</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label for="Breed" class="form-label">Giống</label>
+        <input id="Breed" name="Breed" class="form-control" value="@f.Breed" placeholder="Ví dụ: Poodle" />
+    </div>
+    <div class="col-md-2">
+        <label for="WeightText" class="form-label">Cân nặng (kg)</label>
+        <input id="WeightText" name="WeightText" class="form-control" value="@f.WeightText" placeholder="6.5" />
+    </div>
+    <div class="col-md-2">
+        <label for="Coat" class="form-label">Độ dài lông</label>
+        <select id="Coat" name="Coat" class="form-select">
+            <option value="1" selected="@(f.Coat == CoatLength.Ngan)">Ngắn</option>
+            <option value="2" selected="@(f.Coat == CoatLength.Dai)">Dài</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label for="LastDate" class="form-label">Làm đẹp gần nhất</label>
+        <input id="LastDate" name="LastDate" type="date" class="form-control"
+               value="@(f.LastDate?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="col-12"><button type="submit" class="btn btn-primary">Xem lộ trình</button></div>
+</form>
+
+@if (Model.Submitted)
+{
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="alert alert-danger" role="alert">
+            <ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul>
+        </div>
+    }
+    else if (Model.Cycle == null)
+    {
+        <div class="alert alert-info" role="status">
+            <strong>Chưa có chu kỳ tham khảo</strong> cho giống này. Hiện hệ thống chỉ có dữ liệu cho một số giống nên chúng tôi không tự đặt chu kỳ.
+        </div>
+    }
+    else
+    {
+        <p>
+            Chu kỳ tham khảo của <strong>@Model.Cycle.Breed</strong>: cắt tỉa mỗi <strong>@Model.Cycle.GroomingCycleDays</strong> ngày,
+            tắm mỗi <strong>@Model.Cycle.BathCycleDays</strong> ngày.
+            Lần làm gần nhất tính từ <strong>@Model.LastDate.ToString("dd/MM/yyyy")</strong>.
+        </p>
+
+        @if (Model.Milestones.Count == 0)
+        {
+            <p>Không có mốc nào trong 90 ngày tới.</p>
+        }
+        else
+        {
+            <h2 class="h5">Các mốc trong 90 ngày tới</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Ngày</th><th>Việc cần làm</th><th>Dịch vụ</th><th class="text-end">Giá dự kiến</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var m in Model.Milestones)
+                    {
+                        <tr>
+                            <td>
+                                @m.Date.ToString("dd/MM/yyyy")
+                                @if (m.Overdue) { <br /><small class="text-danger">Đã đến hạn, nên đặt sớm</small> }
+                            </td>
+                            <td>@m.Title</td>
+                            <td>@m.ServiceName</td>
+                            <td class="text-end">@Vnd(m.Price)</td>
+                            <td><a class="btn btn-outline-primary btn-sm" href="@m.BookUrl">Đặt lịch</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 class="h5">Chi phí dự kiến theo tháng</h2>
+            <table class="table w-auto">
+                <thead><tr><th>Tháng</th><th class="text-end">Số mốc</th><th class="text-end">Chi phí</th></tr></thead>
+                <tbody>
+                @foreach (var mo in Model.Months)
+                {
+                    <tr><td>@mo.Label</td><td class="text-end">@mo.Count</td><td class="text-end">@Vnd(mo.Total)</td></tr>
+                }
+                </tbody>
+            </table>
+        }
+        <p class="text-muted"><small>Lộ trình chỉ mang tính tham khảo. Tần suất thực tế còn tùy tình trạng lông và sức khỏe của bé.</small></p>
+    }
+}
