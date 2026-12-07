@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PawCare.Web.Data;
 using PawCare.Web.Models;
+using PawCare.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,10 +15,16 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // Dùng ApplicationUser (có Họ tên) thay cho IdentityUser; bật vai trò để phân quyền Admin.
-// Không yêu cầu xác nhận email vì website không gửi email (F01).
-builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
+// Bắt buộc email không trùng, dùng thông báo lỗi tiếng Việt, không yêu cầu xác nhận email (F01).
+builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
+{
+    options.SignIn.RequireConfirmedAccount = false;
+    options.User.RequireUniqueEmail = true;
+})
     .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddErrorDescriber<VietnameseIdentityErrorDescriber>();
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddSession();
 
@@ -53,6 +60,7 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 });
 
 app.UseSession();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
