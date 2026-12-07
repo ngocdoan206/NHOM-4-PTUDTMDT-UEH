@@ -1,62 +1,85 @@
 using Microsoft.EntityFrameworkCore;
 using PawCare.Web.Data;
 using PawCare.Web.Models;
+using PawCare.Web.ViewModels;
 
 namespace PawCare.Web.Services;
 
 public interface IAdminOrderService
 {
-    Task<AdminOrderFilterViewModel> GetOrdersAsync(AdminOrderFilterViewModel filter);
+    Task<AdminOrderListViewModel> GetOrdersAsync(
+        OrderStatus? status, string orderType, DateOnly? fromDate, DateOnly? toDate, string keyword, int page = 1);
+
     Task<AdminOrderDetailViewModel> GetOrderDetailAsync(int orderId);
 
-    string NextFor(string currentStatus);
-    string NextDeliveryStepFor(DeliveryStatus? currentDelivery);
+    Task<(bool Success, string Message)> AdvanceAppointmentStatusAsync(
+        int orderId, OrderStatus expectedStatus, OrderStatus targetStatus);
 
-    Task<(bool Success, string Message)> AdvanceAppointmentStatusAsync(int orderId, string targetStatus);
-    Task<(bool Success, string Message)> AdvanceProductDeliveryAsync(int orderId, string targetStep);
-    Task<(bool Success, string Message)> MarkNoShowAsync(int orderId);
-    Task<(bool Success, string Message)> CancelOrderByAdminAsync(int orderId, string reason);
-    Task<(bool Success, string Message)> ApplyOrProposeCheckInPriceAsync(CheckInPriceAdjustmentDto dto);
-    Task<AdminScheduleBoardViewModel> GetScheduleBoardAsync(string viewMode, DateOnly date);
-    Task<List<TimeOnly>> GetWalkInAvailableSlotsAsync(int serviceId, int? groomerId, DateOnly date);
-    Task<(bool Success, string Message, int OrderId)> CreateWalkInAppointmentAsync(WalkInBookingViewModel vm);
+    Task<(bool Success, string Message)> CancelOrderByAdminAsync(int orderId, OrderStatus expectedStatus);
+
+    Task<(bool Success, string Message)> AdjustAppointmentPriceAsync(
+        int orderId, int appointmentId, decimal newPrice, string note, bool confirmedAtCounter);
+
+    Task<(bool Success, string Message)> RespondPriceAdjustmentByCustomerAsync(
+        int orderId, int appointmentId, string userId, bool accept);
+
+    Task<(bool Success, string Message)> AdvanceDeliveryStatusAsync(
+        int orderId, DeliveryStatus? expectedDelivery, DeliveryStatus targetDelivery);
+
+    Task<AdminScheduleViewModel> GetScheduleAsync(
+        string mode, DateOnly date, int? groomerId, OrderStatus? statusFilter);
+
+    Task<AdminWalkInViewModel> BuildWalkInFormAsync(AdminWalkInViewModel input = null);
+
+    Task<(bool Success, string ErrorField, string Message, int? CreatedOrderId)> CreateWalkInAsync(
+        AdminWalkInViewModel model);
 }
 
-public class AdminOrderService(ApplicationDbContext db) : IAdminOrderService
+public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService groomerService) : IAdminOrderService
 {
-    public string NextFor(string currentStatus) => currentStatus switch
-    {
-        "DaXacNhan" => "DaCheckIn",
-        "DaCheckIn" => "DangThucHien",
-        "DangThucHien" => "SanSangDon",
-        "SanSangDon" => "HoanTat",
-        _ => null
-    };
+    private const int CleanupBufferMinutes = 5;
 
-    public string NextDeliveryStepFor(DeliveryStatus? currentDelivery) => currentDelivery switch
+    // 1. Danh sách đơn hàng & lịch hẹn có phân trang và bộ lọc kết hợp trên DB
+    public async Task<AdminOrderListViewModel> GetOrdersAsync(
+        OrderStatus? status, string orderType, DateOnly? fromDate, DateOnly? toDate, string keyword, int page = 1)
     {
-        null or DeliveryStatus.ChoLayHang => "DangGiao",
-        DeliveryStatus.DangGiao => "DaGiao",
-        DeliveryStatus.GiaoThatBai => "DangGiaoLai",
-        _ => null
-    };
-
-    public async Task<AdminOrderFilterViewModel> GetOrdersAsync(AdminOrderFilterViewModel filter)
-    {
-        filter.Page = Math.Max(1, filter.Page);
-        filter.PageSize = Math.Clamp(filter.PageSize, 5, 50);
+        page = Math.Max(1, page);
+        const int pageSize = 15;
+        orderType = string.IsNullOrWhiteSpace(orderType) ? "all" : orderType.Trim().ToLowerInvariant();
 
         var query = db.Orders
-            .AsNoTracking()
             .Include(o => o.User)
-            .Include(o => o.Appointments).ThenInclude(a => a.Groomer)
-            .Include(o => o.Appointments).ThenInclude(a => a.Service)
             .Include(o => o.Items).ThenInclude(i => i.Product)
+            .Include(o => o.Appointments).ThenInclude(a => a.Service)
+            .AsNoTracking()
             .AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(filter.Search))
+        if (status.HasValue)
+            query = query.Where(o => o.Status == status.Value);
+
+        if (fromDate.HasValue)
         {
-            var kw = filter.Search.Trim();
+            var startDt = fromDate.Value.ToDateTime(TimeOnly.MinValue);
+            query = query.Where(o => o.CreatedAt >= startDt);
+        }
+
+        if (toDate.HasValue)
+        {
+            var endDt = toDate.Value.AddDays(1).ToDateTime(TimeOnly.MinValue);
+            query = query.Where(o => o.CreatedAt < endDt);
+        }
+
+        query = orderType switch
+        {
+            "service" => query.Where(o => o.Appointments.Any()),
+            "product" => query.Where(o => o.Items.Any()),
+            "walkin" => query.Where(o => o.Appointments.Any(a => a.IsWalkIn)),
+            _ => query
+        };
+
+        if (!string.IsNullOrWhiteSpace(keyword))
+        {
+            var kw = keyword.Trim();
             query = query.Where(o =>
                 o.Code.Contains(kw) ||
                 (o.GuestName != null && o.GuestName.Contains(kw)) ||
@@ -69,537 +92,615 @@ public class AdminOrderService(ApplicationDbContext db) : IAdminOrderService
                     (o.User.Email != null && o.User.Email.Contains(kw)))));
         }
 
-        if (filter.OrderType == "appointment")
-            query = query.Where(o => o.Appointments.Any());
-        else if (filter.OrderType == "product")
-            query = query.Where(o => !o.Appointments.Any());
-
-        if (!string.IsNullOrWhiteSpace(filter.Status) && filter.Status != "all")
-        {
-            query = query.Where(o =>
-                (o.Appointments.Any() && o.Appointments.Any(a => a.Status.ToString() == filter.Status)) ||
-                (!o.Appointments.Any() && (
-                    o.Status.ToString() == filter.Status ||
-                    (o.DeliveryStatus.HasValue && o.DeliveryStatus.Value.ToString() == filter.Status))));
-        }
-
-        if (filter.FromDate.HasValue)
-            query = query.Where(o => o.CreatedAt >= filter.FromDate.Value.ToDateTime(TimeOnly.MinValue));
-
-        if (filter.ToDate.HasValue)
-            query = query.Where(o => o.CreatedAt < filter.ToDate.Value.AddDays(1).ToDateTime(TimeOnly.MinValue));
-
-        filter.TotalItems = await query.CountAsync();
-
-        var rows = await query
+        int totalItems = await query.CountAsync();
+        var orders = await query
             .OrderByDescending(o => o.CreatedAt)
-            .Skip((filter.Page - 1) * filter.PageSize)
-            .Take(filter.PageSize)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
 
-        filter.Orders = rows.Select(o =>
+        var rows = orders.Select(o =>
         {
-            var appt = o.Appointments.OrderBy(a => a.StartAt).FirstOrDefault();
-            bool isAppt = appt != null;
+            var custName = !string.IsNullOrWhiteSpace(o.GuestName)
+                ? o.GuestName
+                : (!string.IsNullOrWhiteSpace(o.User?.FullName) ? o.User.FullName : o.ReceiverName ?? "Khách hàng");
 
-            string statusKey = isAppt
-                ? appt.Status.ToString()
-                : (o.Status == OrderStatus.HoanTat || o.Status == OrderStatus.DaHuy
-                    ? o.Status.ToString()
-                    : (o.DeliveryStatus?.ToString() ?? o.Status.ToString()));
+            var custPhone = !string.IsNullOrWhiteSpace(o.GuestPhone)
+                ? o.GuestPhone
+                : (!string.IsNullOrWhiteSpace(o.User?.PhoneNumber) ? o.User.PhoneNumber : o.ReceiverPhone ?? "—");
 
-            var (label, badge) = MapStatusDisplay(statusKey);
+            var parts = new List<string>();
+            if (o.Appointments.Any())
+                parts.Add(string.Join(", ", o.Appointments.Select(a => a.Service?.Name ?? "Dịch vụ")));
+            if (o.Items.Any())
+                parts.Add($"{o.Items.Sum(i => i.Quantity)} sản phẩm");
 
-            string custName = o.User?.FullName ?? o.GuestName ?? o.ReceiverName ?? "Khách vãng lai";
-            string custPhone = o.User?.PhoneNumber ?? o.GuestPhone ?? o.ReceiverPhone ?? "—";
-
-            return new AdminOrderRowDto
+            return new AdminOrderRowViewModel
             {
-                OrderId = o.Id,
-                OrderCode = o.Code,
+                Id = o.Id,
+                Code = o.Code,
                 CustomerName = custName,
                 CustomerPhone = custPhone,
                 CustomerEmail = o.User?.Email,
-                IsAppointment = isAppt,
-                IsWalkIn = (appt != null && appt.IsWalkIn) || string.IsNullOrEmpty(o.UserId),
+                HasAppointments = o.Appointments.Any(),
+                HasProducts = o.Items.Any(),
+                IsWalkIn = o.Appointments.Any(a => a.IsWalkIn),
                 CreatedAt = o.CreatedAt,
-                ScheduledAt = appt?.StartAt,
-                ServiceOrSummary = isAppt
-                    ? (appt.Service?.Name ?? "Dịch vụ Grooming")
-                    : $"{o.Items.Count} sản phẩm",
-                GroomerName = appt?.Groomer?.Name,
-                TotalAmount = o.Total,
-                StatusKey = statusKey,
-                StatusLabel = label,
-                StatusBadgeClass = badge
+                FirstAppointmentAt = o.Appointments.OrderBy(a => a.StartAt).Select(a => (DateTime?)a.StartAt).FirstOrDefault(),
+                SummaryText = parts.Count > 0 ? string.Join(" · ", parts) : "—",
+                Total = o.Total,
+                Status = o.Status,
+                DeliveryStatus = o.DeliveryStatus,
+                PaymentMethod = o.PaymentMethod
             };
         }).ToList();
 
-        return filter;
+        return new AdminOrderListViewModel
+        {
+            Status = status,
+            OrderType = orderType,
+            FromDate = fromDate,
+            ToDate = toDate,
+            Keyword = keyword,
+            Page = page,
+            PageSize = pageSize,
+            TotalItems = totalItems,
+            Items = rows
+        };
     }
 
+    // 2. Chi tiết đơn hàng & xác định các thao tác hợp lệ theo trạng thái hiện tại
     public async Task<AdminOrderDetailViewModel> GetOrderDetailAsync(int orderId)
     {
         var order = await db.Orders
-            .AsNoTracking()
             .Include(o => o.User)
+            .Include(o => o.ShippingZone)
             .Include(o => o.Voucher)
             .Include(o => o.Items).ThenInclude(i => i.Product)
-            .Include(o => o.Appointments).ThenInclude(a => a.Groomer)
             .Include(o => o.Appointments).ThenInclude(a => a.Service)
-            .Include(o => o.Appointments).ThenInclude(a => a.Pet)
+            .Include(o => o.Appointments).ThenInclude(a => a.Groomer)
+            .Include(o => o.Appointments).ThenInclude(a => a.Report)
+            .AsNoTracking()
             .FirstOrDefaultAsync(o => o.Id == orderId);
 
         if (order == null) return null;
 
-        var appt = order.Appointments.OrderBy(a => a.StartAt).FirstOrDefault();
-        bool isAppt = appt != null;
-
-        string statusKey = isAppt
-            ? appt.Status.ToString()
-            : (order.Status == OrderStatus.HoanTat || order.Status == OrderStatus.DaHuy
-                ? order.Status.ToString()
-                : (order.DeliveryStatus?.ToString() ?? order.Status.ToString()));
-
-        var (statusLabel, _) = MapStatusDisplay(statusKey);
         var now = DateTime.Now;
         var today = DateOnly.FromDateTime(now);
+        var orderedAppts = order.Appointments.OrderBy(a => a.StartAt).ToList();
+        var firstAppt = orderedAppts.FirstOrDefault();
 
-        var vm = new AdminOrderDetailViewModel
+        bool hasPendingPriceConfirmation = orderedAppts.Any(a => a.AdjustedPrice.HasValue && !a.IsAdjustmentConfirmed);
+        bool allHaveReports = orderedAppts.Count > 0 && orderedAppts.All(a => a.Report != null);
+
+        string blockedReason = null;
+        if (order.Status == OrderStatus.DaXacNhan && firstAppt != null && today < DateOnly.FromDateTime(firstAppt.StartAt))
+            blockedReason = $"Chưa tới ngày hẹn ({firstAppt.StartAt:dd/MM/yyyy}), chưa thể check-in.";
+        else if (order.Status == OrderStatus.DaCheckIn && hasPendingPriceConfirmation)
+            blockedReason = "Đang chờ khách hàng xác nhận đề nghị điều chỉnh giá trước khi bắt đầu thực hiện.";
+        else if (order.Status == OrderStatus.DangThucHien && !allHaveReports)
+            blockedReason = "Cần lập đầy đủ phiếu kết quả grooming (F21) cho tất cả dịch vụ trước khi chuyển 'Sẵn sàng đón'.";
+
+        return new AdminOrderDetailViewModel
         {
-            OrderId = order.Id,
-            OrderCode = order.Code,
-            CustomerName = order.User?.FullName ?? order.GuestName ?? order.ReceiverName ?? "Khách vãng lai",
-            CustomerPhone = order.User?.PhoneNumber ?? order.GuestPhone ?? order.ReceiverPhone ?? "—",
+            Id = order.Id,
+            Code = order.Code,
+            UserId = order.UserId,
+            CustomerName = !string.IsNullOrWhiteSpace(order.GuestName)
+                ? order.GuestName
+                : (!string.IsNullOrWhiteSpace(order.User?.FullName) ? order.User.FullName : order.ReceiverName ?? "Khách hàng"),
+            CustomerPhone = !string.IsNullOrWhiteSpace(order.GuestPhone)
+                ? order.GuestPhone
+                : (!string.IsNullOrWhiteSpace(order.User?.PhoneNumber) ? order.User.PhoneNumber : order.ReceiverPhone ?? "—"),
             CustomerEmail = order.User?.Email,
-            IsAppointment = isAppt,
-            IsWalkIn = (appt != null && appt.IsWalkIn) || string.IsNullOrEmpty(order.UserId),
-            CreatedAt = order.CreatedAt,
+            IsWalkIn = orderedAppts.Any(a => a.IsWalkIn),
+
+            ReceiverName = order.ReceiverName,
+            ReceiverPhone = order.ReceiverPhone,
+            ShippingAddress = order.ShippingAddress,
+            ShippingZoneName = order.ShippingZone?.Name,
+
+            Status = order.Status,
+            DeliveryStatus = order.DeliveryStatus,
             DeliveredAt = order.DeliveredAt,
-            PaymentMethodLabel = order.PaymentMethod.ToString(),
-            Note = order.Note,
+            PaymentMethod = order.PaymentMethod,
+
             Subtotal = order.Subtotal,
-            DiscountAmount = order.Discount,
+            Discount = order.Discount,
             ShippingFee = order.ShippingFee,
-            TotalAmount = order.Total,
+            Total = order.Total,
             VoucherCode = order.Voucher?.Code,
-            StatusKey = statusKey,
-            StatusLabel = statusLabel,
-            Items = order.Items.Select(i => new AdminOrderLineDto
+            Note = order.Note,
+            CreatedAt = order.CreatedAt,
+            UpdatedAt = order.UpdatedAt,
+
+            Products = order.Items.Select(i => new AdminOrderProductLine
             {
-                ItemName = i.Product?.Name ?? $"Sản phẩm #{i.ProductId}",
+                ProductId = i.ProductId,
+                Sku = i.Product?.Sku ?? "—",
+                ProductName = i.Product?.Name ?? "Sản phẩm",
                 Quantity = i.Quantity,
                 UnitPrice = i.UnitPrice
-            }).ToList()
+            }).ToList(),
+
+            Appointments = orderedAppts.Select(a => new AdminOrderAppointmentLine
+            {
+                Id = a.Id,
+                PetName = a.PetName,
+                PetSpecies = a.PetSpecies,
+                WeightKg = a.WeightKg,
+                Coat = a.Coat,
+                ServiceName = a.Service?.Name ?? "Dịch vụ",
+                DurationMinutes = a.Service?.DurationMinutes ?? (int)(a.EndAt - a.StartAt).TotalMinutes,
+                GroomerName = a.Groomer?.Name ?? "—",
+                StartAt = a.StartAt,
+                EndAt = a.EndAt,
+                Price = a.Price,
+                AdjustedPrice = a.AdjustedPrice,
+                AdjustmentNote = a.AdjustmentNote,
+                IsAdjustmentConfirmed = a.IsAdjustmentConfirmed,
+                Status = a.Status,
+                HasReport = a.Report != null
+            }).ToList(),
+
+            CanCheckIn = order.Status == OrderStatus.DaXacNhan
+                         && firstAppt != null
+                         && today >= DateOnly.FromDateTime(firstAppt.StartAt),
+            CanStartWork = order.Status == OrderStatus.DaCheckIn && !hasPendingPriceConfirmation,
+            CanMarkReady = order.Status == OrderStatus.DangThucHien && allHaveReports,
+            CanComplete = order.Status == OrderStatus.SanSangDon,
+            CanMarkNoShow = order.Status == OrderStatus.DaXacNhan
+                            && firstAppt != null
+                            && now > firstAppt.StartAt,
+            CanCancel = order.Status is OrderStatus.ChoThanhToan or OrderStatus.DaXacNhan,
+            BlockedReason = blockedReason
         };
+    }
 
-        if (isAppt)
+    // 3. Chuyển trạng thái lịch hẹn theo đúng trình tự + chống 2 Admin bấm đồng thời
+    public async Task<(bool Success, string Message)> AdvanceAppointmentStatusAsync(
+        int orderId, OrderStatus expectedStatus, OrderStatus targetStatus)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        try
         {
-            vm.AppointmentId = appt.Id;
-            vm.ScheduledAt = appt.StartAt;
-            vm.DurationMinutes = (int)Math.Max(15, (appt.EndAt - appt.StartAt).TotalMinutes);
-            vm.ServiceName = appt.Service?.Name ?? "Dịch vụ Grooming";
-            vm.GroomerName = appt.Groomer?.Name ?? "Chưa phân công";
+            await db.Database.ExecuteSqlRawAsync(
+                "SELECT Id FROM Orders WITH (UPDLOCK, HOLDLOCK) WHERE Id = {0}", orderId);
 
-            var pName = appt.Pet?.Name ?? appt.PetName ?? "Thú cưng";
-            var pSpecies = (appt.Pet?.Species ?? appt.PetSpecies) == PetSpecies.Cho ? "Chó" : "Mèo";
-            var pWeight = appt.Pet?.WeightKg ?? appt.WeightKg;
-            vm.PetSummary = $"{pName} ({pSpecies}, {pWeight:0.##} kg)";
+            var order = await db.Orders
+                .Include(o => o.Appointments).ThenInclude(a => a.Report)
+                .FirstOrDefaultAsync(o => o.Id == orderId);
 
-            vm.Items.Insert(0, new AdminOrderLineDto
+            if (order == null)
+                return (false, "Không tìm thấy đơn hàng.");
+
+            if (order.Status != expectedStatus)
+                return (false, "Trạng thái đơn vừa được cập nhật bởi quản trị viên khác. Vui lòng tải lại trang để xem trạng thái mới nhất.");
+
+            if (!order.Appointments.Any())
+                return (false, "Đơn hàng này không có lịch hẹn dịch vụ.");
+
+            // Kiểm tra trình tự bắt buộc: DaXacNhan -> DaCheckIn -> DangThucHien -> SanSangDon -> HoanTat (hoặc DaXacNhan -> KhongDen)
+            bool validTransition = (order.Status, targetStatus) switch
             {
-                ItemName = vm.ServiceName,
-                Quantity = 1,
-                UnitPrice = appt.IsAdjustmentConfirmed && appt.AdjustedPrice.HasValue ? appt.AdjustedPrice.Value : appt.Price
-            });
-
-            vm.CanAdjustPrice = appt.Status == OrderStatus.DaCheckIn;
-            vm.IsPendingPriceApproval = appt.AdjustedPrice.HasValue && !appt.IsAdjustmentConfirmed;
-            vm.ProposedNewPrice = appt.AdjustedPrice;
-            vm.PriceAdjustmentReason = appt.AdjustmentNote;
-
-            var nextKey = NextFor(appt.Status.ToString());
-            vm.NextStatusKey = nextKey;
-            vm.NextStatusButtonLabel = nextKey switch
-            {
-                "DaCheckIn" => "Xác nhận Check-in",
-                "DangThucHien" => "Bắt đầu thực hiện",
-                "SanSangDon" => "Báo sẵn sàng đón",
-                "HoanTat" => "Hoàn tất lịch hẹn",
-                _ => null
+                (OrderStatus.DaXacNhan, OrderStatus.DaCheckIn) => true,
+                (OrderStatus.DaXacNhan, OrderStatus.KhongDen) => true,
+                (OrderStatus.DaCheckIn, OrderStatus.DangThucHien) => true,
+                (OrderStatus.DangThucHien, OrderStatus.SanSangDon) => true,
+                (OrderStatus.SanSangDon, OrderStatus.HoanTat) => true,
+                _ => false
             };
 
-            if (nextKey != null)
+            if (!validTransition)
+                return (false, $"Sai trình tự trạng thái: không thể chuyển từ '{GetOrderStatusLabel(order.Status)}' sang '{GetOrderStatusLabel(targetStatus)}'.");
+
+            var now = DateTime.Now;
+            var firstAppt = order.Appointments.OrderBy(a => a.StartAt).First();
+
+            if (targetStatus == OrderStatus.DaCheckIn)
             {
-                var apptDate = DateOnly.FromDateTime(appt.StartAt);
-                if (nextKey == "DaCheckIn" && apptDate != today)
+                if (DateOnly.FromDateTime(now) < DateOnly.FromDateTime(firstAppt.StartAt))
+                    return (false, $"Không thể check-in trước ngày hẹn ({firstAppt.StartAt:dd/MM/yyyy}).");
+
+                foreach (var a in order.Appointments)
                 {
-                    vm.CanExecuteNextStep = false;
-                    vm.BlockedStepReason = $"Chỉ được check-in trong ngày hẹn ({appt.StartAt:dd/MM/yyyy}).";
+                    a.Status = OrderStatus.DaCheckIn;
+                    a.CheckedInAt = now;
                 }
-                else if (nextKey == "DangThucHien" && vm.IsPendingPriceApproval)
+            }
+            else if (targetStatus == OrderStatus.KhongDen)
+            {
+                if (now <= firstAppt.StartAt)
+                    return (false, $"Chỉ được đánh dấu 'Không đến' sau giờ hẹn ({firstAppt.StartAt:HH:mm dd/MM/yyyy}).");
+
+                foreach (var a in order.Appointments)
+                    a.Status = OrderStatus.KhongDen;
+            }
+            else if (targetStatus == OrderStatus.DangThucHien)
+            {
+                if (order.Appointments.Any(a => a.AdjustedPrice.HasValue && !a.IsAdjustmentConfirmed))
+                    return (false, "Không thể bắt đầu thực hiện vì khách hàng chưa đồng ý đề nghị điều chỉnh giá.");
+
+                foreach (var a in order.Appointments)
+                    a.Status = OrderStatus.DangThucHien;
+            }
+            else if (targetStatus == OrderStatus.SanSangDon)
+            {
+                if (order.Appointments.Any(a => a.Report == null))
+                    return (false, "Chưa đủ phiếu kết quả grooming (F21). Vui lòng lập phiếu cho tất cả dịch vụ trước khi chuyển 'Sẵn sàng đón'.");
+
+                foreach (var a in order.Appointments)
+                    a.Status = OrderStatus.SanSangDon;
+            }
+            else if (targetStatus == OrderStatus.HoanTat)
+            {
+                foreach (var a in order.Appointments)
                 {
-                    vm.CanExecuteNextStep = false;
-                    vm.BlockedStepReason = "Đang chờ khách hàng xác nhận đề nghị điều chỉnh giá trước khi thực hiện.";
-                }
-                else
-                {
-                    vm.CanExecuteNextStep = true;
+                    a.Status = OrderStatus.HoanTat;
+                    a.CompletedAt = now;
                 }
             }
 
-            vm.CanMarkNoShow = appt.Status is OrderStatus.ChoThanhToan or OrderStatus.DaXacNhan && now > appt.StartAt;
-            vm.CanCancel = appt.Status is not (OrderStatus.HoanTat or OrderStatus.DaHuy or OrderStatus.KhongDen);
-            vm.CanCreateResultReport = appt.Status is OrderStatus.DangThucHien or OrderStatus.SanSangDon or OrderStatus.HoanTat;
+            order.Status = targetStatus;
+            order.UpdatedAt = now;
+
+            await db.SaveChangesAsync();
+            await tx.CommitAsync();
+
+            return (true, $"Đã cập nhật trạng thái đơn {order.Code} sang '{GetOrderStatusLabel(targetStatus)}'.");
         }
-        else
+        catch
         {
-            if (order.Status is not (OrderStatus.HoanTat or OrderStatus.DaHuy))
+            await tx.RollbackAsync();
+            throw;
+        }
+    }
+
+    // 4. Admin hủy đơn (bỏ giới hạn 12h, hoàn kho, hoàn lượt voucher, mở lại giờ hẹn trong 1 transaction)
+    public async Task<(bool Success, string Message)> CancelOrderByAdminAsync(int orderId, OrderStatus expectedStatus)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        try
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                "SELECT Id FROM Orders WITH (UPDLOCK, HOLDLOCK) WHERE Id = {0}", orderId);
+
+            var order = await db.Orders
+                .Include(o => o.Items)
+                .Include(o => o.Appointments)
+                .Include(o => o.Voucher)
+                .FirstOrDefaultAsync(o => o.Id == orderId);
+
+            if (order == null)
+                return (false, "Không tìm thấy đơn hàng.");
+
+            if (order.Status != expectedStatus)
+                return (false, "Trạng thái đơn vừa thay đổi. Vui lòng tải lại trang.");
+
+            if (order.Status == OrderStatus.DaHuy)
+                return (false, "Đơn hàng này đã được hủy trước đó.");
+
+            if (order.Status is not (OrderStatus.ChoThanhToan or OrderStatus.DaXacNhan))
+                return (false, $"Không thể hủy đơn ở trạng thái '{GetOrderStatusLabel(order.Status)}'.");
+
+            // Hoàn tồn kho sản phẩm (nếu đơn có sản phẩm)
+            if (order.Items.Any())
             {
-                var nextDelivery = NextDeliveryStepFor(order.DeliveryStatus);
-                vm.NextStatusKey = nextDelivery;
-                vm.NextStatusButtonLabel = nextDelivery switch
+                var productIds = order.Items.Select(i => i.ProductId).Distinct().ToList();
+                var products = await db.Products.Where(p => productIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id);
+                foreach (var item in order.Items)
                 {
-                    "DangGiao" => "Bắt đầu giao hàng",
-                    "DaGiao" => "Xác nhận đã giao (Hoàn tất)",
-                    "DangGiaoLai" => "Đang giao lại",
-                    _ => null
-                };
-                vm.CanExecuteNextStep = nextDelivery != null;
-                vm.CanMarkDeliveryFailed = order.DeliveryStatus == DeliveryStatus.DangGiao;
+                    if (products.TryGetValue(item.ProductId, out var product) && product.Stock.HasValue)
+                        product.Stock += item.Quantity;
+                }
             }
-            vm.CanCancel = order.Status is not (OrderStatus.HoanTat or OrderStatus.DaHuy);
-        }
 
-        return vm;
-    }
+            // Hoàn lượt sử dụng voucher (nếu có)
+            if (order.Voucher != null && order.Voucher.UsedCount > 0)
+            {
+                order.Voucher.UsedCount -= 1;
+            }
 
-    public async Task<(bool Success, string Message)> AdvanceAppointmentStatusAsync(int orderId, string targetStatus)
-    {
-        await using var tx = await db.Database.BeginTransactionAsync();
-        var order = await db.Orders.Include(o => o.Appointments).FirstOrDefaultAsync(o => o.Id == orderId);
-        var appt = order?.Appointments.FirstOrDefault();
-        if (appt == null)
-            return (false, "Không tìm thấy lịch hẹn.");
-
-        var currentStatus = appt.Status.ToString();
-        var expectedNext = NextFor(currentStatus);
-
-        if (string.IsNullOrEmpty(expectedNext) || !string.Equals(expectedNext, targetStatus, StringComparison.Ordinal))
-            return (false, $"Sai trình tự chuyển trạng thái (hiện tại: {currentStatus}, yêu cầu: {targetStatus}).");
-
-        if (targetStatus == "DaCheckIn" && DateOnly.FromDateTime(appt.StartAt) != DateOnly.FromDateTime(DateTime.Today))
-            return (false, $"Không thể check-in ngoài ngày hẹn ({appt.StartAt:dd/MM/yyyy}).");
-
-        if (targetStatus == "DangThucHien" && appt.AdjustedPrice.HasValue && !appt.IsAdjustmentConfirmed)
-            return (false, "Không thể chuyển sang Đang thực hiện khi khách chưa phản hồi đề nghị điều chỉnh giá.");
-
-        var newEnum = Enum.Parse<OrderStatus>(targetStatus);
-        var prevEnum = appt.Status;
-        var now = DateTime.Now;
-
-        int affected = await db.Appointments
-            .Where(a => a.Id == appt.Id && a.Status == prevEnum)
-            .ExecuteUpdateAsync(s => s
-                .SetProperty(a => a.Status, newEnum)
-                .SetProperty(a => a.CheckedInAt, targetStatus == "DaCheckIn" ? now : appt.CheckedInAt)
-                .SetProperty(a => a.CompletedAt, targetStatus == "HoanTat" ? now : appt.CompletedAt));
-
-        if (affected == 0)
-        {
-            await tx.RollbackAsync();
-            return (false, "Sai trình tự: Trạng thái lịch hẹn vừa được cập nhật ở phiên khác. Vui lòng tải lại trang.");
-        }
-
-        order.Status = newEnum;
-        order.UpdatedAt = now;
-        await db.SaveChangesAsync();
-        await tx.CommitAsync();
-
-        var (label, _) = MapStatusDisplay(targetStatus);
-        return (true, $"Đã cập nhật lịch hẹn sang trạng thái \"{label}\".");
-    }
-
-    public async Task<(bool Success, string Message)> AdvanceProductDeliveryAsync(int orderId, string targetStep)
-    {
-        await using var tx = await db.Database.BeginTransactionAsync();
-        var order = await db.Orders.Include(o => o.Appointments).FirstOrDefaultAsync(o => o.Id == orderId);
-        if (order == null || order.Appointments.Any())
-            return (false, "Không tìm thấy đơn sản phẩm.");
-
-        if (order.Status is OrderStatus.HoanTat or OrderStatus.DaHuy)
-            return (false, "Sai trình tự: Đơn hàng đã kết thúc.");
-
-        var expectedNext = NextDeliveryStepFor(order.DeliveryStatus);
-        bool isValid = targetStep == "GiaoThatBai"
-            ? order.DeliveryStatus == DeliveryStatus.DangGiao
-            : string.Equals(expectedNext, targetStep, StringComparison.Ordinal);
-
-        if (!isValid)
-            return (false, $"Sai trình tự giao hàng (yêu cầu không hợp lệ: {targetStep}).");
-
-        var now = DateTime.Now;
-        DeliveryStatus newDelivery = targetStep switch
-        {
-            "DangGiao" or "DangGiaoLai" => DeliveryStatus.DangGiao,
-            "DaGiao" => DeliveryStatus.DaGiao,
-            "GiaoThatBai" => DeliveryStatus.GiaoThatBai,
-            _ => DeliveryStatus.ChoLayHang
-        };
-
-        var newOrderStatus = newDelivery == DeliveryStatus.DaGiao ? OrderStatus.HoanTat : OrderStatus.DaXacNhan;
-        DateTime? deliveredAt = newDelivery == DeliveryStatus.DaGiao ? now : order.DeliveredAt;
-
-        int affected = await db.Orders
-            .Where(o => o.Id == orderId && o.DeliveryStatus == order.DeliveryStatus && o.Status == order.Status)
-            .ExecuteUpdateAsync(s => s
-                .SetProperty(o => o.DeliveryStatus, newDelivery)
-                .SetProperty(o => o.Status, newOrderStatus)
-                .SetProperty(o => o.DeliveredAt, deliveredAt)
-                .SetProperty(o => o.UpdatedAt, now));
-
-        if (affected == 0)
-        {
-            await tx.RollbackAsync();
-            return (false, "Sai trình tự: Trạng thái giao hàng vừa được cập nhật ở phiên khác.");
-        }
-
-        await tx.CommitAsync();
-        var (label, _) = MapStatusDisplay(targetStep);
-        return (true, $"Đã cập nhật giao hàng sang \"{label}\".");
-    }
-
-    public async Task<(bool Success, string Message)> MarkNoShowAsync(int orderId)
-    {
-        var order = await db.Orders.Include(o => o.Appointments).FirstOrDefaultAsync(o => o.Id == orderId);
-        var appt = order?.Appointments.FirstOrDefault();
-        if (appt == null)
-            return (false, "Không tìm thấy lịch hẹn.");
-
-        if (appt.Status is not (OrderStatus.ChoThanhToan or OrderStatus.DaXacNhan))
-            return (false, "Sai trình tự: Chỉ đánh dấu Không đến khi chưa check-in.");
-
-        if (DateTime.Now <= appt.StartAt)
-            return (false, "Chỉ được chuyển sang Không đến sau giờ hẹn.");
-
-        appt.Status = OrderStatus.KhongDen;
-        order.Status = OrderStatus.KhongDen;
-        order.UpdatedAt = DateTime.Now;
-        await db.SaveChangesAsync();
-        return (true, "Đã cập nhật trạng thái Không đến và mở lại khung giờ.");
-    }
-
-    public async Task<(bool Success, string Message)> CancelOrderByAdminAsync(int orderId, string reason)
-    {
-        await using var tx = await db.Database.BeginTransactionAsync();
-        var order = await db.Orders
-            .Include(o => o.Items)
-            .Include(o => o.Appointments)
-            .Include(o => o.Voucher)
-            .FirstOrDefaultAsync(o => o.Id == orderId);
-
-        if (order == null)
-            return (false, "Không tìm thấy đơn hàng.");
-
-        if (order.Status is OrderStatus.HoanTat or OrderStatus.DaHuy)
-            return (false, "Không thể hủy đơn đã hoàn tất hoặc đã hủy trước đó.");
-
-        foreach (var appt in order.Appointments)
-        {
-            if (appt.Status is OrderStatus.HoanTat or OrderStatus.DaHuy or OrderStatus.KhongDen)
-                return (false, "Lịch hẹn đã kết thúc, không thể hủy.");
-            appt.Status = OrderStatus.DaHuy;
-        }
-
-        foreach (var item in order.Items)
-        {
-            var prod = await db.Products.FirstOrDefaultAsync(p => p.Id == item.ProductId);
-            if (prod != null && prod.Stock.HasValue)
-                prod.Stock += item.Quantity;
-        }
-
-        if (order.Voucher != null && order.Voucher.UsedCount > 0)
-            order.Voucher.UsedCount -= 1;
-
-        order.Status = OrderStatus.DaHuy;
-        order.UpdatedAt = DateTime.Now;
-        if (!string.IsNullOrWhiteSpace(reason))
-        {
-            order.Note = string.IsNullOrWhiteSpace(order.Note)
-                ? $"[Admin hủy: {reason.Trim()}]"
-                : $"{order.Note} | [Admin hủy: {reason.Trim()}]";
-        }
-
-        await db.SaveChangesAsync();
-        await tx.CommitAsync();
-        return (true, $"Đã hủy đơn {order.Code}, mở lại khung giờ và hoàn trả tồn kho/voucher (nếu có).");
-    }
-
-    public async Task<(bool Success, string Message)> ApplyOrProposeCheckInPriceAsync(CheckInPriceAdjustmentDto dto)
-    {
-        if (dto.NewPrice < 0 || string.IsNullOrWhiteSpace(dto.Reason))
-            return (false, "Giá mới phải >= 0 và bắt buộc có lý do điều chỉnh.");
-
-        await using var tx = await db.Database.BeginTransactionAsync();
-        var order = await db.Orders
-            .Include(o => o.Items)
-            .Include(o => o.Appointments)
-            .FirstOrDefaultAsync(o => o.Id == dto.OrderId);
-
-        var appt = order?.Appointments.FirstOrDefault();
-        if (appt == null || appt.Status != OrderStatus.DaCheckIn)
-            return (false, "Chỉ được điều chỉnh giá khi lịch hẹn đang ở trạng thái Đã check-in.");
-
-        appt.AdjustedPrice = dto.NewPrice;
-        appt.AdjustmentNote = dto.Reason.Trim();
-
-        if (dto.AgreedAtCounter)
-        {
-            appt.IsAdjustmentConfirmed = true;
-            var itemsSum = order.Items.Sum(i => i.UnitPrice * i.Quantity);
-            order.Subtotal = itemsSum + dto.NewPrice;
-            order.Total = Math.Max(0, order.Subtotal - order.Discount + order.ShippingFee);
+            // Cập nhật trạng thái đơn & mở lại giờ hẹn
+            order.Status = OrderStatus.DaHuy;
+            order.HoldExpiresAt = null;
             order.UpdatedAt = DateTime.Now;
+
+            foreach (var appt in order.Appointments)
+            {
+                appt.Status = OrderStatus.DaHuy;
+            }
 
             await db.SaveChangesAsync();
             await tx.CommitAsync();
-            return (true, $"Đã cập nhật giá mới {dto.NewPrice:N0} ₫. Tổng đơn: {order.Total:N0} ₫.");
+
+            return (true, $"Đã hủy đơn {order.Code}, mở lại khung giờ hẹn và hoàn tác tồn kho/voucher (nếu có).");
         }
-        else
+        catch
         {
-            appt.IsAdjustmentConfirmed = false;
-            order.UpdatedAt = DateTime.Now;
-            await db.SaveChangesAsync();
-            await tx.CommitAsync();
-            return (true, "Đã gửi đề nghị điều chỉnh giá. Đơn tạm khóa chuyển bước cho đến khi khách phản hồi.");
+            await tx.RollbackAsync();
+            throw;
         }
     }
 
-    public async Task<AdminScheduleBoardViewModel> GetScheduleBoardAsync(string viewMode, DateOnly date)
+    // 5. Điều chỉnh giá dịch vụ khi lịch hẹn đang ở trạng thái Đã check-in
+    public async Task<(bool Success, string Message)> AdjustAppointmentPriceAsync(
+        int orderId, int appointmentId, decimal newPrice, string note, bool confirmedAtCounter)
     {
-        viewMode = viewMode == "week" ? "week" : "day";
-        int diffFromMonday = ((int)date.DayOfWeek - (int)DayOfWeek.Monday + 7) % 7;
+        if (newPrice < 0)
+            return (false, "Giá điều chỉnh không được âm.");
+
+        if (string.IsNullOrWhiteSpace(note))
+            return (false, "Vui lòng nhập lý do điều chỉnh giá.");
+
+        await using var tx = await db.Database.BeginTransactionAsync();
+        try
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                "SELECT Id FROM Orders WITH (UPDLOCK, HOLDLOCK) WHERE Id = {0}", orderId);
+
+            var order = await db.Orders
+                .Include(o => o.Items)
+                .Include(o => o.Appointments)
+                .FirstOrDefaultAsync(o => o.Id == orderId);
+
+            if (order == null)
+                return (false, "Không tìm thấy đơn hàng.");
+
+            if (order.Status != OrderStatus.DaCheckIn)
+                return (false, "Chỉ được điều chỉnh giá khi đơn đang ở trạng thái 'Đã check-in'.");
+
+            var appt = order.Appointments.FirstOrDefault(a => a.Id == appointmentId);
+            if (appt == null)
+                return (false, "Không tìm thấy lịch hẹn trong đơn.");
+
+            appt.AdjustedPrice = newPrice;
+            appt.AdjustmentNote = note.Trim();
+            appt.IsAdjustmentConfirmed = confirmedAtCounter;
+
+            if (confirmedAtCounter)
+                RecalculateOrderTotals(order);
+
+            order.UpdatedAt = DateTime.Now;
+            await db.SaveChangesAsync();
+            await tx.CommitAsync();
+
+            return (true, confirmedAtCounter
+                ? "Đã lưu giá điều chỉnh tại quầy và cập nhật lại tổng tiền đơn hàng."
+                : "Đã gửi đề nghị điều chỉnh giá. Đơn tạm khóa chuyển 'Đang thực hiện' cho đến khi khách xác nhận.");
+        }
+        catch
+        {
+            await tx.RollbackAsync();
+            throw;
+        }
+    }
+
+    // 6. Khách hàng đồng ý hoặc từ chối đề nghị điều chỉnh giá
+    public async Task<(bool Success, string Message)> RespondPriceAdjustmentByCustomerAsync(
+        int orderId, int appointmentId, string userId, bool accept)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+            return (false, "Bạn cần đăng nhập để xác nhận.");
+
+        await using var tx = await db.Database.BeginTransactionAsync();
+        try
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                "SELECT Id FROM Orders WITH (UPDLOCK, HOLDLOCK) WHERE Id = {0}", orderId);
+
+            var order = await db.Orders
+                .Include(o => o.Items)
+                .Include(o => o.Appointments)
+                .FirstOrDefaultAsync(o => o.Id == orderId && o.UserId == userId);
+
+            if (order == null)
+                return (false, "Không tìm thấy đơn hàng thuộc tài khoản của bạn.");
+
+            if (order.Status != OrderStatus.DaCheckIn)
+                return (false, "Đề nghị điều chỉnh giá đã hết hiệu lực.");
+
+            var appt = order.Appointments.FirstOrDefault(a => a.Id == appointmentId);
+            if (appt == null || !appt.AdjustedPrice.HasValue || appt.IsAdjustmentConfirmed)
+                return (false, "Không có đề nghị điều chỉnh giá đang chờ xác nhận.");
+
+            if (accept)
+            {
+                appt.IsAdjustmentConfirmed = true;
+                RecalculateOrderTotals(order);
+            }
+            else
+            {
+                // Khách từ chối -> giữ giá cũ, xóa đề nghị chờ xác nhận
+                appt.AdjustedPrice = null;
+                appt.IsAdjustmentConfirmed = false;
+                appt.AdjustmentNote = string.IsNullOrWhiteSpace(appt.AdjustmentNote)
+                    ? "[Khách từ chối điều chỉnh, giữ giá cũ]"
+                    : $"{appt.AdjustmentNote} [Khách từ chối, giữ giá cũ]";
+            }
+
+            order.UpdatedAt = DateTime.Now;
+            await db.SaveChangesAsync();
+            await tx.CommitAsync();
+
+            return (true, accept
+                ? "Bạn đã đồng ý giá điều chỉnh. Tổng tiền đơn hàng đã được cập nhật."
+                : "Bạn đã từ chối điều chỉnh giá và giữ nguyên giá đặt ban đầu.");
+        }
+        catch
+        {
+            await tx.RollbackAsync();
+            throw;
+        }
+    }
+
+    // 7. Cập nhật trạng thái giao hàng cho đơn có sản phẩm
+    public async Task<(bool Success, string Message)> AdvanceDeliveryStatusAsync(
+        int orderId, DeliveryStatus? expectedDelivery, DeliveryStatus targetDelivery)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        try
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                "SELECT Id FROM Orders WITH (UPDLOCK, HOLDLOCK) WHERE Id = {0}", orderId);
+
+            var order = await db.Orders
+                .Include(o => o.Items)
+                .Include(o => o.Appointments)
+                .FirstOrDefaultAsync(o => o.Id == orderId);
+
+            if (order == null)
+                return (false, "Không tìm thấy đơn hàng.");
+
+            if (!order.Items.Any())
+                return (false, "Đơn hàng này không có sản phẩm giao hàng.");
+
+            if (order.Status is OrderStatus.ChoThanhToan or OrderStatus.DaHuy or OrderStatus.HoanTat)
+                return (false, "Không thể cập nhật giao hàng cho đơn ở trạng thái hiện tại.");
+
+            var currentDelivery = order.DeliveryStatus ?? DeliveryStatus.ChoLayHang;
+            if (expectedDelivery.HasValue && currentDelivery != expectedDelivery.Value)
+                return (false, "Trạng thái giao hàng vừa thay đổi. Vui lòng tải lại trang.");
+
+            bool validStep = (currentDelivery, targetDelivery) switch
+            {
+                (DeliveryStatus.ChoLayHang, DeliveryStatus.DangGiao) => true,
+                (DeliveryStatus.DangGiao, DeliveryStatus.DaGiao) => true,
+                (DeliveryStatus.DangGiao, DeliveryStatus.GiaoThatBai) => true,
+                (DeliveryStatus.GiaoThatBai, DeliveryStatus.DangGiao) => true, // Đang giao lại
+                _ => false
+            };
+
+            if (!validStep)
+                return (false, "Sai trình tự trạng thái giao hàng.");
+
+            var now = DateTime.Now;
+            order.DeliveryStatus = targetDelivery;
+            order.UpdatedAt = now;
+
+            if (targetDelivery == DeliveryStatus.DaGiao)
+            {
+                order.DeliveredAt = now;
+                if (!order.Appointments.Any() || order.Appointments.All(a => a.Status == OrderStatus.HoanTat))
+                    order.Status = OrderStatus.HoanTat;
+            }
+
+            await db.SaveChangesAsync();
+            await tx.CommitAsync();
+
+            return (true, $"Đã cập nhật trạng thái giao hàng đơn {order.Code} sang '{GetDeliveryStatusLabel(targetDelivery)}'.");
+        }
+        catch
+        {
+            await tx.RollbackAsync();
+            throw;
+        }
+    }
+
+    // 8. Lịch theo ngày (lưới giờ x Groomer) & Lịch theo tuần (/Admin/Orders/Schedule)
+    public async Task<AdminScheduleViewModel> GetScheduleAsync(
+        string mode, DateOnly date, int? groomerId, OrderStatus? statusFilter)
+    {
+        mode = mode?.Trim().ToLowerInvariant() == "week" ? "week" : "day";
+
+        // Tính thứ Hai đầu tuần
+        int diffFromMonday = ((int)date.DayOfWeek + 6) % 7;
         var weekStart = date.AddDays(-diffFromMonday);
+        var weekEnd = weekStart.AddDays(6);
 
-        var groomers = await db.Groomers
-            .AsNoTracking()
-            .Where(g => g.IsActive)
+        var allGroomers = await db.Groomers
             .Include(g => g.Shifts)
             .Include(g => g.DaysOff)
-            .OrderBy(g => g.Id)
+            .AsNoTracking()
+            .OrderByDescending(g => g.IsActive)
+            .ThenBy(g => g.Name)
             .ToListAsync();
 
-        var vm = new AdminScheduleBoardViewModel
+        var filteredGroomers = groomerId.HasValue
+            ? allGroomers.Where(g => g.Id == groomerId.Value).ToList()
+            : allGroomers;
+
+        var rangeStart = (mode == "day" ? date : weekStart).ToDateTime(TimeOnly.MinValue);
+        var rangeEnd = (mode == "day" ? date.AddDays(1) : weekEnd.AddDays(1)).ToDateTime(TimeOnly.MinValue);
+
+        var apptQuery = db.Appointments
+            .Include(a => a.Order).ThenInclude(o => o.User)
+            .Include(a => a.Service)
+            .AsNoTracking()
+            .Where(a => a.StartAt < rangeEnd && a.EndAt > rangeStart
+                        && a.Status != OrderStatus.DaHuy);
+
+        if (statusFilter.HasValue)
+            apptQuery = apptQuery.Where(a => a.Status == statusFilter.Value);
+
+        var appts = await apptQuery.OrderBy(a => a.StartAt).ToListAsync();
+
+        var vm = new AdminScheduleViewModel
         {
-            ViewMode = viewMode,
+            Mode = mode,
             SelectedDate = date,
-            WeekStartDate = weekStart
+            WeekStart = weekStart,
+            WeekEnd = weekEnd,
+            FilterGroomerId = groomerId,
+            FilterStatus = statusFilter,
+            AllGroomers = allGroomers.Select(g => new GroomerFilterOption { Id = g.Id, Name = g.Name }).ToList()
         };
 
-        if (viewMode == "day")
+        if (mode == "day")
         {
-            var dayStart = date.ToDateTime(TimeOnly.MinValue);
-            var dayEnd = date.AddDays(1).ToDateTime(TimeOnly.MinValue);
-
-            var appts = await db.Appointments
-                .AsNoTracking()
-                .Include(a => a.Order).ThenInclude(o => o.User)
-                .Include(a => a.Service)
-                .Where(a => a.StartAt >= dayStart && a.StartAt < dayEnd &&
-                            a.Status != OrderStatus.DaHuy && a.Status != OrderStatus.KhongDen)
-                .ToListAsync();
-
-            foreach (var g in groomers)
+            foreach (var g in filteredGroomers)
             {
-                var off = g.DaysOff.FirstOrDefault(o => o.Date == date);
+                var dayOff = g.DaysOff.FirstOrDefault(d => d.Date == date);
                 var shift = g.Shifts.FirstOrDefault(s => s.DayOfWeek == date.DayOfWeek);
+                var blocks = appts
+                    .Where(a => a.GroomerId == g.Id)
+                    .Select(MapToScheduleBlock)
+                    .ToList();
 
-                var col = new GroomerDayColumnDto
+                vm.DayColumns.Add(new DayScheduleGroomerColumn
                 {
                     GroomerId = g.Id,
                     GroomerName = g.Name,
-                    IsDayOff = off != null || shift == null,
-                    DayOffReason = off != null ? (off.Reason ?? "Nghỉ phép") : (shift == null ? "Không có ca" : null),
+                    IsDayOff = !g.IsActive || dayOff != null || shift == null,
+                    DayOffReason = !g.IsActive ? "Ngưng làm" : (dayOff != null ? (dayOff.Reason ?? "Nghỉ phép") : (shift == null ? "Không có ca" : null)),
                     ShiftStart = shift?.StartTime,
                     ShiftEnd = shift?.EndTime,
                     BreakStart = shift?.BreakStart,
-                    BreakEnd = shift?.BreakEnd
-                };
-
-                foreach (var a in appts.Where(x => x.GroomerId == g.Id).OrderBy(x => x.StartAt))
-                {
-                    var st = TimeOnly.FromDateTime(a.StartAt);
-                    var et = TimeOnly.FromDateTime(a.EndAt);
-                    int dur = (int)Math.Max(15, (a.EndAt - a.StartAt).TotalMinutes);
-                    var offsetMinutes = (st.ToTimeSpan() - vm.GridStart.ToTimeSpan()).TotalMinutes;
-                    var (stLabel, _) = MapStatusDisplay(a.Status.ToString());
-
-                    col.Blocks.Add(new ScheduleAppointmentBlockDto
-                    {
-                        OrderId = a.OrderId,
-                        OrderCode = a.Order?.Code ?? $"#{a.OrderId}",
-                        CustomerName = a.Order?.User?.FullName ?? a.Order?.GuestName ?? "Khách",
-                        ServiceName = a.Service?.Name ?? "Dịch vụ",
-                        StartTime = st,
-                        EndTime = et,
-                        DurationMinutes = dur,
-                        StatusKey = a.Status.ToString(),
-                        StatusLabel = stLabel,
-                        TopPx = (int)Math.Max(0, Math.Round(offsetMinutes / 15.0 * vm.PixelsPer15Min)),
-                        HeightPx = (int)Math.Max(20, Math.Round(dur / 15.0 * vm.PixelsPer15Min))
-                    });
-                }
-                vm.DayColumns.Add(col);
+                    BreakEnd = shift?.BreakEnd,
+                    Blocks = blocks
+                });
             }
         }
         else
         {
-            var weekStartDt = weekStart.ToDateTime(TimeOnly.MinValue);
-            var weekEndDt = weekStart.AddDays(7).ToDateTime(TimeOnly.MinValue);
-
-            var weekAppts = await db.Appointments
-                .AsNoTracking()
-                .Include(a => a.Order).ThenInclude(o => o.User)
-                .Include(a => a.Service)
-                .Where(a => a.StartAt >= weekStartDt && a.StartAt < weekEndDt &&
-                            a.Status != OrderStatus.DaHuy && a.Status != OrderStatus.KhongDen)
-                .OrderBy(a => a.StartAt)
-                .ToListAsync();
-
-            foreach (var g in groomers)
+            foreach (var g in filteredGroomers)
             {
-                var row = new GroomerWeekRowDto { GroomerId = g.Id, GroomerName = g.Name };
+                var row = new WeekScheduleGroomerRow
+                {
+                    GroomerId = g.Id,
+                    GroomerName = g.Name
+                };
+
                 for (int i = 0; i < 7; i++)
                 {
                     var d = weekStart.AddDays(i);
-                    var off = g.DaysOff.FirstOrDefault(o => o.Date == d);
+                    var dayOff = g.DaysOff.FirstOrDefault(x => x.Date == d);
                     var shift = g.Shifts.FirstOrDefault(s => s.DayOfWeek == d.DayOfWeek);
+                    var dayBlocks = appts
+                        .Where(a => a.GroomerId == g.Id && DateOnly.FromDateTime(a.StartAt) == d)
+                        .Select(MapToScheduleBlock)
+                        .ToList();
 
-                    var cell = new GroomerWeekCellDto
+                    row.Days.Add(new WeekScheduleDayCell
                     {
                         Date = d,
-                        IsDayOff = off != null || shift == null,
-                        ShiftText = off != null ? $"Nghỉ ({off.Reason ?? "phép"})"
-                            : (shift != null ? $"{shift.StartTime:HH:mm}–{shift.EndTime:HH:mm}" : "Không có ca")
-                    };
-
-                    foreach (var a in weekAppts.Where(x => x.GroomerId == g.Id && DateOnly.FromDateTime(x.StartAt) == d))
-                    {
-                        var (stLabel, _) = MapStatusDisplay(a.Status.ToString());
-                        cell.Appointments.Add(new ScheduleAppointmentBlockDto
-                        {
-                            OrderId = a.OrderId,
-                            OrderCode = a.Order?.Code ?? $"#{a.OrderId}",
-                            CustomerName = a.Order?.User?.FullName ?? a.Order?.GuestName ?? "Khách",
-                            ServiceName = a.Service?.Name ?? "Dịch vụ",
-                            StartTime = TimeOnly.FromDateTime(a.StartAt),
-                            EndTime = TimeOnly.FromDateTime(a.EndAt),
-                            StatusKey = a.Status.ToString(),
-                            StatusLabel = stLabel
-                        });
-                    }
-                    row.Days.Add(cell);
+                        IsDayOff = !g.IsActive || dayOff != null || shift == null,
+                        DayOffReason = !g.IsActive ? "Ngưng làm" : (dayOff != null ? (dayOff.Reason ?? "Ngày nghỉ") : "Không có ca"),
+                        ShiftText = shift != null ? $"{shift.StartTime:HH\\:mm}–{shift.EndTime:HH\\:mm}" : "Nghỉ",
+                        Blocks = dayBlocks
+                    });
                 }
+
                 vm.WeekRows.Add(row);
             }
         }
@@ -607,161 +708,183 @@ public class AdminOrderService(ApplicationDbContext db) : IAdminOrderService
         return vm;
     }
 
-    public async Task<List<TimeOnly>> GetWalkInAvailableSlotsAsync(int serviceId, int? groomerId, DateOnly date)
+    // 9. Chuẩn bị form Tạo lịch tại quầy (/Admin/Orders/WalkIn)
+    public async Task<AdminWalkInViewModel> BuildWalkInFormAsync(AdminWalkInViewModel input = null)
     {
-        var service = await db.Products.AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == serviceId && p.Type == ItemType.DichVu && p.IsActive);
-        if (service == null) return new List<TimeOnly>();
-
-        int duration = service.DurationMinutes ?? 60;
-        var dayStart = date.ToDateTime(TimeOnly.MinValue);
-        var dayEnd = date.AddDays(1).ToDateTime(TimeOnly.MinValue);
         var now = DateTime.Now;
-
-        var groomerQuery = db.Groomers
+        var services = await db.Products
+            .Where(p => p.Type == ItemType.DichVu && p.IsActive)
+            .OrderBy(p => p.Sku)
             .AsNoTracking()
-            .Where(g => g.IsActive && g.Services.Any(gs => gs.ProductId == serviceId))
-            .Include(g => g.Shifts.Where(s => s.DayOfWeek == date.DayOfWeek))
-            .Include(g => g.DaysOff.Where(o => o.Date == date))
-            .AsQueryable();
-
-        if (groomerId.HasValue && groomerId.Value > 0)
-            groomerQuery = groomerQuery.Where(g => g.Id == groomerId.Value);
-
-        var groomers = await groomerQuery.ToListAsync();
-        var appts = await db.Appointments.AsNoTracking()
-            .Where(a => a.StartAt >= dayStart && a.StartAt < dayEnd &&
-                        a.Status != OrderStatus.DaHuy && a.Status != OrderStatus.KhongDen)
             .ToListAsync();
 
-        var slotSet = new SortedSet<TimeOnly>();
-        foreach (var g in groomers)
+        var groomers = await db.Groomers
+            .Include(g => g.Services)
+            .Where(g => g.IsActive)
+            .OrderBy(g => g.Name)
+            .AsNoTracking()
+            .ToListAsync();
+
+        var vm = input ?? new AdminWalkInViewModel();
+        vm.Services = services.Select(s => new WalkInServiceOption
         {
-            if (g.DaysOff.Any()) continue;
-            var shift = g.Shifts.FirstOrDefault();
-            if (shift == null) continue;
+            Id = s.Id,
+            Sku = s.Sku,
+            Name = s.Name,
+            CurrentPrice = s.CurrentPrice(now),
+            DurationMinutes = s.DurationMinutes ?? 60,
+            SurchargeMultiplier = s.SurchargeMultiplier
+        }).ToList();
 
-            var gAppts = appts.Where(a => a.GroomerId == g.Id)
-                .Select(a => (S: TimeOnly.FromDateTime(a.StartAt), E: TimeOnly.FromDateTime(a.EndAt)))
-                .ToList();
+        if (vm.ServiceId == 0 && vm.Services.Any())
+            vm.ServiceId = vm.Services[0].Id;
 
-            var cursor = shift.StartTime;
-            while (cursor.AddMinutes(duration) <= shift.EndTime)
+        var eligibleGroomers = vm.ServiceId > 0
+            ? groomers.Where(g => g.Services.Any(gs => gs.ProductId == vm.ServiceId)).ToList()
+            : groomers;
+
+        vm.Groomers = eligibleGroomers.Select(g => new GroomerFilterOption
+        {
+            Id = g.Id,
+            Name = g.Name
+        }).ToList();
+
+        var selectedService = services.FirstOrDefault(s => s.Id == vm.ServiceId);
+        if (selectedService != null)
+        {
+            int duration = selectedService.DurationMinutes ?? 60;
+            // Lịch tại quầy: minAdvanceMinutes = 0 (không yêu cầu đặt trước 60 phút)
+            var slotSet = new SortedSet<TimeOnly>();
+            var targetGroomers = vm.GroomerId.HasValue
+                ? eligibleGroomers.Where(g => g.Id == vm.GroomerId.Value)
+                : eligibleGroomers;
+
+            foreach (var g in targetGroomers)
             {
-                var slotEnd = cursor.AddMinutes(duration);
-                bool past = date.ToDateTime(cursor) <= now;
-                bool inBreak = shift.BreakStart.HasValue && shift.BreakEnd.HasValue &&
-                               cursor < shift.BreakEnd.Value && slotEnd > shift.BreakStart.Value;
-                bool busy = gAppts.Any(a => cursor < a.E && slotEnd > a.S);
-
-                if (!past && !inBreak && !busy)
-                    slotSet.Add(cursor);
-
-                cursor = cursor.AddMinutes(15);
+                var slots = await groomerService.GetAvailableStartTimesAsync(
+                    g.Id, vm.Date, duration, stepMinutes: 15, cleanupBufferMinutes: CleanupBufferMinutes, minAdvanceMinutes: 0);
+                foreach (var sl in slots)
+                    slotSet.Add(sl);
             }
+
+            vm.AvailableSlots = slotSet.Select(t => t.ToString("HH:mm")).ToList();
+            vm.EstimatedPrice = await CalculateServicePriceAsync(selectedService, vm.PetSpecies, vm.WeightKg, vm.Coat, now);
         }
 
-        return slotSet.ToList();
+        return vm;
     }
 
-    public async Task<(bool Success, string Message, int OrderId)> CreateWalkInAppointmentAsync(WalkInBookingViewModel vm)
+    // 10. Lưu lịch tại quầy (Transaction + UPDLOCK, trả tại tiệm, xác nhận ngay, nhãn IsWalkIn = true)
+    public async Task<(bool Success, string ErrorField, string Message, int? CreatedOrderId)> CreateWalkInAsync(
+        AdminWalkInViewModel model)
     {
-        var startAt = vm.Date.ToDateTime(vm.TimeSlot);
-        if (startAt < DateTime.Now.AddMinutes(-5))
-            return (false, "Không thể tạo lịch cho thời điểm trong quá khứ.", 0);
+        if (!TimeOnly.TryParse(model.StartTime, out var startTime))
+            return (false, nameof(model.StartTime), "Khung giờ bắt đầu không hợp lệ.", null);
 
-        var service = await db.Products.AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == vm.ServiceId && p.Type == ItemType.DichVu && p.IsActive);
+        var now = DateTime.Now;
+        var service = await db.Products.FirstOrDefaultAsync(p =>
+            p.Id == model.ServiceId && p.Type == ItemType.DichVu && p.IsActive);
+
         if (service == null)
-            return (false, "Dịch vụ không tồn tại.", 0);
+            return (false, nameof(model.ServiceId), "Dịch vụ được chọn không tồn tại hoặc đang ẩn.", null);
 
         int duration = service.DurationMinutes ?? 60;
+        var startAt = model.Date.ToDateTime(startTime);
         var endAt = startAt.AddMinutes(duration);
-
-        decimal totalPrice = service.CurrentPrice(DateTime.Now);
-        if (service.SurchargeMultiplier > 0)
-        {
-            var rules = await db.SurchargeRules.AsNoTracking().ToListAsync();
-            var wRule = rules.FirstOrDefault(r => r.Species == null &&
-                (r.MinKg == null || vm.PetWeightKg >= r.MinKg) &&
-                (r.MaxKg == null || vm.PetWeightKg < r.MaxKg) &&
-                (r.Coat == null || r.Coat == vm.PetCoat));
-            if (wRule != null) totalPrice += wRule.Amount * service.SurchargeMultiplier;
-
-            var sRules = rules.Where(r => r.Species == vm.PetSpecies &&
-                (r.MinKg == null || vm.PetWeightKg >= r.MinKg) &&
-                (r.MaxKg == null || vm.PetWeightKg < r.MaxKg) &&
-                (r.Coat == null || r.Coat == vm.PetCoat));
-            totalPrice += sRules.Sum(r => r.Amount);
-        }
 
         await using var tx = await db.Database.BeginTransactionAsync();
         try
         {
-            var candidateQuery = db.Groomers
-                .Where(g => g.IsActive && g.Services.Any(gs => gs.ProductId == vm.ServiceId))
-                .Include(g => g.Shifts.Where(s => s.DayOfWeek == vm.Date.DayOfWeek))
-                .Include(g => g.DaysOff.Where(o => o.Date == vm.Date))
-                .AsQueryable();
+            int chosenGroomerId;
 
-            if (vm.GroomerId.HasValue && vm.GroomerId.Value > 0)
-                candidateQuery = candidateQuery.Where(g => g.Id == vm.GroomerId.Value);
-
-            var candidates = await candidateQuery.OrderBy(g => g.Id).ToListAsync();
-            int chosenGroomerId = 0;
-            var slotEnd = vm.TimeSlot.AddMinutes(duration);
-
-            foreach (var g in candidates)
+            if (model.GroomerId.HasValue)
             {
-                if (g.DaysOff.Any()) continue;
-                var shift = g.Shifts.FirstOrDefault();
-                if (shift == null || vm.TimeSlot < shift.StartTime || slotEnd > shift.EndTime) continue;
-                if (shift.BreakStart.HasValue && shift.BreakEnd.HasValue &&
-                    vm.TimeSlot < shift.BreakEnd.Value && slotEnd > shift.BreakStart.Value) continue;
+                chosenGroomerId = model.GroomerId.Value;
+                await db.Database.ExecuteSqlRawAsync(
+                    "SELECT Id FROM Groomers WITH (UPDLOCK, HOLDLOCK) WHERE Id = {0}", chosenGroomerId);
 
-                var existing = await db.Appointments
-                    .FromSqlRaw("SELECT * FROM Appointments WITH (UPDLOCK, HOLDLOCK) WHERE GroomerId = {0} AND Status <> {1} AND Status <> {2}",
-                        g.Id, (int)OrderStatus.DaHuy, (int)OrderStatus.KhongDen)
+                var validation = await groomerService.ValidateSlotForBookingAsync(
+                    chosenGroomerId, [service.Id], startAt, endAt, CleanupBufferMinutes);
+
+                if (!validation.IsValid)
+                    return (false, nameof(model.StartTime), validation.Reason, null);
+            }
+            else
+            {
+                // Chọn "Bất kỳ": khóa toàn bộ Groomer có thể làm dịch vụ để chọn người ít lịch nhất trong ngày
+                var candidateIds = await db.Groomers
+                    .Where(g => g.IsActive && g.Services.Any(s => s.ProductId == service.Id))
+                    .Select(g => g.Id)
                     .ToListAsync();
 
-                bool overlap = existing.Any(a => startAt < a.EndAt && endAt > a.StartAt);
-                if (!overlap)
+                if (!candidateIds.Any())
+                    return (false, nameof(model.GroomerId), "Hiện không có Groomer nào đảm nhận dịch vụ này.", null);
+
+                foreach (var cid in candidateIds.OrderBy(x => x))
                 {
-                    chosenGroomerId = g.Id;
-                    break;
+                    await db.Database.ExecuteSqlRawAsync(
+                        "SELECT Id FROM Groomers WITH (UPDLOCK, HOLDLOCK) WHERE Id = {0}", cid);
                 }
+
+                var dayStart = model.Date.ToDateTime(TimeOnly.MinValue);
+                var dayEnd = model.Date.AddDays(1).ToDateTime(TimeOnly.MinValue);
+
+                var dailyCounts = await db.Appointments
+                    .Where(a => candidateIds.Contains(a.GroomerId)
+                                && a.StartAt >= dayStart && a.StartAt < dayEnd
+                                && a.Status != OrderStatus.DaHuy)
+                    .GroupBy(a => a.GroomerId)
+                    .Select(g => new { GroomerId = g.Key, Count = g.Count() })
+                    .ToDictionaryAsync(x => x.GroomerId, x => x.Count);
+
+                int? picked = null;
+                foreach (var cid in candidateIds.OrderBy(id => dailyCounts.GetValueOrDefault(id, 0)))
+                {
+                    var check = await groomerService.ValidateSlotForBookingAsync(
+                        cid, [service.Id], startAt, endAt, CleanupBufferMinutes);
+                    if (check.IsValid)
+                    {
+                        picked = cid;
+                        break;
+                    }
+                }
+
+                if (!picked.HasValue)
+                    return (false, nameof(model.StartTime), "Khung giờ này vừa kín lịch cho tất cả Groomer. Vui lòng chọn giờ khác.", null);
+
+                chosenGroomerId = picked.Value;
             }
 
-            if (chosenGroomerId == 0)
-                return (false, "Khung giờ này không còn Groomer trống hoặc nằm ngoài ca làm. Vui lòng chọn giờ khác.", 0);
+            decimal servicePrice = await CalculateServicePriceAsync(service, model.PetSpecies, model.WeightKg, model.Coat, now);
+            string code = await GenerateUniqueOrderCodeAsync(now);
 
             var order = new Order
             {
-                Code = $"WI{DateTime.Now:yyMMddHHmmss}",
-                UserId = null,
-                GuestName = vm.CustomerName.Trim(),
-                GuestPhone = vm.CustomerPhone.Trim(),
-                Subtotal = totalPrice,
+                Code = code,
+                UserId = null, // Khách vãng lai tại quầy
+                GuestName = model.GuestName.Trim(),
+                GuestPhone = model.GuestPhone.Trim(),
+                Status = OrderStatus.DaXacNhan,
+                PaymentMethod = PaymentMethod.TraTaiTiem,
+                Subtotal = servicePrice,
                 Discount = 0,
                 ShippingFee = 0,
-                Total = totalPrice,
-                PaymentMethod = PaymentMethod.TraTaiTiem,
-                Status = OrderStatus.DaXacNhan,
-                Note = string.IsNullOrWhiteSpace(vm.Note) ? null : vm.Note.Trim(),
-                CreatedAt = DateTime.Now
+                Total = servicePrice,
+                Note = model.Note?.Trim(),
+                CreatedAt = now
             };
 
             order.Appointments.Add(new Appointment
             {
-                PetName = vm.PetName.Trim(),
-                PetSpecies = vm.PetSpecies,
-                WeightKg = vm.PetWeightKg,
-                Coat = vm.PetCoat,
+                PetName = model.PetName.Trim(),
+                PetSpecies = model.PetSpecies,
+                WeightKg = model.WeightKg,
+                Coat = model.Coat,
                 ServiceId = service.Id,
                 GroomerId = chosenGroomerId,
                 StartAt = startAt,
                 EndAt = endAt,
-                Price = totalPrice,
+                Price = servicePrice,
                 Status = OrderStatus.DaXacNhan,
                 IsWalkIn = true
             });
@@ -770,30 +893,107 @@ public class AdminOrderService(ApplicationDbContext db) : IAdminOrderService
             await db.SaveChangesAsync();
             await tx.CommitAsync();
 
-            return (true, $"Đã tạo lịch tại quầy {order.Code} lúc {startAt:HH:mm dd/MM/yyyy}.", order.Id);
+            return (true, string.Empty, $"Đã tạo lịch tại quầy {order.Code} thành công.", order.Id);
         }
         catch
         {
             await tx.RollbackAsync();
-            return (false, "Lỗi hệ thống khi tạo lịch tại quầy.", 0);
+            throw;
         }
     }
 
-    private static (string Label, string BadgeClass) MapStatusDisplay(string statusKey) => statusKey switch
+    // ==================== HELPER TÍNH GIÁ, MÃ ĐƠN & NHÃN TRẠNG THÁI ====================
+
+    private void RecalculateOrderTotals(Order order)
     {
-        "ChoThanhToan" => ("Chờ thanh toán", "bg-warning text-dark"),
-        "DaXacNhan" => ("Đã xác nhận", "bg-primary"),
-        "DaCheckIn" => ("Đã check-in", "bg-info text-dark"),
-        "DangThucHien" => ("Đang thực hiện", "bg-warning text-dark"),
-        "SanSangDon" => ("Sẵn sàng đón", "bg-success"),
-        "ChoLayHang" => ("Chờ lấy hàng", "bg-warning text-dark"),
-        "DangGiao" => ("Đang giao", "bg-info text-dark"),
-        "DangGiaoLai" => ("Đang giao lại", "bg-warning text-dark"),
-        "DaGiao" => ("Đã giao", "bg-success"),
-        "GiaoThatBai" => ("Giao thất bại", "bg-danger"),
-        "HoanTat" => ("Hoàn tất", "bg-success"),
-        "KhongDen" => ("Không đến", "bg-dark"),
-        "DaHuy" => ("Đã hủy", "bg-danger"),
-        _ => (statusKey, "bg-secondary")
+        decimal productTotal = order.Items.Sum(i => i.Quantity * i.UnitPrice);
+        decimal serviceTotal = order.Appointments.Sum(a =>
+            (a.AdjustedPrice.HasValue && a.IsAdjustmentConfirmed) ? a.AdjustedPrice.Value : a.Price);
+
+        order.Subtotal = productTotal + serviceTotal;
+        order.Total = Math.Max(0, order.Subtotal - order.Discount + order.ShippingFee);
+    }
+
+    private async Task<decimal> CalculateServicePriceAsync(
+        Product service, PetSpecies species, decimal weightKg, CoatLength coat, DateTime now)
+    {
+        decimal basePrice = service.CurrentPrice(now);
+        if (service.SurchargeMultiplier <= 0)
+            return basePrice;
+
+        var rules = await db.SurchargeRules.AsNoTracking().ToListAsync();
+        decimal surcharge = 0;
+
+        // Quy tắc phụ thu theo loài (ví dụ Mèo +50.000đ)
+        var speciesRule = rules.FirstOrDefault(r => r.Species == species && !r.MinKg.HasValue && !r.MaxKg.HasValue);
+        if (speciesRule != null)
+            surcharge += speciesRule.Amount;
+
+        // Quy tắc phụ thu theo cân nặng & độ dài lông
+        var weightRule = rules.FirstOrDefault(r =>
+            !r.Species.HasValue &&
+            (!r.MinKg.HasValue || weightKg >= r.MinKg.Value) &&
+            (!r.MaxKg.HasValue || weightKg < r.MaxKg.Value) &&
+            (!r.Coat.HasValue || r.Coat == coat));
+        if (weightRule != null)
+            surcharge += weightRule.Amount;
+
+        return basePrice + surcharge * service.SurchargeMultiplier;
+    }
+
+    private async Task<string> GenerateUniqueOrderCodeAsync(DateTime now)
+    {
+        var prefix = $"PC{now:yyMMdd}";
+        for (int attempt = 0; attempt < 10; attempt++)
+        {
+            var suffix = Random.Shared.Next(100000, 999999);
+            var code = $"{prefix}{suffix}";
+            if (!await db.Orders.AnyAsync(o => o.Code == code))
+                return code;
+        }
+        return $"{prefix}{DateTime.UtcNow.Ticks % 1000000:D6}";
+    }
+
+    private static ScheduleAppointmentBlock MapToScheduleBlock(Appointment a)
+    {
+        var custName = !string.IsNullOrWhiteSpace(a.Order?.GuestName)
+            ? a.Order.GuestName
+            : (a.Order?.User?.FullName ?? "Khách");
+
+        return new ScheduleAppointmentBlock
+        {
+            AppointmentId = a.Id,
+            OrderId = a.OrderId,
+            OrderCode = a.Order?.Code ?? "—",
+            CustomerName = custName,
+            PetName = a.PetName,
+            ServiceName = a.Service?.Name ?? "Dịch vụ",
+            StartAt = a.StartAt,
+            EndAt = a.EndAt,
+            Status = a.Status,
+            IsWalkIn = a.IsWalkIn
+        };
+    }
+
+    public static string GetOrderStatusLabel(OrderStatus status) => status switch
+    {
+        OrderStatus.ChoThanhToan => "Chờ thanh toán",
+        OrderStatus.DaXacNhan => "Đã xác nhận",
+        OrderStatus.DaCheckIn => "Đã check-in",
+        OrderStatus.DangThucHien => "Đang thực hiện",
+        OrderStatus.SanSangDon => "Sẵn sàng đón",
+        OrderStatus.HoanTat => "Hoàn tất",
+        OrderStatus.DaHuy => "Đã hủy",
+        OrderStatus.KhongDen => "Không đến",
+        _ => status.ToString()
+    };
+
+    public static string GetDeliveryStatusLabel(DeliveryStatus status) => status switch
+    {
+        DeliveryStatus.ChoLayHang => "Chờ lấy hàng",
+        DeliveryStatus.DangGiao => "Đang giao",
+        DeliveryStatus.DaGiao => "Đã giao",
+        DeliveryStatus.GiaoThatBai => "Giao thất bại",
+        _ => status.ToString()
     };
 }

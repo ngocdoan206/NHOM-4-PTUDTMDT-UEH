@@ -1,120 +1,144 @@
-@model PawCare.Web.Models.AdminOrderFilterViewModel
+@model PawCare.Web.ViewModels.AdminOrderListViewModel
+@using PawCare.Web.Models
+@using PawCare.Web.Services
 @{
-    ViewData["Title"] = "Quản lý đơn hàng & lịch hẹn – PawCare";
+    ViewData["Title"] = "Quản lý Đơn hàng & Lịch hẹn";
 }
 
-<main class="container py-3">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="container py-4">
+    <partial name="_AdminNav" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div>
-            <h1 class="h2 mb-1">Quản lý đơn hàng &amp; lịch hẹn</h1>
-            <p class="text-muted mb-0">Theo dõi, lọc và xử lý toàn bộ đơn dịch vụ Grooming và đơn sản phẩm.</p>
+            <h1 class="h3 fw-bold mb-1">Quản lý Đơn hàng &amp; Lịch hẹn</h1>
+            <p class="text-muted small mb-0">Tìm thấy <strong>@Model.TotalItems</strong> đơn hàng / lịch hẹn phù hợp.</p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-outline-primary" asp-controller="AdminOrders" asp-action="Schedule">Lịch trực quan Ngày / Tuần</a>
-            <a class="btn btn-primary" asp-controller="AdminOrders" asp-action="WalkIn">+ Tạo lịch tại quầy</a>
+        <div class="d-flex gap-2">
+            <a asp-action="Schedule" class="btn btn-outline-primary">Xem lịch ngày/tuần</a>
+            <a asp-action="WalkIn" class="btn btn-primary">+ Tạo lịch tại quầy</a>
         </div>
     </div>
 
-    <form method="get" asp-controller="AdminOrders" asp-action="Index" class="card card-body mb-3 shadow-sm">
-        <div class="row g-2 align-items-end">
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold">Tìm kiếm</label>
-                <input type="text" name="Search" value="@Model.Search" class="form-control" placeholder="Mã đơn, tên, SĐT, email..." />
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold">Loại đơn</label>
-                <select name="OrderType" class="form-select">
-                    <option value="all" selected="@(Model.OrderType == "all")">Tất cả</option>
-                    <option value="appointment" selected="@(Model.OrderType == "appointment")">Lịch hẹn dịch vụ</option>
-                    <option value="product" selected="@(Model.OrderType == "product")">Đơn sản phẩm</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold">Trạng thái</label>
-                <select name="Status" class="form-select">
-                    <option value="all" selected="@(Model.Status == "all")">Tất cả trạng thái</option>
-                    <option value="ChoThanhToan" selected="@(Model.Status == "ChoThanhToan")">Chờ thanh toán</option>
-                    <option value="DaXacNhan" selected="@(Model.Status == "DaXacNhan")">Đã xác nhận</option>
-                    <option value="DaCheckIn" selected="@(Model.Status == "DaCheckIn")">Đã check-in</option>
-                    <option value="DangThucHien" selected="@(Model.Status == "DangThucHien")">Đang thực hiện</option>
-                    <option value="SanSangDon" selected="@(Model.Status == "SanSangDon")">Sẵn sàng đón</option>
-                    <option value="ChoLayHang" selected="@(Model.Status == "ChoLayHang")">Chờ lấy hàng</option>
-                    <option value="DangGiao" selected="@(Model.Status == "DangGiao")">Đang giao</option>
-                    <option value="GiaoThatBai" selected="@(Model.Status == "GiaoThatBai")">Giao thất bại</option>
-                    <option value="HoanTat" selected="@(Model.Status == "HoanTat")">Hoàn tất</option>
-                    <option value="KhongDen" selected="@(Model.Status == "KhongDen")">Không đến</option>
-                    <option value="DaHuy" selected="@(Model.Status == "DaHuy")">Đã hủy</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold">Từ ngày</label>
-                <input type="date" name="FromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control" />
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold">Đến ngày</label>
-                <input type="date" name="ToDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control" />
-            </div>
-            <div class="col-md-1 d-grid">
-                <button type="submit" class="btn btn-primary">Lọc</button>
+    <form method="get" asp-action="Index" class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Từ khóa</label>
+                    <input type="text" name="keyword" value="@Model.Keyword" class="form-control"
+                           placeholder="Mã đơn, tên, SĐT, email..." />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Loại đơn</label>
+                    <select name="orderType" class="form-select">
+                        <option value="all" selected="@(Model.OrderType == "all")">Tất cả</option>
+                        <option value="service" selected="@(Model.OrderType == "service")">Lịch hẹn dịch vụ</option>
+                        <option value="product" selected="@(Model.OrderType == "product")">Đơn sản phẩm</option>
+                        <option value="walkin" selected="@(Model.OrderType == "walkin")">Lịch tại quầy</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Trạng thái</label>
+                    <select name="status" class="form-select">
+                        <option value="">Tất cả trạng thái</option>
+                        @foreach (OrderStatus st in Enum.GetValues<OrderStatus>())
+                        {
+                            <option value="@st" selected="@(Model.Status == st)">@AdminOrderService.GetOrderStatusLabel(st)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Từ ngày</label>
+                    <input type="date" name="fromDate" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" class="form-control" />
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <div class="flex-grow-1">
+                        <label class="form-label small fw-semibold">Đến ngày</label>
+                        <input type="date" name="toDate" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" class="form-control" />
+                    </div>
+                </div>
+                <div class="col-12 d-flex justify-content-end gap-2">
+                    <button type="submit" class="btn btn-primary py-2 px-4 text-nowrap">Lọc đơn</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary py-2 px-3 text-nowrap">Xóa lọc</a>
+                </div>
             </div>
         </div>
     </form>
 
-    <div class="card shadow-sm">
+    <div class="card border-0 shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
                         <th>Mã đơn</th>
                         <th>Khách hàng</th>
-                        <th>Loại</th>
-                        <th>Nội dung / Groomer</th>
-                        <th>Thời gian</th>
+                        <th>Loại &amp; Nội dung</th>
+                        <th>Ngày đặt / Giờ hẹn</th>
                         <th class="text-end">Tổng tiền</th>
                         <th>Trạng thái</th>
-                        <th></th>
+                        <th class="text-end">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @if (!Model.Orders.Any())
+                    @if (!Model.Items.Any())
                     {
-                        <tr><td colspan="8" class="text-center text-muted py-4">Không có đơn hàng nào khớp bộ lọc.</td></tr>
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                Không có đơn hàng hoặc lịch hẹn nào khớp với bộ lọc.
+                            </td>
+                        </tr>
                     }
                     else
                     {
-                        foreach (var o in Model.Orders)
+                        foreach (var item in Model.Items)
                         {
                             <tr>
-                                <td class="fw-bold">
-                                    @o.OrderCode
-                                    @if (o.IsWalkIn)
+                                <td>
+                                    <div class="font-monospace fw-bold">@item.Code</div>
+                                    @if (item.IsWalkIn)
                                     {
-                                        <span class="badge bg-secondary ms-1">Tại quầy</span>
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Tại quầy</span>
                                     }
                                 </td>
                                 <td>
-                                    <div>@o.CustomerName</div>
-                                    <small class="text-muted">@o.CustomerPhone</small>
-                                </td>
-                                <td>@(o.IsAppointment ? "Lịch hẹn" : "Sản phẩm")</td>
-                                <td>
-                                    <div>@o.ServiceOrSummary</div>
-                                    @if (!string.IsNullOrEmpty(o.GroomerName))
+                                    <div class="fw-semibold">@item.CustomerName</div>
+                                    <div class="small text-muted">@item.CustomerPhone</div>
+                                    @if (!string.IsNullOrEmpty(item.CustomerEmail))
                                     {
-                                        <small class="text-muted">Groomer: @o.GroomerName</small>
+                                        <div class="small text-muted">@item.CustomerEmail</div>
                                     }
                                 </td>
                                 <td>
-                                    @if (o.ScheduledAt.HasValue)
-                                    {
-                                        <div class="fw-semibold">@o.ScheduledAt.Value.ToString("HH:mm dd/MM/yyyy")</div>
-                                    }
-                                    <small class="text-muted">Tạo: @o.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                                    <div class="d-flex gap-1 mb-1">
+                                        @if (item.HasAppointments)
+                                        {
+                                            <span class="badge bg-info-subtle text-info-emphasis border">Dịch vụ</span>
+                                        }
+                                        @if (item.HasProducts)
+                                        {
+                                            <span class="badge bg-primary-subtle text-primary border">Sản phẩm</span>
+                                        }
+                                    </div>
+                                    <div class="small text-muted">@item.SummaryText</div>
                                 </td>
-                                <td class="text-end fw-semibold">@o.TotalAmount.ToString("N0") ₫</td>
-                                <td><span class="badge @o.StatusBadgeClass">@o.StatusLabel</span></td>
+                                <td class="small">
+                                    <div>Đặt: @item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                                    @if (item.FirstAppointmentAt.HasValue)
+                                    {
+                                        <div class="text-primary fw-semibold">Hẹn: @item.FirstAppointmentAt.Value.ToString("dd/MM/yyyy HH:mm")</div>
+                                    }
+                                </td>
+                                <td class="text-end fw-bold">@item.Total.ToString("N0") đ</td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">@AdminOrderService.GetOrderStatusLabel(item.Status)</span>
+                                    @if (item.DeliveryStatus.HasValue)
+                                    {
+                                        <div class="small text-muted mt-1">Giao: @AdminOrderService.GetDeliveryStatusLabel(item.DeliveryStatus.Value)</div>
+                                    }
+                                </td>
                                 <td class="text-end">
-                                    <a class="btn btn-sm btn-outline-primary" asp-controller="AdminOrders" asp-action="Details" asp-route-id="@o.OrderId">Chi tiết</a>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary text-nowrap">
+                                        Chi tiết
+                                    </a>
                                 </td>
                             </tr>
                         }
@@ -122,25 +146,25 @@
                 </tbody>
             </table>
         </div>
-    </div>
 
-    @if (Model.TotalPages > 1)
-    {
-        <nav class="mt-3">
-            <ul class="pagination justify-content-end">
-                @for (int p = 1; p <= Model.TotalPages; p++)
-                {
-                    <li class="page-item @(p == Model.Page ? "active" : "")">
-                        <a class="page-link" asp-controller="AdminOrders" asp-action="Index"
-                           asp-route-Search="@Model.Search"
-                           asp-route-OrderType="@Model.OrderType"
-                           asp-route-Status="@Model.Status"
-                           asp-route-FromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
-                           asp-route-ToDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
-                           asp-route-Page="@p">@p</a>
-                    </li>
-                }
-            </ul>
-        </nav>
-    }
-</main>
+        @if (Model.TotalPages > 1)
+        {
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                <span class="small text-muted">Trang @Model.Page / @Model.TotalPages</span>
+                <div class="btn-group btn-group-sm">
+                    @for (int p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <a asp-action="Index"
+                           asp-route-page="@p"
+                           asp-route-status="@Model.Status"
+                           asp-route-orderType="@Model.OrderType"
+                           asp-route-fromDate="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                           asp-route-toDate="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                           asp-route-keyword="@Model.Keyword"
+                           class="btn @(p == Model.Page ? "btn-primary" : "btn-outline-secondary")">@p</a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
