@@ -40,12 +40,9 @@ public class CheckoutController(CheckoutService checkout) : Controller
         return Guard(vm) ?? View("Index", vm);
     }
 
-    // Trang đơn vừa đặt: chỉ chủ đơn xem được, người khác nhận 404
-    public async Task<IActionResult> Done(string code)
-    {
-        var order = await checkout.GetOrderAsync(UserId, code);
-        return order == null ? NotFound() : View(order);
-    }
+        // Trang đơn vừa đặt dùng chung với chi tiết đơn (F12)
+    public IActionResult Done(string code) =>
+        RedirectToAction("Details", "Orders", new { code });
 
     // Giỏ trống hoặc có dòng lỗi thì quay về giỏ hàng
     private IActionResult Guard(CheckoutPageViewModel vm)

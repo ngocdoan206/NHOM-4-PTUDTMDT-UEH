@@ -25,6 +25,7 @@ builder.Services.Configure<PawCare.Web.Services.VnPayOptions>(
 builder.Services.AddScoped<PawCare.Web.Services.VnPayService>();
 builder.Services.AddScoped<PawCare.Web.Services.CartService>();
 builder.Services.AddScoped<PawCare.Web.Services.CheckoutService>();
+builder.Services.AddScoped<PawCare.Web.Services.OrderService>();
 builder.Services.AddHostedService<PawCare.Web.Services.ProductHoldExpiryService>();
 var app = builder.Build();
 
