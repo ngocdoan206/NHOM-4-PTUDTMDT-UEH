@@ -1,246 +1,227 @@
-@model PawCare.Web.Models.GroomerSchedulePageViewModel
+@model PawCare.Web.ViewModels.AdminGroomerScheduleViewModel
 @{
-    ViewData["Title"] = $"Lịch làm việc – {Model.FullName}";
+    ViewData["Title"] = $"Lịch làm việc: {Model.GroomerName}";
 }
 
-<section class="section" aria-labelledby="groomer-schedule-title">
-    <div class="container">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-            <div>
-                <h1 id="groomer-schedule-title" class="h2 mb-1">Lịch làm việc: @Model.FullName (@Model.GroomerCode)</h1>
-                <p class="card-text mb-0">
-                    Trạng thái: <strong>@(Model.IsActive ? "Đang làm việc" : "Ngưng làm việc")</strong>
-                    @if (Model.AssignedServices.Any())
-                    {
-                        <span> · Dịch vụ: @string.Join(", ", Model.AssignedServices)</span>
-                    }
-                </p>
+<div class="container py-4">
+    <partial name="_AdminNav" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h1 class="h3 fw-bold mb-0">Lịch làm việc &amp; Ngày nghỉ: @Model.GroomerName</h1>
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Đang hoạt động</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Ngưng làm</span>
+                }
             </div>
-            <div class="d-flex gap-2">
-                <a class="btn btn-outline" asp-action="Edit" asp-route-id="@Model.GroomerId">Sửa hồ sơ &amp; dịch vụ</a>
-                <a class="btn btn-outline" asp-action="Index">← Danh sách Groomer</a>
+            <p class="text-muted small mb-0 mt-1">
+                Dịch vụ đảm nhận: @(Model.ServiceNames.Any() ? string.Join(", ", Model.ServiceNames) : "Chưa gán dịch vụ")
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.GroomerId" class="btn btn-outline-primary">Sửa hồ sơ &amp; dịch vụ</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">← Danh sách Groomer</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- Cột trái: Ca làm hằng tuần -->
+        <div class="col-lg-8">
+            <form asp-action="SaveShifts" asp-route-id="@Model.GroomerId" method="post" class="card border-0 shadow-sm">
+                @Html.AntiForgeryToken()
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h2 class="h6 fw-bold mb-0">1. Ca làm việc hằng tuần (06:00 – 22:00, bước 15 phút)</h2>
+                    <span class="small text-muted">Tối thiểu 1 giờ/ca</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 150px;">Thứ</th>
+                                <th style="width: 110px;">Làm việc</th>
+                                <th>Bắt đầu ca</th>
+                                <th>Kết thúc ca</th>
+                                <th>Bắt đầu nghỉ</th>
+                                <th>Kết thúc nghỉ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.WeeklyShifts.Count; i++)
+                            {
+                                var s = Model.WeeklyShifts[i];
+                                <tr class="shift-row">
+                                    <td class="fw-semibold">
+                                        @s.DayLabel
+                                        <input type="hidden" name="weeklyShifts[@i].DayOfWeek" value="@s.DayOfWeek" />
+                                        <input type="hidden" name="weeklyShifts[@i].DayLabel" value="@s.DayLabel" />
+                                    </td>
+                                    <td>
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input shift-toggle"
+                                                   type="checkbox"
+                                                   name="weeklyShifts[@i].IsWorking"
+                                                   value="true"
+                                                   checked="@s.IsWorking" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input type="time" step="900" min="06:00" max="22:00"
+                                               name="weeklyShifts[@i].StartTime"
+                                               value="@s.StartTime"
+                                               class="form-control form-control-sm shift-input" />
+                                    </td>
+                                    <td>
+                                        <input type="time" step="900" min="06:00" max="22:00"
+                                               name="weeklyShifts[@i].EndTime"
+                                               value="@s.EndTime"
+                                               class="form-control form-control-sm shift-input" />
+                                    </td>
+                                    <td>
+                                        <input type="time" step="900"
+                                               name="weeklyShifts[@i].BreakStart"
+                                               value="@s.BreakStart"
+                                               class="form-control form-control-sm shift-input"
+                                               placeholder="--:--" />
+                                    </td>
+                                    <td>
+                                        <input type="time" step="900"
+                                               name="weeklyShifts[@i].BreakEnd"
+                                               value="@s.BreakEnd"
+                                               class="form-control form-control-sm shift-input"
+                                               placeholder="--:--" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-between align-items-center py-3">
+                    <span class="small text-muted">Hệ thống tự động chặn lưu nếu thay đổi làm ảnh hưởng lịch hẹn đã nhận.</span>
+                    <button type="submit" class="btn btn-primary">Lưu ca làm hằng tuần</button>
+                </div>
+            </form>
+
+            <!-- Danh sách lịch hẹn sắp tới để Admin đối chiếu -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h6 fw-bold mb-0">Lịch hẹn sắp tới của @Model.GroomerName (@Model.UpcomingAppointments.Count)</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Thời gian</th>
+                                <th>Dịch vụ</th>
+                                <th>Thú cưng</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.UpcomingAppointments.Any())
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted small">
+                                        Hiện không có lịch hẹn sắp tới nào.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var appt in Model.UpcomingAppointments)
+                                {
+                                    <tr>
+                                        <td class="font-monospace small fw-semibold">@appt.OrderCode</td>
+                                        <td class="small">@appt.StartAt.ToString("dd/MM/yyyy HH:mm") – @appt.EndAt.ToString("HH:mm")</td>
+                                        <td class="small">@appt.ServiceName</td>
+                                        <td class="small">@appt.PetName</td>
+                                        <td><span class="badge bg-info-subtle text-info-emphasis border">@appt.Status</span></td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="status">
-                @TempData["SuccessMessage"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-            </div>
-        }
-        @if (TempData["ErrorMessage"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                @TempData["ErrorMessage"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-            </div>
-        }
-
-        <div class="row g-4">
-            <!-- CỘT TRÁI: CA LÀM VIỆC HẰNG TUẦN -->
-            <div class="col-lg-7">
-                <div class="card p-4 mb-4">
-                    <h2 class="h5 card-title mb-3">1. Thiết lập / Cập nhật ca làm hằng tuần</h2>
-                    <form id="shift-form" asp-action="SaveShift" method="post" class="row g-3">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="GroomerId" value="@Model.GroomerId" />
-
-                        <div class="col-md-4">
-                            <label for="ShiftDayOfWeek" class="form-label fw-semibold">Ngày trong tuần</label>
-                            <select id="ShiftDayOfWeek" name="DayOfWeek" class="form-select">
-                                @foreach (var d in Model.WeeklyShifts)
-                                {
-                                    <option value="@((int)d.DayOfWeek)">@d.DayLabel</option>
-                                }
-                            </select>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label for="ShiftStartTime" class="form-label fw-semibold">Giờ bắt đầu ca</label>
-                            <input type="time" id="ShiftStartTime" name="StartTime" class="form-control"
-                                   step="900" min="06:00" max="22:00" value="08:00" required />
-                        </div>
-
-                        <div class="col-md-4">
-                            <label for="ShiftEndTime" class="form-label fw-semibold">Giờ kết thúc ca</label>
-                            <input type="time" id="ShiftEndTime" name="EndTime" class="form-control"
-                                   step="900" min="06:00" max="22:00" value="17:00" required />
-                        </div>
-
-                        <div class="col-md-4">
-                            <label for="ShiftBreakStart" class="form-label fw-semibold">Nghỉ trưa từ (tùy chọn)</label>
-                            <input type="time" id="ShiftBreakStart" name="BreakStart" class="form-control"
-                                   step="900" value="12:00" />
-                        </div>
-
-                        <div class="col-md-4">
-                            <label for="ShiftBreakEnd" class="form-label fw-semibold">Nghỉ trưa đến</label>
-                            <input type="time" id="ShiftBreakEnd" name="BreakEnd" class="form-control"
-                                   step="900" value="13:00" />
-                        </div>
-
-                        <div class="col-md-4 d-flex align-items-end">
-                            <button type="submit" class="btn btn-primary w-100">Lưu ca làm</button>
-                        </div>
-
-                        <div class="col-12">
-                            <div id="shift-client-error" class="text-danger small d-none"></div>
-                            <small class="card-note">Quy tắc: Khung giờ 06:00–22:00, bội số 15 phút, tối thiểu 60 phút, giờ nghỉ nằm trọn trong ca.</small>
-                        </div>
-                    </form>
+        <!-- Cột phải: Ngày nghỉ riêng -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h6 fw-bold mb-0">2. Thêm ngày nghỉ riêng</h2>
                 </div>
-
-                <div class="card p-4">
-                    <h2 class="h5 card-title mb-3">Bảng ca làm việc 7 ngày trong tuần</h2>
-                    <div class="table-wrap">
-                        <table class="price-table align-middle">
-                            <thead>
-                                <tr>
-                                    <th>Thứ</th>
-                                    <th>Giờ làm việc</th>
-                                    <th>Nghỉ trưa</th>
-                                    <th style="width: 155px;">Thao tác</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var day in Model.WeeklyShifts)
-                                {
-                                    <tr>
-                                        <td class="fw-semibold">@day.DayLabel</td>
-                                        <td>
-                                            @if (day.HasShift)
-                                            {
-                                                <span>@day.StartTime?.ToString("HH:mm") – @day.EndTime?.ToString("HH:mm")</span>
-                                            }
-                                            else
-                                            {
-                                                <span class="card-note">Nghỉ hằng tuần</span>
-                                            }
-                                        </td>
-                                        <td>
-                                            @if (day.BreakStart.HasValue && day.BreakEnd.HasValue)
-                                            {
-                                                <span>@day.BreakStart?.ToString("HH:mm") – @day.BreakEnd?.ToString("HH:mm")</span>
-                                            }
-                                            else
-                                            {
-                                                <span class="card-note">—</span>
-                                            }
-                                        </td>
-                                        <td>
-                                            <div class="d-flex gap-1">
-                                                <button type="button"
-                                                        class="btn btn-outline btn-sm js-fill-shift"
-                                                        data-day="@((int)day.DayOfWeek)"
-                                                        data-start="@(day.StartTime?.ToString("HH:mm") ?? "08:00")"
-                                                        data-end="@(day.EndTime?.ToString("HH:mm") ?? "17:00")"
-                                                        data-bstart="@(day.BreakStart?.ToString("HH:mm") ?? "")"
-                                                        data-bend="@(day.BreakEnd?.ToString("HH:mm") ?? "")">
-                                                    @(day.HasShift ? "Sửa" : "Thêm")
-                                                </button>
-
-                                                @if (day.HasShift)
-                                                {
-                                                    <form asp-action="DeleteShift" method="post" class="d-inline">
-                                                        @Html.AntiForgeryToken()
-                                                        <input type="hidden" name="groomerId" value="@Model.GroomerId" />
-                                                        <input type="hidden" name="dayOfWeek" value="@((int)day.DayOfWeek)" />
-                                                        <button type="submit" class="btn btn-outline btn-sm">Bỏ ca</button>
-                                                    </form>
-                                                }
-                                            </div>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
+                <form asp-action="AddDayOff" asp-route-id="@Model.GroomerId" method="post" class="card-body">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Chọn ngày nghỉ</label>
+                        <input type="date"
+                               name="newDayOffDate"
+                               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               value="@Model.NewDayOffDate.ToString("yyyy-MM-dd")"
+                               class="form-control"
+                               required />
                     </div>
-                </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Lý do nghỉ (tùy chọn)</label>
+                        <input type="text"
+                               name="newDayOffReason"
+                               maxlength="200"
+                               class="form-control"
+                               placeholder="VD: Nghỉ phép, Khám sức khỏe..." />
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary w-100">+ Thêm ngày nghỉ</button>
+                </form>
             </div>
 
-            <!-- CỘT PHẢI: NGÀY NGHỈ RIÊNG & LỊCH HẸN SẮP TỚI -->
-            <div class="col-lg-5">
-                <div class="card p-4 mb-4">
-                    <h2 class="h5 card-title mb-3">2. Quản lý ngày nghỉ riêng</h2>
-
-                    <form asp-action="AddDayOff" method="post" class="row g-2 mb-3">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="GroomerId" value="@Model.GroomerId" />
-
-                        <div class="col-sm-5">
-                            <label for="OffDate" class="form-label fw-semibold">Chọn ngày nghỉ</label>
-                            <input type="date" id="OffDate" name="OffDate" class="form-control"
-                                   min="@DateTime.Today.ToString("yyyy-MM-dd")"
-                                   value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
-                        </div>
-
-                        <div class="col-sm-7">
-                            <label for="Reason" class="form-label fw-semibold">Lý do nghỉ (tùy chọn)</label>
-                            <input type="text" id="Reason" name="Reason" class="form-control" placeholder="VD: Nghỉ phép cá nhân" />
-                        </div>
-
-                        <div class="col-12 mt-2">
-                            <button type="submit" class="btn btn-primary w-100">+ Thêm ngày nghỉ</button>
-                        </div>
-                    </form>
-
-                    @if (!Model.DayOffs.Any())
-                    {
-                        <p class="card-note mb-0">Chưa có ngày nghỉ riêng nào được đăng ký.</p>
-                    }
-                    else
-                    {
-                        <div class="table-wrap">
-                            <table class="price-table align-middle">
-                                <thead>
-                                    <tr>
-                                        <th>Ngày nghỉ</th>
-                                        <th>Lý do</th>
-                                        <th style="width: 80px;">Xóa</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var off in Model.DayOffs)
-                                    {
-                                        <tr>
-                                            <td class="fw-semibold">@off.OffDate.ToString("dd/MM/yyyy")</td>
-                                            <td>@(string.IsNullOrWhiteSpace(off.Reason) ? "—" : off.Reason)</td>
-                                            <td>
-                                                <form asp-action="RemoveDayOff" method="post">
-                                                    @Html.AntiForgeryToken()
-                                                    <input type="hidden" name="groomerId" value="@Model.GroomerId" />
-                                                    <input type="hidden" name="dayOffId" value="@off.Id" />
-                                                    <button type="submit" class="btn btn-outline btn-sm">Bỏ</button>
-                                                </form>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    }
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h6 fw-bold mb-0">Danh sách ngày nghỉ đã đăng ký</h2>
                 </div>
-
-                <div class="card p-4">
-                    <h2 class="h5 card-title mb-2">3. Lịch hẹn sắp tới đang giữ chỗ</h2>
-                    <p class="card-note mb-3">Hệ thống tự động khóa các thay đổi ca làm/ngày nghỉ nếu xung đột với danh sách dưới đây.</p>
-
-                    @if (!Model.UpcomingAppointments.Any())
+                <div class="card-body p-0">
+                    @if (!Model.DaysOff.Any())
                     {
-                        <p class="card-note mb-0">Hiện chưa có lịch hẹn sắp tới nào.</p>
+                        <div class="p-4 text-center text-muted small">Chưa có ngày nghỉ riêng nào.</div>
                     }
                     else
                     {
                         <ul class="list-group list-group-flush">
-                            @foreach (var appt in Model.UpcomingAppointments)
+                            @foreach (var d in Model.DaysOff)
                             {
-                                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
                                     <div>
-                                        <div class="fw-semibold">@appt.ScheduledAt.ToString("HH:mm dd/MM/yyyy") (@appt.DurationMinutes phút)</div>
-                                        <div class="card-note">@appt.ServiceName</div>
+                                        <div class="fw-semibold">@d.Date.ToString("dd/MM/yyyy")</div>
+                                        @if (!string.IsNullOrEmpty(d.Reason))
+                                        {
+                                            <div class="small text-muted">@d.Reason</div>
+                                        }
                                     </div>
-                                    <span class="badge bg-info text-dark">@appt.StatusLabel</span>
+                                    <form asp-action="RemoveDayOff" asp-route-id="@Model.GroomerId" method="post"
+                                          onsubmit="return confirm('Xóa ngày nghỉ @d.Date.ToString("dd/MM/yyyy") của @Model.GroomerName?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="dayOffId" value="@d.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                    </form>
                                 </li>
                             }
                         </ul>
@@ -249,8 +230,22 @@
             </div>
         </div>
     </div>
-</section>
+</div>
 
 @section Scripts {
-    <script src="~/js/admin-groomers.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            document.querySelectorAll('.shift-row').forEach(row => {
+                const toggle = row.querySelector('.shift-toggle');
+                const inputs = row.querySelectorAll('.shift-input');
+                function syncRow() {
+                    const active = toggle.checked;
+                    inputs.forEach(inp => { inp.disabled = !active; });
+                    row.classList.toggle('table-light', !active);
+                }
+                toggle.addEventListener('change', syncRow);
+                syncRow();
+            });
+        })();
+    </script>
 }
