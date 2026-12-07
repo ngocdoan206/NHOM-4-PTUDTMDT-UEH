@@ -7,7 +7,7 @@ using PawCare.Web.Services;
 namespace PawCare.Web.Controllers;
 
 [Authorize(Roles = SeedData.AdminRole)]
-[Route("Admin/SanPhamDichVu")]
+[Route("Admin/Products")]
 public class AdminCatalogController(IAdminCatalogService catalogService) : Controller
 {
     // GET: /Admin/SanPhamDichVu?tab=DichVu&search=...&categoryId=...&status=...

@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const name = btn.getAttribute("data-name");
         const isActive = btn.getAttribute("data-active") === "true";
 
-        formEl.action = `/Admin/SanPhamDichVu/DoiTrangThai/${id}`;
+        formEl.action = `/Admin/Products/DoiTrangThai/${id}`;
         msgEl.textContent = isActive
           ? `Bạn có chắc muốn ẨN "${name}"? Mặt hàng này sẽ không còn hiển thị cho khách hàng nhưng dữ liệu đơn hàng cũ vẫn được giữ nguyên.`
           : `Bạn có muốn HIỂN THỊ LẠI "${name}" trên website cho khách hàng không?`;
