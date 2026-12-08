@@ -25,7 +25,7 @@
 <div class="row">
     <div class="col-md-6 mb-3">
         <label asp-for="WeightKg" class="form-label fw-semibold">Cân nặng (kg) <span class="text-danger">*</span></label>
-        <input asp-for="WeightKg" type="text" class="form-control" placeholder="Ví dụ: 4.5 hoặc 4,5" />
+       <input asp-for="WeightKg" type="number" step="0.1" min="1" max="100" class="form-control" />
         <span asp-validation-for="WeightKg" class="text-danger small"></span>
     </div>
     <div class="col-md-6 mb-3">
