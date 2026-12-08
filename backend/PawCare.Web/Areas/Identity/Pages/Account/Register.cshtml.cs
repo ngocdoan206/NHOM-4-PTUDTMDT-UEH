@@ -77,7 +77,7 @@ namespace PawCare.Web.Areas.Identity.Pages.Account
                 var existingUser = await _userManager.FindByEmailAsync(Input.Email);
                 if (existingUser != null)
                 {
-                    ModelState.AddModelError(string.Empty, "Email này đã được đăng ký. Vui lòng sử dụng email khác hoặc đăng nhập.");
+                    ModelState.AddModelError("Input.Email", "Email này đã được đăng ký. Vui lòng sử dụng email khác hoặc đăng nhập.");
                     return Page();
                 }
 
