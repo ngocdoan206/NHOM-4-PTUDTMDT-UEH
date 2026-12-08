@@ -15,16 +15,43 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // Dùng ApplicationUser (có Họ tên) thay cho IdentityUser; bật vai trò để phân quyền Admin.
-// Không yêu cầu xác nhận email vì website không gửi email (F01).
-builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
+// Bắt buộc email không trùng, dùng thông báo lỗi tiếng Việt, không yêu cầu xác nhận email (F01).
+builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
+{
+    options.SignIn.RequireConfirmedAccount = false;
+    options.User.RequireUniqueEmail = true;
+})
     .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>();
-builder.Services.AddControllersWithViews();
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddErrorDescriber<VietnameseIdentityErrorDescriber>();
+
+// Trang chưa đăng nhập ([Authorize]) chuyển về trang Đăng nhập tiếng Việt của AccountController,
+// không về trang mặc định tiếng Anh /Identity/Account/Login
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+});
+
+builder.Services.AddControllersWithViews(o => o.ModelBinderProviders.Insert(0, new PawCare.Web.Services.DecimalModelBinderProvider()));
+builder.Services.AddSession();
+
+// Trang chưa đăng nhập ([Authorize]) chuyển về trang Đăng nhập tiếng Việt của AccountController,
+// không về trang mặc định tiếng Anh /Identity/Account/Login
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+});
+
+builder.Services.AddControllersWithViews(o => o.ModelBinderProviders.Insert(0, new PawCare.Web.Services.DecimalModelBinderProvider()));
+builder.Services.AddSession();
+
+builder.Services.Configure<PawCare.Web.Services.VnPayOptions>(
+    builder.Configuration.GetSection("VnPay"));
+builder.Services.AddScoped<PawCare.Web.Services.VnPayService>();
 
 // F08: tính giờ trống, giữ chỗ 10 phút, tự mở lại giờ quá hạn
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddHostedService<HoldCleanupService>();
-
 var app = builder.Build();
 
 // Nạp dữ liệu mẫu (danh mục, mặt hàng, groomer, phụ thu, phí giao hàng, voucher, tài khoản Admin).
@@ -56,6 +83,8 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedUICultures = new[] { vi }
 });
 
+app.UseSession();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
