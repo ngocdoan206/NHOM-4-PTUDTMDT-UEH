@@ -1,0 +1,43 @@
+@model PawCare.Web.ViewModels.FavoritesPageVm
+@{
+    ViewData["Title"] = "Yêu thích";
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-3">Danh sách yêu thích</h1>
+
+    @if (Model.Favorites.Count == 0)
+    {
+        <p class="text-muted">Bạn chưa lưu sản phẩm hay dịch vụ nào vào danh sách yêu thích.</p>
+    }
+    else
+    {
+        <div class="row g-3 mb-5">
+            @foreach (var item in Model.Favorites)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    @await Html.PartialAsync("_ProductCard", item)
+                </div>
+            }
+        </div>
+    }
+
+    <hr class="my-4" />
+
+    <h2 class="h4 mb-3">Đã xem gần đây</h2>
+    @if (Model.RecentlyViewed.Count == 0)
+    {
+        <p class="text-muted">Chưa có mặt hàng nào được xem gần đây.</p>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var item in Model.RecentlyViewed)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    @await Html.PartialAsync("_ProductCard", item)
+                </div>
+            }
+        </div>
+    }
+</div>

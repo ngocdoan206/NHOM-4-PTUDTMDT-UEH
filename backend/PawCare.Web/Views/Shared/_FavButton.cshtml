@@ -1,0 +1,22 @@
+@model (int ProductId, bool IsFavorited)
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form asp-controller="Favorites" asp-action="Toggle" method="post" class="fav-form d-inline" data-fav-form>
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="productId" value="@Model.ProductId" />
+        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+        <button type="submit"
+                class="btn-fav @(Model.IsFavorited ? "is-favorited" : "")"
+                aria-label="Yêu thích"
+                aria-pressed="@(Model.IsFavorited ? "true" : "false")">
+            @(Model.IsFavorited ? "♥" : "♡")
+        </button>
+    </form>
+}
+else
+{
+    <a asp-area="Identity" asp-page="/Account/Login"
+       asp-route-returnUrl="@Context.Request.Path@Context.Request.QueryString"
+       class="btn-fav" aria-label="Đăng nhập để yêu thích">♡</a>
+}
