@@ -33,7 +33,7 @@ namespace PawCare.Web.Controllers
             if (don.PaymentMethod != PaymentMethod.VNPay || don.Status != OrderStatus.ChoThanhToan)
                 return KetQuaLoi(don.Code, "Đơn này không ở trạng thái chờ thanh toán VNPay.");
 
-            if (don.HoldExpiresAt.HasValue && don.HoldExpiresAt.Value < DateTime.Now)
+            if (don.HoldExpiresAt.Value < BookingRules.Now())
                 return KetQuaLoi(don.Code, "Đơn đã hết 10 phút giữ chỗ. Vui lòng đặt lại.");
 
             // Mỗi lần bấm thanh toán = 1 dòng Payment với mã tham chiếu mới
@@ -117,14 +117,14 @@ namespace PawCare.Web.Controllers
             if (kq.ThanhCong)
             {
                 payment.Status = PaymentStatus.ThanhCong;
-                payment.PaidAt = DateTime.Now;
+                payment.PaidAt = BookingRules.Now();
 
                 var don = payment.Order;
                 if (don.Status == OrderStatus.ChoThanhToan)
                 {
                     don.Status = OrderStatus.DaXacNhan;
                     don.HoldExpiresAt = null;     // đã thanh toán, không còn giữ chỗ
-                    don.UpdatedAt = DateTime.Now;
+                    don.UpdatedAt = BookingRules.Now();
                     foreach (var lh in don.Appointments.Where(a => a.Status == OrderStatus.ChoThanhToan))
                         lh.Status = OrderStatus.DaXacNhan;
                                         // Các lần bấm thanh toán trước đó của cùng đơn mà chưa có kết quả -> đánh dấu thất bại
