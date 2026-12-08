@@ -32,7 +32,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Account/Login";
 });
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(o => o.ModelBinderProviders.Insert(0, new PawCare.Web.Services.DecimalModelBinderProvider()));
 builder.Services.AddSession();
 
 builder.Services.Configure<PawCare.Web.Services.VnPayOptions>(

@@ -9,6 +9,9 @@
     var currentUser = await UserManager.GetUserAsync(User);
     var displayName = !string.IsNullOrWhiteSpace(currentUser?.FullName) ? currentUser.FullName : User.Identity?.Name;
 
+    <li class="nav-item">
+        <a class="nav-link text-dark" asp-controller="Pets" asp-action="Index">Hồ sơ bé</a>
+    </li>
     <li class="nav-item d-flex align-items-center">
         <span class="nav-link text-dark fw-semibold">Xin chào, @displayName!</span>
     </li>
