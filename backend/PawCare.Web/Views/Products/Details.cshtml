@@ -1,0 +1,107 @@
+@model PawCare.Web.ViewModels.ProductDetailsViewModel
+@using PawCare.Web.Services
+@{
+    ViewData["Title"] = Model.Card.Name;
+    var isService = Model.Card.Type == ItemType.DichVu;
+    var maxQuantity = Math.Clamp(Model.Stock ?? 99, 1, 99);
+}
+
+<main class="container detail-page">
+    <a class="back-link" asp-controller="Products" asp-action="Index">← Quay lại danh sách</a>
+    <article class="detail">
+        <div class="gallery">
+            <figure class="gallery-main"><img src="@Model.Images.FirstOrDefault()" alt="@Model.Card.Name" width="720" height="540" /></figure>
+            @if (Model.Images.Count > 1)
+            {
+                <div class="thumbs">
+                    @foreach (var image in Model.Images.Skip(1))
+                    {
+                        <img src="@image" alt="@Model.Card.Name – hình minh họa" width="120" height="90" loading="lazy" />
+                    }
+                </div>
+            }
+        </div>
+        <div class="detail-info">
+            <span class="item-type">@(isService ? "Dịch vụ" : "Sản phẩm")</span>
+            <p class="card-note">@Model.Card.CategoryName</p>
+            <h1>@Model.Card.Name</h1>
+            <p class="product-rating">
+                <span aria-hidden="true">★</span>
+                @if (Model.Card.ReviewCount > 0) { <span>@Model.Card.AverageRating.ToString("0.0")</span><span class="muted">(@Model.Card.ReviewCount đánh giá)</span> }
+                else { <span class="muted">Chưa có đánh giá</span> }
+            </p>
+            <p class="detail-price">
+                @if (Model.Card.DiscountPercent > 0)
+                {
+                    <strong>@(Model.Card.IsPriceFrom ? "Từ " : "")@TextHelper.FormatCurrency(Model.Card.CurrentPrice)</strong>
+                    <del>@TextHelper.FormatCurrency(Model.Card.Price)</del><span class="sale-badge">-@Model.Card.DiscountPercent%</span>
+                }
+                else { <strong>@(Model.Card.IsPriceFrom ? "Từ " : "")@TextHelper.FormatCurrency(Model.Card.CurrentPrice)</strong> }
+            </p>
+            <p class="detail-description">@Model.Description</p>
+
+            @if (isService)
+            {
+                <section class="detail-block">
+                    <h2>Quy trình và lưu ý</h2>
+                    <p>Quy trình chi tiết chưa được cấu hình trong dữ liệu dịch vụ. Giá đang hiển thị là giá tham khảo; hệ thống sẽ báo giá theo hồ sơ bé trước khi xác nhận lịch.</p>
+                    @if (Model.DurationMinutes.HasValue) { <p>Thời lượng tham khảo: khoảng @Model.DurationMinutes phút.</p> }
+                </section>
+                <a class="btn btn-primary btn-large" asp-controller="Booking" asp-action="Index" asp-route-serviceIds="@Model.Card.Id">Đặt lịch ngay</a>
+                @if (Model.PriceReferences.Count > 0)
+                {
+                    <section class="detail-block" aria-labelledby="price-reference-title">
+                        <h2 id="price-reference-title">Bảng giá tham khảo</h2>
+                        <div class="table-wrap"><table class="price-table"><thead><tr><th>Khoản tham khảo</th><th>Mức áp dụng</th></tr></thead><tbody>
+                        @foreach (var row in Model.PriceReferences) { <tr><td>@row.Description</td><td>@TextHelper.FormatCurrency(row.Amount)</td></tr> }
+                        </tbody><tfoot><tr><td colspan="2">Giá cuối cùng phụ thuộc cân nặng, độ dài lông và tình trạng của bé.</td></tr></tfoot></table></div>
+                    </section>
+                }
+            }
+            else
+            {
+                @if (TempData["CartError"] is string cartError)
+                {
+                    <p class="cart-feedback cart-feedback-error" role="alert">@cartError</p>
+                }
+                <section class="detail-block stock-block">
+                    <h2>Tình trạng kho</h2>
+                    @if (Model.Stock is > 0)
+                    {
+                        <progress max="100" value="@Math.Clamp((int)Math.Round((double)Model.Stock.Value / Math.Max(Model.LowStockThreshold * 3, 1) * 100), 5, 100)">Còn @Model.Stock</progress>
+                        <p>@(Model.IsLowStock ? "Sắp hết hàng" : "Còn hàng") · @Model.Stock sản phẩm</p>
+                    }
+                    else { <p class="out-of-stock">Tạm hết hàng</p> }
+                </section>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form class="add-to-cart-form" asp-controller="Cart" asp-action="Add" method="post">
+                        <input type="hidden" name="productId" value="@Model.Card.Id" />
+                        <div class="quantity-field"><label for="quantity">Số lượng</label><input id="quantity" name="quantity" type="number" min="1" max="@maxQuantity" value="1" @(Model.Stock is null or 0 ? "disabled" : null) /></div>
+                        <button class="btn btn-primary btn-large" type="submit" @(Model.Stock is null or 0 ? "disabled" : null)>Thêm vào giỏ hàng</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-primary btn-large" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Products", new { id = Model.Card.Id })">Đăng nhập để thêm vào giỏ hàng</a>
+                }
+                <p class="card-note">Thông tin thành phần chi tiết chưa được cấu hình trong dữ liệu sản phẩm.</p>
+            }
+
+            <dl class="attr-list">
+                <dt>Mã mặt hàng</dt><dd>@Model.Sku</dd>
+                <dt>Đối tượng</dt><dd>@(Model.Species == PetSpecies.Cho ? "Chó" : Model.Species == PetSpecies.Meo ? "Mèo" : "Chó và mèo")</dd>
+            </dl>
+        </div>
+    </article>
+
+    @if (Model.RelatedProducts.Count > 0)
+    {
+        <section class="section" aria-labelledby="related-title">
+            <div class="section-head"><h2 id="related-title">@(isService ? "Dịch vụ liên quan" : "Sản phẩm mua cùng")</h2></div>
+            <div class="grid grid-4">
+                @foreach (var product in Model.RelatedProducts) { <partial name="_ProductCard" model="product" /> }
+            </div>
+        </section>
+    }
+</main>

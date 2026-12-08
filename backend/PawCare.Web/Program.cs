@@ -39,6 +39,8 @@ builder.Services.Configure<PawCare.Web.Services.VnPayOptions>(
     builder.Configuration.GetSection("VnPay"));
 builder.Services.AddScoped<PawCare.Web.Services.VnPayService>();
 builder.Services.AddScoped<PawCare.Web.Services.CareService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<PawCare.Web.Services.CartService>();
 builder.Services.AddScoped<PawCare.Web.Services.CheckoutService>();
 builder.Services.AddScoped<PawCare.Web.Services.OrderService>();
