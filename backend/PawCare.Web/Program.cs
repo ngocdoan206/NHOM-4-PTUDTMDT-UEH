@@ -32,6 +32,13 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Account/Login";
 });
 
+// Trang chưa đăng nhập ([Authorize]) chuyển về trang Đăng nhập tiếng Việt của AccountController,
+// không về trang mặc định tiếng Anh /Identity/Account/Login
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+});
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddSession();
 
