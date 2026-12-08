@@ -1,19 +1,24 @@
 @using Microsoft.AspNetCore.Identity
+@using PawCare.Web.Models
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
-@* Khu tài khoản ở header: tên + đăng xuất khi đã đăng nhập, ngược lại là Đăng nhập / Đăng ký *@
+@* Khu tài khoản ở header (giao diện #116), chức năng F02, link F03 *@
 <div class="header-account">
 @if (SignInManager.IsSignedIn(User))
 {
-    <a class="account-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Quản lý tài khoản">Xin chào, @User.Identity?.Name</a>
-    <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+    var currentUser = await UserManager.GetUserAsync(User);
+    var displayName = !string.IsNullOrWhiteSpace(currentUser?.FullName) ? currentUser.FullName : User.Identity?.Name;
+
+    <a class="account-link" asp-controller="Pets" asp-action="Index">Hồ sơ bé</a>
+    <span class="account-link">Xin chào, @displayName</span>
+    <form asp-controller="Account" asp-action="Logout" method="post">
         <button type="submit" class="btn btn-outline account-btn">Đăng xuất</button>
     </form>
 }
 else
 {
-    <a class="account-link" asp-area="Identity" asp-page="/Account/Login">Đăng nhập</a>
+    <a class="account-link" asp-controller="Account" asp-action="Login">Đăng nhập</a>
     <a class="btn btn-outline account-btn" asp-area="Identity" asp-page="/Account/Register">Đăng ký</a>
 }
 </div>
