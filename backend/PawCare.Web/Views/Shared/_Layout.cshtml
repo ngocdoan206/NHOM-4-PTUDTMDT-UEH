@@ -49,6 +49,7 @@
                     <li><a href="~/" aria-current="@Cur(isHome)">Trang chủ</a></li>
                     <li><a href="~/Products" aria-current="@Cur(isShop)">Dịch vụ &amp; Sản phẩm</a></li>
                     <li><a href="~/Home/About" aria-current="@Cur(ctrl == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "About")">Giới thiệu</a></li>
+                    <li><a href="~/LoTrinh" aria-current="@Cur(ctrl == "Care")">Lộ trình chăm sóc</a></li>
                     @if (SignInManager.IsSignedIn(User))
                     {
                         <li><a href="~/Orders">Đơn hàng &amp; lịch hẹn</a></li>
