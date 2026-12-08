@@ -51,6 +51,7 @@ builder.Services.AddHostedService<PawCare.Web.Services.ProductHoldExpiryService>
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddHostedService<HoldCleanupService>();
 builder.Services.AddScoped<PawCare.Web.Services.IAdminCatalogService, PawCare.Web.Services.AdminCatalogService>();
+builder.Services.AddScoped<PawCare.Web.Services.IGroomerAdminService, PawCare.Web.Services.GroomerAdminService>();
 var app = builder.Build();
 
 // Nạp dữ liệu mẫu (danh mục, mặt hàng, groomer, phụ thu, phí giao hàng, voucher, tài khoản Admin).

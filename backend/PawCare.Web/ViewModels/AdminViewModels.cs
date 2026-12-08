@@ -128,3 +128,136 @@ public class CategoryOptionItem
     public string Name { get; set; }
     public ItemType Type { get; set; }
 }
+
+// ==================== F14: QUẢN LÝ GROOMER & LỊCH LÀM VIỆC ====================
+
+public class AdminGroomerListViewModel
+{
+    public string Keyword { get; set; }
+    public string Status { get; set; } = "all"; // "all", "active", "inactive"
+    public int TotalCount { get; set; }
+    public int ActiveCount { get; set; }
+    public List<AdminGroomerRowViewModel> Items { get; set; } = new();
+}
+
+public class AdminGroomerRowViewModel
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public string Title { get; set; }
+    public int ExperienceYears { get; set; }
+    public string PhotoUrl { get; set; }
+    public string Specialties { get; set; }
+    public bool IsActive { get; set; }
+    public List<string> ServiceNames { get; set; } = new();
+    public string WeeklyShiftSummary { get; set; }
+    public int UpcomingAppointmentCount { get; set; }
+}
+
+public class AdminGroomerFormViewModel
+{
+    public int? Id { get; set; }
+
+    [Required(ErrorMessage = "Vui lòng nhập họ tên Groomer.")]
+    [StringLength(100, ErrorMessage = "Tên tối đa 100 ký tự.")]
+    [Display(Name = "Họ tên Groomer")]
+    public string Name { get; set; }
+
+    [StringLength(50, ErrorMessage = "Chức danh tối đa 50 ký tự.")]
+    [Display(Name = "Chức danh")]
+    public string Title { get; set; }
+
+    [Range(0, 50, ErrorMessage = "Số năm kinh nghiệm từ 0 đến 50.")]
+    [Display(Name = "Số năm kinh nghiệm")]
+    public int ExperienceYears { get; set; }
+
+    [StringLength(300, ErrorMessage = "Thế mạnh tối đa 300 ký tự.")]
+    [Display(Name = "Thế mạnh (cách nhau bằng dấu phẩy)")]
+    public string Specialties { get; set; }
+
+    [StringLength(300, ErrorMessage = "Đường dẫn ảnh tối đa 300 ký tự.")]
+    [Display(Name = "Ảnh đại diện (URL hoặc chọn tệp)")]
+    public string PhotoUrl { get; set; }
+
+    [Display(Name = "Tải ảnh đại diện mới")]
+    public IFormFile PhotoFile { get; set; }
+
+    [StringLength(500, ErrorMessage = "Giới thiệu tối đa 500 ký tự.")]
+    [Display(Name = "Giới thiệu ngắn")]
+    public string Bio { get; set; }
+
+    [Display(Name = "Đang hoạt động (nhận lịch)")]
+    public bool IsActive { get; set; } = true;
+
+    [Display(Name = "Dịch vụ có thể thực hiện")]
+    public List<int> SelectedServiceIds { get; set; } = new();
+
+    public List<GroomerServiceOption> AvailableServices { get; set; } = new();
+}
+
+public class GroomerServiceOption
+{
+    public int Id { get; set; }
+    public string Sku { get; set; }
+    public string Name { get; set; }
+    public int? DurationMinutes { get; set; }
+    public bool IsActive { get; set; }
+}
+
+// Trang chi tiết & quản lý Ca làm hằng tuần + Ngày nghỉ của một Groomer
+public class AdminGroomerScheduleViewModel
+{
+    public int GroomerId { get; set; }
+    public string GroomerName { get; set; }
+    public string GroomerTitle { get; set; }
+    public string PhotoUrl { get; set; }
+    public bool IsActive { get; set; }
+    public List<string> ServiceNames { get; set; } = new();
+
+    // 7 ngày trong tuần (Thứ 2 -> Chủ nhật)
+    public List<WorkShiftDayInput> WeeklyShifts { get; set; } = new();
+
+    // Danh sách ngày nghỉ riêng
+    public List<GroomerDayOffItem> DaysOff { get; set; } = new();
+
+    // Form thêm ngày nghỉ mới
+    [Display(Name = "Ngày nghỉ")]
+    public DateOnly NewDayOffDate { get; set; } = DateOnly.FromDateTime(DateTime.Today.AddDays(1));
+
+    [StringLength(200, ErrorMessage = "Lý do tối đa 200 ký tự.")]
+    [Display(Name = "Lý do nghỉ")]
+    public string NewDayOffReason { get; set; }
+
+    // Danh sách lịch hẹn sắp tới để Admin quan sát trực quan
+    public List<UpcomingAppointmentItem> UpcomingAppointments { get; set; } = new();
+}
+
+public class WorkShiftDayInput
+{
+    public int? ShiftId { get; set; }
+    public DayOfWeek DayOfWeek { get; set; }
+    public string DayLabel { get; set; }
+    public bool IsWorking { get; set; }
+    public string StartTime { get; set; } = "08:00";
+    public string EndTime { get; set; } = "17:00";
+    public string BreakStart { get; set; } = "12:00";
+    public string BreakEnd { get; set; } = "13:00";
+}
+
+public class GroomerDayOffItem
+{
+    public int Id { get; set; }
+    public DateOnly Date { get; set; }
+    public string Reason { get; set; }
+}
+
+public class UpcomingAppointmentItem
+{
+    public int Id { get; set; }
+    public string OrderCode { get; set; }
+    public string ServiceName { get; set; }
+    public string PetName { get; set; }
+    public DateTime StartAt { get; set; }
+    public DateTime EndAt { get; set; }
+    public OrderStatus Status { get; set; }
+}
