@@ -35,16 +35,6 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddControllersWithViews(o => o.ModelBinderProviders.Insert(0, new PawCare.Web.Services.DecimalModelBinderProvider()));
 builder.Services.AddSession();
 
-// Trang chưa đăng nhập ([Authorize]) chuyển về trang Đăng nhập tiếng Việt của AccountController,
-// không về trang mặc định tiếng Anh /Identity/Account/Login
-builder.Services.ConfigureApplicationCookie(options =>
-{
-    options.LoginPath = "/Account/Login";
-});
-
-builder.Services.AddControllersWithViews(o => o.ModelBinderProviders.Insert(0, new PawCare.Web.Services.DecimalModelBinderProvider()));
-builder.Services.AddSession();
-
 builder.Services.Configure<PawCare.Web.Services.VnPayOptions>(
     builder.Configuration.GetSection("VnPay"));
 builder.Services.AddScoped<PawCare.Web.Services.VnPayService>();
