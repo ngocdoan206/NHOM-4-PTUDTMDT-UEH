@@ -3,31 +3,22 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
-<ul class="navbar-nav">
+@* Khu tài khoản ở header (giao diện #116), chức năng F02, link F03 *@
+<div class="header-account">
 @if (SignInManager.IsSignedIn(User))
 {
     var currentUser = await UserManager.GetUserAsync(User);
     var displayName = !string.IsNullOrWhiteSpace(currentUser?.FullName) ? currentUser.FullName : User.Identity?.Name;
 
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-controller="Pets" asp-action="Index">Hồ sơ bé</a>
-    </li>
-    <li class="nav-item d-flex align-items-center">
-        <span class="nav-link text-dark fw-semibold">Xin chào, @displayName!</span>
-    </li>
-    <li class="nav-item">
-        <form class="form-inline" asp-controller="Account" asp-action="Logout" method="post">
-            <button type="submit" class="nav-link btn btn-link text-danger border-0">Đăng xuất</button>
-        </form>
-    </li>
+    <a class="account-link" asp-controller="Pets" asp-action="Index">Hồ sơ bé</a>
+    <span class="account-link">Xin chào, @displayName</span>
+    <form asp-controller="Account" asp-action="Logout" method="post">
+        <button type="submit" class="btn btn-outline account-btn">Đăng xuất</button>
+    </form>
 }
 else
 {
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Đăng ký</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-dark fw-semibold" asp-controller="Account" asp-action="Login">Đăng nhập</a>
-    </li>
+    <a class="account-link" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+    <a class="btn btn-outline account-btn" asp-area="Identity" asp-page="/Account/Register">Đăng ký</a>
 }
-</ul>
+</div>
