@@ -60,7 +60,7 @@ public class AccountController : Controller
             var user = await _userManager.FindByEmailAsync(model.Email);
             if (user != null && await _userManager.IsInRoleAsync(user, "Admin"))
             {
-                return RedirectToAction("Index", "Home");
+                return Redirect("/Admin");
             }
 
             return RedirectToAction("Index", "Home");
