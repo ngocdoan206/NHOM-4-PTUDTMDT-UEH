@@ -1,0 +1,21 @@
+@model PawCare.Web.Models.Pet
+@{
+    ViewData["Title"] = "Cập nhật hồ sơ bé";
+}
+
+<div class="container py-4" style="max-width: 680px;">
+    <h2 class="mb-3">Cập nhật hồ sơ bé: @Model.Name</h2>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <partial name="_PetFormFields" model="Model" />
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
