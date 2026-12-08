@@ -78,7 +78,7 @@ public class AdminOrdersController(IAdminOrderService orderService) : Controller
     public async Task<IActionResult> Schedule(
         string mode = "day", DateOnly? date = null, int? groomerId = null, OrderStatus? status = null)
     {
-        var targetDate = date ?? DateOnly.FromDateTime(DateTime.Today);
+        var targetDate = date ?? DateOnly.FromDateTime(PawCare.Web.Services.BookingRules.Now().Date);
         var vm = await orderService.GetScheduleAsync(mode, targetDate, groomerId, status);
         return View(vm);
     }
@@ -93,7 +93,7 @@ public class AdminOrdersController(IAdminOrderService orderService) : Controller
         {
             ServiceId = serviceId ?? 0,
             GroomerId = groomerId,
-            Date = date ?? DateOnly.FromDateTime(DateTime.Today),
+            Date = date ?? DateOnly.FromDateTime(PawCare.Web.Services.BookingRules.Now().Date),
             PetSpecies = petSpecies,
             WeightKg = weightKg > 0 ? weightKg : 5,
             Coat = coat

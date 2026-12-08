@@ -54,7 +54,7 @@ public class GroomerAdminService(ApplicationDbContext db, IWebHostEnvironment en
 
     public async Task<AdminGroomerListViewModel> GetListAsync(string keyword, string status)
     {
-        var now = DateTime.Now;
+        var now = PawCare.Web.Services.BookingRules.Now();
         var groomers = await db.Groomers
             .Include(g => g.Services).ThenInclude(gs => gs.Product)
             .Include(g => g.Shifts)
@@ -251,7 +251,7 @@ public class GroomerAdminService(ApplicationDbContext db, IWebHostEnvironment en
             if (groomer == null)
                 return (false, string.Empty, "Không tìm thấy Groomer cần chỉnh sửa.");
 
-            var now = DateTime.Now;
+            var now = PawCare.Web.Services.BookingRules.Now();
             var upcomingAppts = await GetActiveAppointmentsQuery(now)
                 .Include(a => a.Service)
                 .Include(a => a.Order)
@@ -329,7 +329,7 @@ public class GroomerAdminService(ApplicationDbContext db, IWebHostEnvironment en
 
             if (groomer.IsActive)
             {
-                var now = DateTime.Now;
+                var now = PawCare.Web.Services.BookingRules.Now();
                 var conflict = await GetActiveAppointmentsQuery(now)
                     .Include(a => a.Service)
                     .Include(a => a.Order)
@@ -370,7 +370,7 @@ public class GroomerAdminService(ApplicationDbContext db, IWebHostEnvironment en
 
         if (groomer == null) return null;
 
-        var now = DateTime.Now;
+        var now = PawCare.Web.Services.BookingRules.Now();
         var upcoming = await GetActiveAppointmentsQuery(now)
             .Include(a => a.Service)
             .Include(a => a.Order)
@@ -504,7 +504,7 @@ public class GroomerAdminService(ApplicationDbContext db, IWebHostEnvironment en
             if (groomer == null)
                 return (false, "Không tìm thấy Groomer.");
 
-            var now = DateTime.Now;
+            var now = PawCare.Web.Services.BookingRules.Now();
             var upcomingAppts = await GetActiveAppointmentsQuery(now)
                 .Include(a => a.Service)
                 .Include(a => a.Order)
@@ -588,7 +588,7 @@ public class GroomerAdminService(ApplicationDbContext db, IWebHostEnvironment en
     // Thêm ngày nghỉ riêng (chặn quá khứ, trùng ngày và ngày đã có lịch hẹn)
     public async Task<(bool Success, string Message)> AddDayOffAsync(int groomerId, DateOnly date, string reason)
     {
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = DateOnly.FromDateTime(PawCare.Web.Services.BookingRules.Now().Date);
         if (date < today)
             return (false, "Không thể thêm ngày nghỉ trong quá khứ.");
 
@@ -605,7 +605,7 @@ public class GroomerAdminService(ApplicationDbContext db, IWebHostEnvironment en
             if (alreadyExists)
                 return (false, $"Groomer '{groomer.Name}' đã có ngày nghỉ {date:dd/MM/yyyy} trước đó.");
 
-            var now = DateTime.Now;
+            var now = PawCare.Web.Services.BookingRules.Now();
             var dayStart = date.ToDateTime(TimeOnly.MinValue);
             var dayEnd = date.AddDays(1).ToDateTime(TimeOnly.MinValue);
 
@@ -709,7 +709,7 @@ public class GroomerAdminService(ApplicationDbContext db, IWebHostEnvironment en
         }
 
         // Kiểm tra trùng lịch hẹn khác (cộng thêm cleanupBufferMinutes = 5 phút dọn dẹp theo F08)
-        var now = DateTime.Now;
+        var now = PawCare.Web.Services.BookingRules.Now();
         var effectiveEnd = endAt.AddMinutes(cleanupBufferMinutes);
         var dayStart = date.ToDateTime(TimeOnly.MinValue);
         var dayEnd = date.AddDays(1).ToDateTime(TimeOnly.MinValue);
@@ -756,7 +756,7 @@ public class GroomerAdminService(ApplicationDbContext db, IWebHostEnvironment en
         var shift = groomer.Shifts.FirstOrDefault(s => s.DayOfWeek == date.DayOfWeek);
         if (shift == null) return result;
 
-        var now = DateTime.Now;
+        var now = PawCare.Web.Services.BookingRules.Now();
         var earliestAllowed = now.AddMinutes(minAdvanceMinutes);
         var dayStart = date.ToDateTime(TimeOnly.MinValue);
         var dayEnd = date.AddDays(1).ToDateTime(TimeOnly.MinValue);

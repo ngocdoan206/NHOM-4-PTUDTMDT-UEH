@@ -125,7 +125,8 @@ public class DashboardService(ApplicationDbContext db) : IDashboardService
             .AsNoTracking()
             .Where(oi => oi.Product != null && oi.Product.Type == ItemType.SanPham)
             .Where(oi => !oi.Order.Appointments.Any())
-            .Where(oi => oi.Order.Status != OrderStatus.HoanTat && oi.Order.Status != OrderStatus.DaHuy)
+            .Where(oi => oi.Order.Status != OrderStatus.HoanTat && oi.Order.Status != OrderStatus.DaHuy
+                         && oi.Order.Status != OrderStatus.ChoThanhToan && oi.Order.Status != OrderStatus.KhongDen)
             .Where(oi => oi.Order.DeliveryStatus == null
                 || oi.Order.DeliveryStatus == DeliveryStatus.ChoLayHang
                 || oi.Order.DeliveryStatus == DeliveryStatus.DangGiao)

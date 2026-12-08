@@ -16,7 +16,7 @@ public class PricingService(ApplicationDbContext db) : IPricingService
 {
     public async Task<List<QuoteServiceOption>> GetActiveServicesForQuoteAsync()
     {
-        var now = DateTime.Now;
+        var now = PawCare.Web.Services.BookingRules.Now();
         var services = await db.Products
             .Include(p => p.Category)
             .AsNoTracking()
@@ -86,7 +86,7 @@ public class PricingService(ApplicationDbContext db) : IPricingService
             };
         }
 
-        var now = asOf ?? DateTime.Now;
+        var now = asOf ?? PawCare.Web.Services.BookingRules.Now();
         decimal appliedServicePrice = service.CurrentPrice(now);
 
         var result = new QuoteBreakdownResult

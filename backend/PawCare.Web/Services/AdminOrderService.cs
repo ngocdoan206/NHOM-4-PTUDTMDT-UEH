@@ -165,21 +165,21 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
 
         if (order == null) return null;
 
-        var now = DateTime.Now;
+        var now = PawCare.Web.Services.BookingRules.Now();
         var today = DateOnly.FromDateTime(now);
         var orderedAppts = order.Appointments.OrderBy(a => a.StartAt).ToList();
         var firstAppt = orderedAppts.FirstOrDefault();
 
         bool hasPendingPriceConfirmation = orderedAppts.Any(a => a.AdjustedPrice.HasValue && !a.IsAdjustmentConfirmed);
-        bool allHaveReports = orderedAppts.Count > 0 && orderedAppts.All(a => a.Report != null);
+        bool hasAnyReport = orderedAppts.Any(a => a.Report != null); // Phiếu lập ở dịch vụ cuối của buổi (F21), nên chỉ cần ít nhất một lịch có phiếu
 
         string blockedReason = null;
         if (order.Status == OrderStatus.DaXacNhan && firstAppt != null && today < DateOnly.FromDateTime(firstAppt.StartAt))
             blockedReason = $"Chưa tới ngày hẹn ({firstAppt.StartAt:dd/MM/yyyy}), chưa thể check-in.";
         else if (order.Status == OrderStatus.DaCheckIn && hasPendingPriceConfirmation)
             blockedReason = "Đang chờ khách hàng xác nhận đề nghị điều chỉnh giá trước khi bắt đầu thực hiện.";
-        else if (order.Status == OrderStatus.DangThucHien && !allHaveReports)
-            blockedReason = "Cần lập đầy đủ phiếu kết quả grooming (F21) cho tất cả dịch vụ trước khi chuyển 'Sẵn sàng đón'.";
+        else if (order.Status == OrderStatus.DangThucHien && !hasAnyReport)
+            blockedReason = "Vui lòng lập phiếu kết quả cho buổi này trước khi chuyển Sẵn sàng đón.";
 
         return new AdminOrderDetailViewModel
         {
@@ -247,7 +247,7 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
                          && firstAppt != null
                          && today >= DateOnly.FromDateTime(firstAppt.StartAt),
             CanStartWork = order.Status == OrderStatus.DaCheckIn && !hasPendingPriceConfirmation,
-            CanMarkReady = order.Status == OrderStatus.DangThucHien && allHaveReports,
+            CanMarkReady = order.Status == OrderStatus.DangThucHien && hasAnyReport,
             CanComplete = order.Status == OrderStatus.SanSangDon,
             CanMarkNoShow = order.Status == OrderStatus.DaXacNhan
                             && firstAppt != null
@@ -294,7 +294,7 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             if (!validTransition)
                 return (false, $"Sai trình tự trạng thái: không thể chuyển từ '{GetOrderStatusLabel(order.Status)}' sang '{GetOrderStatusLabel(targetStatus)}'.");
 
-            var now = DateTime.Now;
+            var now = PawCare.Web.Services.BookingRules.Now();
             var firstAppt = order.Appointments.OrderBy(a => a.StartAt).First();
 
             if (targetStatus == OrderStatus.DaCheckIn)
@@ -326,8 +326,8 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             }
             else if (targetStatus == OrderStatus.SanSangDon)
             {
-                if (order.Appointments.Any(a => a.Report == null))
-                    return (false, "Chưa đủ phiếu kết quả grooming (F21). Vui lòng lập phiếu cho tất cả dịch vụ trước khi chuyển 'Sẵn sàng đón'.");
+                if (!order.Appointments.Any(a => a.Report != null))
+                    return (false, "Vui lòng lập phiếu kết quả cho buổi này trước khi chuyển Sẵn sàng đón.");
 
                 foreach (var a in order.Appointments)
                     a.Status = OrderStatus.SanSangDon;
@@ -404,7 +404,7 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             // Cập nhật trạng thái đơn & mở lại giờ hẹn
             order.Status = OrderStatus.DaHuy;
             order.HoldExpiresAt = null;
-            order.UpdatedAt = DateTime.Now;
+            order.UpdatedAt = PawCare.Web.Services.BookingRules.Now();
 
             foreach (var appt in order.Appointments)
             {
@@ -461,7 +461,7 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             if (confirmedAtCounter)
                 RecalculateOrderTotals(order);
 
-            order.UpdatedAt = DateTime.Now;
+            order.UpdatedAt = PawCare.Web.Services.BookingRules.Now();
             await db.SaveChangesAsync();
             await tx.CommitAsync();
 
@@ -519,7 +519,7 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
                     : $"{appt.AdjustmentNote} [Khách từ chối, giữ giá cũ]";
             }
 
-            order.UpdatedAt = DateTime.Now;
+            order.UpdatedAt = PawCare.Web.Services.BookingRules.Now();
             await db.SaveChangesAsync();
             await tx.CommitAsync();
 
@@ -574,7 +574,7 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             if (!validStep)
                 return (false, "Sai trình tự trạng thái giao hàng.");
 
-            var now = DateTime.Now;
+            var now = PawCare.Web.Services.BookingRules.Now();
             order.DeliveryStatus = targetDelivery;
             order.UpdatedAt = now;
 
@@ -711,7 +711,7 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
     // 9. Chuẩn bị form Tạo lịch tại quầy (/Admin/Orders/WalkIn)
     public async Task<AdminWalkInViewModel> BuildWalkInFormAsync(AdminWalkInViewModel input = null)
     {
-        var now = DateTime.Now;
+        var now = PawCare.Web.Services.BookingRules.Now();
         var services = await db.Products
             .Where(p => p.Type == ItemType.DichVu && p.IsActive)
             .OrderBy(p => p.Sku)
@@ -781,7 +781,7 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
         if (!TimeOnly.TryParse(model.StartTime, out var startTime))
             return (false, nameof(model.StartTime), "Khung giờ bắt đầu không hợp lệ.", null);
 
-        var now = DateTime.Now;
+        var now = PawCare.Web.Services.BookingRules.Now();
         var service = await db.Products.FirstOrDefaultAsync(p =>
             p.Id == model.ServiceId && p.Type == ItemType.DichVu && p.IsActive);
 

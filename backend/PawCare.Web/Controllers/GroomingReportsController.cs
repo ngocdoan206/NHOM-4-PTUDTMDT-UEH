@@ -13,7 +13,7 @@ namespace PawCare.Web.Controllers;
 public class GroomingReportsController(ApplicationDbContext db) : Controller
 {
     // Lịch đã làm xong mới được lập phiếu
-    private static readonly OrderStatus[] DoneStatuses = { OrderStatus.SanSangDon, OrderStatus.HoanTat };
+    private static readonly OrderStatus[] DoneStatuses = { OrderStatus.DangThucHien, OrderStatus.SanSangDon, OrderStatus.HoanTat };
 
     // Danh sách lịch chờ lập phiếu và các phiếu đã lập gần đây
     [HttpGet("")]

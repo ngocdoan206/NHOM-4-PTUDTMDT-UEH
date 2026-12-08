@@ -25,7 +25,7 @@ public class AdminCatalogService(ApplicationDbContext db, IWebHostEnvironment en
     // Lấy danh sách dịch vụ & sản phẩm kèm bộ lọc và thống kê nhanh
     public async Task<AdminProductListViewModel> GetListAsync(ItemType? type, string keyword, string status)
     {
-        var now = DateTime.Now;
+        var now = PawCare.Web.Services.BookingRules.Now();
         var allItems = await db.Products
             .Include(p => p.Category)
             .AsNoTracking()
@@ -235,7 +235,7 @@ public class AdminCatalogService(ApplicationDbContext db, IWebHostEnvironment en
             if (model.ImageFile == null || model.ImageFile.Length == 0)
                 return (false, nameof(model.ImageFile), "Vui lòng tải lên ảnh đại diện khi thêm mặt hàng mới.");
 
-            entity = new Product { CreatedAt = DateTime.Now };
+            entity = new Product { CreatedAt = PawCare.Web.Services.BookingRules.Now() };
             db.Products.Add(entity);
         }
 

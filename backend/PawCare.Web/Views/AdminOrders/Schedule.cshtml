@@ -60,7 +60,7 @@
                                class="btn btn-outline-secondary px-3 d-inline-flex align-items-center" title="Sau">→</a>
                         </div>
                         <a asp-action="Schedule" asp-route-mode="@Model.Mode"
-                           asp-route-date="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           asp-route-date="@PawCare.Web.Services.BookingRules.Now().Date.ToString("yyyy-MM-dd")"
                            asp-route-groomerId="@Model.FilterGroomerId" asp-route-status="@Model.FilterStatus"
                            class="btn btn-outline-secondary px-3 text-nowrap d-inline-flex align-items-center">Hôm nay</a>
                     </div>
@@ -206,7 +206,7 @@
                             @for (int i = 0; i < 7; i++)
                             {
                                 var d = Model.WeekStart.AddDays(i);
-                                <th class="text-center @(d == DateOnly.FromDateTime(DateTime.Today) ? "table-primary" : "")">
+                                <th class="text-center @(d == DateOnly.FromDateTime(PawCare.Web.Services.BookingRules.Now().Date) ? "table-primary" : "")">
                                     <div>@d.ToString("ddd", new System.Globalization.CultureInfo("vi-VN"))</div>
                                     <div class="small">@d.ToString("dd/MM")</div>
                                 </th>

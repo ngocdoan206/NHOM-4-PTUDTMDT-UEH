@@ -177,7 +177,7 @@
                         <label class="form-label small fw-semibold">Chọn ngày nghỉ</label>
                         <input type="date"
                                name="newDayOffDate"
-                               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               min="@PawCare.Web.Services.BookingRules.Now().Date.ToString("yyyy-MM-dd")"
                                value="@Model.NewDayOffDate.ToString("yyyy-MM-dd")"
                                class="form-control"
                                required />

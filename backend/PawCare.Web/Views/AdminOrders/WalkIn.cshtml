@@ -107,7 +107,7 @@
 
                         <div class="col-md-6">
                             <label asp-for="Date" class="form-label small fw-semibold">Ngày hẹn</label>
-                            <input asp-for="Date" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                            <input asp-for="Date" type="date" min="@PawCare.Web.Services.BookingRules.Now().Date.ToString("yyyy-MM-dd")"
                                    value="@Model.Date.ToString("yyyy-MM-dd")" class="form-control reload-slots" id="dateInput" />
                             <span asp-validation-for="Date" class="text-danger small"></span>
                         </div>
