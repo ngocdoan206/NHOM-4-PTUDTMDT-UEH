@@ -1,10 +1,15 @@
 {
-  "name": "PawCare .NET 10",
-  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "name": "PawCare .NET 10 + SQL Server",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "features": {
-    "ghcr.io/devcontainers/features/dotnet:2": { "version": "10.0" },
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+    "ghcr.io/devcontainers/features/dotnet:2": { "version": "10.0" }
   },
   "postCreateCommand": "dotnet tool install --global dotnet-ef",
-  "forwardPorts": [5000, 5001]
+  "remoteEnv": { "PATH": "${containerEnv:PATH}:/home/vscode/.dotnet/tools" },
+  "forwardPorts": [5211],
+  "customizations": {
+    "vscode": { "extensions": ["ms-dotnettools.csdevkit", "ms-mssql.mssql"] }
+  }
 }
