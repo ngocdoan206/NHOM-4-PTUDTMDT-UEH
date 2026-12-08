@@ -49,7 +49,23 @@
                 </dl>
             }
 
-            <p class="note">Thanh toán trực tuyến (F11) sẽ làm ở bước sau. Hiện tại trang này chỉ giữ chỗ.</p>
+            @if (holding)
+            {
+                <form method="post" asp-action="ChonThanhToan" asp-route-id="@Model.Id" class="pay-choice">
+                    <label class="check">
+                        <input type="checkbox" name="dongY" value="true" required />
+                        Tôi xác nhận bé không đang mang thai, không đang điều trị bệnh và không mới phẫu thuật (điều kiện tiếp nhận của tiệm).
+                    </label>
+                    <div class="actions">
+                        <button type="submit" name="cach" value="VNPay" class="btn btn-primary">Thanh toán VNPay</button>
+                        <button type="submit" name="cach" value="TraTaiTiem" class="btn btn-outline">Trả tại tiệm</button>
+                    </div>
+                </form>
+            }
+            @if (TempData["Loi"] is string loi)
+            {
+                <p class="text-danger">@loi</p>
+            }
 
             <div class="actions">
                 <a class="btn btn-outline" asp-action="Index">Đặt lịch khác</a>

@@ -149,6 +149,41 @@ public class BookingController(ApplicationDbContext db, IBookingService booking)
         return RedirectToAction(nameof(Index));
     }
 
+    // F10 (phần lịch hẹn): khách tick điều kiện tiếp nhận rồi chọn cách thanh toán
+    [Authorize]
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChonThanhToan(int id, string cach, bool dongY)
+    {
+        var order = await LoadOwnOrderAsync(id);
+        if (order == null) return NotFound();
+
+        if (order.Status != OrderStatus.ChoThanhToan || SecondsLeft(order) <= 0)
+        {
+            TempData["Loi"] = "Lịch giữ chỗ đã hết hạn hoặc đã được xử lý.";
+            return RedirectToAction(nameof(Held), new { id });
+        }
+        if (!dongY)
+        {
+            TempData["Loi"] = "Bạn cần xác nhận điều kiện tiếp nhận trước khi đặt lịch.";
+            return RedirectToAction(nameof(Held), new { id });
+        }
+
+        if (cach == "TraTaiTiem")
+        {
+            // Trả tại tiệm: đơn "Đã xác nhận" ngay, bỏ giữ chỗ (tiêu chí F10)
+            order.PaymentMethod = PaymentMethod.TraTaiTiem;
+            order.Status = OrderStatus.DaXacNhan;
+            order.HoldExpiresAt = null;
+            order.UpdatedAt = BookingRules.Now();
+            foreach (var a in order.Appointments) a.Status = OrderStatus.DaXacNhan;
+            await db.SaveChangesAsync();
+            return RedirectToAction(nameof(Held), new { id });
+        }
+
+        // VNPay: chuyển sang F11, F11 tự kiểm tra chủ đơn và hạn giữ chỗ
+        return RedirectToAction("TaoThanhToan", "ThanhToan", new { orderId = id });
+    }
+
     // ---------------------------------------------------------------- hàm hỗ trợ
 
     private async Task<BookingPageViewModel> BuildPageAsync(List<int> serviceIds)
@@ -196,11 +231,14 @@ public class BookingController(ApplicationDbContext db, IBookingService booking)
             ? Math.Max(0, (int)(order.HoldExpiresAt.Value - BookingRules.Now()).TotalSeconds)
             : 0;
 
-    // Mã đơn dạng PC + yyMMdd + số thứ tự 4 chữ số trong ngày, ví dụ PC2612100001
+    // Mã đơn dạng PC + yyMMdd + 6 số ngẫu nhiên, kiểm tra không trùng (cùng cách với F10 – CheckoutService)
     private async Task<string> NewOrderCodeAsync(DateTime now)
     {
-        var prefix = "PC" + now.ToString("yyMMdd");
-        var count = await db.Orders.CountAsync(o => o.Code.StartsWith(prefix));
-        return prefix + (count + 1).ToString("D4");
+        while (true)
+        {
+            var code = "PC" + now.ToString("yyMMdd")
+                       + System.Security.Cryptography.RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+            if (!await db.Orders.AnyAsync(o => o.Code == code)) return code;
+        }
     }
 }
