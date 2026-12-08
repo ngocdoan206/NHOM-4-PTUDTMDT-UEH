@@ -64,7 +64,7 @@
                         <div class="card-footer bg-transparent border-top-0 d-flex gap-2 pb-3">
                             <a asp-action="Edit" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-primary">Cập nhật</a>
                             <form asp-action="Delete" asp-route-id="@pet.Id" method="post" class="d-inline"
-                                  onsubmit="return confirm('Bạn có chắc muốn xóa hồ sơ bé @pet.Name?');">
+                                  onsubmit="return confirm('Bạn có chắc muốn xóa hồ sơ bé này?');">
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
                             </form>
                         </div>
