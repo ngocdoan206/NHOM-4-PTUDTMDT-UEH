@@ -12,7 +12,7 @@ namespace PawCare.Web.Controllers;
 // F08: chọn dịch vụ, groomer, ngày, giờ trống và giữ chỗ 10 phút.
 // Luồng đầy đủ: Booking (F08) -> Đặt hàng (F10) -> thanh toán (F11). Trong lúc F10 chưa có,
 // action Hold bên dưới tạo luôn đơn "Chờ thanh toán" để giữ chỗ; F10 sau này gọi IBookingService.HoldAsync y như vậy.
-public class BookingController(ApplicationDbContext db, IBookingService booking) : Controller
+public class BookingController(ApplicationDbContext db, IBookingService booking, VoucherService vouchers) : Controller
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -141,12 +141,25 @@ public class BookingController(ApplicationDbContext db, IBookingService booking)
         if (order == null) return NotFound();
         if (order.Status == OrderStatus.ChoThanhToan)
         {
+            await using var tx = await db.Database.BeginTransactionAsync();
             order.Status = OrderStatus.DaHuy;
             order.UpdatedAt = BookingRules.Now();
             foreach (var a in order.Appointments) a.Status = OrderStatus.DaHuy;
             await db.SaveChangesAsync();
+            if (order.VoucherId != null) await vouchers.ReturnUseAsync(order.VoucherId.Value); // Trả lượt mã đã áp (F16)
+            await tx.CommitAsync();
         }
         return RedirectToAction(nameof(Index));
+    }
+
+    // F16: áp mã giảm giá ở bước Xác nhận khi đơn còn đang giữ chỗ. Máy chủ kiểm tra, giữ lượt và tính lại tổng.
+    [Authorize]
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApDungMa(int id, string voucherCode)
+    {
+        var r = await vouchers.ApplyToOrderAsync(id, UserId, voucherCode, BookingRules.Now());
+        TempData[r.Ok ? "MaOk" : "MaLoi"] = r.Message;
+        return RedirectToAction(nameof(Held), new { id });
     }
 
     // F10 (phần lịch hẹn): khách tick điều kiện tiếp nhận rồi chọn cách thanh toán
@@ -224,6 +237,7 @@ public class BookingController(ApplicationDbContext db, IBookingService booking)
         db.Orders
             .Include(o => o.Appointments).ThenInclude(a => a.Service)
             .Include(o => o.Appointments).ThenInclude(a => a.Groomer)
+            .Include(o => o.Voucher)
             .FirstOrDefaultAsync(o => o.Id == id && o.UserId == UserId);
 
     private static int SecondsLeft(Order order) =>

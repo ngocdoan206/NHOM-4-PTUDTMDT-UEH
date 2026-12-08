@@ -23,6 +23,10 @@ public class CheckoutForm
 
     [StringLength(500)]
     public string Note { get; set; }
+
+    // Mã giảm giá khách nhập (F16), không bắt buộc; máy chủ chuẩn hóa và kiểm tra lại khi đặt
+    [StringLength(30)]
+    public string VoucherCode { get; set; }
 }
 
 // Dữ liệu hiển thị trang Đặt hàng
@@ -31,7 +35,9 @@ public class CheckoutPageViewModel
     public CartViewModel Cart { get; set; } = new();
     public List<ShippingZone> Zones { get; set; } = new();
     public CheckoutForm Form { get; set; } = new();
-    public decimal Discount { get; set; }      // F16 sẽ điền, hiện luôn là 0
+    public decimal Discount { get; set; }      // Do VoucherService tính trên tạm tính (chưa gồm phí giao)
+    public string VoucherMessage { get; set; } // Kết quả áp mã, hiện cạnh ô mã
+    public bool VoucherOk { get; set; }
     public decimal ShippingFee { get; set; }
     public decimal Total => Cart.Subtotal - Discount + ShippingFee;
 }

@@ -45,8 +45,30 @@
                             <span>@a.StartAt.ToString("HH:mm") – @a.EndAt.ToString("HH:mm"): @a.Service.Name</span><br />
                         }
                     </dd>
-                    <dt>Tạm tính</dt><dd>@Model.Total.ToString("N0") ₫</dd>
+                    <dt>Tạm tính</dt><dd>@Model.Subtotal.ToString("N0") ₫</dd>
+                    <dt>Giảm giá</dt>
+                    <dd>@(Model.Discount > 0 ? "−" : "")@Model.Discount.ToString("N0") ₫@(Model.Voucher != null ? $" (mã {Model.Voucher.Code})" : "")</dd>
+                    <dt>Phí giao hàng</dt><dd>0 ₫ (dịch vụ tại tiệm)</dd>
+                    <dt>Tổng cộng</dt><dd><strong>@Model.Total.ToString("N0") ₫</strong></dd>
                 </dl>
+            }
+
+            @if (holding)
+            {
+                @* F16: áp mã giảm giá; máy chủ kiểm tra mã, giữ lượt và tính lại tổng *@
+                <form method="post" asp-action="ApDungMa" asp-route-id="@Model.Id" class="field">
+                    <label for="voucherCode">Mã giảm giá</label>
+                    <input id="voucherCode" name="voucherCode" maxlength="30" autocomplete="off" placeholder="Nhập mã" />
+                    <button type="submit" class="btn btn-outline">Áp dụng</button>
+                </form>
+            }
+            @if (TempData["MaLoi"] is string maLoi)
+            {
+                <p class="form-error" role="alert">@maLoi</p>
+            }
+            @if (TempData["MaOk"] is string maOk)
+            {
+                <p class="summary-line" role="status">@maOk</p>
             }
 
             @if (holding)

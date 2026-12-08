@@ -44,6 +44,7 @@ builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<PawCare.Web.Services.CartService>();
 builder.Services.AddScoped<PawCare.Web.Services.CheckoutService>();
 builder.Services.AddScoped<PawCare.Web.Services.OrderService>();
+builder.Services.AddScoped<PawCare.Web.Services.VoucherService>();   // F16: mã giảm giá
 builder.Services.AddHostedService<PawCare.Web.Services.ProductHoldExpiryService>();
 
 // F08: tính giờ trống, giữ chỗ 10 phút, tự mở lại giờ quá hạn

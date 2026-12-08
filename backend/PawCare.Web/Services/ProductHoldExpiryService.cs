@@ -58,6 +58,15 @@ public class ProductHoldExpiryService(IServiceScopeFactory scopes, ILogger<Produ
                 await db.Products.Where(p => p.Id == pid)
                     .ExecuteUpdateAsync(s => s.SetProperty(p => p.Stock, p => p.Stock + qty), ct); // trả kho
             }
+
+            // Trả lượt dùng voucher (F16), cùng transaction với việc hủy đơn
+            var voucherId = await db.Orders.Where(o => o.Id == id).Select(o => o.VoucherId).FirstAsync(ct);
+            if (voucherId != null)
+            {
+                var vid = voucherId.Value;
+                await db.Vouchers.Where(v => v.Id == vid && v.UsedCount > 0)
+                    .ExecuteUpdateAsync(s => s.SetProperty(v => v.UsedCount, v => v.UsedCount - 1), ct);
+            }
             await tx.CommitAsync(ct);
         }
     }
