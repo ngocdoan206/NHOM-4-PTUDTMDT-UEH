@@ -50,7 +50,7 @@ public class OrderService(ApplicationDbContext db)
         return new OrderDetailViewModel
         {
             Order = order,
-            Cancel = Evaluate(order, DateTime.Now),
+            Cancel = Evaluate(order, BookingRules.Now()),
             PaidOnline = order.Payments.Any(p => p.Status == PaymentStatus.ThanhCong)
         };
     }
@@ -79,11 +79,11 @@ public class OrderService(ApplicationDbContext db)
         var order = await LoadAsync(userId, code, forDetail: false);
         if (order == null) return new(false, "Không tìm thấy đơn hàng.");
 
-        var info = Evaluate(order, DateTime.Now);
+        var info = Evaluate(order, BookingRules.Now());
         if (!info.CanCancel) return new(false, info.Reason);
 
         await using var tx = await db.Database.BeginTransactionAsync();
-        var now = DateTime.Now;
+        var now = BookingRules.Now();
 
         // Đổi trạng thái có điều kiện: nếu đơn vừa bị đổi (tiệm check-in, job hết hạn) thì không hủy nữa
         var rows = await db.Orders

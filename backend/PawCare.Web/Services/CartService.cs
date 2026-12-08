@@ -21,7 +21,7 @@ public class CartService(ApplicationDbContext db)
     // Lấy giỏ hàng: giá, thành tiền và tạm tính đều tính ở máy chủ
     public async Task<CartViewModel> GetAsync(string userId)
     {
-        var now = DateTime.Now;
+        var now = BookingRules.Now();
         var items = await db.CartItems
             .Include(c => c.Product)
             .Where(c => c.UserId == userId)

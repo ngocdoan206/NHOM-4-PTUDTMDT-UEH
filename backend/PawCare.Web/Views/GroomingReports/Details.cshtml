@@ -1,0 +1,37 @@
+@model Appointment
+@{
+    ViewData["Title"] = "Phiếu kết quả";
+    var r = Model.Report;
+}
+
+<link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+
+<section class="section">
+    <div class="container">
+        <h1>Phiếu kết quả grooming</h1>
+
+        @if (TempData["Success"] is string ok)
+        {
+            <p class="summary-line" role="status">@ok</p>
+        }
+
+        <div class="panel">
+            <dl class="summary">
+                <dt>Bé</dt><dd>@Model.PetName</dd>
+                <dt>Dịch vụ</dt><dd>@Model.Service.Name</dd>
+                <dt>Groomer</dt><dd>@Model.Groomer.Name</dd>
+                <dt>Ngày làm</dt><dd>@Model.StartAt.ToString("dd/MM/yyyy")</dd>
+                <dt>Da</dt><dd>@r.Skin</dd>
+                <dt>Lông</dt><dd>@r.Coat</dd>
+                <dt>Tai</dt><dd>@r.Ears</dd>
+                <dt>Móng</dt><dd>@r.Nails</dd>
+                <dt>Răng</dt><dd>@r.Teeth</dd>
+                <dt>Ghi chú cho chủ</dt><dd>@(string.IsNullOrEmpty(r.NoteForOwner) ? "Không có" : r.NoteForOwner)</dd>
+                <dt>Lập lúc</dt><dd>@r.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+            </dl>
+            <div class="actions">
+                <a class="btn btn-outline" href="~/Admin/GroomingReports">Quay lại danh sách</a>
+            </div>
+        </div>
+    </div>
+</section>

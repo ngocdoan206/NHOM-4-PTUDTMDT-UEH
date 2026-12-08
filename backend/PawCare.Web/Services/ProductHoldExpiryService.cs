@@ -31,7 +31,7 @@ public class ProductHoldExpiryService(IServiceScopeFactory scopes, ILogger<Produ
 
     private static async Task CancelExpiredAsync(ApplicationDbContext db, CancellationToken ct)
     {
-        var now = DateTime.Now;
+        var now = BookingRules.Now();
         var ids = await db.Orders
             .Where(o => o.Status == OrderStatus.ChoThanhToan && o.HoldExpiresAt != null && o.HoldExpiresAt < now
                         && o.Items.Any() && !o.Appointments.Any())

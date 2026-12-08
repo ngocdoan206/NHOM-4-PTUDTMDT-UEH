@@ -51,7 +51,7 @@ public class CheckoutService(ApplicationDbContext db, CartService carts)
         var zone = await db.ShippingZones.FindAsync(form.ShippingZoneId);
         if (zone == null) return Fail("Khu vực giao hàng không hợp lệ.");
 
-        var now = DateTime.Now;
+        var now = BookingRules.Now();
         await using var tx = await db.Database.BeginTransactionAsync();
 
         var cartItems = await db.CartItems.Include(c => c.Product)

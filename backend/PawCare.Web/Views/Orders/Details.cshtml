@@ -27,7 +27,7 @@
 </p>
 
 @if (o.Status == OrderStatus.ChoThanhToan && o.PaymentMethod == PaymentMethod.VNPay
-     && o.HoldExpiresAt.HasValue && o.HoldExpiresAt.Value > DateTime.Now)
+     && o.HoldExpiresAt.HasValue && o.HoldExpiresAt.Value > PawCare.Web.Services.BookingRules.Now())
 {
     <div class="alert alert-warning">
         Đơn được giữ chỗ đến @o.HoldExpiresAt.Value.ToString("HH:mm:ss"). Quá hạn đơn sẽ tự hủy.

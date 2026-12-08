@@ -1,0 +1,41 @@
+@model List<GroomingSessionItem>
+@{
+    var pet = (Pet)ViewBag.Pet;
+    ViewData["Title"] = "Lịch sử làm đẹp của " + pet.Name;
+}
+
+<link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+
+<section class="section">
+    <div class="container">
+        <h1>Lịch sử làm đẹp của @pet.Name</h1>
+
+        @if (Model.Count == 0)
+        {
+            <p class="note">@pet.Name chưa có buổi làm đẹp nào hoàn tất.</p>
+        }
+
+        @foreach (var s in Model)
+        {
+            <article class="panel">
+                <h2>@s.Date.ToString("dd/MM/yyyy") · @s.Services</h2>
+                <p class="note">Groomer: @s.GroomerName</p>
+                @if (s.Report == null)
+                {
+                    <p class="note">Salon chưa lập phiếu kết quả cho buổi này.</p>
+                }
+                else
+                {
+                    <dl class="summary">
+                        <dt>Da</dt><dd>@s.Report.Skin</dd>
+                        <dt>Lông</dt><dd>@s.Report.Coat</dd>
+                        <dt>Tai</dt><dd>@s.Report.Ears</dd>
+                        <dt>Móng</dt><dd>@s.Report.Nails</dd>
+                        <dt>Răng</dt><dd>@s.Report.Teeth</dd>
+                        <dt>Ghi chú</dt><dd>@(string.IsNullOrEmpty(s.Report.NoteForOwner) ? "Không có" : s.Report.NoteForOwner)</dd>
+                    </dl>
+                }
+            </article>
+        }
+    </div>
+</section>
