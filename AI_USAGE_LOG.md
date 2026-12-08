@@ -3138,3 +3138,8 @@ Chỉ cung cấp phần mã CSS cần bổ sung hoặc chỉnh sửa, không vi�
 * **Công cụ AI:** Claude AI
 * **Mục đích sử dụng:** Hỗ trợ thiết lập môi trường .NET 10 để chạy thử trên GitHub Codespaces, xây dựng luồng xử lý đăng nhập và đăng xuất bằng ASP.NET Core Identity kết hợp `Session` (`AccountController.cs`), tạo giao diện trang đăng nhập tiếng Việt (`Login.cshtml`), và cập nhật thanh điều hướng (`_LoginPartial.cshtml`) hiển thị họ tên người dùng (`FullName`).
 * **Kiểm chứng:** Đã rà soát toàn bộ mã nguồn, chạy thử nghiệm trực tiếp trên trình duyệt các kịch bản (sai thông tin báo lỗi tiếng Việt, đăng nhập thành công hiển thị lời chào, đăng xuất xóa phiên làm việc), và khôi phục cấu hình SQL Server chuẩn trước khi commit lên nhánh `feat/f02-dang-nhap`.
+
+### [F01] Đăng ký tài khoản khách hàng – Nghi (06/12/2026)
+- **Công cụ AI:** ChatGPT
+- **Mục đích sử dụng:** Hỗ trợ xây dựng giao diện form đăng ký tiếng Việt (`Register.cshtml`), logic xử lý đăng ký và kiểm tra trùng Email bằng ASP.NET Core Identity (`Register.cshtml.cs`), biểu thức chính quy (Regex) kiểm tra SĐT di động Việt Nam 10 số (`03/05/07/08/09`), và Việt hóa thông báo lỗi.
+- **Kiểm chứng:** Đã tự kiểm tra toàn bộ mã nguồn, chạy thử nghiệm trực tiếp các kịch bản kiểm thử trên trình duyệt và xác nhận dữ liệu băm mật khẩu trong cơ sở dữ liệu.
