@@ -18,13 +18,17 @@ public class CheckoutController(CheckoutService checkout) : Controller
         return Guard(vm) ?? View(vm);
     }
 
-    // Máy chủ tính phí giao và tổng tiền theo khu vực khách chọn; trang không gửi giá lên
+    // Máy chủ tính phí giao, giảm giá (F16) và tổng tiền theo khu vực và mã khách chọn; trang không gửi giá lên
     [HttpGet]
-    public async Task<IActionResult> Fee(int zoneId)
+    public async Task<IActionResult> Fee(int zoneId, string voucherCode)
     {
-        var q = await checkout.QuoteAsync(UserId, zoneId);
-        if (q == null) return NotFound();
-        return Json(new { fee = q.Value.Fee, subtotal = q.Value.Subtotal, total = q.Value.Total });
+        var q = await checkout.QuoteAsync(UserId, zoneId, voucherCode);
+        Response.Headers.CacheControl = "no-store";
+        return Json(new
+        {
+            fee = q.Fee, subtotal = q.Subtotal, discount = q.Discount, total = q.Total,
+            voucherOk = q.VoucherOk, voucherMessage = q.VoucherMessage
+        });
     }
 
     [HttpPost, ValidateAntiForgeryToken]

@@ -1,0 +1,144 @@
+@model PawCare.Web.ViewModels.VoucherAdminViewModel
+@{
+    ViewData["Title"] = "Mã giảm giá";
+}
+@functions {
+    static string Vnd(decimal d) => d.ToString("N0") + " ₫";
+}
+
+<link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+
+<section class="section">
+    <div class="container">
+        <h1>Mã giảm giá</h1>
+
+        @if (TempData["Error"] is string err)
+        {
+            <p class="form-error" role="alert">@err</p>
+        }
+        @if (TempData["Success"] is string ok)
+        {
+            <p class="summary-line" role="status">@ok</p>
+        }
+
+        <div class="panel">
+            <h2>Danh sách mã</h2>
+            @if (Model.Vouchers.Count == 0)
+            {
+                <p class="note">Chưa có mã nào.</p>
+            }
+            else
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mã</th><th scope="col">Mức giảm</th><th scope="col">Đơn tối thiểu</th>
+                            <th scope="col">Đã dùng</th><th scope="col">Mỗi khách</th><th scope="col">Đối tượng</th>
+                            <th scope="col">Hiệu lực</th><th scope="col">Trạng thái</th><th scope="col"><span class="sr-only">Thao tác</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var v in Model.Vouchers)
+                    {
+                        var expired = Model.Now > v.EndAt;
+                        <tr>
+                            <td><strong>@v.Code</strong></td>
+                            <td>
+                                @if (v.DiscountType == DiscountType.PhanTram)
+                                {
+                                    @($"{v.Value:0}%")@(v.MaxDiscount != null ? $", tối đa {Vnd(v.MaxDiscount.Value)}" : "")
+                                }
+                                else
+                                {
+                                    @Vnd(v.Value)
+                                }
+                            </td>
+                            <td>@Vnd(v.MinOrder)</td>
+                            <td>@v.UsedCount / @(v.UsageLimit?.ToString() ?? "∞")</td>
+                            <td>@(v.PerUserLimit?.ToString() ?? "∞")</td>
+                            <td>@(v.Audience == VoucherAudience.KhachMoi ? "Khách mới" : "Tất cả")</td>
+                            <td>@v.StartAt.ToString("dd/MM/yyyy") – @v.EndAt.ToString("dd/MM/yyyy")</td>
+                            <td>@(!v.IsActive ? "Đã tắt" : expired ? "Hết hạn" : "Đang bật")</td>
+                            <td>
+                                <form method="post" asp-action="Toggle" asp-route-id="@v.Id">
+                                    <button type="submit" class="btn btn-outline">@(v.IsActive ? "Tắt" : "Bật")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <form method="post" asp-action="Create" class="panel">
+            <h2>Tạo mã mới</h2>
+            <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+            <div class="field">
+                <label asp-for="Form.Code">Mã (tự viết hoa)</label>
+                <input asp-for="Form.Code" maxlength="30" placeholder="Ví dụ: TET2027" />
+                <span asp-validation-for="Form.Code" class="form-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Form.DiscountType">Kiểu giảm</label>
+                <select asp-for="Form.DiscountType">
+                    <option value="@DiscountType.PhanTram">Theo %</option>
+                    <option value="@DiscountType.SoTien">Số tiền cố định</option>
+                </select>
+            </div>
+            <div class="field">
+                <label asp-for="Form.Value">Mức giảm (% hoặc ₫)</label>
+                <input asp-for="Form.Value" type="number" min="1" step="1" />
+                <span asp-validation-for="Form.Value" class="form-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Form.MaxDiscount">Giảm tối đa (₫, chỉ dùng khi giảm theo %; để trống = không giới hạn)</label>
+                <input asp-for="Form.MaxDiscount" type="number" min="1" step="1000" />
+                <span asp-validation-for="Form.MaxDiscount" class="form-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Form.MinOrder">Đơn tối thiểu (₫, tính trên tiền hàng/dịch vụ, chưa gồm phí giao)</label>
+                <input asp-for="Form.MinOrder" type="number" min="0" step="1000" />
+                <span asp-validation-for="Form.MinOrder" class="form-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Form.UsageLimit">Tổng lượt dùng (để trống = không giới hạn)</label>
+                <input asp-for="Form.UsageLimit" type="number" min="1" />
+                <span asp-validation-for="Form.UsageLimit" class="form-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Form.PerUserLimit">Lượt mỗi khách (để trống = không giới hạn)</label>
+                <input asp-for="Form.PerUserLimit" type="number" min="1" />
+                <span asp-validation-for="Form.PerUserLimit" class="form-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Form.Audience">Đối tượng</label>
+                <select asp-for="Form.Audience">
+                    <option value="@VoucherAudience.TatCa">Tất cả</option>
+                    <option value="@VoucherAudience.KhachMoi">Khách mới (chưa có đơn hoàn tất)</option>
+                </select>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label asp-for="Form.StartDate">Từ ngày (00:00)</label>
+                    <input asp-for="Form.StartDate" type="date" />
+                    <span asp-validation-for="Form.StartDate" class="form-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Form.EndDate">Đến ngày (23:59:59)</label>
+                    <input asp-for="Form.EndDate" type="date" />
+                    <span asp-validation-for="Form.EndDate" class="form-error"></span>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Tạo mã</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -205,13 +205,33 @@ public class BookingService(ApplicationDbContext db) : IBookingService
             .Include(o => o.Appointments)
             .Where(o => o.Status == OrderStatus.ChoThanhToan && o.HoldExpiresAt != null && o.HoldExpiresAt <= now && o.Appointments.Any())
             .ToListAsync();
+        if (expired.Count == 0) return 0;
+
+        // Đơn có áp mã (F16): khóa dòng voucher rồi mới đọc UsedCount, để việc trả lượt không ghi đè
+        // lượt vừa được đơn khác giữ. Lưu cùng một lần SaveChangesAsync với việc hủy đơn.
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var voucherIds = expired.Where(o => o.VoucherId != null).Select(o => o.VoucherId.Value).Distinct().ToList();
+        var vouchers = new Dictionary<int, Voucher>();
+        foreach (var vid in voucherIds)
+        {
+            var v = await db.Vouchers
+                .FromSqlInterpolated($"SELECT * FROM Vouchers WITH (UPDLOCK, ROWLOCK) WHERE Id = {vid}")
+                .FirstOrDefaultAsync();
+            if (v != null) vouchers[vid] = v;
+        }
+
         foreach (var order in expired)
         {
             order.Status = OrderStatus.DaHuy;
             order.UpdatedAt = now;
             foreach (var a in order.Appointments) a.Status = OrderStatus.DaHuy;
+
+            // Trả lượt dùng voucher của đơn bị hủy vì hết giữ chỗ
+            if (order.VoucherId != null && vouchers.TryGetValue(order.VoucherId.Value, out var voucher) && voucher.UsedCount > 0)
+                voucher.UsedCount--;
         }
-        if (expired.Count > 0) await db.SaveChangesAsync();
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
         return expired.Count;
     }
 

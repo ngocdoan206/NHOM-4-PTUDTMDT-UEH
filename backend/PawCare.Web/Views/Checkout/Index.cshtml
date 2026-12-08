@@ -75,8 +75,16 @@
                     </li>
                 }
             </ul>
+            <div class="mb-3">
+                <label asp-for="Form.VoucherCode" class="form-label">Mã giảm giá</label>
+                <div class="input-group">
+                    <input asp-for="Form.VoucherCode" id="voucher" class="form-control" maxlength="30" autocomplete="off" placeholder="Nhập mã" />
+                    <button type="button" id="apply-voucher" class="btn btn-outline-secondary">Áp dụng</button>
+                </div>
+                <div id="voucher-msg" class="small mt-1 @(Model.VoucherOk ? "text-success" : "text-danger")" role="status">@Model.VoucherMessage</div>
+            </div>
             <p class="d-flex justify-content-between mb-1">Tạm tính <span>@Vnd(Model.Cart.Subtotal)</span></p>
-            <p class="d-flex justify-content-between mb-1">Giảm giá <span>@Vnd(Model.Discount)</span></p>
+            <p class="d-flex justify-content-between mb-1">Giảm giá <span id="discount">@(Model.Discount > 0 ? "−" : "")@Vnd(Model.Discount)</span></p>
             <p class="d-flex justify-content-between mb-1">Phí giao hàng <span id="fee">@Vnd(Model.ShippingFee)</span></p>
             <p class="d-flex justify-content-between fw-bold fs-5">Tổng cộng <span id="total">@Vnd(Model.Total)</span></p>
             <button type="submit" class="btn btn-primary w-100">Đặt hàng</button>
@@ -88,15 +96,26 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        // Khách chọn khu vực: hỏi máy chủ phí giao và tổng tiền rồi hiển thị (trang không tự tính giá)
+        // Khách chọn khu vực hoặc áp mã: hỏi máy chủ phí giao, giảm giá và tổng tiền rồi hiển thị (trang không tự tính giá)
         const zone = document.getElementById('zone');
+        const voucher = document.getElementById('voucher');
+        const msg = document.getElementById('voucher-msg');
         const money = n => Number(n).toLocaleString('vi-VN') + ' ₫';
-        zone.addEventListener('change', async () => {
-            const res = await fetch('/Checkout/Fee?zoneId=' + encodeURIComponent(zone.value));
-            if (!res.ok) { document.getElementById('fee').textContent = money(0); return; }
+        async function refresh() {
+            const url = '/Checkout/Fee?zoneId=' + encodeURIComponent(zone.value)
+                      + '&voucherCode=' + encodeURIComponent(voucher.value.trim());
+            const res = await fetch(url);
+            if (!res.ok) return;
             const q = await res.json();
             document.getElementById('fee').textContent = money(q.fee);
+            document.getElementById('discount').textContent = (q.discount > 0 ? '−' : '') + money(q.discount);
             document.getElementById('total').textContent = money(q.total);
-        });
+            msg.textContent = q.voucherMessage || '';
+            msg.className = 'small mt-1 ' + (q.voucherOk ? 'text-success' : 'text-danger');
+        }
+        zone.addEventListener('change', refresh);
+        document.getElementById('apply-voucher').addEventListener('click', refresh);
+        // Nhấn Enter trong ô mã thì áp mã chứ không gửi form đặt hàng
+        voucher.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); refresh(); } });
     </script>
 }

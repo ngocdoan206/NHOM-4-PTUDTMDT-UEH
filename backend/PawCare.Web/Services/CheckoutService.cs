@@ -10,7 +10,10 @@ namespace PawCare.Web.Services;
 public record PlaceResult(bool Ok, string Message, string Code);
 
 // Đặt hàng sản phẩm (F10): tính tiền, trừ kho, tạo đơn trong một transaction
-public class CheckoutService(ApplicationDbContext db, CartService carts)
+// Báo giá trang Đặt hàng: phí giao theo khu vực, giảm giá theo mã (F16), tổng do máy chủ tính
+public record CheckoutQuote(decimal Fee, decimal Subtotal, decimal Discount, decimal Total, bool VoucherOk, string VoucherMessage);
+
+public class CheckoutService(ApplicationDbContext db, CartService carts, VoucherService vouchers)
 {
     public const int HoldMinutes = 10;
 
@@ -30,16 +33,37 @@ public class CheckoutService(ApplicationDbContext db, CartService carts)
         }
         vm.Form = form;
         vm.ShippingFee = vm.Zones.FirstOrDefault(z => z.Id == form.ShippingZoneId)?.Fee ?? 0;
+
+        // Khách đã nhập mã: xem trước mức giảm trên tạm tính (chưa gồm phí giao)
+        if (!string.IsNullOrWhiteSpace(form.VoucherCode))
+        {
+            var check = await vouchers.CheckAsync(form.VoucherCode, userId, vm.Cart.Subtotal, BookingRules.Now());
+            vm.VoucherOk = check.Ok;
+            vm.Discount = check.Discount;
+            vm.VoucherMessage = check.Ok ? $"Áp mã {check.Voucher.Code}: giảm {check.Discount:N0} ₫." : check.Message;
+        }
         return vm;
     }
 
-    // Phí giao theo khu vực, dùng cho ô "phí giao" cập nhật ngay khi khách chọn khu vực
-    public async Task<(decimal Fee, decimal Subtotal, decimal Total)?> QuoteAsync(string userId, int zoneId)
+    // Phí giao theo khu vực và giảm giá theo mã, dùng để cập nhật trang ngay khi khách chọn khu vực hoặc áp mã.
+    // Chưa chọn khu vực thì phí giao 0 ₫.
+    public async Task<CheckoutQuote> QuoteAsync(string userId, int zoneId, string voucherCode)
     {
         var zone = await db.ShippingZones.FindAsync(zoneId);
-        if (zone == null) return null;
+        var fee = zone?.Fee ?? 0;
         var cart = await carts.GetAsync(userId);
-        return (zone.Fee, cart.Subtotal, cart.Subtotal + zone.Fee);
+
+        decimal discount = 0;
+        bool ok = false;
+        string message = null;
+        if (!string.IsNullOrWhiteSpace(voucherCode))
+        {
+            var check = await vouchers.CheckAsync(voucherCode, userId, cart.Subtotal, BookingRules.Now());
+            ok = check.Ok;
+            discount = check.Discount;
+            message = check.Ok ? $"Áp mã {check.Voucher.Code}: giảm {check.Discount:N0} ₫." : check.Message;
+        }
+        return new CheckoutQuote(fee, cart.Subtotal, discount, cart.Subtotal - discount + fee, ok, message);
     }
 
     public async Task<PlaceResult> PlaceAsync(string userId, CheckoutForm form)
@@ -69,7 +93,6 @@ public class CheckoutService(ApplicationDbContext db, CartService carts)
             PaymentMethod = form.PaymentMethod,
             Note = form.Note?.Trim(),
             ShippingFee = zone.Fee,
-            Discount = 0,                       // F16 (voucher) sẽ tính ở đây
             DeliveryStatus = DeliveryStatus.ChoLayHang,
             CreatedAt = now
         };
@@ -94,6 +117,17 @@ public class CheckoutService(ApplicationDbContext db, CartService carts)
         }
 
         order.Subtotal = order.Items.Sum(i => i.UnitPrice * i.Quantity);
+
+        // F16: giữ lượt voucher ngay trong transaction đang mở (khóa dòng voucher, kiểm tra lại rồi tăng lượt).
+        // Mức giảm tính trên tiền hàng, chưa gồm phí giao. Mã không hợp lệ thì dừng, transaction tự rollback cả phần trừ kho.
+        if (!string.IsNullOrWhiteSpace(form.VoucherCode))
+        {
+            var check = await vouchers.ReserveAsync(form.VoucherCode, userId, order.Subtotal, now);
+            if (!check.Ok) return Fail(check.Message);
+            order.VoucherId = check.Voucher.Id;
+            order.Discount = check.Discount;
+        }
+
         order.Total = order.Subtotal - order.Discount + order.ShippingFee;
 
         if (order.PaymentMethod == PaymentMethod.COD)
