@@ -13,7 +13,7 @@ public class CareController(CareService care) : Controller
         ViewBag.Form = form;
         // Chưa bấm nút "Xem lộ trình" thì chỉ hiện form
         if (go == null) return View(new CareResultViewModel());
-        var today = DateOnly.FromDateTime(DateTime.Now);
+        var today = DateOnly.FromDateTime(BookingRules.Now());
         return View(await care.BuildAsync(form, today));
     }
 }
