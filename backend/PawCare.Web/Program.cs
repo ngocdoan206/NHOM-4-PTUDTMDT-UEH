@@ -25,9 +25,15 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddErrorDescriber<VietnameseIdentityErrorDescriber>();
 
-// F08: tính giờ trống, giữ chỗ 10 phút, tự mở lại giờ quá hạn
-builder.Services.AddScoped<IBookingService, BookingService>();
-builder.Services.AddHostedService<HoldCleanupService>();
+// Trang chưa đăng nhập ([Authorize]) chuyển về trang Đăng nhập tiếng Việt của AccountController,
+// không về trang mặc định tiếng Anh /Identity/Account/Login
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+});
+
+builder.Services.AddControllersWithViews(o => o.ModelBinderProviders.Insert(0, new PawCare.Web.Services.DecimalModelBinderProvider()));
+builder.Services.AddSession();
 
 // Trang chưa đăng nhập ([Authorize]) chuyển về trang Đăng nhập tiếng Việt của AccountController,
 // không về trang mặc định tiếng Anh /Identity/Account/Login
@@ -42,6 +48,10 @@ builder.Services.AddSession();
 builder.Services.Configure<PawCare.Web.Services.VnPayOptions>(
     builder.Configuration.GetSection("VnPay"));
 builder.Services.AddScoped<PawCare.Web.Services.VnPayService>();
+
+// F08: tính giờ trống, giữ chỗ 10 phút, tự mở lại giờ quá hạn
+builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddHostedService<HoldCleanupService>();
 var app = builder.Build();
 
 // Nạp dữ liệu mẫu (danh mục, mặt hàng, groomer, phụ thu, phí giao hàng, voucher, tài khoản Admin).
