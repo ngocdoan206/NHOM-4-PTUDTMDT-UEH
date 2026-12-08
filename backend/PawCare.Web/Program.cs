@@ -50,6 +50,12 @@ builder.Services.AddHostedService<PawCare.Web.Services.ProductHoldExpiryService>
 // F08: tính giờ trống, giữ chỗ 10 phút, tự mở lại giờ quá hạn
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddHostedService<HoldCleanupService>();
+builder.Services.AddScoped<PawCare.Web.Services.IAdminCatalogService, PawCare.Web.Services.AdminCatalogService>();
+builder.Services.AddScoped<PawCare.Web.Services.IGroomerAdminService, PawCare.Web.Services.GroomerAdminService>();
+builder.Services.AddScoped<PawCare.Web.Services.IAdminOrderService, PawCare.Web.Services.AdminOrderService>();
+builder.Services.AddScoped<PawCare.Web.Services.IDashboardService, PawCare.Web.Services.DashboardService>();
+builder.Services.AddScoped<PawCare.Web.Services.IPetService, PawCare.Web.Services.PetService>();
+builder.Services.AddScoped<PawCare.Web.Services.IPricingService, PawCare.Web.Services.PricingService>();
 var app = builder.Build();
 
 // Nạp dữ liệu mẫu (danh mục, mặt hàng, groomer, phụ thu, phí giao hàng, voucher, tài khoản Admin).
