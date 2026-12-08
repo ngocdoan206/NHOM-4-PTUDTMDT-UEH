@@ -1,0 +1,250 @@
+@model PawCare.Web.ViewModels.AdminScheduleViewModel
+@using PawCare.Web.Models
+@using PawCare.Web.Services
+@{
+    ViewData["Title"] = "Lịch hẹn theo Ngày / Tuần";
+    // Khung giờ lưới ngày: 06:00 -> 22:00 = 16 giờ = 64 bước 15 phút (mỗi bước = 20px)
+    const int GridStartMinute = 6 * 60;
+    const int GridEndMinute = 22 * 60;
+    const int TotalRows = (GridEndMinute - GridStartMinute) / 15; // 64 hàng
+}
+
+<div class="container py-4">
+    <partial name="_AdminNav" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Lịch làm việc &amp; Lịch hẹn</h1>
+            <p class="text-muted small mb-0">
+                @if (Model.Mode == "day")
+                {
+                    <span>Ngày <strong>@Model.SelectedDate.ToString("dd/MM/yyyy")</strong> · Bước lưới 15 phút = 20px</span>
+                }
+                else
+                {
+                    <span>Tuần <strong>@Model.WeekStart.ToString("dd/MM") – @Model.WeekEnd.ToString("dd/MM/yyyy")</strong></span>
+                }
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <div class="btn-group">
+                <a asp-action="Schedule" asp-route-mode="day" asp-route-date="@Model.SelectedDate.ToString("yyyy-MM-dd")"
+                   asp-route-groomerId="@Model.FilterGroomerId" asp-route-status="@Model.FilterStatus"
+                   class="btn @(Model.Mode == "day" ? "btn-primary" : "btn-outline-primary")">Theo ngày</a>
+                <a asp-action="Schedule" asp-route-mode="week" asp-route-date="@Model.SelectedDate.ToString("yyyy-MM-dd")"
+                   asp-route-groomerId="@Model.FilterGroomerId" asp-route-status="@Model.FilterStatus"
+                   class="btn @(Model.Mode == "week" ? "btn-primary" : "btn-outline-primary")">Theo tuần</a>
+            </div>
+            <a asp-action="WalkIn" asp-route-date="@Model.SelectedDate.ToString("yyyy-MM-dd")" class="btn btn-primary">+ Tạo lịch tại quầy</a>
+        </div>
+    </div>
+
+    <!-- Thanh điều hướng ngày/tuần & bộ lọc -->
+    <form method="get" asp-action="Schedule" class="card border-0 shadow-sm mb-4">
+        <input type="hidden" name="mode" value="@Model.Mode" />
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-5 col-md-12">
+                    <label class="form-label small fw-semibold">Điều hướng thời gian</label>
+                    <div class="d-flex align-items-stretch gap-2">
+                        <div class="input-group flex-grow-1">
+                            <a asp-action="Schedule" asp-route-mode="@Model.Mode"
+                               asp-route-date="@Model.SelectedDate.AddDays(Model.Mode == "day" ? -1 : -7).ToString("yyyy-MM-dd")"
+                               asp-route-groomerId="@Model.FilterGroomerId" asp-route-status="@Model.FilterStatus"
+                               class="btn btn-outline-secondary px-3 d-inline-flex align-items-center" title="Trước">←</a>
+                            <input type="date" name="date" value="@Model.SelectedDate.ToString("yyyy-MM-dd")"
+                                   class="form-control text-center fw-medium" style="min-width: 145px;" />
+                            <a asp-action="Schedule" asp-route-mode="@Model.Mode"
+                               asp-route-date="@Model.SelectedDate.AddDays(Model.Mode == "day" ? 1 : 7).ToString("yyyy-MM-dd")"
+                               asp-route-groomerId="@Model.FilterGroomerId" asp-route-status="@Model.FilterStatus"
+                               class="btn btn-outline-secondary px-3 d-inline-flex align-items-center" title="Sau">→</a>
+                        </div>
+                        <a asp-action="Schedule" asp-route-mode="@Model.Mode"
+                           asp-route-date="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           asp-route-groomerId="@Model.FilterGroomerId" asp-route-status="@Model.FilterStatus"
+                           class="btn btn-outline-secondary px-3 text-nowrap d-inline-flex align-items-center">Hôm nay</a>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-5">
+                    <label class="form-label small fw-semibold">Groomer</label>
+                    <select name="groomerId" class="form-select">
+                        <option value="">Tất cả Groomer</option>
+                        @foreach (var g in Model.AllGroomers)
+                        {
+                            <option value="@g.Id" selected="@(Model.FilterGroomerId == g.Id)">@g.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-4">
+                    <label class="form-label small fw-semibold">Trạng thái lịch</label>
+                    <select name="status" class="form-select">
+                        <option value="">Tất cả trạng thái</option>
+                        @foreach (OrderStatus st in Enum.GetValues<OrderStatus>().Where(s => s != OrderStatus.DaHuy))
+                        {
+                            <option value="@st" selected="@(Model.FilterStatus == st)">@AdminOrderService.GetOrderStatusLabel(st)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-3">
+                    <button type="submit" class="btn btn-primary w-100 py-2 px-3 text-nowrap">Áp dụng</button>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-3 border-top">
+                <span class="text-muted fw-semibold me-1" style="font-size: 0.85rem;">Chú thích:</span>
+                <span class="badge st-held px-3 py-2 fw-semibold" style="font-size: 0.82rem;">Chờ thanh toán</span>
+                <span class="badge st-confirmed px-3 py-2 fw-semibold" style="font-size: 0.82rem;">Đã xác nhận</span>
+                <span class="badge st-checked-in px-3 py-2 fw-semibold" style="font-size: 0.82rem;">Đã check-in / Đang làm</span>
+                <span class="badge st-completed px-3 py-2 fw-semibold" style="font-size: 0.82rem;">Sẵn sàng đón / Hoàn tất</span>
+                <span class="badge st-no-show px-3 py-2 fw-semibold" style="font-size: 0.82rem;">Không đến</span>
+                <span class="badge bg-light text-secondary border px-3 py-2 fw-medium" style="font-size: 0.82rem;">Vùng gạch chéo: Ngoài ca / Giờ nghỉ / Ngày nghỉ</span>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.Mode == "day")
+    {
+        int colCount = Math.Max(1, Model.DayColumns.Count);
+        <div class="admin-schedule-grid shadow-sm" style="--cols: @colCount; --rows: @TotalRows;">
+            <div class="sg-head">Giờ</div>
+            @foreach (var col in Model.DayColumns)
+            {
+                <div class="sg-head">
+                    @col.GroomerName
+                    @if (col.IsDayOff)
+                    {
+                        <div class="small fw-normal text-danger">(@col.DayOffReason)</div>
+                    }
+                    else
+                    {
+                        <div class="small fw-normal text-muted">@col.ShiftStart?.ToString("HH:mm")–@col.ShiftEnd?.ToString("HH:mm")</div>
+                    }
+                </div>
+            }
+
+            <!-- Cột mốc giờ bên trái -->
+            <div class="sg-times">
+                @for (int m = GridStartMinute; m < GridEndMinute; m += 60)
+                {
+                    int topPx = ((m - GridStartMinute) / 15) * 20;
+                    <span style="top: @(topPx)px;">@($"{m / 60:D2}:00")</span>
+                }
+            </div>
+
+            <!-- Các cột Groomer -->
+            @foreach (var col in Model.DayColumns)
+            {
+                <div class="sg-col">
+                    @if (col.IsDayOff || !col.ShiftStart.HasValue || !col.ShiftEnd.HasValue)
+                    {
+                        <div class="sg-off" style="top: 0; height: @(TotalRows * 20)px;" title="@col.DayOffReason"></div>
+                    }
+                    else
+                    {
+                        int shiftStartMin = col.ShiftStart.Value.Hour * 60 + col.ShiftStart.Value.Minute;
+                        int shiftEndMin = col.ShiftEnd.Value.Hour * 60 + col.ShiftEnd.Value.Minute;
+
+                        if (shiftStartMin > GridStartMinute)
+                        {
+                            int hBefore = ((shiftStartMin - GridStartMinute) / 15) * 20;
+                            <div class="sg-off" style="top: 0; height: @(hBefore)px;" title="Ngoài ca làm"></div>
+                        }
+                        if (shiftEndMin < GridEndMinute)
+                        {
+                            int topAfter = ((shiftEndMin - GridStartMinute) / 15) * 20;
+                            int hAfter = ((GridEndMinute - shiftEndMin) / 15) * 20;
+                            <div class="sg-off" style="top: @(topAfter)px; height: @(hAfter)px;" title="Ngoài ca làm"></div>
+                        }
+                        if (col.BreakStart.HasValue && col.BreakEnd.HasValue)
+                        {
+                            int bStartMin = col.BreakStart.Value.Hour * 60 + col.BreakStart.Value.Minute;
+                            int bEndMin = col.BreakEnd.Value.Hour * 60 + col.BreakEnd.Value.Minute;
+                            int topBreak = ((bStartMin - GridStartMinute) / 15) * 20;
+                            int hBreak = Math.Max(20, ((bEndMin - bStartMin) / 15) * 20);
+                            <div class="sg-off" style="top: @(topBreak)px; height: @(hBreak)px;" title="Giờ nghỉ trưa"></div>
+                        }
+                    }
+
+                    @foreach (var b in col.Blocks)
+                    {
+                        int startMin = Math.Max(GridStartMinute, b.StartAt.Hour * 60 + b.StartAt.Minute);
+                        int endMin = Math.Min(GridEndMinute, b.EndAt.Hour * 60 + b.EndAt.Minute);
+                        int topPx = ((startMin - GridStartMinute) / 15) * 20;
+                        int heightPx = Math.Max(20, ((endMin - startMin) / 15) * 20);
+                        string statusCss = b.Status switch
+                        {
+                            OrderStatus.ChoThanhToan => "st-held",
+                            OrderStatus.DaXacNhan => "st-confirmed",
+                            OrderStatus.DaCheckIn or OrderStatus.DangThucHien => "st-checked-in",
+                            OrderStatus.SanSangDon or OrderStatus.HoanTat => "st-completed",
+                            OrderStatus.KhongDen => "st-no-show",
+                            _ => "st-confirmed"
+                        };
+                        <a asp-action="Details" asp-route-id="@b.OrderId"
+                           class="sg-block text-decoration-none @statusCss"
+                           style="top: @(topPx)px; height: @(heightPx)px;"
+                           title="@b.OrderCode - @b.ServiceName (@b.StartAt:HH:mm - @b.EndAt:HH:mm)">
+                            <strong>@b.StartAt.ToString("HH:mm") · @b.PetName</strong>
+                            <span>@b.ServiceName (@AdminOrderService.GetOrderStatusLabel(b.Status))</span>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-bordered align-top mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 160px;">Groomer</th>
+                            @for (int i = 0; i < 7; i++)
+                            {
+                                var d = Model.WeekStart.AddDays(i);
+                                <th class="text-center @(d == DateOnly.FromDateTime(DateTime.Today) ? "table-primary" : "")">
+                                    <div>@d.ToString("ddd", new System.Globalization.CultureInfo("vi-VN"))</div>
+                                    <div class="small">@d.ToString("dd/MM")</div>
+                                </th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.WeekRows)
+                        {
+                            <tr>
+                                <td class="fw-bold">@row.GroomerName</td>
+                                @foreach (var cell in row.Days)
+                                {
+                                    <td class="@(cell.IsDayOff ? "bg-light" : "")" style="min-width: 145px;">
+                                        @if (cell.IsDayOff)
+                                        {
+                                            <div class="badge bg-secondary mb-2">@cell.DayOffReason</div>
+                                        }
+                                        else
+                                        {
+                                            <div class="small text-muted fw-semibold mb-2">Ca: @cell.ShiftText</div>
+                                        }
+
+                                        @foreach (var b in cell.Blocks)
+                                        {
+                                            <a asp-action="Details" asp-route-id="@b.OrderId"
+                                               class="d-block p-1 mb-1 rounded border small text-decoration-none st-confirmed">
+                                                <div class="fw-bold">@b.StartAt.ToString("HH:mm")–@b.EndAt.ToString("HH:mm")</div>
+                                                <div>@b.PetName · @b.ServiceName</div>
+                                            </a>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
