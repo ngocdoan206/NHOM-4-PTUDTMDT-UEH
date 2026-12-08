@@ -3133,3 +3133,8 @@ Không sử dụng JavaScript hoặc framework CSS.
 Không tự ý tạo thêm màu sắc hoặc thay đổi thiết kế ban đầu.
 Chỉ cung cấp phần mã CSS cần bổ sung hoặc chỉnh sửa, không viết lại toàn bộ file.
 ```
+
+### [F01] Đăng ký tài khoản khách hàng – Nghi (06/12/2026)
+- **Công cụ AI:** ChatGPT
+- **Mục đích sử dụng:** Hỗ trợ xây dựng giao diện form đăng ký tiếng Việt (`Register.cshtml`), logic xử lý đăng ký và kiểm tra trùng Email bằng ASP.NET Core Identity (`Register.cshtml.cs`), biểu thức chính quy (Regex) kiểm tra SĐT di động Việt Nam 10 số (`03/05/07/08/09`), và Việt hóa thông báo lỗi.
+- **Kiểm chứng:** Đã tự kiểm tra toàn bộ mã nguồn, chạy thử nghiệm trực tiếp các kịch bản kiểm thử trên trình duyệt và xác nhận dữ liệu băm mật khẩu trong cơ sở dữ liệu.
