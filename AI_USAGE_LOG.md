@@ -3133,3 +3133,14 @@ Không sử dụng JavaScript hoặc framework CSS.
 Không tự ý tạo thêm màu sắc hoặc thay đổi thiết kế ban đầu.
 Chỉ cung cấp phần mã CSS cần bổ sung hoặc chỉnh sửa, không viết lại toàn bộ file.
 ```
+
+## Nhật ký sử dụng AI [F23]
+
+- **Công cụ AI sử dụng:** ChatGPT
+- **Mục đích & Phạm vi hỗ trợ:**
+  1. **Thiết kế & Khởi tạo khung code tính năng F23:** Gợi ý cấu trúc xử lý nghiệp vụ cho `FavoriteService`, `FavoritesController`, `RecentlyViewedViewComponent` và các Razor View (`Index.cshtml`, `Preview.cshtml`, `_FavButton.cshtml`), bao gồm cơ chế toggle yêu thích qua AJAX và fallback form khi trình duyệt tắt JavaScript.
+  2. **Gỡ lỗi biên dịch & Cơ sở dữ liệu:** Hỗ trợ xác định nguyên nhân và sửa lỗi `CS1061`/`CS0117` (đồng bộ tên trường thời gian `AddedAt` cho `WishlistItem` và `ViewedAt` cho `ProductView`), xử lý cảnh báo nullable (`CS8632`) và áp dụng migration bằng `dotnet ef database update`.
+  3. **Cấu hình môi trường & Thao tác Git:** Hướng dẫn xử lý lỗi chuyển tiếp cổng (`HTTP 502` / cấu hình HTTP & IPv6 cho Kestrel trên GitHub Codespaces) và kiểm tra, làm sạch file thừa trước khi commit/push nhánh `feat/f23-yeu-thich`.
+- **Phần tự thực hiện & Kiểm chứng của thành viên:**
+  - Rà soát, điều chỉnh tên entity/thuộc tính để khớp với `ApplicationDbContext` và cấu trúc dự án chung của nhóm.
+  - Trực tiếp chạy ứng dụng và kiểm thử (manual testing) đầy đủ các kịch bản: phân quyền truy cập khi chưa đăng nhập, thêm/bỏ yêu thích (cả khi bật và tắt JavaScript), kiểm tra giới hạn tối đa 8 sản phẩm ở mục *Đã xem gần đây*, và đối chiếu tính tách biệt dữ liệu giữa các tài khoản người dùng.
