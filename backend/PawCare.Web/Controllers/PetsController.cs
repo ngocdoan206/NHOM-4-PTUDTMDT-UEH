@@ -122,8 +122,8 @@ public class PetsController : Controller
         if (string.IsNullOrWhiteSpace(pet.Name))
             ModelState.AddModelError(nameof(Pet.Name), "Vui lòng nhập tên thú cưng.");
 
-        if (pet.WeightKg < 1m || pet.WeightKg > 100m)
-            ModelState.AddModelError(nameof(Pet.WeightKg), "Cân nặng phải từ 1 kg đến 100 kg.");
+        if (pet.WeightKg < 1m || pet.WeightKg > 70m)
+            ModelState.AddModelError(nameof(Pet.WeightKg), "Cân nặng phải từ 1 kg đến 70 kg.");
 
         if (pet.BirthDate.HasValue && pet.BirthDate.Value > DateOnly.FromDateTime(DateTime.Today))
             ModelState.AddModelError(nameof(Pet.BirthDate), "Ngày sinh không được ở tương lai.");
