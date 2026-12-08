@@ -9,6 +9,8 @@
     bool isShop = ctrl is "Products" or "Cart" or "Checkout";
     bool isBooking = ctrl == "Booking";
     bool isAdmin = User.IsInRole("Admin");
+// Trang chủ, đặt lịch, sản phẩm, phiếu kết quả dùng CSS riêng; các trang còn lại (đăng nhập, hồ sơ bé, giỏ hàng, quản trị...) dùng lớp Bootstrap
+    bool useBootstrap = !(isHome || isBooking || ctrl is "Products" or "GroomingReports" or "GroomingHistory");
     string Cur(bool on) => on ? "page" : null;
 }
 <!DOCTYPE html>
@@ -19,8 +21,8 @@
     <title>@(ViewData["Title"] is string t && t.Length > 0 ? t + " – PawCare" : "PawCare")</title>
     <link rel="icon" href="~/favicon.ico" />
     <script type="importmap"></script>
-    @* Trang đăng ký, đăng nhập của Identity dùng sẵn lớp Bootstrap nên chỉ nạp Bootstrap ở khu vực này *@
-    @if (isIdentity)
+    @* Nạp Bootstrap cho các trang dùng lớp Bootstrap; trang dùng CSS riêng của nhóm thì không nạp *@
+    @if (useBootstrap)
     {
         <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     }
