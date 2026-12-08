@@ -1,0 +1,97 @@
+{
+  "base": "http://localhost:5211",
+  "date": "2026-12-04T16:05:47.298Z",
+  "fatal": null,
+  "cleanupLeft": "0",
+  "results": [
+    {
+      "no": 1,
+      "name": "Đăng ký để trống",
+      "input": "Bỏ trống cả 5 ô, bấm Đăng ký",
+      "expected": "Mỗi ô báo \"Vui lòng nhập...\" bằng tiếng Việt, không tạo tài khoản",
+      "actual": "Cả 5 ô báo lỗi đúng câu tiếng Việt, vẫn ở trang Đăng ký",
+      "pass": true,
+      "shots": [
+        "01-dang-ky-trong.png"
+      ]
+    },
+    {
+      "no": 2,
+      "name": "Đăng ký sai định dạng",
+      "input": "Email \"abc@\"; SĐT 0123456789 / 090123456 / 09012345678; nhập lại mật khẩu khác; mật khẩu \"123456\"",
+      "expected": "Báo lỗi định dạng email, SĐT, mật khẩu không khớp, mật khẩu yếu; máy chủ cũng chặn khi tắt JavaScript",
+      "actual": "Email và mật khẩu không khớp bị báo lỗi; SĐT 090123456: báo lỗi; \"09012345678\" bị ô giới hạn còn \"0901234567\"; SĐT 0123456789: báo lỗi; tắt JS: máy chủ vẫn chặn 0123456789 và 09012345678; mật khẩu 123456: \"Mật khẩu phải có ít nhất một ký tự đặc biệt.\"",
+      "pass": true,
+      "shots": [
+        "02a-dinh-dang-sai.png",
+        "02b-mat-khau-yeu.png"
+      ]
+    },
+    {
+      "no": 3,
+      "name": "Đăng ký đúng",
+      "input": "Họ tên \"Kiểm Thử Khách\", kiemthu.khach.1796400323782@pawcare.local, SĐT 0901234567, mật khẩu Abc@123",
+      "expected": "Tự đăng nhập, về trang chủ, menu \"Xin chào, <Họ tên>\"; DB lưu PasswordHash, FullName, PhoneNumber",
+      "actual": "Về trang chủ, menu \"Xin chào, Kiểm Thử Khách\". DB: FullName, PhoneNumber=0901234567 đúng; PasswordHash bắt đầu \"AQAAAA…\", dài 84 ký tự (không phải mật khẩu gốc)",
+      "pass": true,
+      "shots": [
+        "03-dang-ky-dung.png"
+      ]
+    },
+    {
+      "no": 4,
+      "name": "Email trùng",
+      "input": "Đăng xuất, đăng ký lại bằng kiemthu.khach.1796400323782@pawcare.local",
+      "expected": "Báo \"Email này đã được đăng ký...\" dưới ô Email, không tạo thêm tài khoản",
+      "actual": "Dưới ô Email: \"Email này đã được đăng ký. Vui lòng dùng email khác hoặc đăng nhập.\"; DB vẫn chỉ 1 tài khoản với email này",
+      "pass": true,
+      "shots": [
+        "04-email-trung.png"
+      ]
+    },
+    {
+      "no": 5,
+      "name": "Đăng nhập sai mật khẩu",
+      "input": "kiemthu.khach.1796400323782@pawcare.local / mật khẩu \"SaiMatKhau@1\"",
+      "expected": "Báo \"Email hoặc mật khẩu không đúng.\", vẫn ở trang Đăng nhập",
+      "actual": "Báo \"Email hoặc mật khẩu không đúng.\", vẫn ở trang Đăng nhập",
+      "pass": true,
+      "shots": [
+        "05-dang-nhap-sai.png"
+      ]
+    },
+    {
+      "no": 6,
+      "name": "Đăng nhập khách",
+      "input": "kiemthu.khach.1796400323782@pawcare.local / Abc@123, rồi gõ /Admin",
+      "expected": "Về trang chủ; vào /Admin bị từ chối truy cập",
+      "actual": "Đăng nhập về \"/\" (trang chủ); vào /Admin bị chuyển sang /Identity/Account/AccessDenied (Access denied)",
+      "pass": true,
+      "shots": [
+        "06-khach-bi-chan-admin.png"
+      ]
+    },
+    {
+      "no": 7,
+      "name": "Đăng nhập Admin",
+      "input": "kiemthu.admin@pawcare.local (role Admin gán trong DB) / mật khẩu ngẫu nhiên",
+      "expected": "Về /Admin, thấy tiêu đề \"Trang quản trị\"",
+      "actual": "Về /Admin, thấy tiêu đề \"Trang quản trị\"",
+      "pass": true,
+      "shots": [
+        "07-admin-vao-quan-tri.png"
+      ]
+    },
+    {
+      "no": 8,
+      "name": "Đăng xuất",
+      "input": "Đang đăng nhập Admin, bấm \"Đăng xuất\", rồi gõ /Admin",
+      "expected": "Cookie .AspNetCore.Identity.Application bị xóa; vào /Admin bị chuyển sang trang Đăng nhập",
+      "actual": "Trước: có cookie; sau khi bấm Đăng xuất: về trang chủ, cookie bị xóa, menu hiện \"Đăng nhập\"; vào /Admin bị chuyển sang /Identity/Account/Login?ReturnUrl=%2FAdmin",
+      "pass": true,
+      "shots": [
+        "08-dang-xuat.png"
+      ]
+    }
+  ]
+}

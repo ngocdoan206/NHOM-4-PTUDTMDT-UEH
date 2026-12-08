@@ -1,61 +1,135 @@
 @model PawCare.Web.ViewModels.CartViewModel
-@using PawCare.Web.Services
 @{
     ViewData["Title"] = "Giỏ hàng";
 }
+@functions {
+    static string Vnd(decimal d) => d.ToString("N0") + " ₫";
+    string Img(string u) => string.IsNullOrEmpty(u) ? "" : Url.Content("~/" + u.TrimStart('~', '/'));
+}
 
-<main class="container cart-page">
-    <header class="page-head"><p class="eyebrow">PawCare</p><h1>Giỏ hàng</h1></header>
+<h1>Giỏ hàng</h1>
 
-    @if (TempData["CartSuccess"] is string success)
-    {
-        <p class="cart-feedback cart-feedback-success" role="status">@success</p>
-    }
+@if (TempData["CartMessage"] is string ok)
+{
+    <div class="alert alert-success" role="status">@ok</div>
+}
+@if (TempData["CartError"] is string err)
+{
+    <div class="alert alert-danger" role="alert">@err</div>
+}
 
-    @if (Model.Items.Count == 0)
-    {
-        <section class="cart-empty empty-message">
-            <h2>Giỏ hàng của bạn đang trống</h2>
-            <p>Khám phá thức ăn và phụ kiện cho thú cưng.</p>
-            <a class="btn btn-primary" asp-controller="Products" asp-action="Index" asp-route-Types="SanPham">Xem sản phẩm</a>
-        </section>
-    }
-    else
-    {
-        <div class="cart-content">
-            <section class="cart-items" aria-label="Sản phẩm trong giỏ">
-                @foreach (var item in Model.Items)
-                {
-                    <article class="cart-line">
-                        <a class="cart-line-image" asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">
-                            <img src="@(item.ImageUrl ?? "/images/logo/logo-icon.png")" alt="@item.Name" width="120" height="120" />
-                        </a>
-                        <div class="cart-line-info">
-                            <h2><a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">@item.Name</a></h2>
-                            @if (item.IsAvailable)
+@if (Model.Lines.Count == 0)
+{
+    <div id="cart-empty">
+        <p>Giỏ hàng của bạn đang trống.</p>
+    </div>
+}
+else
+{
+    <div id="cart-content">
+        <div id="cart-list">
+            @foreach (var line in Model.Lines)
+            {
+                <article class="cart-item-row">
+                    <div class="cart-item-media">
+                        <img src="@Img(line.ImageUrl)" alt="@line.Name" width="80" height="80" loading="lazy">
+                    </div>
+
+                    <div class="cart-item-info">
+                        <h3 class="cart-item-title">@line.Name</h3>
+                        <p class="cart-item-unit-price">
+                            Đơn giá:
+                            @if (line.OriginalPrice.HasValue)
                             {
-                                <p>@TextHelper.FormatCurrency(item.UnitPrice) × @item.Quantity</p>
-                                <strong>@TextHelper.FormatCurrency(item.LineTotal)</strong>
+                                <s>@Vnd(line.OriginalPrice.Value)</s>
                             }
-                            else
-                            {
-                                <p class="out-of-stock">Sản phẩm hiện không còn khả dụng.</p>
-                            }
-                        </div>
-                        <form asp-controller="Cart" asp-action="Remove" method="post">
-                            <input type="hidden" name="cartItemId" value="@item.CartItemId" />
-                            <button class="btn btn-outline" type="submit">Xóa</button>
+                            @Vnd(line.UnitPrice)
+                        </p>
+                        @if (line.IsUnavailable)
+                        {
+                            <p class="text-danger mb-0">Sản phẩm này không còn bán, hãy xóa khỏi giỏ.</p>
+                        }
+                        else if (line.IsOverStock)
+                        {
+                            <p class="text-danger mb-0">Chỉ còn @line.Stock trong kho, hãy giảm số lượng.</p>
+                        }
+                    </div>
+
+                    <div class="cart-item-qty">
+                        <form asp-controller="Cart" asp-action="Update" method="post">
+                            <input type="hidden" name="productId" value="@line.ProductId" />
+                            <input type="hidden" name="quantity" value="@(line.Quantity - 1)" />
+                            <button type="submit" class="btn-qty" aria-label="Giảm số lượng" disabled="@(line.Quantity <= 1)">-</button>
                         </form>
-                    </article>
-                }
-            </section>
+                        <span class="qty-value">@line.Quantity</span>
+                        <form asp-controller="Cart" asp-action="Update" method="post">
+                            <input type="hidden" name="productId" value="@line.ProductId" />
+                            <input type="hidden" name="quantity" value="@(line.Quantity + 1)" />
+                            <button type="submit" class="btn-qty" aria-label="Tăng số lượng"
+                                    disabled="@(line.Quantity >= 99 || line.Quantity >= line.Stock)">+</button>
+                        </form>
+                    </div>
 
-            <aside class="cart-summary" aria-labelledby="cart-summary-title">
-                <h2 id="cart-summary-title">Tạm tính</h2>
-                <p><span>Tổng cộng</span><strong>@TextHelper.FormatCurrency(Model.Total)</strong></p>
-                <p class="card-note">Giá và tồn kho sẽ được kiểm tra lại khi đặt hàng.</p>
-                <a class="btn btn-outline" asp-controller="Products" asp-action="Index">Tiếp tục mua sắm</a>
-            </aside>
+                    <div class="cart-item-subtotal">
+                        <span class="subtotal-label">Thành tiền: </span>
+                        <span class="subtotal-price">@Vnd(line.LineTotal)</span>
+                    </div>
+
+                    <div class="cart-item-action">
+                        <form asp-controller="Cart" asp-action="Remove" method="post">
+                            <input type="hidden" name="productId" value="@line.ProductId" />
+                            <button type="submit" class="btn-remove" aria-label="Xóa @line.Name">Xóa</button>
+                        </form>
+                    </div>
+                </article>
+            }
         </div>
-    }
-</main>
+
+        <div class="cart-summary">
+            <p class="cart-total-line">Tạm tính: <span id="cart-total">@Vnd(Model.Subtotal)</span></p>
+            @if (Model.HasProblem)
+            {
+                <p class="text-danger">Vui lòng xử lý các sản phẩm báo lỗi trước khi đặt hàng.</p>
+                <button type="button" class="btn btn-primary" disabled>Đặt hàng</button>
+            }
+            else
+            {
+                <a class="btn btn-primary" href="/Checkout">Đặt hàng</a>
+            }
+        </div>
+    </div>
+}
+
+@if (Model.Suggestions.Count > 0)
+{
+    <section class="mt-4" aria-labelledby="cart-suggest-title">
+        <h2 id="cart-suggest-title" class="h5">@(Model.Lines.Count == 0 ? "Sản phẩm dành cho bạn" : "Gợi ý bổ sung")</h2>
+        <div class="row row-cols-2 row-cols-md-4 g-3">
+            @foreach (var s in Model.Suggestions)
+            {
+                <div class="col">
+                    <div class="card h-100">
+                        <img src="@Img(s.ImageUrl)" class="card-img-top" alt="@s.Name" loading="lazy">
+                        <div class="card-body d-flex flex-column">
+                            <h3 class="h6 card-title">@s.Name</h3>
+                            <p class="card-text">
+                                @if (s.OriginalPrice.HasValue)
+                                {
+                                    <s>@Vnd(s.OriginalPrice.Value)</s>
+                                }
+                                @Vnd(s.UnitPrice)
+                            </p>
+                            <form asp-controller="Cart" asp-action="Add" method="post" class="mt-auto">
+                                <input type="hidden" name="productId" value="@s.ProductId" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <button type="submit" class="btn btn-primary btn-sm">Thêm vào giỏ</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<p class="cart-continue"><a asp-controller="Home" asp-action="Index">← Tiếp tục xem dịch vụ</a></p>

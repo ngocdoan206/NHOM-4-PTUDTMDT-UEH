@@ -47,7 +47,7 @@
                     <p>Quy trình chi tiết chưa được cấu hình trong dữ liệu dịch vụ. Giá đang hiển thị là giá tham khảo; hệ thống sẽ báo giá theo hồ sơ bé trước khi xác nhận lịch.</p>
                     @if (Model.DurationMinutes.HasValue) { <p>Thời lượng tham khảo: khoảng @Model.DurationMinutes phút.</p> }
                 </section>
-                <a class="btn btn-primary btn-large" asp-controller="Booking" asp-action="Index" asp-route-serviceId="@Model.Card.Id">Đặt lịch ngay</a>
+                <a class="btn btn-primary btn-large" asp-controller="Booking" asp-action="Index" asp-route-serviceIds="@Model.Card.Id">Đặt lịch ngay</a>
                 @if (Model.PriceReferences.Count > 0)
                 {
                     <section class="detail-block" aria-labelledby="price-reference-title">
@@ -83,7 +83,7 @@
                 }
                 else
                 {
-                    <a class="btn btn-primary btn-large" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Action("Details", "Products", new { id = Model.Card.Id })">Đăng nhập để thêm vào giỏ hàng</a>
+                    <a class="btn btn-primary btn-large" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Products", new { id = Model.Card.Id })">Đăng nhập để thêm vào giỏ hàng</a>
                 }
                 <p class="card-note">Thông tin thành phần chi tiết chưa được cấu hình trong dữ liệu sản phẩm.</p>
             }

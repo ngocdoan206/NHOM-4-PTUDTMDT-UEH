@@ -63,21 +63,3 @@ public class HomeViewModel
     public IReadOnlyList<ProductCardViewModel> FeaturedServices { get; init; } = [];
     public IReadOnlyList<ProductCardViewModel> FeaturedProducts { get; init; } = [];
 }
-
-public class CartLineViewModel
-{
-    public int CartItemId { get; init; }
-    public int ProductId { get; init; }
-    public string Name { get; init; }
-    public string ImageUrl { get; init; }
-    public int Quantity { get; init; }
-    public decimal UnitPrice { get; init; }
-    public decimal LineTotal { get; init; }
-    public bool IsAvailable { get; init; }
-}
-
-public class CartViewModel
-{
-    public IReadOnlyList<CartLineViewModel> Items { get; init; } = [];
-    public decimal Total { get; init; }
-}

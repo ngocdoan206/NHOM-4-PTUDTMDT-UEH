@@ -19,7 +19,7 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
 
     public async Task<HomeViewModel> GetHomeAsync(CancellationToken cancellationToken = default)
     {
-        var now = timeProvider.GetLocalNow().DateTime;
+        var now = BookingRules.Now();
         var banners = await db.Banners.AsNoTracking()
             .Where(b => b.IsActive && (b.StartAt == null || b.StartAt <= now) && (b.EndAt == null || b.EndAt > now))
             .OrderBy(b => b.SortOrder).ToListAsync(cancellationToken);
@@ -39,7 +39,7 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
     public async Task<CatalogIndexViewModel> SearchAsync(CatalogFilterViewModel filter, CancellationToken cancellationToken = default)
     {
         filter ??= new CatalogFilterViewModel();
-        var now = timeProvider.GetLocalNow().DateTime;
+        var now = BookingRules.Now();
         var query = LoadActiveProducts();
 
         if (filter.Types.Count > 0) query = query.Where(p => filter.Types.Contains(p.Type));
@@ -83,7 +83,7 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
         var product = await LoadActiveProducts().FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         if (product == null) return null;
 
-        var now = timeProvider.GetLocalNow().DateTime;
+        var now = BookingRules.Now();
         var related = await LoadActiveProducts()
             .Where(p => p.Id != product.Id && (p.CategoryId == product.CategoryId || p.Type == product.Type))
             .OrderByDescending(p => p.CategoryId == product.CategoryId)

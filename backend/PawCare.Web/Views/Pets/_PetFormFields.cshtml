@@ -1,0 +1,51 @@
+@model PawCare.Web.Models.Pet
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label fw-semibold">Tên thú cưng <span class="text-danger">*</span></label>
+    <input asp-for="Name" class="form-control" placeholder="Ví dụ: Bông, Mochi..." />
+    <span asp-validation-for="Name" class="text-danger small"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Species" class="form-label fw-semibold">Loài <span class="text-danger">*</span></label>
+        <select asp-for="Species" class="form-select">
+            <option value="1">Chó</option>
+            <option value="2">Mèo</option>
+        </select>
+        <span asp-validation-for="Species" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Breed" class="form-label fw-semibold">Giống</label>
+        <input asp-for="Breed" class="form-control" placeholder="Ví dụ: Poodle, Anh lông ngắn..." />
+        <span asp-validation-for="Breed" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="WeightKg" class="form-label fw-semibold">Cân nặng (kg) <span class="text-danger">*</span></label>
+       <input asp-for="WeightKg" type="number" step="0.1" min="1" max="100" class="form-control" />
+        <span asp-validation-for="WeightKg" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Coat" class="form-label fw-semibold">Độ dài lông <span class="text-danger">*</span></label>
+        <select asp-for="Coat" class="form-select">
+            <option value="1">Lông ngắn</option>
+            <option value="2">Lông dài</option>
+        </select>
+        <span asp-validation-for="Coat" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="BirthDate" class="form-label fw-semibold">Ngày sinh</label>
+    <input asp-for="BirthDate" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+    <span asp-validation-for="BirthDate" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Note" class="form-label fw-semibold">Lưu ý chăm sóc</label>
+    <textarea asp-for="Note" class="form-control" rows="3" placeholder="Dị ứng, tính cách, lưu ý riêng khi tắm/cắt tỉa..."></textarea>
+    <span asp-validation-for="Note" class="text-danger small"></span>
+</div>

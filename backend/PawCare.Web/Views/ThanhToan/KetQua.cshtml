@@ -1,0 +1,26 @@
+@model PawCare.Web.Services.VnPayKetQua
+@{
+    ViewData["Title"] = "Kết quả thanh toán";
+}
+
+<div class="container py-5" style="max-width:560px">
+    <div class="card text-center p-4">
+        @if (Model.ThanhCong)
+        {
+            <h2 class="text-success">Thanh toán thành công</h2>
+            <p>Đơn <strong>@ViewBag.MaDon</strong> đã được xác nhận.</p>
+            <p>Số tiền: @Model.SoTien.ToString("N0") đồng · Mã giao dịch VNPay: @Model.MaGiaoDichVnPay</p>
+        }
+        else
+        {
+            <h2 class="text-danger">Thanh toán chưa hoàn tất</h2>
+            <p>@Model.ThongBao</p>
+            @if (ViewBag.OrderId != null)
+            {
+                <p>Đơn <strong>@ViewBag.MaDon</strong> vẫn được giữ chỗ đến hết 10 phút. Bạn có thể thử lại.</p>
+                <a class="btn btn-primary" asp-action="TaoThanhToan" asp-route-orderId="@ViewBag.OrderId">Thanh toán lại</a>
+            }
+        }
+        <a class="btn btn-outline-secondary mt-3" href="/">Về trang chủ</a>
+    </div>
+</div>

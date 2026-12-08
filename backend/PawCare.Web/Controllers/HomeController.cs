@@ -1,15 +1,19 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using PawCare.Web.Models;
-using PawCare.Web.Services;
 
 namespace PawCare.Web.Controllers;
 
-public class HomeController(ICatalogService catalogService) : Controller
+public class HomeController : Controller
 {
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    public IActionResult Index()
     {
-        return View(await catalogService.GetHomeAsync(cancellationToken));
+        return View();
+    }
+
+    public IActionResult About()
+    {
+        return View();
     }
 
     public IActionResult Privacy()

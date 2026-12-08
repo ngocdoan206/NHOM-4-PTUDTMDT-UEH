@@ -1614,6 +1614,86 @@ Cung cấp kết quả theo cấu trúc:
 2. **Chức năng hoàn thành:** Đối chiếu với yêu cầu.
 3. **Lưu ý tích hợp:** Những thay đổi có thể ảnh hưởng đến thành viên khác.
 ````
+---
+#### Báo cáo-HH-01 – Hoàn thiện F09 (Quản lý giỏ hàng)
+
+- **Công cụ:** Claude
+- **Bước đề bài:** 
+- **Mục đích:** Viết code chức năng F09 (giỏ hàng lưu trên máy chủ theo tài khoản, sửa số lượng 1–99, xóa, giá khuyến mãi, tạm tính, gợi ý sản phẩm) và hướng dẫn dựng môi trường Codespaces để chạy dự án .NET 10.
+
+**Prompt:**
+
+````text
+Gửi tin nhắn giao việc của leader, issue F09 (#94), cấu hình máy (MacBook 2013 không chạy được .NET 10, dùng Codespaces).
+Gửi kết quả terminal, cấu trúc repo, Models (Order.cs, Catalog.cs), Program.cs, ApplicationDbContext.cs, tài liệu bàn giao F09-F10-F16-F17.md,
+và giao diện giỏ hàng gốc trong frontend (cart.html, cart-page.js, cart.css).
+Yêu cầu: viết code F09 theo đúng Model và quy ước trong AGENTS.md.
+````
+
+**Kết quả:** Claude hướng dẫn dựng Codespace (.NET 10, SQL Server) và viết CartService, CartController, CartCountViewComponent, CartViewModels, view Cart/Index, sửa Program.cs và _Layout.cshtml.
+
+**Quyết định của nhóm/thành viên:** Tự đọc code để giải thích được, build không lỗi, tự test theo checklist và chụp ảnh đính vào PR. Nút "Thêm vào giỏ" đặt ở mục gợi ý vì chưa có trang chi tiết sản phẩm (F05). Voucher và phí giao (F16, F17) không làm trong F09.
+
+---
+
+#### Báo cáo-HH-02 – Hoàn thiện F10 (Đặt hàng, phần đơn sản phẩm)
+
+- **Công cụ:** Claude
+- **Bước đề bài:** 
+- **Mục đích:** Viết code F10 phần đơn sản phẩm: form giao hàng, phí giao theo khu vực, COD/VNPay, trừ kho có điều kiện trong transaction, snapshot giá, mã đơn duy nhất, tự hủy đơn hết hạn giữ chỗ.
+
+**Prompt:**
+
+````text
+"Làm f10". Gửi Promotion.cs, Groomer.cs, ThanhToanController.cs, VnPayService.cs, KetQua.cshtml,
+tài liệu F08-F10.md và F11-F12.md.
+Yêu cầu: viết F10 nối với luồng VNPay (F11) đã có trong main.
+````
+
+**Kết quả:** Claude viết CheckoutService, CheckoutController, CheckoutViewModels, ProductHoldExpiryService, view Checkout/Index và Done, đăng ký service trong Program.cs.
+
+**Quyết định của nhóm/thành viên:** Chỉ làm đơn sản phẩm; phần lịch hẹn chờ F08 của Đạt, voucher (F16) chưa có nên giảm giá bằng 0. Nhánh chồng lên F09 nên ghi trong PR là phụ thuộc F09. Tự test (COD, VNPay, trừ kho, đơn hết hạn) và chụp ảnh đính vào PR.
+
+---
+
+#### Báo cáo-HH-03 – Hoàn thiện F12 (Theo dõi & Hủy đơn)
+
+- **Công cụ:** Claude
+- **Bước đề bài:** 
+- **Mục đích:** Viết code F12: danh sách "Đơn của tôi", lọc theo trạng thái, chi tiết đơn, hủy đơn (trước giờ hẹn tối thiểu 12 tiếng, trả kho, mở lại khung giờ groomer, trả lượt voucher); hướng dẫn kết nối DB để test; hỗ trợ xử lý conflict `_LoginPartial.cshtml`.
+
+**Prompt:**
+
+````text
+Gửi issue F12 (#97) và phần F12 trong tài liệu F11-F12.md.
+Yêu cầu: viết F12 theo quy tắc hủy trong tài liệu. Sau đó hỏi cách test trạng thái "Đang giao", cách vào DB,
+gửi ảnh kết quả truy vấn và ảnh conflict của PR #131.
+````
+
+**Kết quả:** Claude viết OrderService, OrdersController, OrderViewModels, view Orders/Index và Details, sửa Program.cs, _LoginPartial.cshtml, CheckoutController (Done chuyển sang trang chi tiết đơn). Hướng dẫn kết nối SQL Server bằng extension mssql và cách xử lý conflict.
+
+**Quyết định của nhóm/thành viên:** Nhánh chồng lên F09 và F10. Phần hủy lịch hẹn viết theo Model có sẵn nhưng chưa test được vì F08 chưa merge, ghi rõ trong PR. Tự test hủy đơn sản phẩm, trả kho, đơn đang giao không hủy được, người khác nhận 404. Giữ cả hai thay đổi khi resolve conflict.
+
+---
+
+#### Báo cáo-HH-04 – Hoàn thiện F22 (Lộ trình chăm sóc cá nhân hóa)
+
+- **Công cụ:** Claude
+- **Bước đề bài:** 
+- **Mục đích:** Viết code F22: gợi ý chu kỳ grooming theo loài/giống từ bảng BreedCareCycle, mốc nhắc lịch trong 90 ngày tới, giá dự kiến theo công thức F07, chi phí theo tháng; hỗ trợ chỉnh khoảng cân nặng theo thống nhất của nhóm.
+
+**Prompt:**
+
+````text
+Gửi tài liệu F18-F22-F23.md, Pet.cs (có BreedCareCycle), seed breed-care.json, surcharges.json, products.json và F03-F07.md.
+Yêu cầu: viết F22 (chu kỳ lấy từ BreedCareCycle, giống chưa có dữ liệu thì báo "chưa có", không tự đặt chu kỳ).
+Hỏi thêm về lỗi console và khoảng cân nặng 0,1–100 kg; sau khi leader trả lời "range lấy (1,70)" thì hỏi cách sửa chỉ CareService.cs.
+````
+
+**Kết quả:** Claude viết CareService, CareController, CareViewModels, view Care/Index, thêm mục menu "Lộ trình", đăng ký service trong Program.cs; sau đó hướng dẫn đổi khoảng cân nặng sang 1–70 kg.
+
+**Quyết định của nhóm/thành viên:** Chu kỳ chỉ lấy từ BreedCareCycle (hiện chỉ có Poodle). Giá dự kiến đã đối chiếu 3 ví dụ trong F03-F07.md, sau này chuyển sang PricingService khi F07 merge. Phần chọn hồ sơ bé và lấy lần làm gần nhất từ phiếu F21 chưa làm vì F03, F21 chưa có trong main. Lỗi console "Could not establish connection" do extension trình duyệt, không phải lỗi của web. Cân nặng 1–70 kg theo trả lời của leader.
+````
 ### Nhật ký của Phạm Bảo Ngọc
 #### B2-PBN-01 – Xây dựng danh sách sản phẩm (products.html)
 - **Công cụ:** Claude
@@ -3064,6 +3144,54 @@ Dựa trên đề bài Buổi 3 (PDF), bảng phân công (Excel) và quy ước
 
 Sau đó rà soát kế hoạch qua nhiều vòng cho đến khi không còn lỗi. Ưu tiên mô phỏng code và kiểm tra chéo khi có thể, rồi gửi lại bản kế hoạch chi tiết từ đầu đến cuối.
 
+#### B4-TD-01 – Viết mã cho Issue #111 (_Layout), #93 (F08) và #106 (F21)
+
+- **Công cụ:** Claude
+- **Bước đề bài:** Buổi 4 – Chuyển frontend sang MVC (#111); F08 Chọn giờ trống và giữ chỗ (#93); F21 Lập phiếu kết quả grooming (#106)
+- **Mục đích:** Lấy mã mới nhất của nhóm, đọc ba issue giao cho Đạt và viết mã theo tiêu chí hoàn thành của từng issue, mỗi issue một nhánh tách từ main. Sau đó sửa theo kết quả chạy thử trên máy của Đạt.
+
+**Prompt (viết lại có cấu trúc từ các yêu cầu thật trong phiên làm việc, không phải nguyên văn):**
+
+````text
+Lần 1 – Lấy mã và thực hiện issue
+Vai trò: Bạn là lập trình viên ASP.NET Core MVC đang hỗ trợ Dương Thành Đạt (Nhóm 4, dự án PawCare).
+Bối cảnh: Repository của nhóm là https://github.com/ngocdoan206/NHOM-4-PTUDTMDT-UEH. Mỗi chức năng là một issue có "Tiêu chí hoàn thành" và hạn riêng; quy ước làm việc nằm trong AGENTS.md và README.md.
+Nhiệm vụ:
+1. Lấy mã mới nhất của nhóm về.
+2. Đọc các issue giao cho Đạt trong mục Issues (#111 bố cục chung, #93 F08, #106 F21).
+3. Hỗ trợ viết mã từng issue theo đúng tiêu chí hoàn thành, mỗi issue một nhánh tách từ main.
+Ràng buộc: Chỉ làm phần việc của Đạt, không sửa phần của thành viên khác; tính tiền và kiểm tra trùng lịch ở phía máy chủ; không đưa mật khẩu hay chuỗi kết nối vào repo; chú thích trong mã bằng tiếng Việt.
+Đầu ra: Danh sách file đã thêm hoặc sửa, cách chạy và kiểm thử từng bước, các giới hạn còn tồn tại.
+
+Lần 2 – Sửa theo kết quả chạy thử #111
+Bối cảnh: Đã thực hiện chạy nhánh #111 và so sánh với bản hiện có trên repo (thư mục frontend/).
+Vấn đề cần xử lý:
+1. Trang chủ trống hơn nhiều so với bản trên repo, thiếu nội dung và trang trí.
+2. Trang Giới thiệu bị tràn sang hai bên và còn thiếu so với bản trên repo.
+3. Trang Đăng nhập hiển thị tiếng Anh thay vì tiếng Việt.
+Nhiệm vụ: Xác định nguyên nhân từng vấn đề, sửa phần thuộc phạm vi #111, và với phần thuộc việc của người khác thì nêu rõ issue nào phụ trách.
+Đầu ra: Nguyên nhân, file đã sửa, cách kiểm tra lại.
+
+Lần 3 – Chốt phạm vi #111
+Yêu cầu: Giữ nguyên trang trí và toàn bộ nội dung của repo; chỉ thực hiện phần chuyển sang MVC thuộc phạm vi issue #111, không mở rộng sang việc của issue khác.
+Đầu ra: Trang chủ và Giới thiệu chuyển nguyên nội dung từ frontend/ sang Razor, kèm danh sách những gì cố ý không làm.
+````
+
+**Kết quả & kiểm tra (B4-TD-01):**
+- **#111 (nhánh `feat/mvc-layout`):** `_Layout.cshtml` dùng header, footer, menu của frontend; CSS nạp theo thứ tự base → layout → components → pages → trang-tri; số lượng giỏ hàng lấy từ ViewComponent `CartCount`; menu có link tới đặt lịch, cửa hàng, giỏ hàng, tài khoản, Quản trị chỉ hiện với Admin. Trang chủ và trang Giới thiệu được chuyển nguyên nội dung từ `frontend/`.
+  - Đã chạy `dotnet build` không lỗi, mở trang chủ, Giới thiệu và Đăng nhập; xem trang chủ ở 1366 / 768 / 390 px, header không vỡ, không tràn ngang.
+  - Lỗi của AI được phát hiện khi chạy thử và đã sửa: trang Giới thiệu thiếu khung `container` nên tràn hai bên; thiếu dòng trạng thái mở cửa (`open-status.js`); header có thêm khu tài khoản nên menu bị xuống hàng ở màn hình rộng; trang chủ ban đầu chỉ là khung tạm, sau đó chuyển đủ nội dung từ `frontend/index.html`.
+  - Không làm trong #111: việt hóa trang đăng nhập (F02), trang chủ động (F19), hình trang trí (#112).
+- **#93 F08 (nhánh `feat/f08-gio-trong`):** `BookingService` tính giờ trống theo ca làm, giờ nghỉ, ngày nghỉ, thời lượng dịch vụ, lịch đã đặt (chừa 5 phút) và lịch đang được giữ; giữ chỗ 10 phút trong giao dịch có `UPDLOCK` trên dòng Groomer; `HoldCleanupService` mở lại giờ quá hạn.
+  - Chạy thử bằng hai tài khoản: tài khoản thứ nhất giữ chỗ thành công (có đồng hồ đếm ngược 10 phút); tài khoản thứ hai không còn thấy các giờ trùng khung đã giữ (kể cả 5 phút đệm); sau khi bỏ giữ chỗ, các giờ đó hiện lại.
+  - Chưa thử tự nhả chỗ sau 10 phút; giá tạm tính lấy từ giá hiện hành chờ F07.
+- **#106 F21 (nhánh `feat/f21-phieu-ket-qua`):** Admin lập phiếu ở `/Admin/GroomingReports`; khách xem lịch sử ở `/GroomingHistory`.
+  - Lỗi của AI được phát hiện khi chạy thử và đã sửa: (1) nhánh gọi `BookingRules` của F08 nên không build riêng được; (2) truy vấn nạp `Order.Appointments` bị lỗi vòng tham chiếu của Entity Framework nên trang Admin sập.
+  - Thử: đổi trạng thái một lịch sang 5 bằng SQL (vì F15 chưa có), lập phiếu, để trống các ô bắt buộc (hiện lỗi tiếng Việt), lưu phiếu thành công (giờ lập khớp giờ Việt Nam), lịch chuyển sang "Phiếu đã lập gần đây".
+  - Chưa thử trên giao diện: trang lịch sử của khách `/GroomingHistory` (cần hồ sơ bé của F03).
+- **Quyết định của Đạt:** chỉ chuyển sang MVC đúng phạm vi #111 và giữ nguyên nội dung, trang trí của repo; mỗi PR giữ đúng phạm vi issue được giao; tự chạy `dotnet build` và thử từng bước trước khi mở PR.
+- **Giới hạn:** công cụ AI không có .NET nên mọi lần biên dịch và chạy thử do Đạt thực hiện trên máy.
+
 ### Nhật ký của Nguyễn Thị Huỳnh Giao
 
 ### Nhật ký của Nguyễn Hoàng Bảo Nghi
@@ -3152,3 +3280,20 @@ Không sử dụng JavaScript hoặc framework CSS.
 Không tự ý tạo thêm màu sắc hoặc thay đổi thiết kế ban đầu.
 Chỉ cung cấp phần mã CSS cần bổ sung hoặc chỉnh sửa, không viết lại toàn bộ file.
 ```
+
+### [F03] Quản lý hồ sơ bé – Nghi (06/12/2026)
+- **Công cụ AI:** ChatGPT
+- **Mục đích sử dụng:** Hỗ trợ xây dựng chức năng CRUD hồ sơ thú cưng (`PetsController.cs`), các giao diện Razor Views (`Index.cshtml`, `Create.cshtml`, `Edit.cshtml`, `_PetFormFields.cshtml`), phân quyền theo chủ sở hữu (`OwnerId`) kết hợp xóa mềm (`IsActive = false`), và bộ liên kết `DecimalModelBinder` để nhận số thập phân cả dấu chấm lẫn dấu phẩy (`6.5` / `6,5`) trong môi trường `vi-VN`.
+- **Kiểm chứng:** Đã đối chiếu kiểu dữ liệu với `Models/Pet.cs` của dự án, tự kiểm thử các kịch bản thêm, sửa, xóa và chặn truy cập trái phép trên trình duyệt, đồng thời khôi phục cấu hình SQL Server gốc trước khi đẩy lên GitHub.
+
+### [F02] Đăng nhập & Đăng xuất – Nghi (06/12/2026)
+
+* **Công cụ AI:** Claude AI
+* **Mục đích sử dụng:** Hỗ trợ thiết lập môi trường .NET 10 để chạy thử trên GitHub Codespaces, xây dựng luồng xử lý đăng nhập và đăng xuất bằng ASP.NET Core Identity kết hợp `Session` (`AccountController.cs`), tạo giao diện trang đăng nhập tiếng Việt (`Login.cshtml`), và cập nhật thanh điều hướng (`_LoginPartial.cshtml`) hiển thị họ tên người dùng (`FullName`).
+* **Kiểm chứng:** Đã rà soát toàn bộ mã nguồn, chạy thử nghiệm trực tiếp trên trình duyệt các kịch bản (sai thông tin báo lỗi tiếng Việt, đăng nhập thành công hiển thị lời chào, đăng xuất xóa phiên làm việc), và khôi phục cấu hình SQL Server chuẩn trước khi commit lên nhánh `feat/f02-dang-nhap`.
+
+### [F01] Đăng ký tài khoản khách hàng – Nghi (06/12/2026)
+- **Công cụ AI:** ChatGPT
+- **Mục đích sử dụng:** Hỗ trợ xây dựng giao diện form đăng ký tiếng Việt (`Register.cshtml`), logic xử lý đăng ký và kiểm tra trùng Email bằng ASP.NET Core Identity (`Register.cshtml.cs`), biểu thức chính quy (Regex) kiểm tra SĐT di động Việt Nam 10 số (`03/05/07/08/09`), và Việt hóa thông báo lỗi.
+- **Kiểm chứng:** Đã tự kiểm tra toàn bộ mã nguồn, chạy thử nghiệm trực tiếp các kịch bản kiểm thử trên trình duyệt và xác nhận dữ liệu băm mật khẩu trong cơ sở dữ liệu.
+
