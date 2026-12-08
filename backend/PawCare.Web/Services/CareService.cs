@@ -20,8 +20,8 @@ public class CareService(ApplicationDbContext db)
 
         // ---- Kiểm tra dữ liệu nhập ----
         if (string.IsNullOrWhiteSpace(f.Breed)) vm.Errors.Add("Vui lòng nhập giống.");
-        if (!TryParseWeight(f.WeightText, out var kg) || kg < 0.1m || kg > 100m)
-            vm.Errors.Add("Cân nặng phải từ 0,1 đến 100 kg.");
+       if (!TryParseWeight(f.WeightText, out var kg) || kg < 1m || kg > 70m)
+       vm.Errors.Add("Cân nặng phải từ 1 đến 70 kg.");
         if (f.LastDate > today) vm.Errors.Add("Ngày làm đẹp gần nhất không được ở tương lai.");
         if (vm.Errors.Count > 0) return vm;
 
