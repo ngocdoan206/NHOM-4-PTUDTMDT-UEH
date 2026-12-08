@@ -1,24 +1,16 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PawCare.Web.Data;
+using PawCare.Web.Services;
 
 namespace PawCare.Web.ViewComponents;
 
-// Số lượng hiển thị trên biểu tượng giỏ hàng ở header (Quy định F09: giỏ lưu trên máy chủ theo tài khoản).
-// Khách chưa đăng nhập không có giỏ nên hiển thị 0.
-public class CartCountViewComponent(ApplicationDbContext db) : ViewComponent
+// Số món trong giỏ trên header, đọc từ CSDL; chưa đăng nhập thì không hiện
+public class CartCountViewComponent(CartService cart) : ViewComponent
 {
     public async Task<IViewComponentResult> InvokeAsync()
     {
         var userId = UserClaimsPrincipal.FindFirstValue(ClaimTypes.NameIdentifier);
-        var count = 0;
-        if (userId != null)
-        {
-            count = await db.CartItems
-                .Where(c => c.UserId == userId)
-                .SumAsync(c => (int?)c.Quantity) ?? 0;
-        }
-        return View(count);
+        if (userId == null) return Content(string.Empty);
+        return View(await cart.CountAsync(userId));
     }
 }

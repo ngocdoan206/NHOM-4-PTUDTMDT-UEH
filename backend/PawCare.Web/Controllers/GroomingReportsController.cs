@@ -77,7 +77,7 @@ public class GroomingReportsController(ApplicationDbContext db) : Controller
             Nails = form.Nails.Trim(),
             Teeth = form.Teeth.Trim(),
             NoteForOwner = string.IsNullOrWhiteSpace(form.NoteForOwner) ? null : form.NoteForOwner.Trim(),
-            CreatedAt = BookingRules.Now() // giờ Việt Nam, dùng chung với F08
+            CreatedAt = PawCare.Web.Services.BookingRules.Now() // giờ Việt Nam, dùng chung với F08
         });
         try
         {
