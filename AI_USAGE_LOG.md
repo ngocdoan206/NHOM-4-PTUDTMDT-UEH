@@ -1014,6 +1014,90 @@ AI đề xuất sử dụng các tài nguyên đã xây dựng trên bản thử
 Chưa thay đổi Controller, Service, Model hoặc cơ sở dữ liệu.
 
 Quyết định: Giữ lại kết quả thử nghiệm để phục vụ tích hợp, không merge các thay đổi vào baseline frontend khi chưa được nhóm xác nhận. Chờ các Views chức năng được merge đầy đủ, sau đó tích hợp hiệu ứng và thành phần trang trí vào Views Razor, kiểm thử lại trên MVC trước khi hoàn thiện Pull Request và đóng Issue #112.
+#### B4-TH-06 – Tích hợp hiệu ứng giao diện vào MVC và kiểm thử theo góp ý PR
+
+- **Ngày thực hiện:** 09/12/2026.
+- **Người thực hiện:** Nguyễn Thanh Hà.
+- **Công cụ:** ChatGPT (GPT-6.2).
+- **Bước đề bài:** Buổi 4 – Hoàn thiện hiệu ứng giao diện và kiểm tra responsive (#112).
+- **Nhánh thực hiện:** `feat/ui-effects-responsive`.
+- **Mục đích:** Tích hợp các hiệu ứng giao diện đã xây dựng trên frontend thử nghiệm vào website ASP.NET Core MVC chính thức, khôi phục frontend baseline và kiểm thử lại theo góp ý của trưởng nhóm.
+
+**Prompt (viết lại có cấu trúc từ các yêu cầu thực tế trong phiên làm việc, không phải nguyên văn):**
+
+```text
+Vai trò: Bạn là lập trình viên frontend hỗ trợ hoàn thiện giao diện
+website ASP.NET Core MVC PawCare của Nhóm 4.
+
+Bối cảnh:
+- Các hiệu ứng giao diện đã được xây dựng và kiểm thử trên frontend.
+- Các Razor Views và chức năng nghiệp vụ đã được tích hợp vào main.
+- Trưởng nhóm yêu cầu chuyển hiệu ứng sang backend/PawCare.Web
+  và khôi phục nguyên trạng frontend baseline.
+
+Nhiệm vụ:
+1. Hướng dẫn sao lưu mã thử nghiệm và cập nhật main mới nhất.
+2. Tích hợp Scroll Reveal, Hero Carousel và Booking Stepper
+   vào giao diện MVC chính thức.
+3. Bổ sung hình chó ló đầu, nền dấu chân và sóng footer.
+4. Tận dụng carousel động F19 và quy trình đặt lịch F08 hiện có.
+5. Kiểm tra responsive tại 1366px, 768px và 390px.
+6. Hỗ trợ prefers-reduced-motion.
+7. Phân tích lỗi phát sinh khi chạy thử và đề xuất cách khắc phục.
+
+Ràng buộc:
+- Không thay đổi Controller, Service, Model hoặc cơ sở dữ liệu.
+- Không thay đổi logic nghiệp vụ đặt lịch, giữ chỗ và thanh toán.
+- Không tạo cơ chế carousel trùng lặp với chức năng F19.
+- Giữ nguyên hệ thống màu sắc và phong cách thiết kế của nhóm.
+- Khôi phục thư mục frontend/ về baseline.
+- Chú thích mã nguồn bằng tiếng Việt.
+
+Đầu ra:
+- Mã CSS, JavaScript và các thay đổi Razor cần thiết.
+- Hướng dẫn tích hợp và kiểm thử từng bước.
+- Kết quả kiểm thử và các giới hạn còn tồn tại.
+```
+
+**Kết quả và kiểm tra:**
+
+- Chuyển `effects.css`, `effects.js` và ba tài nguyên trang trí vào `backend/PawCare.Web/wwwroot/`.
+- Cập nhật `_Layout.cshtml` để nạp CSS, JavaScript hiệu ứng và hiển thị sóng footer.
+- Tích hợp nền dấu chân và Scroll Reveal vào `Views/Home/Index.cshtml`.
+- Tận dụng carousel F19 có sẵn, giữ chu kỳ tự động chuyển banner 5 giây, bổ sung nút tạm dừng/tiếp tục và xử lý khi thay đổi tùy chọn reduced motion.
+- Bổ sung thanh tiến trình đặt lịch 4 bước tại `Views/Booking/Index.cshtml` và `Views/Booking/Held.cshtml`.
+- Đồng bộ trạng thái hiển thị thanh tiến trình với kết quả tải giờ trống trong `booking-slots.js`, không thay đổi nghiệp vụ F08.
+- Tích hợp hình chó ló đầu vào biểu mẫu đặt lịch.
+- Điều chỉnh CSS header để menu không chồng lấn ô tìm kiếm trên màn hình desktop.
+- Khôi phục thư mục `frontend/` về phiên bản `origin/main`; kiểm tra Git Diff không còn khác biệt tại thư mục này.
+- Chạy `dotnet build` thành công, 0 lỗi và 7 cảnh báo thuộc các Controller/Service ngoài phạm vi chỉnh sửa.
+- Khởi chạy website MVC tại `http://localhost:5211/`.
+- Kiểm thử trực tiếp carousel, xác nhận các nút trước/sau và tạm dừng/tiếp tục hoạt động sau khi khắc phục lỗi.
+- Kiểm tra tràn ngang trang chủ tại 1366px, 768px và 390px: cả ba kích thước đều PASS.
+- Cập nhật ảnh minh chứng giao diện MVC tại `docs/screenshots/responsive-va-effect/`.
+
+**Lỗi và hạn chế của đề xuất AI được phát hiện trong quá trình thực hiện:**
+
+- Phương án ban đầu triển khai hiệu ứng trên frontend thử nghiệm chưa phù hợp yêu cầu tích hợp MVC. Sau góp ý của trưởng nhóm, mã được chuyển sang backend và frontend được khôi phục.
+- AI ban đầu đề xuất chuyển thanh tiến trình đặt lịch từ 4 bước xuống 3 bước. Thành viên không lựa chọn phương án này nhằm bảo đảm tính nhất quán với thiết kế ban đầu.
+- CSS và JavaScript carousel từ prototype không phù hợp hoàn toàn với carousel F19, do đó loại bỏ cơ chế trùng lặp và tận dụng mã hiện có.
+- Khi chạy thử MVC, nút chuyển banner trước và chức năng tiếp tục tự động chuyển chưa hoạt động đúng. Sau khi kiểm tra HTML thực tế bằng Console, điều chỉnh Razor và khởi động lại ứng dụng, các chức năng hoạt động bình thường.
+- Phát hiện lỗi chồng lấn giữa menu và ô tìm kiếm trên desktop. Khắc phục bằng cách bố trí header thành hai hàng.
+- Thao tác format thủ công trên Razor tạo ra nhiều thay đổi khoảng trắng và xuống dòng không cần thiết; đã phát hiện và kiểm tra lại bằng Git Diff.
+
+**Quyết định của thành viên:**
+
+- Giữ nguyên thanh tiến trình 4 bước theo thiết kế ban đầu.
+- Sử dụng carousel động F19 thay vì thay thế bằng carousel prototype.
+- Không chỉnh sửa các cảnh báo biên dịch ngoài phạm vi Issue #112.
+- Trực tiếp thực hiện các thao tác chỉnh sửa, khởi chạy website, kiểm thử và chụp ảnh minh chứng trên máy cá nhân.
+- Tiếp tục sử dụng nhánh và PR hiện tại để cập nhật các thay đổi theo góp ý của trưởng nhóm.
+
+**Giới hạn kiểm chứng:**
+
+- AI hỗ trợ phân tích mã nguồn, đề xuất phương án, hướng dẫn thao tác và đọc kết quả kiểm thử; không trực tiếp thực thi ứng dụng MVC trên máy của thành viên.
+- Kết quả kiểm tra tràn ngang không thay thế cho kiểm thử trực quan và kiểm thử chức năng.
+- Cần xác nhận đầy đủ các trạng thái của thanh tiến trình đặt lịch và kết quả kiểm thử reduced motion trước khi kết luận hoàn thành toàn bộ tiêu chí của Issue #112.
 
 ### Nhật ký của Nguyễn Hồng Hạnh
 

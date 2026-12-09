@@ -481,14 +481,16 @@ a.cart-box {
   }
 }
  
-/* Màn hình rộng: header thêm khu tài khoản nên thu gọn để menu không xuống hàng */
+/* Issue #112: tránh menu chồng lên ô tìm kiếm trên desktop */
 @media (min-width: 1024px) {
   .main-nav {
+    order: 5;
+    flex: 0 0 100%;
     min-width: 0;
   }
 
   .nav-list {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
 
   .nav-list a {
@@ -496,7 +498,16 @@ a.cart-box {
     white-space: nowrap;
   }
 
+  .search {
+    margin-left: auto;
+  }
+
   .search input {
-    width: 170px;
+    width: 240px;
+  }
+
+  .header-account {
+    order: 4;
+    flex-shrink: 0;
   }
 }

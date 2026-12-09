@@ -4,31 +4,58 @@
 
   // ---------- Slider banner ----------
   var slider = document.querySelector('[data-slider]');
+
   if (slider) {
-    var slides = Array.prototype.slice.call(slider.querySelectorAll('[data-slide]'));
+    var slides = Array.prototype.slice.call(
+      slider.querySelectorAll('[data-slide]')
+    );
+
     var current = 0;
     var timer = null;
     var INTERVAL = 5000;
-    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Issue #112: hỗ trợ giảm chuyển động và tạm dừng chủ động
+    var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var userPaused = false;
+    var hovered = false;
+    var focused = slider.contains(document.activeElement);
+
+    var pause = slider.querySelector('[data-slider-pause]');
 
     function show(index) {
+      if (!slides.length) return;
+
       current = (index + slides.length) % slides.length;
+
       slides.forEach(function (s, i) {
         var on = i === current;
+
         s.classList.toggle('is-active', on);
         s.setAttribute('aria-hidden', on ? 'false' : 'true');
+
         var link = s.querySelector('a');
         if (link) link.tabIndex = on ? 0 : -1;
-        // Ảnh lazy của slide sắp hiện: tải ngay để không bị trống khi chuyển
+
+        // Tải ngay ảnh của slide đang hiển thị
         var img = s.querySelector('img[loading="lazy"]');
         if (on && img) img.loading = 'eager';
       });
     }
 
     function start() {
-      // Tôn trọng prefers-reduced-motion: không tự chuyển, khách tự bấm nút
-      if (reduceMotion || slides.length < 2 || timer) return;
-      timer = setInterval(function () { show(current + 1); }, INTERVAL);
+      if (
+        motionQuery.matches ||
+        userPaused ||
+        hovered ||
+        focused ||
+        document.hidden ||
+        slides.length < 2 ||
+        timer
+      ) return;
+
+      timer = setInterval(function () {
+        show(current + 1);
+      }, INTERVAL);
     }
 
     function stop() {
@@ -36,22 +63,91 @@
       timer = null;
     }
 
+    // Cập nhật biểu tượng và nhãn nút tạm dừng
+    function updatePauseButton() {
+      if (!pause) return;
+
+      var paused = userPaused || motionQuery.matches;
+
+      pause.disabled = motionQuery.matches;
+      pause.textContent = paused ? '▶' : 'Ⅱ';
+
+      pause.setAttribute(
+        'aria-label',
+        motionQuery.matches
+          ? 'Đã tắt tự động chuyển banner theo tùy chọn giảm chuyển động'
+          : userPaused
+            ? 'Bật tự động chuyển banner'
+            : 'Tạm dừng tự động chuyển banner'
+      );
+    }
+
     var prev = slider.querySelector('[data-slider-prev]');
     var next = slider.querySelector('[data-slider-next]');
-    if (prev) prev.addEventListener('click', function () { show(current - 1); });
-    if (next) next.addEventListener('click', function () { show(current + 1); });
 
-    // Dừng khi rê chuột hoặc khi bàn phím đang ở trong slider
-    slider.addEventListener('mouseenter', stop);
-    slider.addEventListener('mouseleave', start);
-    slider.addEventListener('focusin', stop);
+    if (prev) {
+      prev.addEventListener('click', function () {
+        show(current - 1);
+      });
+    }
+
+    if (next) {
+      next.addEventListener('click', function () {
+        show(current + 1);
+      });
+    }
+
+    // Cho phép người dùng chủ động tạm dừng banner
+    if (pause) {
+      pause.addEventListener('click', function () {
+        userPaused = !userPaused;
+        stop();
+        updatePauseButton();
+        start();
+      });
+    }
+
+    // Dừng khi rê chuột
+    slider.addEventListener('mouseenter', function () {
+      hovered = true;
+      stop();
+    });
+
+    slider.addEventListener('mouseleave', function () {
+      hovered = false;
+      start();
+    });
+
+    // Dừng khi thao tác bằng bàn phím
+    slider.addEventListener('focusin', function () {
+      focused = true;
+      stop();
+    });
+
     slider.addEventListener('focusout', function (e) {
-      if (!slider.contains(e.relatedTarget)) start();
-    });
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) stop(); else start();
+      if (!slider.contains(e.relatedTarget)) {
+        focused = false;
+        start();
+      }
     });
 
+    // Không chạy khi người dùng chuyển tab
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        stop();
+      } else {
+        start();
+      }
+    });
+
+    // Cập nhật khi tùy chọn giảm chuyển động thay đổi
+    motionQuery.addEventListener('change', function () {
+      stop();
+      updatePauseButton();
+      start();
+    });
+
+    updatePauseButton();
     start();
   }
 
@@ -68,7 +164,7 @@
         if (item.hidden) return;
         var left = Math.floor((Date.parse(item.getAttribute('data-end')) - now) / 1000);
         if (!(left > 0)) {
-          item.hidden = true;               // Hết giờ khuyến mãi thì ẩn thẻ
+          item.hidden = true;
           return;
         }
         visible++;
@@ -80,7 +176,7 @@
           (d > 0 ? d + ' ngày ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
       });
       if (visible === 0) {
-        section.hidden = true;              // Không còn thẻ nào thì ẩn cả khối
+        section.hidden = true;
         clearInterval(countdown);
       }
     }
