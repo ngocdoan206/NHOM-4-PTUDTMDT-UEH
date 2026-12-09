@@ -17,23 +17,121 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
     public static readonly string[] ValidPriceRanges = ["0-100000", "100000-200000", "200000-300000", "300000-400000", "400000+"];
     public static readonly string[] ValidSortOptions = ["name-asc", "name-desc", "price-asc", "price-desc", "rating-asc", "rating-desc"];
 
+    // Số thẻ tối đa của từng khối trang chủ
+    private const int HomeBannerLimit = 6;
+    private const int HomeFlashSaleLimit = 8;
+    private const int HomeCardLimit = 4;
+    private const int HomeReviewLimit = 3;
+
+    // Trạng thái không được tính là lượt đặt/mua thật: đã hủy, không đến, đang giữ chỗ chưa thanh toán
+    private static readonly OrderStatus[] NotCountedStatuses = [OrderStatus.DaHuy, OrderStatus.KhongDen, OrderStatus.ChoThanhToan];
+
+    // Trang chủ (F19). Mỗi khối chỉ lấy mã mặt hàng với Take giới hạn, rồi mới nạp đầy đủ đúng các mặt hàng cần hiển thị.
     public async Task<HomeViewModel> GetHomeAsync(CancellationToken cancellationToken = default)
     {
         var now = BookingRules.Now();
+
+        // Banner đang bật và trong thời gian hiển thị; để trống ngày bắt đầu/kết thúc = không giới hạn
         var banners = await db.Banners.AsNoTracking()
             .Where(b => b.IsActive && (b.StartAt == null || b.StartAt <= now) && (b.EndAt == null || b.EndAt > now))
-            .OrderBy(b => b.SortOrder).ToListAsync(cancellationToken);
-        var featured = await LoadActiveProducts()
-            .Where(p => p.IsFeatured)
+            .OrderBy(b => b.SortOrder).ThenBy(b => b.Id)
+            .Take(HomeBannerLimit)
             .ToListAsync(cancellationToken);
-        var cards = featured.Select(p => ToCard(p, now)).ToList();
+
+        // Flash sale: đang khuyến mãi và có ngày kết thúc; lọc sơ bộ trong SQL, kiểm tra lại bằng IsOnSale(now)
+        var flashIds = await db.Products.AsNoTracking()
+            .Where(p => p.IsActive && p.SalePrice != null && p.SaleEndAt != null && p.SaleEndAt > now
+                        && (p.SaleStartAt == null || p.SaleStartAt <= now))
+            .OrderBy(p => p.SaleEndAt).ThenBy(p => p.Id)
+            .Select(p => p.Id)
+            .Take(HomeFlashSaleLimit)
+            .ToListAsync(cancellationToken);
+
+        // Dịch vụ hot: nhiều lượt đặt nhất (không tính lịch đã hủy, không đến, đang giữ chỗ)
+        var hotServiceIds = await db.Appointments.AsNoTracking()
+            .Where(a => !NotCountedStatuses.Contains(a.Status) && a.Service.IsActive && a.Service.Type == ItemType.DichVu)
+            .GroupBy(a => a.ServiceId)
+            .OrderByDescending(g => g.Count()).ThenBy(g => g.Key)
+            .Select(g => g.Key)
+            .Take(HomeCardLimit)
+            .ToListAsync(cancellationToken);
+        hotServiceIds = await FillWithFeaturedAsync(hotServiceIds, ItemType.DichVu, cancellationToken);
+
+        // Sản phẩm bán chạy: tổng số lượng đã bán (không tính đơn đã hủy, không đến, đang giữ hàng chờ thanh toán)
+        var bestSellerIds = await db.OrderItems.AsNoTracking()
+            .Where(i => !NotCountedStatuses.Contains(i.Order.Status) && i.Product.IsActive && i.Product.Type == ItemType.SanPham)
+            .GroupBy(i => i.ProductId)
+            .OrderByDescending(g => g.Sum(i => i.Quantity)).ThenBy(g => g.Key)
+            .Select(g => g.Key)
+            .Take(HomeCardLimit)
+            .ToListAsync(cancellationToken);
+        bestSellerIds = await FillWithFeaturedAsync(bestSellerIds, ItemType.SanPham, cancellationToken);
+
+        // Nạp một lần đầy đủ các mặt hàng của 3 khối trên
+        var allIds = flashIds.Concat(hotServiceIds).Concat(bestSellerIds).Distinct().ToList();
+        var products = await LoadActiveProducts()
+            .Where(p => allIds.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, cancellationToken);
+        List<ProductCardViewModel> CardsFor(IEnumerable<int> ids) =>
+            ids.Where(products.ContainsKey).Select(id => ToCard(products[id], now)).ToList();
+
+        var flashSales = flashIds
+            .Where(id => products.TryGetValue(id, out var p) && p.IsOnSale(now))
+            .Select(id => new FlashSaleItemViewModel { Card = ToCard(products[id], now), SaleEndAt = products[id].SaleEndAt.Value })
+            .ToList();
+
+        // Feedback: đánh giá 4–5 sao có bình luận, mới nhất trước
+        var reviews = await db.Reviews.AsNoTracking()
+            .Where(r => r.Rating >= 4 && r.Comment != null && r.Comment.Trim() != "")
+            .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
+            .Take(HomeReviewLimit)
+            .Select(r => new { r.Rating, r.Comment, r.ProductId, ProductName = r.Product.Name, r.User.FullName })
+            .ToListAsync(cancellationToken);
+
+        var quoteServices = await db.Products.AsNoTracking()
+            .Where(p => p.IsActive && p.Type == ItemType.DichVu)
+            .OrderBy(p => p.Id)
+            .Select(p => new QuoteServiceOptionViewModel { Id = p.Id, Name = p.Name })
+            .ToListAsync(cancellationToken);
 
         return new HomeViewModel
         {
             Banners = banners,
-            FeaturedServices = cards.Where(p => p.Type == ItemType.DichVu).Take(4).ToList(),
-            FeaturedProducts = cards.Where(p => p.Type == ItemType.SanPham).Take(4).ToList()
+            FlashSales = flashSales,
+            HotServices = CardsFor(hotServiceIds),
+            BestSellers = CardsFor(bestSellerIds),
+            Reviews = reviews.Select(r => new HomeReviewViewModel
+            {
+                CustomerName = ShortenName(r.FullName),
+                Rating = r.Rating,
+                Comment = r.Comment.Trim(),
+                ProductId = r.ProductId,
+                ProductName = r.ProductName
+            }).ToList(),
+            QuoteServices = quoteServices
         };
+    }
+
+    // Bù cho đủ số thẻ bằng mặt hàng nổi bật (IsFeatured) cùng loại, chưa có trong danh sách
+    private async Task<List<int>> FillWithFeaturedAsync(List<int> ids, ItemType type, CancellationToken cancellationToken)
+    {
+        if (ids.Count >= HomeCardLimit) return ids;
+        var extra = await db.Products.AsNoTracking()
+            .Where(p => p.IsActive && p.IsFeatured && p.Type == type && !ids.Contains(p.Id))
+            .OrderBy(p => p.Id)
+            .Select(p => p.Id)
+            .Take(HomeCardLimit - ids.Count)
+            .ToListAsync(cancellationToken);
+        return ids.Concat(extra).ToList();
+    }
+
+    // Tên khách rút gọn: viết tắt họ và tên đệm, giữ tên gọi. "Nguyễn Văn An" → "N. V. An"
+    private static string ShortenName(string fullName)
+    {
+        var parts = (fullName ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return "Khách hàng";
+        if (parts.Length == 1) return parts[0];
+        return string.Join(" ", parts[..^1].Select(p => char.ToUpper(p[0]) + ".")) + " " + parts[^1];
     }
 
     public async Task<CatalogIndexViewModel> SearchAsync(CatalogFilterViewModel filter, CancellationToken cancellationToken = default)

@@ -1,9 +1,14 @@
+@model PawCare.Web.ViewModels.HomeViewModel
+@using PawCare.Web.Models
 @{
     ViewData["Title"] = "Trang chủ";
 }
 
-@* Nội dung chuyển nguyên từ frontend/index.html; F19 (Ngọc Đoàn) sẽ thay phần dữ liệu cứng bằng dữ liệu thật *@
- 
+@* F19 Trang chủ: giữ thiết kế chuyển từ frontend/index.html, thay nội dung tĩnh bằng dữ liệu thật từ ICatalogService.GetHomeAsync *@
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
     <!-- ===== BANNER ===== -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-inner">
@@ -12,99 +17,172 @@
           <p class="hero-text">PawCare mang đến trải nghiệm chăm sóc thú cưng tiện lợi với dịch vụ grooming chuyên nghiệp, báo giá minh bạch và đặt lịch trực tuyến theo thời gian trống của groomer.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="~/Booking">Đặt lịch ngay</a>
-            <a class="btn btn-outline" href="#services">Khám phá dịch vụ</a>
+            <a class="btn btn-outline" href="~/Products">Xem cửa hàng</a>
           </div>
         </div>
-        <img class="hero-img" src="~/images/pages/banner-trangchu.jpg" alt="Thú cưng được chăm sóc tại PawCare" width="1366" height="500">
+        @if (Model.Banners.Count == 0)
+        {
+          <img class="hero-img" src="~/images/pages/banner-trangchu.jpg" alt="Thú cưng được chăm sóc tại PawCare" width="1366" height="500">
+        }
+        else
+        {
+          @* Slider banner do Admin quản lý: tự chuyển, có nút trước/sau, dừng khi rê chuột hoặc focus *@
+          <div class="hero-img hero-slider" data-slider aria-roledescription="carousel" aria-label="Banner khuyến mãi">
+            @for (var i = 0; i < Model.Banners.Count; i++)
+            {
+              var b = Model.Banners[i];
+              var hasLink = !string.IsNullOrWhiteSpace(b.LinkUrl);
+              <div class="hero-slide @(i == 0 ? "is-active" : "")" data-slide role="group" aria-roledescription="slide"
+                   aria-label="@(i + 1) / @Model.Banners.Count" aria-hidden="@(i == 0 ? "false" : "true")">
+                @if (hasLink)
+                {
+                  <a class="hero-slide-link" href="@b.LinkUrl" tabindex="@(i == 0 ? "0" : "-1")">
+                    <img src="@b.ImageUrl" alt="@b.Title" width="1366" height="500" loading="@(i == 0 ? "eager" : "lazy")">
+                    <span class="hero-slide-caption"><strong>@b.Title</strong>@if (!string.IsNullOrWhiteSpace(b.Subtitle)) {<span>@b.Subtitle</span>}</span>
+                  </a>
+                }
+                else
+                {
+                  <img src="@b.ImageUrl" alt="@b.Title" width="1366" height="500" loading="@(i == 0 ? "eager" : "lazy")">
+                  <span class="hero-slide-caption"><strong>@b.Title</strong>@if (!string.IsNullOrWhiteSpace(b.Subtitle)) {<span>@b.Subtitle</span>}</span>
+                }
+              </div>
+            }
+            @if (Model.Banners.Count > 1)
+            {
+              <button type="button" class="hero-slider-btn hero-slider-prev" data-slider-prev aria-label="Banner trước">‹</button>
+              <button type="button" class="hero-slider-btn hero-slider-next" data-slider-next aria-label="Banner sau">›</button>
+            }
+          </div>
+        }
       </div>
     </section>
- 
-    <!-- ===== DỊCH VỤ NỔI BẬT ===== -->
+@if (Model.FlashSales.Count > 0)
+{
+    <!-- ===== FLASH SALE ===== -->
+    <section class="section flash-sale" id="flash-sale" data-flash-section aria-labelledby="flash-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="flash-title">Flash sale</h2>
+        </div>
+
+        <div class="grid grid-4">
+          @foreach (var f in Model.FlashSales)
+          {
+            <div class="flash-item" data-flash-item data-end="@f.SaleEndAt.ToString("yyyy-MM-ddTHH:mm:ss")+07:00">
+              <p class="flash-countdown" role="timer">Kết thúc sau <strong data-countdown>--:--:--</strong></p>
+              <partial name="_ProductCard" model="f.Card" />
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+}
+
+    <!-- ===== DỊCH VỤ HOT ===== -->
     <section class="section" id="services" aria-labelledby="services-title">
       <div class="container">
         <div class="section-head">
-          <h2 id="services-title">Dịch vụ nổi bật</h2>
+          <h2 id="services-title">Dịch vụ hot</h2>
         </div>
- 
+
         <div class="grid grid-4">
-          <article class="card">
-            <img class="card-img" src="~/images/services/tam-say.jpg" alt="Dịch vụ tắm sấy cho thú cưng tại PawCare" width="800" height="600" loading="lazy">
-            <h3 class="card-title">Tắm sấy</h3>
-            <p class="card-text">Làm sạch, dưỡng lông và sấy khô nhẹ nhàng giúp bé thơm tho, thoải mái.</p>
-            <p class="card-price"><data value="120000">Từ 120.000 ₫</data></p>
-            <a class="btn btn-outline card-action" href="~/Products/Details/1" aria-label="Xem chi tiết Tắm sấy">Xem chi tiết</a>
-          </article>
- 
-          <article class="card">
-            <img class="card-img" src="~/images/services/cat-tia.jpg" alt="Dịch vụ cắt tỉa tạo kiểu cho thú cưng tại PawCare" width="800" height="600" loading="lazy">
-            <h3 class="card-title">Cắt tỉa tạo kiểu</h3>
-            <p class="card-text">Cắt tỉa gọn gàng và tạo kiểu phù hợp với dáng lông của từng bé.</p>
-            <p class="card-price"><data value="200000">Từ 200.000 ₫</data></p>
-            <a class="btn btn-outline card-action" href="~/Products/Details/2" aria-label="Xem chi tiết Cắt tỉa tạo kiểu">Xem chi tiết</a>
-          </article>
- 
-          <article class="card">
-            <img class="card-img" src="~/images/services/ve-sinh-tai.jpg" alt="Dịch vụ vệ sinh tai cho thú cưng tại PawCare" width="800" height="600" loading="lazy">
-            <h3 class="card-title">Vệ sinh tai</h3>
-            <p class="card-text">Làm sạch tai cẩn thận, giúp bé sạch sẽ và thoải mái.</p>
-            <p class="card-price"><data value="40000">Từ 40.000 ₫</data></p>
-            <a class="btn btn-outline card-action" href="~/Products/Details/3" aria-label="Xem chi tiết Vệ sinh tai">Xem chi tiết</a>
-          </article>
- 
-          <article class="card">
-            <img class="card-img" src="~/images/services/cat-mong.jpg" alt="Dịch vụ cắt móng cho thú cưng tại PawCare" width="800" height="600" loading="lazy">
-            <h3 class="card-title">Cắt móng</h3>
-            <p class="card-text">Cắt gọn móng an toàn, giúp bé di chuyển thoải mái hơn.</p>
-            <p class="card-price"><data value="40000">Từ 40.000 ₫</data></p>
-            <a class="btn btn-outline card-action" href="~/Products/Details/4" aria-label="Xem chi tiết Cắt móng">Xem chi tiết</a>
-          </article>
+          @foreach (var s in Model.HotServices)
+          {
+            <partial name="_ProductCard" model="s" />
+          }
         </div>
- 
-        <p class="more-link"><a href="~/Products">Xem tất cả dịch vụ</a></p>
+
+        <p class="more-link"><a href="~/Products?Types=DichVu">Xem tất cả dịch vụ</a> · <a href="~/Booking">Đặt lịch ngay</a></p>
       </div>
     </section>
- 
-    <!-- ===== SẢN PHẨM NỔI BẬT ===== -->
+@if (Model.QuoteServices.Count > 0)
+{
+    <!-- ===== BÁO GIÁ NHANH ===== -->
+    <section class="section quick-quote" aria-labelledby="quote-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="quote-title">Báo giá nhanh</h2>
+        </div>
+        <p class="hero-text">Chọn dịch vụ và thông tin của bé để xem giá dự kiến trước khi đặt lịch.</p>
+
+        <form class="quick-quote-form" method="get" action="~/BaoGia">
+          <div class="quick-quote-field">
+            <label for="qq-service">Dịch vụ</label>
+            <select id="qq-service" name="serviceId">
+              @foreach (var s in Model.QuoteServices)
+              {
+                <option value="@s.Id">@s.Name</option>
+              }
+            </select>
+          </div>
+          <div class="quick-quote-field">
+            <label for="qq-species">Loài</label>
+            <select id="qq-species" name="species">
+              <option value="@PetSpecies.Cho">Chó</option>
+              <option value="@PetSpecies.Meo">Mèo</option>
+            </select>
+          </div>
+          <div class="quick-quote-field">
+            <label for="qq-weight">Cân nặng (kg)</label>
+            <input id="qq-weight" name="weight" type="number" min="1" max="100" step="0.1" value="5" required>
+          </div>
+          <div class="quick-quote-field">
+            <label for="qq-fur">Độ dài lông</label>
+            <select id="qq-fur" name="furLength">
+              <option value="@CoatLength.Ngan">Lông ngắn</option>
+              <option value="@CoatLength.Dai">Lông dài</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Xem báo giá</button>
+        </form>
+      </div>
+    </section>
+}
+
+    <!-- ===== SẢN PHẨM BÁN CHẠY ===== -->
     <section class="section" aria-labelledby="products-title">
       <div class="container">
         <div class="section-head">
-          <h2 id="products-title">Sản phẩm nổi bật</h2>
+          <h2 id="products-title">Sản phẩm bán chạy</h2>
         </div>
- 
+
         <div class="grid grid-4">
-          <article class="card">
-            <img class="card-img" src="~/images/products/thucan-hat-cho.jpg" alt="Thức ăn hạt cho chó" width="800" height="600" loading="lazy">
-            <h3 class="card-title">Thức ăn hạt cho chó</h3>
-            <p class="card-price"><data value="150000">150.000 ₫</data></p>
-            <a class="btn btn-outline card-action" href="~/Products/Details/8" aria-label="Xem chi tiết Thức ăn hạt cho chó">Xem chi tiết</a>
-          </article>
- 
-          <article class="card">
-            <img class="card-img" src="~/images/products/thucan-hat-meo.jpg" alt="Thức ăn hạt cho mèo" width="800" height="600" loading="lazy">
-            <h3 class="card-title">Thức ăn hạt cho mèo</h3>
-            <p class="card-price"><data value="135000">135.000 ₫</data></p>
-            <a class="btn btn-outline card-action" href="~/Products/Details/9" aria-label="Xem chi tiết Thức ăn hạt cho mèo">Xem chi tiết</a>
-          </article>
- 
-          <article class="card">
-            <img class="card-img" src="~/images/products/pate-meo.jpg" alt="Pate cho mèo" width="800" height="600" loading="lazy">
-            <h3 class="card-title">Pate cho mèo</h3>
-            <p class="card-price"><data value="25000">25.000 ₫</data></p>
-            <a class="btn btn-outline card-action" href="~/Products/Details/10" aria-label="Xem chi tiết Pate cho mèo">Xem chi tiết</a>
-          </article>
- 
-          <article class="card">
-            <img class="card-img" src="~/images/products/snack-cho.jpg" alt="Snack thưởng cho chó" width="800" height="600" loading="lazy">
-            <h3 class="card-title">Snack thưởng cho chó</h3>
-            <p class="card-price"><data value="45000">45.000 ₫</data></p>
-            <a class="btn btn-outline card-action" href="~/Products/Details/11" aria-label="Xem chi tiết Snack thưởng cho chó">Xem chi tiết</a>
-          </article>
+          @foreach (var p in Model.BestSellers)
+          {
+            <partial name="_ProductCard" model="p" />
+          }
         </div>
- 
-        <p class="more-link"><a href="~/Products">Xem tất cả sản phẩm</a></p>
+
+        <p class="more-link"><a href="~/Products?Types=SanPham">Xem tất cả sản phẩm</a></p>
       </div>
     </section>
- 
+@if (Model.Reviews.Count > 0)
+{
+    <!-- ===== FEEDBACK ===== -->
+    <section class="section" aria-labelledby="feedback-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="feedback-title">Khách hàng nói gì về PawCare</h2>
+        </div>
+
+        <div class="grid grid-3">
+          @foreach (var r in Model.Reviews)
+          {
+            <figure class="card feedback-card">
+              <p class="feedback-stars" aria-label="@r.Rating trên 5 sao"><span aria-hidden="true">@(new string('★', r.Rating))@(new string('☆', 5 - r.Rating))</span></p>
+              <blockquote class="feedback-comment">@r.Comment</blockquote>
+              <figcaption class="feedback-meta">
+                <strong>@r.CustomerName</strong>
+                <span>đã dùng <a asp-controller="Products" asp-action="Details" asp-route-id="@r.ProductId">@r.ProductName</a></span>
+              </figcaption>
+            </figure>
+          }
+        </div>
+      </div>
+    </section>
+}
+
     <!-- ===== VÌ SAO CHỌN PAWCARE ===== -->
     <section class="section" aria-labelledby="why-title">
       <div class="container">
@@ -167,4 +245,7 @@
         <p class="more-link"><a href="~/Home/About">Tìm hiểu thêm về PawCare</a></p>
       </div>
        </section>
-     
+
+@section Scripts {
+    <script src="~/js/home.js" asp-append-version="true"></script>
+}

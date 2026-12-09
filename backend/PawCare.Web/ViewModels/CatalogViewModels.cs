@@ -57,9 +57,37 @@ public class ProductDetailsViewModel
     public IReadOnlyList<ProductCardViewModel> RelatedProducts { get; init; } = [];
 }
 
+// Dữ liệu trang chủ (F19)
 public class HomeViewModel
 {
     public IReadOnlyList<Banner> Banners { get; init; } = [];
-    public IReadOnlyList<ProductCardViewModel> FeaturedServices { get; init; } = [];
-    public IReadOnlyList<ProductCardViewModel> FeaturedProducts { get; init; } = [];
+    public IReadOnlyList<FlashSaleItemViewModel> FlashSales { get; init; } = [];
+    public IReadOnlyList<ProductCardViewModel> HotServices { get; init; } = [];     // Nhiều lượt đặt nhất, thiếu thì bù dịch vụ nổi bật
+    public IReadOnlyList<ProductCardViewModel> BestSellers { get; init; } = [];     // Bán nhiều nhất, thiếu thì bù sản phẩm nổi bật
+    public IReadOnlyList<HomeReviewViewModel> Reviews { get; init; } = [];
+    public IReadOnlyList<QuoteServiceOptionViewModel> QuoteServices { get; init; } = [];
+}
+
+// Một thẻ flash sale: thẻ mặt hàng kèm thời điểm kết thúc khuyến mãi để đếm ngược
+public class FlashSaleItemViewModel
+{
+    public ProductCardViewModel Card { get; init; }
+    public DateTime SaleEndAt { get; init; }
+}
+
+// Một đánh giá hiển thị ở khối Feedback
+public class HomeReviewViewModel
+{
+    public string CustomerName { get; init; }   // Tên rút gọn, ví dụ "N. V. An"
+    public int Rating { get; init; }
+    public string Comment { get; init; }
+    public string ProductName { get; init; }
+    public int ProductId { get; init; }
+}
+
+// Một dịch vụ trong ô chọn của form Báo giá nhanh
+public class QuoteServiceOptionViewModel
+{
+    public int Id { get; init; }
+    public string Name { get; init; }
 }

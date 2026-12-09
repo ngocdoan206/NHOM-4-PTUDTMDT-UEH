@@ -1,0 +1,74 @@
+@model List<PawCare.Web.ViewModels.BannerRowViewModel>
+@{
+    ViewData["Title"] = "Quản lý Banner";
+}
+
+<div class="container py-4">
+    <partial name="_AdminNav" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Banner trang chủ</h1>
+            <p class="text-muted mb-0 small">Trang chủ chỉ hiện banner đang bật và đang trong thời gian hiển thị, theo thứ tự tăng dần.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">+ Thêm banner</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" role="status">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted">Chưa có banner nào. Trang chủ đang hiện ảnh mặc định.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Ảnh</th>
+                        <th scope="col">Tiêu đề</th>
+                        <th scope="col">Liên kết</th>
+                        <th scope="col">Hiển thị</th>
+                        <th scope="col" class="text-center">Thứ tự</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col"><span class="visually-hidden">Thao tác</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in Model)
+                {
+                    var b = row.Banner;
+                    <tr>
+                        <td><img src="@b.ImageUrl" alt="" width="120" height="60" loading="lazy" style="object-fit: cover; border-radius: 6px;" /></td>
+                        <td>
+                            <strong>@b.Title</strong>
+                            @if (!string.IsNullOrWhiteSpace(b.Subtitle))
+                            {
+                                <div class="small text-muted">@b.Subtitle</div>
+                            }
+                        </td>
+                        <td class="small">@(b.LinkUrl ?? "—")</td>
+                        <td class="small">
+                            @(b.StartAt?.ToString("dd/MM/yyyy HH:mm") ?? "Ngay") → @(b.EndAt?.ToString("dd/MM/yyyy HH:mm") ?? "Không giới hạn")
+                        </td>
+                        <td class="text-center">@b.SortOrder</td>
+                        <td>
+                            <span class="badge @(row.IsShowing ? "bg-success" : "bg-secondary")">@row.StatusLabel</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@b.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                            <form asp-action="Toggle" asp-route-id="@b.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm @(b.IsActive ? "btn-outline-danger" : "btn-outline-success")">@(b.IsActive ? "Tắt" : "Bật")</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
