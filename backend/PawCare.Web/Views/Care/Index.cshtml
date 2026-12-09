@@ -8,6 +8,8 @@
     static string Vnd(decimal d) => d.ToString("N0") + " ₫";
 }
 
+@* Khung trang chung: cùng độ rộng, lề và khoảng trên/dưới với các trang khác *@
+<div class="container page">
 <h1>Lộ trình chăm sóc</h1>
 <p class="text-muted">Nhập thông tin bé để xem gợi ý lịch làm đẹp định kỳ và chi phí dự kiến.</p>
 
@@ -71,7 +73,7 @@
         }
         else
         {
-            <h2 class="h5">Các mốc trong 90 ngày tới</h2>
+            <h2>Các mốc trong 90 ngày tới</h2>
             <div class="table-responsive">
                 <table class="table align-middle">
                     <thead><tr><th>Ngày</th><th>Việc cần làm</th><th>Dịch vụ</th><th class="text-end">Giá dự kiến</th><th></th></tr></thead>
@@ -93,7 +95,7 @@
                 </table>
             </div>
 
-            <h2 class="h5">Chi phí dự kiến theo tháng</h2>
+            <h2>Chi phí dự kiến theo tháng</h2>
             <table class="table w-auto">
                 <thead><tr><th>Tháng</th><th class="text-end">Số mốc</th><th class="text-end">Chi phí</th></tr></thead>
                 <tbody>
@@ -107,3 +109,4 @@
         <p class="text-muted"><small>Lộ trình chỉ mang tính tham khảo. Tần suất thực tế còn tùy tình trạng lông và sức khỏe của bé.</small></p>
     }
 }
+</div>

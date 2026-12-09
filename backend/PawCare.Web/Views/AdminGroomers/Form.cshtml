@@ -4,12 +4,12 @@
     ViewData["Title"] = isEdit ? $"Chỉnh sửa Groomer: {Model.Name}" : "Thêm Groomer mới";
 }
 
-<div class="container py-4">
+<div class="container page">
     <partial name="_AdminNav" />
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <h1 class="h3 fw-bold mb-1">@ViewData["Title"]</h1>
+            <h1 class="fw-bold mb-1">@ViewData["Title"]</h1>
             <p class="text-muted small mb-0">Groomer được Admin quản lý trực tiếp, không tạo tài khoản đăng nhập riêng.</p>
         </div>
         <div class="d-flex gap-2">

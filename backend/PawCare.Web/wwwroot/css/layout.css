@@ -23,6 +23,18 @@
 .section {
   padding: var(--space-6) 0;
 }
+
+/* Khung ngoài cùng của một trang thường (không phải trang chủ): cùng khoảng trên/dưới ở mọi trang.
+   Dùng thay cho py-4 / py-5 / pb-4 của Bootstrap để trang Bootstrap và trang CSS riêng đều nhau. */
+.page {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-6);
+}
+
+/* Phần đầu trang danh mục (pages.css) đã có khoảng trên riêng; trong .page thì bỏ để mọi trang bắt đầu cùng một mốc */
+.page > .page-head {
+  padding-top: 0;
+}
  
 /* Dòng tiêu đề khu + liên kết "Xem tất cả" nằm cùng hàng (Flexbox) */
 .section-head {
@@ -58,91 +70,145 @@
 }
  
  
-/* ---------- 3. HEADER ---------- */
- 
+/* ---------- 3. HEADER ----------
+   Một hàng duy nhất ở mọi khổ:
+   - Từ 1200px: logo – menu chính – nút 🔍 – Đặt lịch – giỏ hàng – tài khoản.
+   - Dưới 1200px: logo – Đặt lịch – giỏ hàng – tài khoản – nút ☰; menu chính và ô tìm kiếm nằm trong bảng ☰.
+   - Dưới 600px: các mục tài khoản cũng chuyển vào bảng ☰.
+   Mở/đóng bảng ☰, ô tìm kiếm và menu tài khoản: wwwroot/js/site.js (thêm lớp .js vào <html>). */
+
 .site-header {
+  position: relative;            /* mốc cho bảng ☰ và bảng tìm kiếm thả xuống */
+  z-index: 40;
   background-color: var(--color-header-bg);
   /* Đường kẻ mảnh 1px, chỉ trang trí */
   border-bottom: 1px solid var(--color-header-line);
 }
- 
-/* Flexbox: xếp logo – menu – tìm kiếm – nút – giỏ hàng trên một hàng */
+
 .header-inner {
   display: flex;
-  flex-wrap: wrap;               /* cho phép xuống hàng ở màn hình nhỏ */
+  flex-wrap: nowrap;             /* không cho mục nào rớt dòng */
   align-items: center;
-  gap: var(--space-2);
-  padding-top: var(--space-2);
-  padding-bottom: var(--space-2);
+  gap: var(--space-1);
+  min-height: 72px;
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
- 
+
 .logo {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--space-1);
   font-size: 20px;
   font-weight: 700;
   color: var(--color-primary);
   text-decoration: none;
+  white-space: nowrap;
 }
- 
+
 .logo:hover {
   color: var(--color-primary-hover);
 }
- 
+
 .logo-img {
   display: block;
   width: 40px;
   height: 40px;
   object-fit: contain;
 }
- 
-/* Menu chiếm phần trống còn lại, đẩy ô tìm kiếm sang phải */
-.main-nav {
-  flex: 1;
+
+/* Khối menu (menu chính + ô tìm kiếm + mục tài khoản trên điện thoại).
+   Dưới 1200px: bảng thả xuống ngay dưới header, rộng hết màn hình, nội dung canh theo container. */
+.header-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 45;
+  display: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: calc(100vh - 72px);
+  overflow-y: auto;
+  padding: var(--space-2) max(var(--space-3), calc((100% - var(--container-width)) / 2 + var(--space-3)));
+  background-color: var(--color-card);
+  border-bottom: 1px solid var(--color-header-line);
+  box-shadow: 0 12px 24px rgba(33, 37, 41, 0.12);
 }
- 
+
+.header-menu.is-open {
+  display: flex;
+}
+
+/* Trình duyệt không chạy JS: menu hiện sẵn ở hàng dưới, vẫn dùng được */
+html:not(.js) .header-inner {
+  flex-wrap: wrap;
+}
+
+html:not(.js) .header-menu {
+  position: static;
+  order: 10;
+  display: flex;
+  flex-basis: 100%;
+  padding: 0;
+  box-shadow: none;
+  border: 0;
+  background: none;
+}
+
+html:not(.js) .nav-toggle,
+html:not(.js) .search-toggle {
+  display: none;
+}
+
+.site-header .main-nav {
+  min-width: 0;
+}
+
 .nav-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
+  flex-direction: column;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
- 
+
 /* Viền trong suốt có sẵn → hover chỉ đổi màu, không đổi kích thước */
 .nav-list a {
   display: block;
-  padding: var(--space-1) var(--space-2);
+  padding: 10px 12px;
   color: var(--color-text);
   text-decoration: none;
+  white-space: nowrap;
   border: var(--border-width) solid transparent;
   border-radius: var(--radius);
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
- 
+
 .nav-list a:hover {
   color: var(--color-primary-hover);
   background-color: var(--color-card);
   border-color: var(--color-primary-hover);
 }
- 
+
 /* Trang hiện tại: bắt cả aria-current="page" và "true". Đặt SAU :hover */
 .nav-list a[aria-current] {
   color: var(--color-primary);
   background-color: var(--color-card);
   border-color: var(--color-primary);
 }
- 
+
 /* Ô tìm kiếm.
    .search là khung định vị: icon kính lúp nằm tuyệt đối bên trái ô nhập. */
 .search {
   position: relative;
   display: flex;
   align-items: center;
+  margin: 0;
 }
- 
+
 /* Nhãn chỉ dành cho trình đọc màn hình (icon + placeholder đã đủ nghĩa với mắt thường) */
 .search label {
   position: absolute;
@@ -155,7 +221,7 @@
   white-space: nowrap;
   border: 0;
 }
- 
+
 .search svg {
   position: absolute;
   top: 50%;
@@ -167,10 +233,11 @@
   pointer-events: none;          /* bấm vào icon vẫn rơi vào ô nhập */
   transition: color 0.2s ease;
 }
- 
+
 .search input {
-  width: 240px;
-  min-height: 40px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
   padding: 0 var(--space-2) 0 var(--space-6);  /* chừa chỗ cho icon bên trái */
   font: inherit;
   color: var(--color-text);
@@ -181,16 +248,16 @@
   appearance: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
- 
+
 .search input::placeholder {
   color: var(--color-muted);
   opacity: 1;
 }
- 
+
 .search input:hover {
   border-color: var(--color-primary);
 }
- 
+
 /* Focus: viền đậm thêm 1px + vầng sáng teal. Không đổi kích thước ô.
    outline trong suốt vẫn hiện ở chế độ High Contrast của Windows. */
 .search input:focus-visible {
@@ -200,22 +267,58 @@
   box-shadow: 0 0 0 1px var(--color-primary-hover),
               0 0 0 4px var(--color-focus-ring);
 }
- 
+
 .search:focus-within svg {
   color: var(--color-primary-hover);
 }
- 
-/* Nút Đặt lịch: icon lịch + chữ, canh giữa theo chiều dọc */
-.header-btn {
-  gap: var(--space-1);
+
+/* Nút chỉ có biểu tượng: 🔍 (mở ô tìm kiếm) và ☰ (mở menu). Vùng bấm 44×44px. */
+.icon-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--color-primary);
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
- 
+
+.icon-btn:hover {
+  color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+.icon-btn[aria-expanded="true"] {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+/* 🔍 chỉ dùng từ 1200px; dưới 1200px ô tìm kiếm nằm sẵn trong bảng ☰ */
+.search-toggle {
+  display: none;
+}
+
+/* Nút Đặt lịch: icon lịch + chữ, canh giữa theo chiều dọc; đẩy cụm nút sang phải */
+.header-btn {
+  flex-shrink: 0;
+  gap: var(--space-1);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
 .header-btn svg {
   flex-shrink: 0;
   width: 20px;
   height: 20px;
 }
- 
+
 /* Giỏ hàng: liên kết sang cart.html. Số lượng (#cart-count) do
    js/components/header.js cập nhật. */
 .cart-box {
@@ -269,11 +372,17 @@ a.cart-box {
   border-radius: var(--radius-pill);
 }
  
- 
+
+.cart-box {
+  flex-shrink: 0;
+}
+
+
 /* ---------- 3b. KHU TÀI KHOẢN VÀ LIÊN KẾT BỎ QUA MENU (bản MVC) ---------- */
 
 .header-account {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--space-1);
 }
@@ -293,10 +402,124 @@ a.cart-box {
   text-decoration: underline;
 }
 
-.account-btn {
+/* Ghi đè phần đệm của .btn (components.css nạp sau) để khu tài khoản gọn */
+.header-account .account-btn {
   min-height: 40px;
-  padding-top: 0;
-  padding-bottom: 0;
+  padding: 0 var(--space-2);
+  white-space: nowrap;
+}
+
+/* Menu tài khoản: details/summary (bàn phím dùng được sẵn), site.js đóng khi bấm ra ngoài hoặc Esc */
+.account-menu {
+  position: relative;
+  display: block;
+}
+
+.account-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 220px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-weight: 600;
+  color: var(--color-primary);
+  background-color: var(--color-card);
+  border: var(--border-width) solid var(--color-primary);
+  border-radius: var(--radius);
+  cursor: pointer;
+  list-style: none;              /* bỏ tam giác mặc định của summary */
+  user-select: none;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.account-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.account-toggle:hover,
+.account-menu[open] > .account-toggle {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+/* Tên dài: cắt bằng dấu "…", tên đầy đủ nằm trong title */
+.account-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-toggle svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.account-menu[open] > .account-toggle svg {
+  transform: rotate(180deg);
+}
+
+.account-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-dropdown {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 50;
+  min-width: 220px;
+  padding: var(--space-1);
+  background-color: var(--color-card);
+  border: 1px solid var(--color-header-line);
+  border-radius: var(--radius-card);
+  box-shadow: 0 12px 24px rgba(33, 37, 41, 0.14);
+}
+
+.account-list form {
+  margin: 0;
+}
+
+.account-list a,
+.account-logout {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--color-text);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.account-list a:hover,
+.account-logout:hover {
+  color: var(--color-primary-hover);
+  background-color: var(--color-header-bg);
+}
+
+.account-list a[aria-current] {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.account-logout {
+  margin-top: 4px;
+  border-top: 1px solid var(--color-header-line);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* Bản trong bảng ☰: chỉ hiện trên điện thoại (xem mục 5). Đặt sau .header-account để thắng display:flex */
+.account-list-drawer {
+  display: none;
 }
 
 /* Chỉ hiện khi người dùng Tab vào; giúp bàn phím nhảy thẳng tới nội dung */
@@ -368,135 +591,177 @@ a.cart-box {
  
  
 /* ---------- 5. RESPONSIVE (khung chứa, lưới, header, footer) ---------- */
- 
+
 /* Người dùng bật "giảm chuyển động" → tắt hiệu ứng */
 @media (prefers-reduced-motion: reduce) {
   .nav-list a,
   .search svg,
-  .search input {
+  .search input,
+  .icon-btn,
+  .account-toggle,
+  .account-toggle svg {
     transition: none;
   }
- 
+
   .cart-box {
     transition: none !important;
     transform: none !important;
   }
 }
- 
-/* MÁY TÍNH BẢNG (mốc kiểm tra: 768px) */
-@media (max-width: 1023px) {
-  /* Menu xuống hàng thứ hai, chiếm hết chiều ngang */
-  .main-nav {
-    order: 5;
-    flex-basis: 100%;
+
+/* MÀN HÌNH RỘNG (từ 1200px): toàn bộ header trên một hàng */
+@media (min-width: 1200px) {
+  .header-inner {
+    gap: var(--space-1);
   }
- 
-  /* Ô tìm kiếm, nút, giỏ hàng dồn sang phải ở hàng một */
-  .search {
+
+  /* Khối menu nằm ngay trong hàng header, chiếm phần trống giữa logo và cụm nút */
+  .header-menu,
+  html:not(.js) .header-menu {
+    position: static;
+    order: 0;
+    display: flex;
+    flex: 1 1 auto;
+    flex-basis: auto;
+    flex-direction: row;
+    align-items: center;
+    min-width: 0;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .nav-list {
+    flex-direction: row;
+    gap: 2px;
+  }
+
+  .nav-list a {
+    padding: var(--space-1);
+    font-size: 15px;
+  }
+
+  .nav-toggle {
+    display: none;
+  }
+
+  .search-toggle {
+    display: inline-flex;
     margin-left: auto;
   }
 
-  /* Khu tài khoản: nếu không đủ chỗ ở hàng một thì xuống hàng riêng, căn phải */
-  .header-account {
-    order: 4;
-    margin-left: auto;
+  .header-btn {
+    margin-left: 0;
   }
- 
+
+  /* Ô tìm kiếm: bảng ngay dưới header, mở bằng nút 🔍; ô nhập rộng 560px canh giữa */
+  .header-menu .search {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 45;
+    display: none;
+    padding: var(--space-2) calc(50% - 280px);
+    background-color: var(--color-header-bg);
+    border-bottom: 1px solid var(--color-header-line);
+    box-shadow: 0 12px 24px rgba(33, 37, 41, 0.12);
+  }
+
+  .header-menu .search.is-open {
+    display: flex;
+  }
+
+  .header-menu .search svg {
+    left: calc(50% - 280px + var(--space-2));
+  }
+
+  /* Không có JS: ô tìm kiếm nằm luôn trong hàng header */
+  html:not(.js) .header-menu .search {
+    position: static;
+    display: flex;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  html:not(.js) .header-menu .search svg {
+    left: var(--space-2);
+  }
+
+  html:not(.js) .header-menu .search input {
+    width: 170px;
+  }
+}
+
+/* MÁY TÍNH BẢNG (mốc kiểm tra: 768px) */
+@media (max-width: 1023px) {
   /* 4 cột → 2 cột */
   .grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
- 
+
 /* ĐIỆN THOẠI (mốc kiểm tra: 390px) */
 @media (max-width: 599px) {
   /* Lề an toàn 2 bên, không chạm sát mép màn hình */
   .container {
-    padding: 0 var(--space-2);
-  }
- 
-  /* Header: lề trên và lề dưới */
-  .site-header {
-    padding-top: var(--space-2);
-    padding-bottom: var(--space-2);
-  }
- 
-  /* Header 3 hàng: [logo ... Đặt lịch, giỏ] / [tìm kiếm] / [menu] */
-  .header-inner {
-    padding-top: 0;                /* reset padding trong để không bị nhân đôi khoảng cách */
-    padding-bottom: 0;
-    gap: var(--space-2);
-  }
- 
-  .header-btn {
-    margin-left: auto;
+    padding-right: var(--space-2);   /* chỉ lề trái/phải: không xóa khoảng trên/dưới của .page */
+    padding-left: var(--space-2);
   }
 
-  /* Điện thoại: khu tài khoản nằm hàng riêng, sau menu */
-  .header-account {
-    order: 6;
-    flex-basis: 100%;
-    justify-content: flex-end;
-    margin-left: 0;
+  .header-inner {
+    min-height: 64px;
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
   }
- 
-  .search {
-    order: 4;
-    flex-basis: 100%;
-    width: 100%;
-    margin-top: var(--space-1);    /* cách hàng logo 8px */
-    margin-left: 0;
+
+  .header-menu {
+    max-height: calc(100vh - 64px);
+    padding-right: var(--space-2);
+    padding-left: var(--space-2);
   }
- 
-  .search input {
-    flex: 1;
-    width: 100%;
-    min-width: 0;                  /* cho phép ô nhập co lại, tránh tràn */
+
+  .logo {
+    font-size: 18px;
   }
- 
-  /* Menu: căn trái, gọn, có khoảng đệm trước đường kẻ dưới header */
-  .nav-list {
-    justify-content: flex-start;
-    margin-top: var(--space-1);
-    margin-bottom: var(--space-1);
+
+  .header-btn {
+    padding-right: 12px;
+    padding-left: 12px;
   }
- 
-  .nav-list a {
-    padding: 6px 12px;
-    font-size: 14px;
+
+  /* Khu tài khoản ở hàng header ẩn đi; bản trong bảng ☰ hiện ra */
+  .header-inner > .header-account {
+    display: none;
   }
- 
+
+  .account-list-drawer {
+    display: block;
+    padding-top: var(--space-1);
+    border-top: 1px solid var(--color-header-line);
+  }
+
+  .account-guest-drawer {
+    display: flex;
+    gap: var(--space-2);
+  }
+
   /* Mọi lưới thẻ → 1 cột */
   .grid-4,
   .grid-3 {
     grid-template-columns: 1fr;
   }
- 
+
   .grid-4 {
     grid-auto-rows: auto;          /* 1 cột thì không cần ép cao đều */
   }
- 
+
   .footer-cols {
     grid-template-columns: 1fr;
-  }
-}
- 
-/* Màn hình rộng: header thêm khu tài khoản nên thu gọn để menu không xuống hàng */
-@media (min-width: 1024px) {
-  .main-nav {
-    min-width: 0;
-  }
-
-  .nav-list {
-    flex-wrap: nowrap;
-  }
-
-  .nav-list a {
-    padding: var(--space-1) 12px;
-    white-space: nowrap;
-  }
-
-  .search input {
-    width: 170px;
   }
 }
