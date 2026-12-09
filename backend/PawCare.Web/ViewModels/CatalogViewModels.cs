@@ -55,6 +55,7 @@ public class ProductDetailsViewModel
     public IReadOnlyList<string> Images { get; init; } = [];
     public IReadOnlyList<PriceReferenceRowViewModel> PriceReferences { get; init; } = [];
     public IReadOnlyList<ProductCardViewModel> RelatedProducts { get; init; } = [];
+    public ProductReviewSectionViewModel ReviewSection { get; set; } = new();   // Khối "Đánh giá" (F18), controller điền
 }
 
 // Dữ liệu trang chủ (F19)
