@@ -1,0 +1,138 @@
+@using PawCare.Web.Models
+@using PawCare.Web.ViewModels
+@model OrderDetailViewModel
+@{
+    var o = Model.Order;
+    ViewData["Title"] = "Đơn hàng " + o.Code;
+}
+@functions {
+    static string Vnd(decimal d) => d.ToString("N0") + " ₫";
+}
+@{
+    // F18: nút đánh giá xét theo từng dòng - dịch vụ theo trạng thái lịch hẹn, sản phẩm theo trạng thái đơn
+    var reviewServices = o.Appointments.Any(a => a.Status == OrderStatus.HoanTat);
+    var reviewProducts = o.Status == OrderStatus.HoanTat;
+}
+
+@{
+    // Ô "Đánh giá" của một dòng: chưa hoàn tất thì để trống, đã đánh giá cho đơn này thì ghi "Đã đánh giá"
+    void ReviewCell(bool completed, int productId, string name)
+    {
+        if (!completed) { return; }
+        if (Model.ReviewedProductIds.Contains(productId))
+        {
+            <span class="order-review-done">✓ Đã đánh giá</span>
+        }
+        else
+        {
+            <a class="btn btn-sm btn-outline-primary" href="@(Url.Action("Details", "Products", new { id = productId, orderId = o.Id }) + "#danh-gia")" aria-label="Đánh giá @name">★ Đánh giá</a>
+        }
+    }
+}
+
+<h1>Đơn hàng <strong>@o.Code</strong></h1>
+
+@if (TempData["OrderMessage"] is string ok)
+{
+    <div class="alert alert-success" role="status">@ok</div>
+}
+@if (TempData["OrderError"] is string err)
+{
+    <div class="alert alert-danger" role="alert">@err</div>
+}
+
+<p>
+    Trạng thái: <strong>@OrderText.Status(o.Status)</strong>
+    @if (o.DeliveryStatus != null) { <text> · Giao hàng: @OrderText.Delivery(o.DeliveryStatus)</text> }
+    · Thanh toán: @OrderText.Pay(o.PaymentMethod)
+</p>
+
+@if (o.Status == OrderStatus.ChoThanhToan && o.PaymentMethod == PaymentMethod.VNPay
+     && o.HoldExpiresAt.HasValue && o.HoldExpiresAt.Value > PawCare.Web.Services.BookingRules.Now())
+{
+    <div class="alert alert-warning">
+        Đơn được giữ chỗ đến @o.HoldExpiresAt.Value.ToString("HH:mm:ss"). Quá hạn đơn sẽ tự hủy.
+        <div class="mt-2">
+            <a class="btn btn-primary" asp-controller="ThanhToan" asp-action="TaoThanhToan" asp-route-orderId="@o.Id">Thanh toán VNPay</a>
+        </div>
+    </div>
+}
+
+@if (o.Status == OrderStatus.DaHuy && Model.PaidOnline)
+{
+    <div class="alert alert-info">Đơn đã thanh toán qua VNPay. Tiệm sẽ liên hệ để hoàn tiền cho bạn.</div>
+}
+else if (o.Status == OrderStatus.DaHuy)
+{
+    <div class="alert alert-secondary">Đơn đã bị hủy.</div>
+}
+
+@if (o.Appointments.Count > 0)
+{
+    <h2 class="h5">Lịch hẹn</h2>
+    <table class="table">
+        <thead><tr><th>Dịch vụ</th><th>Bé</th><th>Groomer</th><th>Giờ hẹn</th><th>Trạng thái</th><th class="text-end">Giá</th>@if (reviewServices) { <th>Đánh giá</th> }</tr></thead>
+        <tbody>
+        @foreach (var a in o.Appointments.OrderBy(a => a.StartAt))
+        {
+            <tr>
+                <td>@a.Service.Name</td>
+                <td>@a.PetName</td>
+                <td>@a.Groomer.Name</td>
+                <td>@a.StartAt.ToString("HH:mm dd/MM/yyyy")</td>
+                <td>@OrderText.Status(a.Status)</td>
+                <td class="text-end">@Vnd(a.AdjustedPrice ?? a.Price)</td>
+                @if (reviewServices)
+                {
+                    <td>@{ ReviewCell(a.Status == OrderStatus.HoanTat, a.ServiceId, a.Service.Name); }</td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@if (o.Items.Count > 0)
+{
+    <h2 class="h5">Sản phẩm</h2>
+    <p class="mb-1">Giao tới: @o.ReceiverName · @o.ReceiverPhone</p>
+    <p>@o.ShippingAddress (@o.ShippingZone?.Name)</p>
+    <table class="table">
+        <thead><tr><th>Sản phẩm</th><th class="text-end">Đơn giá</th><th class="text-end">SL</th><th class="text-end">Thành tiền</th>@if (reviewProducts) { <th>Đánh giá</th> }</tr></thead>
+        <tbody>
+        @foreach (var i in o.Items)
+        {
+            <tr>
+                <td>@i.Product.Name</td>
+                <td class="text-end">@Vnd(i.UnitPrice)</td>
+                <td class="text-end">@i.Quantity</td>
+                <td class="text-end">@Vnd(i.UnitPrice * i.Quantity)</td>
+                @if (reviewProducts)
+                {
+                    <td>@{ ReviewCell(true, i.ProductId, i.Product.Name); }</td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<p class="text-end mb-1">Tạm tính: @Vnd(o.Subtotal)</p>
+<p class="text-end mb-1">Giảm giá: @Vnd(o.Discount)</p>
+<p class="text-end mb-1">Phí giao hàng: @Vnd(o.ShippingFee)</p>
+<p class="text-end fw-bold fs-5">Tổng cộng: @Vnd(o.Total)</p>
+
+@if (Model.Cancel.CanCancel)
+{
+    <form asp-controller="Orders" asp-action="Cancel" method="post"
+          onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn này?');">
+        <input type="hidden" name="code" value="@o.Code" />
+        <button type="submit" class="btn btn-outline-danger">Hủy đơn</button>
+    </form>
+}
+else if (o.Status is OrderStatus.ChoThanhToan or OrderStatus.DaXacNhan)
+{
+    <p class="text-muted">Không thể hủy đơn này: @Model.Cancel.Reason</p>
+}
+
+<p class="mt-3"><a asp-controller="Orders" asp-action="Index">← Đơn của tôi</a></p>

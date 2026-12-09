@@ -1,55 +1,150 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    // Trang hiện tại, dùng để đánh dấu aria-current trên menu
+    var area = ViewContext.RouteData.Values["area"]?.ToString();
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    bool isIdentity = string.Equals(area, "Identity", StringComparison.OrdinalIgnoreCase);
+    bool isHome = ctrl == "Home" && !isIdentity;
+    bool isShop = ctrl is "Products" or "Cart" or "Checkout";
+    bool isBooking = ctrl == "Booking";
+    bool isAdmin = User.IsInRole("Admin");
+// Trang chủ, đặt lịch, sản phẩm, phiếu kết quả dùng CSS riêng; các trang còn lại (đăng nhập, hồ sơ bé, giỏ hàng, quản trị...) dùng lớp Bootstrap
+    bool useBootstrap = !(isHome || isBooking || ctrl is "Products" or "GroomingReports" or "GroomingHistory");
+    string Cur(bool on) => on ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PawCare.Web</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] is string t && t.Length > 0 ? t + " – PawCare" : "PawCare")</title>
+    <link rel="icon" href="~/favicon.ico" />
     <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @* Nạp Bootstrap cho các trang dùng lớp Bootstrap; trang dùng CSS riêng của nhóm thì không nạp *@
+    @if (useBootstrap)
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    }
+    @* CSS theo thứ tự: base → layout → components → pages → file riêng của tính năng → trang-tri *@
     <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
-<link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
-<link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
-<link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
-<link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/PawCare.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cart.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/products.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/trang-tri.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">PawCare.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+    <a class="skip-link" href="#main">Bỏ qua menu, tới nội dung chính</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="logo" asp-area="" asp-controller="Home" asp-action="Index">
+                <img class="logo-img" src="~/images/logo/logo-icon.png" alt="" width="40" height="40">
+                PawCare
+            </a>
+
+            <nav class="main-nav" aria-label="Menu chính">
+                <ul class="nav-list">
+                    <li><a href="~/" aria-current="@Cur(isHome)">Trang chủ</a></li>
+                    <li><a href="~/Products" aria-current="@Cur(isShop)">Dịch vụ &amp; Sản phẩm</a></li>
+                    <li><a href="~/Home/About" aria-current="@Cur(ctrl == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "About")">Giới thiệu</a></li>
+                    <li><a href="~/LoTrinh" aria-current="@Cur(ctrl == "Care")">Lộ trình chăm sóc</a></li>
+                    <li><a href="~/BaoGia" aria-current="@Cur(ctrl == "Quote")">Báo giá</a></li>
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <li><a href="~/Orders">Đơn hàng &amp; lịch hẹn</a></li>
+                    }
+                    @if (isAdmin)
+                    {
+                        <li><a href="~/Admin" aria-current="@Cur(ctrl.StartsWith("Admin"))">Quản trị</a></li>
+                    }
+                </ul>
+            </nav>
+
+            <form class="search" role="search" method="get" action="~/Products">
+                <label for="search-input">Tìm kiếm</label>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <input id="search-input" name="q" type="search" placeholder="Tìm dịch vụ, sản phẩm" value="@Context.Request.Query["q"]">
+            </form>
+
+            <a class="btn btn-primary header-btn" href="~/Booking" aria-current="@Cur(isBooking)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M8 2v4"></path>
+                    <path d="M16 2v4"></path>
+                    <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                    <path d="M3 10h18"></path>
+                </svg>
+                Đặt lịch
+            </a>
+
+            <a class="cart-box" href="~/Cart" aria-label="Giỏ hàng">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <circle cx="8" cy="21" r="1"></circle>
+                    <circle cx="19" cy="21" r="1"></circle>
+                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+                </svg>
+                @await Component.InvokeAsync("CartCount")
+            </a>
+
+            <partial name="_LoginPartial" />
+        </div>
+    </header>
+
+    <main id="main" class="@(isIdentity ? "container section" : null)">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p class="footer-brand">PawCare</p>
+
+            <div class="footer-cols">
+                <div>
+                    <h2 class="footer-title">Liên kết nhanh</h2>
+                    <ul class="footer-list">
+                        <li><a href="~/">Trang chủ</a></li>
+                        <li><a href="~/Products">Dịch vụ &amp; Sản phẩm</a></li>
+                        <li><a href="~/Home/About">Giới thiệu</a></li>
+                        <li><a href="~/Booking">Đặt lịch</a></li>
+                        @if (isAdmin)
+                        {
+                            <li><a href="~/Admin">Dành cho nhân viên</a></li>
+                        }
                     </ul>
-                    <partial name="_LoginPartial" />
+                </div>
+
+                <div>
+                    <h2 class="footer-title">Liên hệ</h2>
+                    <ul class="footer-list">
+                        <li>Địa chỉ: 279 Nguyễn Tri Phương, Phường Diên Hồng</li>
+                        <li>Hotline: 0123456789</li>
+                        <li>Email: pawcare@ueh.edu.st.vn</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h2 class="footer-title">Giờ mở cửa</h2>
+                    <p>8:00–19:00</p>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - PawCare.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <p class="copyright">© @DateTime.Now.Year PawCare.</p>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @if (useBootstrap)
+    {
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    }
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
