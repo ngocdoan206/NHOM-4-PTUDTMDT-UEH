@@ -95,6 +95,84 @@
         </div>
     </article>
 
+    @* F18: khối đánh giá. Form chỉ hiện với khách có đơn hoàn tất chưa đánh giá; máy chủ vẫn kiểm tra lại khi gửi. *@
+    @{ var reviewSection = Model.ReviewSection; }
+    <section class="section review-section" id="danh-gia" aria-labelledby="review-title">
+        <div class="section-head"><h2 id="review-title">Đánh giá</h2></div>
+        <div class="review-summary">
+            @if (Model.Card.ReviewCount > 0)
+            {
+                <strong class="review-average">@Model.Card.AverageRating.ToString("0.0")</strong>
+                <span class="review-stars" aria-hidden="true">@(new string('★', (int)Math.Round(Model.Card.AverageRating)))@(new string('☆', 5 - (int)Math.Round(Model.Card.AverageRating)))</span>
+                <span class="muted">@Model.Card.AverageRating.ToString("0.0") trên 5 sao · @Model.Card.ReviewCount lượt đánh giá</span>
+            }
+            else { <span class="muted">Chưa có đánh giá nào.</span> }
+        </div>
+
+        @if (TempData["ReviewMessage"] is string reviewMessage)
+        {
+            <p class="review-feedback review-feedback-ok" role="status">@reviewMessage</p>
+        }
+        @if (TempData["ReviewError"] is string reviewError)
+        {
+            <p class="review-feedback review-feedback-error" role="alert">@reviewError</p>
+        }
+
+        @switch (reviewSection.Eligibility)
+        {
+            case PawCare.Web.ViewModels.ReviewEligibility.DuocDanhGia:
+                <form class="review-form" asp-controller="Reviews" asp-action="Create" method="post">
+                    <input type="hidden" name="ProductId" value="@Model.Card.Id" />
+                    <input type="hidden" name="OrderId" value="@reviewSection.OrderId" />
+                    <p class="card-note">Đánh giá cho đơn <strong>@reviewSection.OrderCode</strong></p>
+                    <fieldset class="star-input">
+                        <legend>Chấm điểm <span class="required-mark" aria-hidden="true">*</span></legend>
+                        @* Thứ tự 5→1 trong mã, hiển thị đảo lại 1→5 bằng CSS để tô sao bằng bộ chọn ~ mà không cần JS *@
+                        <div class="star-input-stars">
+                            @for (var star = 5; star >= 1; star--)
+                            {
+                                <input type="radio" id="rating-@star" name="Rating" value="@star" required />
+                                <label for="rating-@star" title="@star sao"><span aria-hidden="true">★</span><span class="visually-hidden">@star sao</span></label>
+                            }
+                        </div>
+                    </fieldset>
+                    <label class="review-comment-label" for="review-comment">Nhận xét (không bắt buộc)</label>
+                    <textarea id="review-comment" name="Comment" rows="4" maxlength="1000" placeholder="Chia sẻ trải nghiệm của bạn…"></textarea>
+                    <button class="btn btn-primary" type="submit">Gửi đánh giá</button>
+                </form>
+                break;
+            case PawCare.Web.ViewModels.ReviewEligibility.ChuaDangNhap:
+                <p class="review-reason">
+                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Url.Action("Details", "Products", new { id = Model.Card.Id }) + "#danh-gia")">Đăng nhập</a>
+                    để đánh giá nếu bạn đã @(isService ? "sử dụng dịch vụ" : "mua sản phẩm") này.
+                </p>
+                break;
+            case PawCare.Web.ViewModels.ReviewEligibility.DaDanhGiaHet:
+                <p class="review-reason">Bạn đã đánh giá @(isService ? "dịch vụ" : "sản phẩm") này cho tất cả các đơn hoàn tất. Hoàn tất đơn mới để đánh giá tiếp.</p>
+                break;
+            default:
+                <p class="review-reason">Chỉ khách có đơn hoàn tất chứa @(isService ? "dịch vụ" : "sản phẩm") này mới đánh giá được.</p>
+                break;
+        }
+
+        @if (reviewSection.Reviews.Count > 0)
+        {
+            <ul class="review-list">
+                @foreach (var review in reviewSection.Reviews)
+                {
+                    <li class="review-item">
+                        <div class="review-item-head">
+                            <strong>@review.CustomerName</strong>
+                            <span class="review-stars" aria-label="@review.Rating trên 5 sao">@(new string('★', review.Rating))@(new string('☆', 5 - review.Rating))</span>
+                            <time class="muted" datetime="@review.CreatedAt.ToString("yyyy-MM-dd")">@review.CreatedAt.ToString("dd/MM/yyyy")</time>
+                        </div>
+                        @if (!string.IsNullOrEmpty(review.Comment)) { <p>@review.Comment</p> }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
     @if (Model.RelatedProducts.Count > 0)
     {
         <section class="section" aria-labelledby="related-title">

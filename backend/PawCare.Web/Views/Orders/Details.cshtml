@@ -8,6 +8,27 @@
 @functions {
     static string Vnd(decimal d) => d.ToString("N0") + " ₫";
 }
+@{
+    // F18: nút đánh giá xét theo từng dòng - dịch vụ theo trạng thái lịch hẹn, sản phẩm theo trạng thái đơn
+    var reviewServices = o.Appointments.Any(a => a.Status == OrderStatus.HoanTat);
+    var reviewProducts = o.Status == OrderStatus.HoanTat;
+}
+
+@{
+    // Ô "Đánh giá" của một dòng: chưa hoàn tất thì để trống, đã đánh giá cho đơn này thì ghi "Đã đánh giá"
+    void ReviewCell(bool completed, int productId, string name)
+    {
+        if (!completed) { return; }
+        if (Model.ReviewedProductIds.Contains(productId))
+        {
+            <span class="order-review-done">✓ Đã đánh giá</span>
+        }
+        else
+        {
+            <a class="btn btn-sm btn-outline-primary" href="@(Url.Action("Details", "Products", new { id = productId, orderId = o.Id }) + "#danh-gia")" aria-label="Đánh giá @name">★ Đánh giá</a>
+        }
+    }
+}
 
 <h1>Đơn hàng <strong>@o.Code</strong></h1>
 
@@ -50,7 +71,7 @@ else if (o.Status == OrderStatus.DaHuy)
 {
     <h2 class="h5">Lịch hẹn</h2>
     <table class="table">
-        <thead><tr><th>Dịch vụ</th><th>Bé</th><th>Groomer</th><th>Giờ hẹn</th><th>Trạng thái</th><th class="text-end">Giá</th></tr></thead>
+        <thead><tr><th>Dịch vụ</th><th>Bé</th><th>Groomer</th><th>Giờ hẹn</th><th>Trạng thái</th><th class="text-end">Giá</th>@if (reviewServices) { <th>Đánh giá</th> }</tr></thead>
         <tbody>
         @foreach (var a in o.Appointments.OrderBy(a => a.StartAt))
         {
@@ -61,6 +82,10 @@ else if (o.Status == OrderStatus.DaHuy)
                 <td>@a.StartAt.ToString("HH:mm dd/MM/yyyy")</td>
                 <td>@OrderText.Status(a.Status)</td>
                 <td class="text-end">@Vnd(a.AdjustedPrice ?? a.Price)</td>
+                @if (reviewServices)
+                {
+                    <td>@{ ReviewCell(a.Status == OrderStatus.HoanTat, a.ServiceId, a.Service.Name); }</td>
+                }
             </tr>
         }
         </tbody>
@@ -73,7 +98,7 @@ else if (o.Status == OrderStatus.DaHuy)
     <p class="mb-1">Giao tới: @o.ReceiverName · @o.ReceiverPhone</p>
     <p>@o.ShippingAddress (@o.ShippingZone?.Name)</p>
     <table class="table">
-        <thead><tr><th>Sản phẩm</th><th class="text-end">Đơn giá</th><th class="text-end">SL</th><th class="text-end">Thành tiền</th></tr></thead>
+        <thead><tr><th>Sản phẩm</th><th class="text-end">Đơn giá</th><th class="text-end">SL</th><th class="text-end">Thành tiền</th>@if (reviewProducts) { <th>Đánh giá</th> }</tr></thead>
         <tbody>
         @foreach (var i in o.Items)
         {
@@ -82,6 +107,10 @@ else if (o.Status == OrderStatus.DaHuy)
                 <td class="text-end">@Vnd(i.UnitPrice)</td>
                 <td class="text-end">@i.Quantity</td>
                 <td class="text-end">@Vnd(i.UnitPrice * i.Quantity)</td>
+                @if (reviewProducts)
+                {
+                    <td>@{ ReviewCell(true, i.ProductId, i.Product.Name); }</td>
+                }
             </tr>
         }
         </tbody>

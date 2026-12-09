@@ -102,7 +102,7 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
             BestSellers = CardsFor(bestSellerIds),
             Reviews = reviews.Select(r => new HomeReviewViewModel
             {
-                CustomerName = ShortenName(r.FullName),
+                CustomerName = TextHelper.ShortenName(r.FullName),
                 Rating = r.Rating,
                 Comment = r.Comment.Trim(),
                 ProductId = r.ProductId,
@@ -123,15 +123,6 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
             .Take(HomeCardLimit - ids.Count)
             .ToListAsync(cancellationToken);
         return ids.Concat(extra).ToList();
-    }
-
-    // Tên khách rút gọn: viết tắt họ và tên đệm, giữ tên gọi. "Nguyễn Văn An" → "N. V. An"
-    private static string ShortenName(string fullName)
-    {
-        var parts = (fullName ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length == 0) return "Khách hàng";
-        if (parts.Length == 1) return parts[0];
-        return string.Join(" ", parts[..^1].Select(p => char.ToUpper(p[0]) + ".")) + " " + parts[^1];
     }
 
     public async Task<CatalogIndexViewModel> SearchAsync(CatalogFilterViewModel filter, CancellationToken cancellationToken = default)

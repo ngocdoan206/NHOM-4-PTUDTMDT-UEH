@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using PawCare.Web.Models;
 using PawCare.Web.Services;
@@ -5,7 +6,7 @@ using PawCare.Web.ViewModels;
 
 namespace PawCare.Web.Controllers;
 
-public class ProductsController(ICatalogService catalogService) : Controller
+public class ProductsController(ICatalogService catalogService, ReviewService reviewService) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index([FromQuery] CatalogFilterViewModel filter, CancellationToken cancellationToken)
@@ -23,7 +24,7 @@ public class ProductsController(ICatalogService catalogService) : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Details(int id, int? orderId, CancellationToken cancellationToken)
     {
         var product = await catalogService.GetDetailsAsync(id, cancellationToken);
         if (product == null)
@@ -31,6 +32,10 @@ public class ProductsController(ICatalogService catalogService) : Controller
             Response.StatusCode = StatusCodes.Status404NotFound;
             return View("NotFound");
         }
+        // F18: danh sách đánh giá và trạng thái form của người đang xem (chưa đăng nhập thì userId = null).
+        // orderId đến từ nút "★ Đánh giá" ở trang đơn; service chỉ dùng nếu đơn đó còn được đánh giá.
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        product.ReviewSection = await reviewService.GetSectionAsync(userId, id, orderId, cancellationToken);
         return View(product);
     }
 }

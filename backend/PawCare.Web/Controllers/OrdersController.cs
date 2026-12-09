@@ -8,7 +8,7 @@ namespace PawCare.Web.Controllers;
 
 // Đơn của tôi (F12): xem lịch sử, chi tiết và hủy đơn
 [Authorize]
-public class OrdersController(OrderService orders) : Controller
+public class OrdersController(OrderService orders, ReviewService reviews) : Controller
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -18,7 +18,10 @@ public class OrdersController(OrderService orders) : Controller
     public async Task<IActionResult> Details(string code)
     {
         var vm = await orders.GetDetailAsync(UserId, code);
-        return vm == null ? NotFound() : View(vm);
+        if (vm == null) return NotFound();
+        // F18: đánh dấu mặt hàng đã đánh giá cho đơn này để trang hiện "Đã đánh giá"
+        vm.ReviewedProductIds = await reviews.GetReviewedProductIdsAsync(UserId, vm.Order.Id);
+        return View(vm);
     }
 
     [HttpPost, ValidateAntiForgeryToken]

@@ -61,4 +61,5 @@ public class OrderDetailViewModel
     public Order Order { get; set; }
     public CancelInfo Cancel { get; set; }
     public bool PaidOnline { get; set; }          // Đã thanh toán VNPay thành công
+    public IReadOnlySet<int> ReviewedProductIds { get; set; } = new HashSet<int>(); // Mặt hàng khách đã đánh giá cho đơn này (F18)
 }
