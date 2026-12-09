@@ -96,8 +96,8 @@
     async function fetchQuote() {
         const normalizedWeight = normalizeWeightString(weightEl.value);
         const weightNum = Number(normalizedWeight);
-        if (!normalizedWeight || Number.isNaN(weightNum) || weightNum < 0.1 || weightNum > 100) {
-            showError('Cân nặng phải nằm trong khoảng từ 0,1 đến 100 kg (ví dụ: 6.5 hoặc 6,5).');
+        if (!normalizedWeight || Number.isNaN(weightNum) || weightNum < 1 || weightNum > 70) {
+            showError('Cân nặng phải nằm trong khoảng từ 1 đến 70 kg (ví dụ: 6.5 hoặc 6,5).');
             return;
         }
 
