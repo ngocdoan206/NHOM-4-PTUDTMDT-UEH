@@ -35,7 +35,7 @@ public class QuoteController(
             : services.FirstOrDefault()?.Id;
 
         var chosenSpecies = species ?? PetSpecies.Cho;
-        decimal chosenWeight = (weight.HasValue && weight.Value >= 0.1m && weight.Value <= 100m) ? weight.Value : 5m;
+        decimal chosen = (.HasValue && .Value >= 1m && weight.Value <= 70m) ? weight.Value : 5m;
         var chosenCoat = furLength ?? CoatLength.Ngan;
         int? chosenPetId = null;
 
