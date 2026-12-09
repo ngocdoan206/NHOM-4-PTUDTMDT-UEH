@@ -1,0 +1,79 @@
+@using PawCare.Web.Models
+@{
+    ViewData["Title"] = "Phiếu kết quả grooming";
+    var waiting = (List<Appointment>)ViewBag.Waiting;
+    var recent = (List<GroomingReport>)ViewBag.Recent;
+}
+
+<link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+
+<section class="page">
+    <div class="container">
+        <h1>Phiếu kết quả grooming</h1>
+
+        @if (TempData["Error"] is string err)
+        {
+            <p class="form-error" role="alert">@err</p>
+        }
+        @if (TempData["Success"] is string ok)
+        {
+            <p class="summary-line" role="status">@ok</p>
+        }
+
+        <div class="panel">
+            <h2>Chờ lập phiếu</h2>
+            @if (waiting.Count == 0)
+            {
+                <p class="note">Không có lịch nào đang chờ lập phiếu. Lịch chỉ hiện ở đây khi dịch vụ cuối của buổi đã ở trạng thái Sẵn sàng đón hoặc Hoàn tất.</p>
+            }
+            else
+            {
+                <table class="table">
+                    <thead>
+                        <tr><th scope="col">Mã đơn</th><th scope="col">Bé</th><th scope="col">Dịch vụ cuối</th><th scope="col">Groomer</th><th scope="col">Kết thúc</th><th scope="col"><span class="sr-only">Thao tác</span></th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var a in waiting)
+                    {
+                        <tr>
+                            <td>@a.Order.Code</td>
+                            <td>@a.PetName</td>
+                            <td>@a.Service.Name</td>
+                            <td>@a.Groomer.Name</td>
+                            <td>@a.EndAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td><a class="btn btn-primary" href="~/Admin/GroomingReports/Create/@a.Id">Lập phiếu</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <div class="panel">
+            <h2>Phiếu đã lập gần đây</h2>
+            @if (recent.Count == 0)
+            {
+                <p class="note">Chưa có phiếu nào.</p>
+            }
+            else
+            {
+                <table class="table">
+                    <thead>
+                        <tr><th scope="col">Bé</th><th scope="col">Dịch vụ</th><th scope="col">Lập lúc</th><th scope="col"><span class="sr-only">Thao tác</span></th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var r in recent)
+                    {
+                        <tr>
+                            <td>@r.Appointment.PetName</td>
+                            <td>@r.Appointment.Service.Name</td>
+                            <td>@r.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td><a class="btn btn-outline" href="~/Admin/GroomingReports/Details/@r.AppointmentId">Xem</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</section>

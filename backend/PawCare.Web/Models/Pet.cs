@@ -20,7 +20,7 @@ public class Pet
     [StringLength(50)]
     public string Breed { get; set; }
 
-    [Precision(5, 2), Range(0.1, 100)]
+    [Precision(5, 2), Range(1, 70,ErrorMessage = "Cân nặng phải từ 1 đến 70 kg.")]
     public decimal WeightKg { get; set; }
 
     public CoatLength Coat { get; set; }

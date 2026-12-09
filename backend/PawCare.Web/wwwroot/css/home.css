@@ -1,0 +1,236 @@
+/* Trang chủ (F19): slider banner, flash sale, báo giá nhanh, feedback.
+   Nạp riêng trong Views/Home/Index.cshtml qua @section Styles; dùng biến màu, khoảng cách trong base.css. */
+
+/* ---------- Slider banner (nằm đúng ô ảnh .hero-img của hero) ---------- */
+.hero-slider {
+  position: relative;
+  z-index: 1;                    /* nằm trên mọi hình trang trí của hero (trang-tri.css) */
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .5s ease, visibility .5s;
+}
+
+.hero-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hero-slide-link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hero-slider .hero-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+/* Chữ banner: tấm nền tối mờ ngay dưới chữ + dải chuyển màu ở đáy ảnh → luôn đọc được dù ảnh sáng hay có họa tiết */
+.hero-slide::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 55%;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .55));
+  pointer-events: none;
+}
+
+.hero-slide-caption {
+  position: absolute;
+  right: var(--space-2, 16px);
+  bottom: var(--space-2, 16px);
+  left: var(--space-2, 16px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--space-2, 16px));
+  padding: 12px var(--space-2, 16px);
+  color: #fff;
+  background-color: rgba(0, 0, 0, .6);
+  border-radius: var(--radius, 8px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+}
+
+.hero-slide-caption strong {
+  font-size: 1.25rem;
+}
+
+.hero-slider-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--color-text);
+  background-color: rgba(255, 255, 255, .85);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.hero-slider-btn:hover,
+.hero-slider-btn:focus-visible {
+  background-color: #fff;
+  outline: 3px solid var(--color-focus-ring);
+}
+
+.hero-slider-prev { left: 12px; }
+.hero-slider-next { right: 12px; }
+
+/* ---------- Flash sale ---------- */
+.flash-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 8px);
+}
+
+/* home.js đặt thuộc tính hidden khi hết giờ; display ở trên không được đè lên */
+.flash-item[hidden],
+.flash-sale[hidden] {
+  display: none;
+}
+
+.flash-item > .card {
+  flex: 1;
+}
+
+.flash-countdown {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  color: #212529;
+  background-color: var(--color-accent);
+  font-size: 14px;
+}
+
+.flash-countdown strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Báo giá nhanh ---------- */
+.quick-quote-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: var(--space-2, 12px);
+  padding: var(--space-4, 24px);
+  border-radius: var(--radius-card);
+  background-color: var(--color-card);
+}
+
+.quick-quote-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.quick-quote-field label {
+  font-weight: 600;
+}
+
+.quick-quote-field select,
+.quick-quote-field input {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-card);
+}
+
+/* ---------- Feedback ---------- */
+.feedback-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 12px);
+  margin: 0;
+  padding: var(--space-4, 24px);
+}
+
+.feedback-stars {
+  margin: 0;
+  color: #B45309;
+  font-size: 18px;
+  letter-spacing: 2px;
+}
+
+.feedback-comment {
+  flex: 1;
+  margin: 0;
+  font-style: italic;
+}
+
+.feedback-meta {
+  display: flex;
+  flex-direction: column;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* ---------- Màn hình nhỏ ---------- */
+@media (max-width: 1023px) {
+  .quick-quote-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quick-quote-form .btn {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 599px) {
+  /* Ảnh banner thấp: nút ‹ › lên góc trên để không đè chữ ở đáy ảnh */
+  .hero-slider-btn {
+    top: var(--space-1, 8px);
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+    transform: none;
+  }
+
+  .hero-slider-prev { left: var(--space-1, 8px); }
+  .hero-slider-next { right: var(--space-1, 8px); }
+
+  .hero-slide-caption {
+    right: var(--space-1, 8px);
+    bottom: var(--space-1, 8px);
+    left: var(--space-1, 8px);
+    max-width: calc(100% - 2 * var(--space-1, 8px));
+    padding: var(--space-1, 8px) 12px;
+  }
+
+  .hero-slide-caption strong {
+    font-size: 1rem;
+  }
+
+  .quick-quote-form {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-3, 16px);
+  }
+}
+
+/* Người dùng giảm chuyển động: bỏ hiệu ứng mờ dần (home.js cũng tắt tự chuyển) */
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide {
+    transition: none;
+  }
+}

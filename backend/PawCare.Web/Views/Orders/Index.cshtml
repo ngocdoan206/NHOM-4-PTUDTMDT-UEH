@@ -1,0 +1,60 @@
+@using PawCare.Web.Models
+@using PawCare.Web.ViewModels
+@model OrdersPageViewModel
+@{
+    ViewData["Title"] = "Đơn của tôi";
+}
+@functions {
+    static string Vnd(decimal d) => d.ToString("N0") + " ₫";
+}
+
+@* Khung trang chung: cùng độ rộng, lề và khoảng trên/dưới với các trang khác *@
+<div class="container page">
+<h1>Đơn của tôi</h1>
+
+<form method="get" asp-controller="Orders" asp-action="Index" class="mb-3 d-flex gap-2 align-items-center">
+    <label for="status" class="form-label mb-0">Trạng thái</label>
+    <select id="status" name="status" class="form-select w-auto" onchange="this.form.submit()">
+        <option value="">Tất cả</option>
+        @foreach (var s in Enum.GetValues<OrderStatus>())
+        {
+            <option value="@((int)s)" selected="@(Model.Filter == s)">@OrderText.Status(s)</option>
+        }
+    </select>
+</form>
+
+@if (Model.Rows.Count == 0)
+{
+    <p>Chưa có đơn nào@(Model.Filter != null ? " ở trạng thái này" : "").</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Mã đơn</th><th>Loại</th><th>Nội dung</th><th>Giờ hẹn</th><th>Trạng thái</th><th class="text-end">Tổng tiền</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model.Rows)
+            {
+                <tr>
+                    <td>@r.Code<br /><small class="text-muted">@r.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small></td>
+                    <td>@r.Kind</td>
+                    <td>@r.Summary</td>
+                    <td>@(r.FirstAppointmentAt?.ToString("HH:mm dd/MM/yyyy") ?? "—")</td>
+                    <td>
+                        @OrderText.Status(r.Status)
+                        @if (r.DeliveryStatus != null)
+                        {
+                            <br /><small class="text-muted">Giao: @OrderText.Delivery(r.DeliveryStatus)</small>
+                        }
+                    </td>
+                    <td class="text-end">@Vnd(r.Total)</td>
+                    <td><a asp-controller="Orders" asp-action="Details" asp-route-code="@r.Code">Chi tiết</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+</div>

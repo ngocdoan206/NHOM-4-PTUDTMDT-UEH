@@ -1,82 +1,69 @@
-#nullable enable
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PawCare.Web.Data;
 using PawCare.Web.Models;
 using PawCare.Web.Services;
 using PawCare.Web.ViewModels;
 
-namespace PawCare.Web.Controllers
+namespace PawCare.Web.Controllers;
+
+public class ProductsController(ICatalogService catalogService, ReviewService reviewService, FavoriteService favoriteService) : Controller
 {
-    public class ProductsController : Controller
+    [HttpGet]
+    public async Task<IActionResult> Index([FromQuery] CatalogFilterViewModel filter, CancellationToken cancellationToken)
     {
-        private readonly ApplicationDbContext _db;
-        private readonly FavoriteService _favoriteService;
-        private readonly CatalogService _catalogService;
+        filter.Types = filter.Types.Where(Enum.IsDefined).Distinct().ToList();
+        filter.CategoryIds = filter.CategoryIds.Where(id => id > 0).Distinct().ToList();
+        filter.Species = filter.Species.Where(Enum.IsDefined).Distinct().ToList();
+        filter.Ratings = filter.Ratings.Where(rating => rating is >= 1 and <= 5).Distinct().ToList();
+        filter.PriceRanges = filter.PriceRanges
+            .Where(range => CatalogService.ValidPriceRanges.Contains(range, StringComparer.Ordinal))
+            .Distinct(StringComparer.Ordinal).ToList();
+        if (!CatalogService.ValidSortOptions.Contains(filter.Sort, StringComparer.Ordinal)) filter.Sort = "name-asc";
 
-        public ProductsController(
-            ApplicationDbContext db,
-            FavoriteService favoriteService,
-            CatalogService catalogService)
+        var model = await catalogService.SearchAsync(filter, cancellationToken);
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!string.IsNullOrEmpty(userId))
         {
-            _db = db;
-            _favoriteService = favoriteService;
-            _catalogService = catalogService;
+            var favIds = await favoriteService.GetUserFavoriteIdsAsync(userId);
+            foreach (var card in model.Products)
+            {
+                card.IsFavorited = favIds.Contains(card.Id);
+            }
         }
 
-        [HttpGet]
-        public async Task<IActionResult> Index()
+        return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Details(int id, int? orderId, CancellationToken cancellationToken)
+    {
+        var product = await catalogService.GetDetailsAsync(id, cancellationToken);
+        if (product == null)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var favSet = await _favoriteService.GetUserFavoriteIdsAsync(userId);
-            var now = DateTime.Now;
-
-            var products = await _db.Products
-                .Where(p => p.IsActive)
-                .OrderBy(p => p.Id)
-                .ToListAsync();
-
-            var items = products.Select(p => new ProductCardVm
-            {
-                Id = p.Id,
-                Sku = p.Sku,
-                Name = p.Name,
-                Price = p.Price,
-                CurrentPrice = p.CurrentPrice(now),
-                IsPriceFrom = p.IsPriceFrom,
-                ImageUrl = p.ImageUrl,
-                IsService = p.Type == ItemType.DichVu,
-                IsFavorited = favSet.Contains(p.Id)
-            }).ToList();
-
-            return View(items);
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            return View("NotFound");
         }
 
-        [HttpGet]
-        public async Task<IActionResult> Details(int id)
+        // F18: danh sách đánh giá và trạng thái form của người đang xem (chưa đăng nhập thì userId = null).
+        // orderId đến từ nút "★ Đánh giá" ở trang đơn; service chỉ dùng nếu đơn đó còn được đánh giá.
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        product.ReviewSection = await reviewService.GetSectionAsync(userId, id, orderId, cancellationToken);
+
+        // F23: trạng thái yêu thích + ghi lượt xem và nạp "Đã xem gần đây" (tối đa 8)
+        if (!string.IsNullOrEmpty(userId))
         {
-            var product = await _db.Products
-                .Include(p => p.Category)
-                .Include(p => p.Images)
-                .FirstOrDefaultAsync(p => p.Id == id && p.IsActive);
-
-            if (product == null) return NotFound();
-
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!string.IsNullOrEmpty(userId))
+            await favoriteService.RecordViewAsync(userId, id);
+            var favIds = await favoriteService.GetUserFavoriteIdsAsync(userId);
+            product.Card.IsFavorited = favIds.Contains(id);
+            foreach (var related in product.RelatedProducts)
             {
-                await _favoriteService.RecordViewAsync(userId, product.Id);
+                related.IsFavorited = favIds.Contains(related.Id);
             }
 
-            var favSet = await _favoriteService.GetUserFavoriteIdsAsync(userId);
-            var recentIds = await _favoriteService.GetRecentProductIdsAsync(userId, excludeProductId: product.Id, take: 8);
-            var recentlyViewed = await _catalogService.GetCardsByIdsAsync(recentIds, favSet);
-
-            ViewBag.IsFavorited = favSet.Contains(product.Id);
-            ViewBag.RecentlyViewed = recentlyViewed;
-
-            return View(product);
+            var recentIds = await favoriteService.GetRecentProductIdsAsync(userId, excludeProductId: id, take: 8);
+            product.RecentlyViewed = await catalogService.GetCardsByIdsAsync(recentIds, favIds, cancellationToken);
         }
+
+        return View(product);
     }
 }

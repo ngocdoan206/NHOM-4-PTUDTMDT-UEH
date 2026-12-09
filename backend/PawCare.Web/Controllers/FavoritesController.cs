@@ -10,16 +10,16 @@ namespace PawCare.Web.Controllers
     public class FavoritesController : Controller
     {
         private readonly FavoriteService _favoriteService;
-        private readonly CatalogService _catalogService;
+        private readonly ICatalogService _catalogService;
 
-        public FavoritesController(FavoriteService favoriteService, CatalogService catalogService)
+        public FavoritesController(FavoriteService favoriteService, ICatalogService catalogService)
         {
             _favoriteService = favoriteService;
             _catalogService = catalogService;
         }
 
         [HttpGet("/Favorites")]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
             var favIds = await _favoriteService.GetOrderedFavoriteProductIdsAsync(userId);
@@ -28,8 +28,8 @@ namespace PawCare.Web.Controllers
 
             var vm = new FavoritesPageVm
             {
-                Favorites = await _catalogService.GetCardsByIdsAsync(favIds, favSet),
-                RecentlyViewed = await _catalogService.GetCardsByIdsAsync(recentIds, favSet)
+                Favorites = await _catalogService.GetCardsByIdsAsync(favIds, favSet, cancellationToken),
+                RecentlyViewed = await _catalogService.GetCardsByIdsAsync(recentIds, favSet, cancellationToken)
             };
 
             return View(vm);
@@ -40,12 +40,15 @@ namespace PawCare.Web.Controllers
         public async Task<IActionResult> Toggle(int productId, string? returnUrl)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-            bool isFavorited = await _favoriteService.ToggleFavoriteAsync(userId, productId);
+            bool? isFavorited = await _favoriteService.ToggleFavoriteAsync(userId, productId);
+
+            if (isFavorited is null)
+                return NotFound();
 
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest" ||
                 Request.Headers.Accept.Any(a => a != null && a.Contains("application/json")))
             {
-                return Json(new { isFavorited, productId });
+                return Json(new { isFavorited = isFavorited.Value, productId });
             }
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))

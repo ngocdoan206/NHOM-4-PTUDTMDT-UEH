@@ -1,0 +1,105 @@
+@model PawCare.Web.ViewModels.CatalogIndexViewModel
+@{
+    ViewData["Title"] = "Dịch vụ & Sản phẩm";
+    var startResult = Model.ResultCount == 0 ? 0 : 1;
+}
+
+<div class="container page catalog-page">
+    <header class="page-head">
+        <p class="eyebrow">Chăm sóc trọn vẹn cho bé</p>
+        <h1>Dịch vụ &amp; Sản phẩm</h1>
+        <p class="page-desc">Tìm dịch vụ spa, grooming và sản phẩm thiết yếu cho chó mèo.</p>
+    </header>
+
+    <form class="catalog-layout" method="get" asp-controller="Products" asp-action="Index">
+        @if (!string.IsNullOrWhiteSpace(Model.Filter.Q))
+        {
+            <input type="hidden" name="Q" value="@Model.Filter.Q" />
+        }
+
+        <aside class="filter-sidebar" aria-labelledby="filter-title">
+            <div class="filter-sidebar-head"><h2 id="filter-title">Bộ lọc</h2></div>
+
+            <fieldset class="filter-group">
+                <legend>Loại</legend>
+                <label class="check-option"><input type="checkbox" name="Types" value="DichVu" checked="@Model.Filter.Types.Contains(ItemType.DichVu)" /><span>Dịch vụ</span></label>
+                <label class="check-option"><input type="checkbox" name="Types" value="SanPham" checked="@Model.Filter.Types.Contains(ItemType.SanPham)" /><span>Sản phẩm</span></label>
+            </fieldset>
+
+            <fieldset class="filter-group">
+                <legend>Danh mục</legend>
+                @foreach (var category in Model.Categories)
+                {
+                    <label class="check-option"><input type="checkbox" name="CategoryIds" value="@category.Id" checked="@Model.Filter.CategoryIds.Contains(category.Id)" /><span>@category.Name</span></label>
+                }
+            </fieldset>
+
+            <fieldset class="filter-group">
+                <legend>Loài thú cưng</legend>
+                <label class="check-option"><input type="checkbox" name="Species" value="Cho" checked="@Model.Filter.Species.Contains(PetSpecies.Cho)" /><span>Chó</span></label>
+                <label class="check-option"><input type="checkbox" name="Species" value="Meo" checked="@Model.Filter.Species.Contains(PetSpecies.Meo)" /><span>Mèo</span></label>
+            </fieldset>
+
+            <fieldset class="filter-group">
+                <legend>Đánh giá</legend>
+                @for (var rating = 5; rating >= 1; rating--)
+                {
+                    <label class="check-option"><input type="checkbox" name="Ratings" value="@rating" checked="@Model.Filter.Ratings.Contains(rating)" /><span>@rating sao trở lên</span></label>
+                }
+            </fieldset>
+
+            <fieldset class="filter-group">
+                <legend>Khoảng giá</legend>
+                <label class="check-option"><input type="checkbox" name="PriceRanges" value="0-100000" checked="@Model.Filter.PriceRanges.Contains("0-100000")" /><span>0–100.000 ₫</span></label>
+                <label class="check-option"><input type="checkbox" name="PriceRanges" value="100000-200000" checked="@Model.Filter.PriceRanges.Contains("100000-200000")" /><span>100.000–200.000 ₫</span></label>
+                <label class="check-option"><input type="checkbox" name="PriceRanges" value="200000-300000" checked="@Model.Filter.PriceRanges.Contains("200000-300000")" /><span>200.000–300.000 ₫</span></label>
+                <label class="check-option"><input type="checkbox" name="PriceRanges" value="300000-400000" checked="@Model.Filter.PriceRanges.Contains("300000-400000")" /><span>300.000–400.000 ₫</span></label>
+                <label class="check-option"><input type="checkbox" name="PriceRanges" value="400000+" checked="@Model.Filter.PriceRanges.Contains("400000+")" /><span>Từ 400.000 ₫</span></label>
+            </fieldset>
+
+            <div class="filter-actions">
+                <button class="btn btn-primary" type="submit">Áp dụng bộ lọc</button>
+                <a class="btn btn-outline" asp-controller="Products" asp-action="Index">Xóa bộ lọc</a>
+            </div>
+        </aside>
+
+        <section class="catalog-results" aria-label="Kết quả dịch vụ và sản phẩm">
+            <div class="catalog-toolbar">
+                <p class="result-count" aria-live="polite">Hiển thị @startResult–@Model.ResultCount của @Model.ResultCount kết quả</p>
+                <label class="sort-field" for="catalog-sort">
+                    <span class="visually-hidden">Sắp xếp</span>
+                    <select id="catalog-sort" name="Sort">
+                        <option value="name-asc" selected="@(Model.Filter.Sort == "name-asc")">Sắp xếp A đến Z</option>
+                        <option value="name-desc" selected="@(Model.Filter.Sort == "name-desc")">Sắp xếp Z đến A</option>
+                        <option value="price-asc" selected="@(Model.Filter.Sort == "price-asc")">Giá: thấp đến cao</option>
+                        <option value="price-desc" selected="@(Model.Filter.Sort == "price-desc")">Giá: cao đến thấp</option>
+                        <option value="rating-asc" selected="@(Model.Filter.Sort == "rating-asc")">Đánh giá: thấp đến cao</option>
+                        <option value="rating-desc" selected="@(Model.Filter.Sort == "rating-desc")">Đánh giá: cao đến thấp</option>
+                    </select>
+                </label>
+            </div>
+
+            @if (Model.Products.Count == 0)
+            {
+                <div class="empty-message" role="status"><h2>Chưa tìm thấy kết quả phù hợp</h2><p>Thử bỏ bớt một vài bộ lọc.</p></div>
+            }
+            else
+            {
+                <div class="catalog-groups">
+                    @foreach (var group in Model.Products.GroupBy(p => p.Type))
+                    {
+                        <section class="section" aria-labelledby="group-@group.Key">
+                            <div class="section-head"><h2 id="group-@group.Key">@(group.Key == ItemType.DichVu ? "Dịch vụ grooming & spa" : "Sản phẩm cho thú cưng")</h2></div>
+                            <div class="grid grid-4">
+                                @foreach (var product in group)
+                                {
+                                    <partial name="_ProductCard" model="product" />
+                                }
+                            </div>
+                        </section>
+                    }
+                </div>
+            }
+        </section>
+    </form>
+</div>

@@ -1,0 +1,314 @@
+@model PawCare.Web.ViewModels.AdminProductFormViewModel
+@using PawCare.Web.Models
+@{
+    bool isEdit = Model.Id.HasValue;
+    ViewData["Title"] = isEdit ? $"Chỉnh sửa: {Model.Name}" : "Thêm dịch vụ / sản phẩm mới";
+}
+
+<div class="container page">
+    <partial name="_AdminNav" />
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="fw-bold mb-1">@ViewData["Title"]</h1>
+            <p class="text-muted small mb-0">Điền đầy đủ thông tin nghiệp vụ bên dưới. Mọi quy tắc giá và tệp ảnh đều được kiểm tra trên máy chủ.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">← Quay lại danh sách</a>
+    </div>
+
+    <form asp-action="@(isEdit ? "Edit" : "Create")"
+          asp-route-id="@Model.Id"
+          method="post"
+          enctype="multipart/form-data"
+          id="productForm"
+          class="row g-4">
+        @Html.AntiForgeryToken()
+        @if (isEdit)
+        {
+            <input type="hidden" asp-for="Id" />
+        }
+
+        <div asp-validation-summary="ModelOnly" class="col-12 alert alert-danger mb-0"></div>
+
+        <!-- Cột trái: Thông tin chung & Cấu hình nghiệp vụ -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h6 fw-bold mb-0">1. Thông tin chung</h2>
+                </div>
+                <div class="card-body row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="Type" class="form-label fw-semibold"></label>
+                        <select asp-for="Type" class="form-select" id="itemTypeSelect">
+                            <option value="@ItemType.DichVu">Dịch vụ (Spa / Grooming)</option>
+                            <option value="@ItemType.SanPham">Sản phẩm (Cửa hàng)</option>
+                        </select>
+                        <span asp-validation-for="Type" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Sku" class="form-label fw-semibold"></label>
+                        <input asp-for="Sku" class="form-control text-uppercase" placeholder="VD: SPA-008 hoặc PET-012" />
+                        <span asp-validation-for="Sku" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Species" class="form-label fw-semibold"></label>
+                        <select asp-for="Species" class="form-select">
+                            <option value="">Cả Chó &amp; Mèo</option>
+                            <option value="@PetSpecies.Cho">Chỉ dành cho Chó</option>
+                            <option value="@PetSpecies.Meo">Chỉ dành cho Mèo</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label asp-for="Name" class="form-label fw-semibold"></label>
+                        <input asp-for="Name" class="form-control" placeholder="Nhập tên dịch vụ hoặc sản phẩm..." />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-5">
+                        <label asp-for="CategoryId" class="form-label fw-semibold"></label>
+                        <select asp-for="CategoryId" class="form-select" id="categorySelect">
+                            <option value="">-- Chọn danh mục --</option>
+                            @foreach (var cat in Model.Categories)
+                            {
+                                <option value="@cat.Id"
+                                        data-type="@cat.Type"
+                                        selected="@(cat.Id == Model.CategoryId)">
+                                    @cat.Name
+                                </option>
+                            }
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Description" rows="4" class="form-control"
+                                  placeholder="Mô tả quy trình dịch vụ, thành phần hoặc hướng dẫn sử dụng sản phẩm..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Khối giá & khuyến mãi -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h6 fw-bold mb-0">2. Giá bán &amp; Khuyến mãi</h2>
+                </div>
+                <div class="card-body row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Price" class="form-label fw-semibold"></label>
+                        <input asp-for="Price" type="number" step="1000" min="0" class="form-control" />
+                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SalePrice" class="form-label fw-semibold"></label>
+                        <input asp-for="SalePrice" type="number" step="1000" min="0" class="form-control" placeholder="Để trống nếu không giảm giá" />
+                        <span asp-validation-for="SalePrice" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SaleStartAt" class="form-label fw-semibold"></label>
+                        <input asp-for="SaleStartAt" type="datetime-local" class="form-control"
+                               value="@(Model.SaleStartAt?.ToString("yyyy-MM-ddTHH:mm"))" />
+                        <span asp-validation-for="SaleStartAt" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SaleEndAt" class="form-label fw-semibold"></label>
+                        <input asp-for="SaleEndAt" type="datetime-local" class="form-control"
+                               value="@(Model.SaleEndAt?.ToString("yyyy-MM-ddTHH:mm"))" />
+                        <span asp-validation-for="SaleEndAt" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Khối cấu hình riêng cho Dịch vụ -->
+            <div class="card border-0 shadow-sm mb-4" id="serviceConfigCard">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h6 fw-bold mb-0">3. Thiết lập riêng cho Dịch vụ (F07 &amp; F08)</h2>
+                </div>
+                <div class="card-body row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="DurationMinutes" class="form-label fw-semibold"></label>
+                        <input asp-for="DurationMinutes" type="number" step="15" min="15" class="form-control" placeholder="15, 30, 45, 60, 90..." />
+                        <div class="form-text">Bắt buộc là bội số của 15 phút để khớp khung giờ đặt lịch.</div>
+                        <span asp-validation-for="DurationMinutes" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SurchargeMultiplier" class="form-label fw-semibold"></label>
+                        <select asp-for="SurchargeMultiplier" class="form-select">
+                            <option value="0">Giá cố định (không cộng phụ thu)</option>
+                            <option value="1">Giá cơ bản + phụ thu cân nặng/lông ×1</option>
+                            <option value="2">Combo + phụ thu cân nặng/lông ×2</option>
+                        </select>
+                        <span asp-validation-for="SurchargeMultiplier" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input asp-for="IsPriceFrom" class="form-check-input" />
+                            <label asp-for="IsPriceFrom" class="form-check-label">
+                                Hiển thị nhãn <strong>"Từ ... đ"</strong> trên thẻ dịch vụ (dùng khi có cộng phụ thu)
+                            </label>
+                        </div>
+                    </div>
+
+                    @if (Model.SurchargeRules.Any())
+                    {
+                        <div class="col-12">
+                            <div class="bg-light rounded p-3 border small">
+                                <div class="fw-semibold mb-2">Bảng mức phụ thu hiện hành (lấy từ SurchargeRule):</div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var rule in Model.SurchargeRules)
+                                    {
+                                        var label = rule.Species == PetSpecies.Meo
+                                            ? "Mèo"
+                                            : $"{rule.MinKg:0.#}–{(rule.MaxKg.HasValue ? rule.MaxKg.Value.ToString("0.#") : "∞")} kg ({(rule.Coat == CoatLength.Dai ? "Lông dài" : "Lông ngắn")})";
+                                        <span class="badge bg-white text-dark border">@label: +@rule.Amount.ToString("N0") đ</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Khối cấu hình riêng cho Sản phẩm -->
+            <div class="card border-0 shadow-sm mb-4" id="productConfigCard">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h6 fw-bold mb-0">3. Quản lý tồn kho Sản phẩm</h2>
+                </div>
+                <div class="card-body row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Stock" class="form-label fw-semibold"></label>
+                        <input asp-for="Stock" type="number" min="0" class="form-control" />
+                        <span asp-validation-for="Stock" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="LowStockThreshold" class="form-label fw-semibold"></label>
+                        <input asp-for="LowStockThreshold" type="number" min="0" class="form-control" />
+                        <div class="form-text">Hệ thống gắn nhãn "Sắp hết" khi tồn kho ≤ ngưỡng này.</div>
+                        <span asp-validation-for="LowStockThreshold" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Ảnh đại diện & Trạng thái hiển thị -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h6 fw-bold mb-0">Ảnh đại diện @(isEdit ? "(Tùy chọn)" : "(Bắt buộc)")</h2>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <img id="imagePreview"
+                             src="@(string.IsNullOrEmpty(Model.ExistingImageUrl) ? "/images/logo/logo-icon.png" : Model.ExistingImageUrl)"
+                             alt="Xem trước ảnh"
+                             class="img-fluid rounded border"
+                             style="max-height: 220px; object-fit: cover;" />
+                    </div>
+                    <input asp-for="ImageFile" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" id="imageFileInput" />
+                    <div class="form-text text-start mt-2">
+                        • Định dạng: JPG, PNG, WEBP (tối đa 2 MB).<br />
+                        • Máy chủ kiểm tra chữ ký tệp thực tế (magic bytes).<br />
+                        @if (isEdit)
+                        {
+                            <span>• Để trống nếu muốn giữ nguyên ảnh hiện tại.</span>
+                        }
+                    </div>
+                    <span asp-validation-for="ImageFile" class="text-danger small d-block text-start mt-1"></span>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h6 fw-bold mb-0">Hiển thị</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-check form-switch mb-2">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label fw-semibold"></label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input asp-for="IsFeatured" class="form-check-input" />
+                        <label asp-for="IsFeatured" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                    @(isEdit ? "Lưu thay đổi" : "Thêm mặt hàng")
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Hủy bỏ</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const typeSelect = document.getElementById('itemTypeSelect');
+            const categorySelect = document.getElementById('categorySelect');
+            const serviceCard = document.getElementById('serviceConfigCard');
+            const productCard = document.getElementById('productConfigCard');
+            const imageInput = document.getElementById('imageFileInput');
+            const imagePreview = document.getElementById('imagePreview');
+            const form = document.getElementById('productForm');
+            const submitBtn = document.getElementById('submitBtn');
+
+            function syncTypeUI() {
+                const selectedType = typeSelect.value; // "DichVu" hoặc "SanPham"
+                const isService = selectedType === 'DichVu';
+
+                serviceCard.style.display = isService ? '' : 'none';
+                productCard.style.display = isService ? 'none' : '';
+
+                // Lọc danh mục khớp loại mặt hàng
+                let firstValid = null;
+                let currentValid = false;
+                Array.from(categorySelect.options).forEach(opt => {
+                    if (!opt.value) return;
+                    const match = opt.dataset.type === selectedType;
+                    opt.hidden = !match;
+                    opt.disabled = !match;
+                    if (match) {
+                        if (!firstValid) firstValid = opt.value;
+                        if (opt.selected) currentValid = true;
+                    }
+                });
+                if (!currentValid && firstValid) {
+                    categorySelect.value = firstValid;
+                }
+            }
+
+            typeSelect.addEventListener('change', syncTypeUI);
+            syncTypeUI();
+
+            // Preview ảnh trước khi lưu
+            imageInput.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = e => { imagePreview.src = e.target.result; };
+                reader.readAsDataURL(file);
+            });
+
+            // Trạng thái loading khi gửi form
+            form.addEventListener('submit', function () {
+                if ($(form).valid()) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Đang lưu dữ liệu...';
+                }
+            });
+        })();
+    </script>
+}

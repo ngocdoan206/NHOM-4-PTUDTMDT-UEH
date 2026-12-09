@@ -1,0 +1,107 @@
+@model Order
+@using PawCare.Web.Services
+@{
+    ViewData["Title"] = "Đang giữ chỗ";
+    int secondsLeft = ViewBag.SecondsLeft;
+    var holding = Model.Status == OrderStatus.ChoThanhToan && secondsLeft > 0;
+    var first = Model.Appointments.OrderBy(a => a.StartAt).FirstOrDefault();
+    var last = Model.Appointments.OrderBy(a => a.EndAt).LastOrDefault();
+}
+
+<link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+
+<section class="page">
+    <div class="container">
+        <h1>Giữ chỗ lịch hẹn</h1>
+
+        <div class="hold-bar @(Model.Status == OrderStatus.DaXacNhan ? "" : (holding ? "" : "is-expired"))" id="hold-bar" role="status" data-seconds="@secondsLeft">
+            @if (holding)
+            {
+                <span>Đang giữ chỗ cho bạn. Còn lại: <strong id="hold-left">--:--</strong></span>
+            }
+            else if (Model.Status == OrderStatus.DaHuy)
+            {
+                <span>Lịch giữ chỗ đã hết hạn hoặc đã được hủy. Khung giờ đã mở lại cho khách khác.</span>
+            }
+            else
+            {
+                <span>Lịch hẹn đã được xác nhận.</span>
+            }
+        </div>
+
+        <div class="panel">
+            <h2>Mã đơn @Model.Code</h2>
+            @if (first != null)
+            {
+                <dl class="summary">
+                    <dt>Groomer</dt><dd>@first.Groomer.Name</dd>
+                    <dt>Ngày</dt><dd>@first.StartAt.ToString("dd/MM/yyyy")</dd>
+                    <dt>Giờ</dt><dd>@first.StartAt.ToString("HH:mm") – @last.EndAt.ToString("HH:mm")</dd>
+                    <dt>Bé</dt><dd>@first.PetName</dd>
+                    <dt>Dịch vụ</dt>
+                    <dd>
+                        @foreach (var a in Model.Appointments.OrderBy(a => a.StartAt))
+                        {
+                            <span>@a.StartAt.ToString("HH:mm") – @a.EndAt.ToString("HH:mm"): @a.Service.Name</span><br />
+                        }
+                    </dd>
+                    <dt>Tạm tính</dt><dd>@Model.Subtotal.ToString("N0") ₫</dd>
+                    <dt>Giảm giá</dt>
+                    <dd>@(Model.Discount > 0 ? "−" : "")@Model.Discount.ToString("N0") ₫@(Model.Voucher != null ? $" (mã {Model.Voucher.Code})" : "")</dd>
+                    <dt>Phí giao hàng</dt><dd>0 ₫ (dịch vụ tại tiệm)</dd>
+                    <dt>Tổng cộng</dt><dd><strong>@Model.Total.ToString("N0") ₫</strong></dd>
+                </dl>
+            }
+
+            @if (holding)
+            {
+                @* F16: áp mã giảm giá; máy chủ kiểm tra mã, giữ lượt và tính lại tổng *@
+                <form method="post" asp-action="ApDungMa" asp-route-id="@Model.Id" class="field">
+                    <label for="voucherCode">Mã giảm giá</label>
+                    <input id="voucherCode" name="voucherCode" maxlength="30" autocomplete="off" placeholder="Nhập mã" />
+                    <button type="submit" class="btn btn-outline">Áp dụng</button>
+                </form>
+            }
+            @if (TempData["MaLoi"] is string maLoi)
+            {
+                <p class="form-error" role="alert">@maLoi</p>
+            }
+            @if (TempData["MaOk"] is string maOk)
+            {
+                <p class="summary-line" role="status">@maOk</p>
+            }
+
+            @if (holding)
+            {
+                <form method="post" asp-action="ChonThanhToan" asp-route-id="@Model.Id" class="pay-choice">
+                    <label class="check">
+                        <input type="checkbox" name="dongY" value="true" required />
+                        Tôi xác nhận bé không đang mang thai, không đang điều trị bệnh và không mới phẫu thuật (điều kiện tiếp nhận của tiệm).
+                    </label>
+                    <div class="actions">
+                        <button type="submit" name="cach" value="VNPay" class="btn btn-primary">Thanh toán VNPay</button>
+                        <button type="submit" name="cach" value="TraTaiTiem" class="btn btn-outline">Trả tại tiệm</button>
+                    </div>
+                </form>
+            }
+            @if (TempData["Loi"] is string loi)
+            {
+                <p class="text-danger">@loi</p>
+            }
+
+            <div class="actions">
+                <a class="btn btn-outline" asp-action="Index">Đặt lịch khác</a>
+                @if (holding)
+                {
+                    <form method="post" asp-action="CancelHold" asp-route-id="@Model.Id">
+                        <button type="submit" class="btn btn-outline">Bỏ giữ chỗ</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/booking-held.js" asp-append-version="true"></script>
+}

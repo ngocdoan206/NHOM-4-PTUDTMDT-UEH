@@ -1,0 +1,124 @@
+@using PawCare.Web.Models
+@model PawCare.Web.ViewModels.CheckoutPageViewModel
+@{
+    ViewData["Title"] = "Đặt hàng";
+}
+@functions {
+    static string Vnd(decimal d) => d.ToString("N0") + " ₫";
+}
+
+@* Khung trang chung: cùng độ rộng, lề và khoảng trên/dưới với các trang khác *@
+<div class="container page">
+<h1>Đặt hàng</h1>
+
+<form asp-controller="Checkout" asp-action="Place" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="row g-4">
+        <div class="col-md-7">
+            <h2>Thông tin giao hàng</h2>
+
+            <div class="mb-3">
+                <label asp-for="Form.ReceiverName" class="form-label">Họ tên người nhận</label>
+                <input asp-for="Form.ReceiverName" class="form-control" />
+                <span asp-validation-for="Form.ReceiverName" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Form.ReceiverPhone" class="form-label">Số điện thoại</label>
+                <input asp-for="Form.ReceiverPhone" class="form-control" />
+                <span asp-validation-for="Form.ReceiverPhone" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Form.ShippingAddress" class="form-label">Địa chỉ giao hàng</label>
+                <input asp-for="Form.ShippingAddress" class="form-control" />
+                <span asp-validation-for="Form.ShippingAddress" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Form.ShippingZoneId" class="form-label">Khu vực</label>
+                <select asp-for="Form.ShippingZoneId" id="zone" class="form-select">
+                    <option value="0">-- Chọn khu vực --</option>
+                    @foreach (var z in Model.Zones)
+                    {
+                        <option value="@z.Id" selected="@(z.Id == Model.Form.ShippingZoneId)">@z.Name (@Vnd(z.Fee))</option>
+                    }
+                </select>
+                <span asp-validation-for="Form.ShippingZoneId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Form.Note" class="form-label">Ghi chú (không bắt buộc)</label>
+                <textarea asp-for="Form.Note" class="form-control" rows="2"></textarea>
+            </div>
+
+            <h2>Phương thức thanh toán</h2>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="Form.PaymentMethod" id="pm-cod" value="COD"
+                       checked="@(Model.Form.PaymentMethod == PaymentMethod.COD)">
+                <label class="form-check-label" for="pm-cod">Thanh toán khi nhận hàng (COD)</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="Form.PaymentMethod" id="pm-vnpay" value="VNPay"
+                       checked="@(Model.Form.PaymentMethod == PaymentMethod.VNPay)">
+                <label class="form-check-label" for="pm-vnpay">Thanh toán online qua VNPay (giữ hàng 10 phút)</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" id="pm-store" disabled>
+                <label class="form-check-label text-muted" for="pm-store">Trả tại tiệm (chỉ dành cho lịch hẹn dịch vụ)</label>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <h2>Đơn hàng của bạn</h2>
+            <ul class="list-group mb-3">
+                @foreach (var l in Model.Cart.Lines)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@l.Name × @l.Quantity</span>
+                        <span>@Vnd(l.LineTotal)</span>
+                    </li>
+                }
+            </ul>
+            <div class="mb-3">
+                <label asp-for="Form.VoucherCode" class="form-label">Mã giảm giá</label>
+                <div class="input-group">
+                    <input asp-for="Form.VoucherCode" id="voucher" class="form-control" maxlength="30" autocomplete="off" placeholder="Nhập mã" />
+                    <button type="button" id="apply-voucher" class="btn btn-outline-secondary">Áp dụng</button>
+                </div>
+                <div id="voucher-msg" class="small mt-1 @(Model.VoucherOk ? "text-success" : "text-danger")" role="status">@Model.VoucherMessage</div>
+            </div>
+            <p class="d-flex justify-content-between mb-1">Tạm tính <span>@Vnd(Model.Cart.Subtotal)</span></p>
+            <p class="d-flex justify-content-between mb-1">Giảm giá <span id="discount">@(Model.Discount > 0 ? "−" : "")@Vnd(Model.Discount)</span></p>
+            <p class="d-flex justify-content-between mb-1">Phí giao hàng <span id="fee">@Vnd(Model.ShippingFee)</span></p>
+            <p class="d-flex justify-content-between fw-bold fs-5">Tổng cộng <span id="total">@Vnd(Model.Total)</span></p>
+            <button type="submit" class="btn btn-primary w-100">Đặt hàng</button>
+            <p class="mt-2"><a asp-controller="Cart" asp-action="Index">← Quay lại giỏ hàng</a></p>
+        </div>
+    </div>
+</form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Khách chọn khu vực hoặc áp mã: hỏi máy chủ phí giao, giảm giá và tổng tiền rồi hiển thị (trang không tự tính giá)
+        const zone = document.getElementById('zone');
+        const voucher = document.getElementById('voucher');
+        const msg = document.getElementById('voucher-msg');
+        const money = n => Number(n).toLocaleString('vi-VN') + ' ₫';
+        async function refresh() {
+            const url = '/Checkout/Fee?zoneId=' + encodeURIComponent(zone.value)
+                      + '&voucherCode=' + encodeURIComponent(voucher.value.trim());
+            const res = await fetch(url);
+            if (!res.ok) return;
+            const q = await res.json();
+            document.getElementById('fee').textContent = money(q.fee);
+            document.getElementById('discount').textContent = (q.discount > 0 ? '−' : '') + money(q.discount);
+            document.getElementById('total').textContent = money(q.total);
+            msg.textContent = q.voucherMessage || '';
+            msg.className = 'small mt-1 ' + (q.voucherOk ? 'text-success' : 'text-danger');
+        }
+        zone.addEventListener('change', refresh);
+        document.getElementById('apply-voucher').addEventListener('click', refresh);
+        // Nhấn Enter trong ô mã thì áp mã chứ không gửi form đặt hàng
+        voucher.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); refresh(); } });
+    </script>
+}

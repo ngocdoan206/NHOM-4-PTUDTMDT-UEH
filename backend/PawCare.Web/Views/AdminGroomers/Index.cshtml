@@ -1,0 +1,162 @@
+@model PawCare.Web.ViewModels.AdminGroomerListViewModel
+@{
+    ViewData["Title"] = "Quản lý Groomer & Lịch làm việc";
+}
+
+<div class="container page">
+    <partial name="_AdminNav" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h1 class="fw-bold mb-1">Quản lý Groomer &amp; Lịch làm việc</h1>
+            <p class="text-muted small mb-0">
+                Tổng: <strong>@Model.TotalCount</strong> nhân viên (@Model.ActiveCount đang nhận lịch · @(Model.TotalCount - Model.ActiveCount) ngưng làm)
+            </p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">+ Thêm Groomer mới</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+
+    <form method="get" asp-action="Index" class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold">Tìm kiếm Groomer</label>
+                    <input type="text" name="keyword" value="@Model.Keyword" class="form-control"
+                           placeholder="Nhập tên, chức danh hoặc thế mạnh..." />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Trạng thái làm việc</label>
+                    <select name="status" class="form-select">
+                        <option value="all" selected="@(Model.Status == "all")">Tất cả trạng thái</option>
+                        <option value="active" selected="@(Model.Status == "active")">Đang hoạt động</option>
+                        <option value="inactive" selected="@(Model.Status == "inactive")">Ngưng làm</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill py-2 px-3 text-nowrap">
+                        Lọc
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary flex-fill py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center">
+                        Xóa lọc
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 68px;">Ảnh</th>
+                        <th>Groomer</th>
+                        <th>Dịch vụ đảm nhận</th>
+                        <th>Ca làm hằng tuần</th>
+                        <th class="text-center">Lịch sắp tới</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end" style="width: 260px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                Chưa có Groomer nào phù hợp với bộ lọc.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model.Items)
+                        {
+                            <tr class="@(!item.IsActive ? "table-secondary opacity-75" : "")">
+                                <td>
+                                    <img src="@(string.IsNullOrEmpty(item.PhotoUrl) ? "/images/logo/logo-icon.png" : item.PhotoUrl)"
+                                         alt="@item.Name"
+                                         class="admin-product-thumb rounded-circle border" />
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@item.Name</div>
+                                    <div class="small text-muted">
+                                        @(string.IsNullOrEmpty(item.Title) ? "Groomer" : item.Title) · @item.ExperienceYears năm KN
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(item.Specialties))
+                                    {
+                                        <div class="small text-primary">@item.Specialties</div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.ServiceNames.Any())
+                                    {
+                                        <div class="d-flex flex-wrap gap-1">
+                                            @foreach (var svc in item.ServiceNames)
+                                            {
+                                                <span class="badge bg-light text-dark border">@svc</span>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Chưa gán dịch vụ</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="small text-muted" style="max-width: 280px;">@item.WeeklyShiftSummary</div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge @(item.UpcomingAppointmentCount > 0 ? "bg-primary-subtle text-primary" : "bg-light text-muted") border">
+                                        @item.UpcomingAppointmentCount lịch
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Đang hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Ngưng làm</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                                        <a asp-action="Schedule" asp-route-id="@item.Id" class="btn btn-sm btn-primary">
+                                            Ca làm &amp; Nghỉ
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                            Sửa
+                                        </a>
+                                        <form asp-action="ToggleActive" asp-route-id="@item.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('@(item.IsActive ? $"Chuyển Groomer {item.Name} sang ngưng làm?" : $"Kích hoạt lại Groomer {item.Name}?")');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm @(item.IsActive ? "btn-outline-secondary" : "btn-outline-success")">
+                                                @(item.IsActive ? "Ngưng làm" : "Kích hoạt")
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

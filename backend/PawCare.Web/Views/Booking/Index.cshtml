@@ -1,0 +1,165 @@
+@model BookingPageViewModel
+@using PawCare.Web.Services
+@{
+    ViewData["Title"] = "Đặt lịch";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var hasSelection = Model.Selected.Count > 0;
+    var dateValue = (Model.SelectedDate ?? Model.MinDate).ToString("yyyy-MM-dd");
+}
+
+@* booking-flow.css: kiểu riêng của trang đặt lịch (nạp trong thân trang để không phụ thuộc _Layout có section Styles) *@
+<link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+
+<section class="page">
+    <div class="container">
+        <h1>Đặt lịch grooming</h1>
+
+        @if (!string.IsNullOrEmpty(Model.Error))
+        {
+            <p class="form-error" role="alert">@Model.Error</p>
+        }
+
+        @if (!hasSelection)
+        {
+            @* ---------- Bước 1: chọn dịch vụ ---------- *@
+            <form method="get" asp-action="Index" class="panel">
+                <h2>1. Chọn dịch vụ</h2>
+                <p class="note">Chọn một hoặc nhiều dịch vụ làm trong cùng một buổi. Các dịch vụ được xếp nối tiếp nhau, cùng một groomer.</p>
+                <fieldset class="service-list">
+                    <legend class="sr-only">Dịch vụ</legend>
+                    @foreach (var s in Model.AllServices)
+                    {
+                        <label class="service-card">
+                            <input type="checkbox" name="serviceIds" value="@s.Id" />
+                            <span class="service-name">@s.Name</span>
+                            <span class="service-meta">@((s.DurationMinutes ?? BookingRules.DefaultDurationMinutes)) phút · @(s.IsPriceFrom ? "Từ " : "")@s.CurrentPrice(BookingRules.Now()).ToString("N0") ₫</span>
+                        </label>
+                    }
+                </fieldset>
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">Tiếp tục chọn giờ</button>
+                </div>
+            </form>
+        }
+        else
+        {
+            @* ---------- Bước 2: chọn groomer, ngày, giờ ---------- *@
+            <div id="hold-form-wrap" class="panel">
+                <h2>2. Chọn groomer, ngày và giờ</h2>
+                <p class="summary-line">
+                    @string.Join(" + ", Model.Selected.Select(s => s.Name)) · @Model.TotalMinutes phút · tạm tính @Model.EstimatedPrice.ToString("N0") ₫
+                </p>
+                <p class="note">Giá chính thức được báo ở bước đặt hàng. <a asp-action="Index">Đổi dịch vụ</a></p>
+
+                @if (Model.Groomers.Count == 0)
+                {
+                    <p class="form-error" role="alert">Hiện chưa có groomer nào làm được cùng lúc các dịch vụ này. Vui lòng chọn ít dịch vụ hơn.</p>
+                }
+                else
+                {
+                    <form method="post" asp-action="Hold" id="hold-form"
+                          data-slots-url="@Url.Action("Slots", "Booking")"
+                          data-service-ids="@string.Join(",", Model.Selected.Select(s => s.Id))">
+                        @foreach (var s in Model.Selected)
+                        {
+                            <input type="hidden" name="ServiceIds" value="@s.Id" />
+                        }
+                        <input type="hidden" name="StartAt" id="start-at" value="@Model.Form.StartAt" />
+
+                        <div class="field">
+                            <label for="groomer-id">Groomer</label>
+                            <select id="groomer-id" name="GroomerId">
+                                <option value="0" selected="@(Model.GroomerId == 0)">Bất kỳ groomer còn trống</option>
+                                @foreach (var g in Model.Groomers)
+                                {
+                                    <option value="@g.Id" selected="@(Model.GroomerId == g.Id)">@g.Name – @g.Title</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="booking-date">Ngày</label>
+                            <input type="date" id="booking-date" name="BookingDate" value="@dateValue"
+                                   min="@Model.MinDate.ToString("yyyy-MM-dd")" max="@Model.MaxDate.ToString("yyyy-MM-dd")" />
+                        </div>
+
+                        <div class="time-group">
+                            <p class="summary-line" id="slot-title">Giờ còn trống</p>
+                            <div id="slot-list" class="time-chips" role="group" aria-labelledby="slot-title" aria-live="polite"></div>
+                            <p class="note" id="slot-empty" hidden>Ngày này không còn giờ trống. Mời bạn chọn ngày hoặc groomer khác.</p>
+                        </div>
+
+                        @if (Model.Suggestions.Count > 0)
+                        {
+                            <div class="suggest" id="suggest-list">
+                                <p>Giờ gần nhất còn trống:</p>
+                                @foreach (var s in Model.Suggestions)
+                                {
+                                    <button type="button" class="time-chip" data-suggest="@s.Start.ToString("yyyy-MM-ddTHH:mm")">@s.Start.ToString("dd/MM") @s.Start.ToString("HH:mm")</button>
+                                }
+                            </div>
+                        }
+
+                        <h3>Thông tin bé</h3>
+                        @if (!signedIn)
+                        {
+                            <p class="note">Bạn cần <a asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">đăng nhập</a> để giữ chỗ.</p>
+                        }
+                        else
+                        {
+                            @if (Model.Pets.Count > 0)
+                            {
+                                <div class="field">
+                                    <label for="pet-id">Chọn hồ sơ bé</label>
+                                    <select id="pet-id" name="PetId">
+                                        <option value="">Nhập thông tin khác bên dưới</option>
+                                        @foreach (var p in Model.Pets)
+                                        {
+                                            <option value="@p.Id" selected="@(Model.Form.PetId == p.Id)">@p.Name (@(p.Species == PetSpecies.Cho ? "chó" : "mèo"), @p.WeightKg kg)</option>
+                                        }
+                                    </select>
+                                </div>
+                            }
+                            <div class="field-row" id="pet-manual">
+                                <div class="field">
+                                    <label for="pet-name">Tên bé</label>
+                                    <input id="pet-name" name="PetName" maxlength="50" value="@Model.Form.PetName" />
+                                </div>
+                                <div class="field">
+                                    <label for="pet-species">Loài</label>
+                                    <select id="pet-species" name="PetSpecies">
+                                        <option value="1" selected="@(Model.Form.PetSpecies != PetSpecies.Meo)">Chó</option>
+                                        <option value="2" selected="@(Model.Form.PetSpecies == PetSpecies.Meo)">Mèo</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="pet-weight">Cân nặng (kg)</label>
+                                    <input id="pet-weight" name="WeightKg" type="number" step="0.1" min="0.1" max="100" value="@(Model.Form.WeightKg?.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
+                                </div>
+                                <div class="field">
+                                    <label for="pet-coat">Lông</label>
+                                    <select id="pet-coat" name="Coat">
+                                        <option value="1" selected="@(Model.Form.Coat != CoatLength.Dai)">Ngắn</option>
+                                        <option value="2" selected="@(Model.Form.Coat == CoatLength.Dai)">Dài</option>
+                                    </select>
+                                </div>
+                            </div>
+                        }
+
+                        <p class="note">Bấm giữ chỗ để khóa giờ này trong @BookingRules.HoldMinutes phút. Quá thời gian mà chưa thanh toán, giờ sẽ tự mở lại.</p>
+                        <div class="actions">
+                            <button type="submit" class="btn btn-primary" id="hold-btn" disabled="@(!signedIn)">Giữ chỗ @BookingRules.HoldMinutes phút</button>
+                        </div>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    @if (hasSelection)
+    {
+        <script src="~/js/booking-slots.js" asp-append-version="true"></script>
+    }
+}

@@ -1,0 +1,96 @@
+using PawCare.Web.Models;
+
+namespace PawCare.Web.ViewModels;
+
+public class ProductCardViewModel
+{
+    public int Id { get; init; }
+    public string Name { get; init; }
+    public string ImageUrl { get; init; }
+    public string CategoryName { get; init; }
+    public ItemType Type { get; init; }
+    public bool IsPriceFrom { get; init; }
+    public decimal Price { get; init; }
+    public decimal CurrentPrice { get; init; }
+    public int DiscountPercent { get; init; }
+    public double AverageRating { get; init; }
+    public int ReviewCount { get; init; }
+    public bool IsFavorited { get; set; }
+}
+
+public class CatalogFilterViewModel
+{
+    public string Q { get; set; }
+    public List<ItemType> Types { get; set; } = [];
+    public List<int> CategoryIds { get; set; } = [];
+    public List<string> PriceRanges { get; set; } = [];
+    public List<PetSpecies> Species { get; set; } = [];
+    public List<int> Ratings { get; set; } = [];
+    public string Sort { get; set; } = "name-asc";
+}
+
+public class CatalogIndexViewModel
+{
+    public CatalogFilterViewModel Filter { get; init; } = new();
+    public IReadOnlyList<ProductCardViewModel> Products { get; init; } = [];
+    public IReadOnlyList<Category> Categories { get; init; } = [];
+    public int ResultCount => Products.Count;
+}
+
+public class PriceReferenceRowViewModel
+{
+    public string Description { get; init; }
+    public decimal Amount { get; init; }
+}
+
+public class ProductDetailsViewModel
+{
+    public ProductCardViewModel Card { get; init; }
+    public string Description { get; init; }
+    public string Sku { get; init; }
+    public PetSpecies? Species { get; init; }
+    public int? DurationMinutes { get; init; }
+    public int? Stock { get; init; }
+    public int LowStockThreshold { get; init; }
+    public bool IsLowStock { get; init; }
+    public IReadOnlyList<string> Images { get; init; } = [];
+    public IReadOnlyList<PriceReferenceRowViewModel> PriceReferences { get; init; } = [];
+    public IReadOnlyList<ProductCardViewModel> RelatedProducts { get; init; } = [];
+    public IReadOnlyList<ProductCardViewModel> RecentlyViewed { get; set; } = [];
+    public ProductReviewSectionViewModel ReviewSection { get; set; } = new();   // Khối "Đánh giá" (F18), controller điền
+}
+
+// Dữ liệu trang chủ (F19)
+public class HomeViewModel
+{
+    public IReadOnlyList<Banner> Banners { get; init; } = [];
+    public IReadOnlyList<FlashSaleItemViewModel> FlashSales { get; init; } = [];
+    public IReadOnlyList<ProductCardViewModel> HotServices { get; init; } = [];     // Nhiều lượt đặt nhất, thiếu thì bù dịch vụ nổi bật
+    public IReadOnlyList<ProductCardViewModel> BestSellers { get; init; } = [];     // Bán nhiều nhất, thiếu thì bù sản phẩm nổi bật
+    public IReadOnlyList<HomeReviewViewModel> Reviews { get; init; } = [];
+    public IReadOnlyList<QuoteServiceOptionViewModel> QuoteServices { get; init; } = [];
+}
+
+// Một thẻ flash sale: thẻ mặt hàng kèm thời điểm kết thúc khuyến mãi để đếm ngược
+public class FlashSaleItemViewModel
+{
+    public ProductCardViewModel Card { get; init; }
+    public DateTime SaleEndAt { get; init; }
+}
+
+// Một đánh giá hiển thị ở khối Feedback
+public class HomeReviewViewModel
+{
+    public string CustomerName { get; init; }   // Tên rút gọn, ví dụ "N. V. An"
+    public int Rating { get; init; }
+    public string Comment { get; init; }
+    public string ProductName { get; init; }
+    public int ProductId { get; init; }
+}
+
+// Một dịch vụ trong ô chọn của form Báo giá nhanh
+public class QuoteServiceOptionViewModel
+{
+    public int Id { get; init; }
+    public string Name { get; init; }
+}

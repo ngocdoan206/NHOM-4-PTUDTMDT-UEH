@@ -14,8 +14,16 @@ namespace PawCare.Web.Services
             _db = db;
         }
 
-        public async Task<bool> ToggleFavoriteAsync(string userId, int productId)
+        // Trả về null nếu sản phẩm không tồn tại hoặc đã ngừng bán (IsActive = false)
+        public async Task<bool?> ToggleFavoriteAsync(string userId, int productId)
         {
+            var isActiveProduct = await _db.Products
+                .AsNoTracking()
+                .AnyAsync(p => p.Id == productId && p.IsActive);
+
+            if (!isActiveProduct)
+                return null;
+
             var existing = await _db.WishlistItems
                 .FirstOrDefaultAsync(w => w.UserId == userId && w.ProductId == productId);
 
@@ -30,7 +38,7 @@ namespace PawCare.Web.Services
             {
                 UserId = userId,
                 ProductId = productId,
-                AddedAt = DateTime.Now
+                AddedAt = BookingRules.Now()
             });
             await _db.SaveChangesAsync();
             return true;
@@ -63,12 +71,19 @@ namespace PawCare.Web.Services
         {
             if (string.IsNullOrEmpty(userId)) return;
 
+            var isActiveProduct = await _db.Products
+                .AsNoTracking()
+                .AnyAsync(p => p.Id == productId && p.IsActive);
+
+            if (!isActiveProduct) return;
+
+            var now = BookingRules.Now();
             var existing = await _db.ProductViews
                 .FirstOrDefaultAsync(v => v.UserId == userId && v.ProductId == productId);
 
             if (existing != null)
             {
-                existing.ViewedAt = DateTime.Now;
+                existing.ViewedAt = now;
             }
             else
             {
@@ -76,7 +91,7 @@ namespace PawCare.Web.Services
                 {
                     UserId = userId,
                     ProductId = productId,
-                    ViewedAt = DateTime.Now
+                    ViewedAt = now
                 });
             }
 

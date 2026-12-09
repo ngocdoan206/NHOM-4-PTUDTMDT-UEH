@@ -1,7 +1,94 @@
 ﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
 // for details on configuring this project to bundle and minify static web assets.
 
-// Write your JavaScript code.
+// Chặn giá trị số lượng nhập tay vượt mức tồn kho đang hiển thị.
+document.addEventListener("change", function (event) {
+  const sort = event.target.closest("#catalog-sort");
+  if (sort) {
+    sort.form?.requestSubmit();
+    return;
+  }
+
+  const quantity = event.target.closest("#quantity");
+  if (!quantity) return;
+
+  const min = Number(quantity.min || 1);
+  const max = Number(quantity.max || 99);
+  const value = Number.parseInt(quantity.value, 10);
+  quantity.value = String(Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min);
+});
+
+// Header: bảng ☰ (menu chính), bảng 🔍 (ô tìm kiếm) và menu tài khoản.
+// - Nút có data-header-toggle mở/đóng phần tử có id ghi trong aria-controls, cập nhật aria-expanded.
+// - Menu tài khoản là details/summary nên vẫn mở được bằng bàn phím khi không có JS.
+// - Bấm ra ngoài hoặc nhấn Esc thì đóng; Esc trả focus về nút đã mở.
+(function () {
+  document.documentElement.classList.add("js");
+
+  const toggles = Array.from(document.querySelectorAll("[data-header-toggle]"));
+  const accountMenus = Array.from(document.querySelectorAll("[data-account-menu]"));
+  const panelOf = (button) => document.getElementById(button.getAttribute("aria-controls"));
+
+  function closeToggle(button, returnFocus) {
+    const panel = panelOf(button);
+    if (!panel || button.getAttribute("aria-expanded") !== "true") return;
+    button.setAttribute("aria-expanded", "false");
+    panel.classList.remove("is-open");
+    if (returnFocus) button.focus();
+  }
+
+  function closeAccount(menu, returnFocus) {
+    if (!menu.open) return;
+    menu.open = false;
+    if (returnFocus) menu.querySelector("summary")?.focus();
+  }
+
+  function closeAll(except) {
+    toggles.forEach((button) => { if (button !== except) closeToggle(button, false); });
+    accountMenus.forEach((menu) => { if (menu !== except) closeAccount(menu, false); });
+  }
+
+  toggles.forEach((button) => {
+    button.addEventListener("click", () => {
+      const panel = panelOf(button);
+      if (!panel) return;
+      if (button.getAttribute("aria-expanded") === "true") {
+        closeToggle(button, false);
+        return;
+      }
+      closeAll(button);
+      button.setAttribute("aria-expanded", "true");
+      panel.classList.add("is-open");
+      // Mở ô tìm kiếm thì đưa con trỏ vào ô nhập luôn
+      if (panel.matches("form")) panel.querySelector("input")?.focus();
+    });
+  });
+
+  accountMenus.forEach((menu) => {
+    menu.addEventListener("toggle", () => { if (menu.open) closeAll(menu); });
+  });
+
+  // Bấm ra ngoài phần đang mở (và ngoài nút mở nó) thì đóng
+  document.addEventListener("click", (event) => {
+    toggles.forEach((button) => {
+      const panel = panelOf(button);
+      if (panel && !panel.contains(event.target) && !button.contains(event.target)) closeToggle(button, false);
+    });
+    accountMenus.forEach((menu) => { if (!menu.contains(event.target)) closeAccount(menu, false); });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    toggles.forEach((button) => closeToggle(button, true));
+    accountMenus.forEach((menu) => closeAccount(menu, true));
+  });
+
+  // Ô tìm kiếm nằm trong bảng ☰ (dưới 1200px) và là bảng riêng của 🔍 (từ 1200px).
+  // Đổi khổ màn hình thì đóng hết để không còn trạng thái lệch.
+  window.matchMedia("(min-width: 1200px)").addEventListener("change", () => closeAll(null));
+})();
+
+// F23: Xử lý bấm nút yêu thích (trái tim)
 document.addEventListener("submit", async function (e) {
     const form = e.target.closest("form[data-fav-form]");
     if (!form) return;

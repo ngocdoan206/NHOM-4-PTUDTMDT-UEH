@@ -1,0 +1,422 @@
+@using System.Text.Json
+@model PawCare.Web.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard Quản trị – PawCare";
+    var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    var initialSeriesJson = JsonSerializer.Serialize(Model.RevenueSeries, jsonOptions);
+}
+
+
+<style>
+    .pc-dash-card {
+        border: 1px solid #e9ecef; border-radius: 12px; background: #fff;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .pc-kpi-label { font-size: 13px; font-weight: 600; color: #6c757d; text-transform: uppercase; letter-spacing: .3px; }
+    .pc-kpi-value { font-size: 24px; font-weight: 700; color: #212529; line-height: 1.25; }
+    .pc-kpi-sub { font-size: 12.5px; color: #6c757d; }
+    .pc-chart-box { position: relative; height: 330px; width: 100%; }
+    .pc-loading-overlay {
+        position: absolute; inset: 0; background: rgba(255, 255, 255, 0.78);
+        display: none; align-items: center; justify-content: center; z-index: 10; border-radius: 12px;
+    }
+    .pc-loading-overlay.active { display: flex; }
+</style>
+
+<div class="container page">
+    <partial name="_AdminNav" />
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="mb-1">Dashboard</h1>
+            <p class="text-muted mb-0" id="dash-range-label">@Model.RangeLabel</p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="btn-group" role="group" aria-label="Bộ lọc thời gian">
+                <button type="button" class="btn @(Model.Period == "day" ? "btn-primary" : "btn-outline-primary") js-period-btn" data-period="day">Ngày</button>
+                <button type="button" class="btn @(Model.Period == "week" ? "btn-primary" : "btn-outline-primary") js-period-btn" data-period="week">Tuần</button>
+                <button type="button" class="btn @(Model.Period == "month" ? "btn-primary" : "btn-outline-primary") js-period-btn" data-period="month">Tháng</button>
+            </div>
+
+            <div class="d-flex align-items-center gap-1">
+                <label for="dash-anchor-date" class="small fw-semibold text-muted mb-0">Ngày mốc:</label>
+                <input type="date" id="dash-anchor-date" class="form-control form-control-sm"
+                       value="@Model.AnchorDate.ToString("yyyy-MM-dd")" />
+            </div>
+        </div>
+    </div>
+
+    <div id="dash-error-alert" class="alert alert-danger d-none" role="alert"></div>
+
+    <!-- 5 CHỈ SỐ CHÍNH -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl">
+            <div class="pc-dash-card p-3 h-100 border-start border-4 border-success">
+                <div class="pc-kpi-label mb-1">1. Doanh thu</div>
+                <div class="pc-kpi-value text-success mb-1" id="kpi-total-revenue">@Model.TotalRevenue.ToString("N0") ₫</div>
+                <div class="pc-kpi-sub">Đơn từ Đã xác nhận → Hoàn tất</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl">
+            <div class="pc-dash-card p-3 h-100 border-start border-4 border-primary">
+                <div class="pc-kpi-label mb-1">2. Số đơn hàng</div>
+                <div class="pc-kpi-value mb-1" id="kpi-total-orders">@Model.TotalOrders.ToString("N0")</div>
+                <div class="pc-kpi-sub" id="kpi-order-breakdown">
+                    Lịch hẹn: <strong>@Model.AppointmentOrders</strong> · Sản phẩm: <strong>@Model.ProductOrders</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl">
+            <div class="pc-dash-card p-3 h-100 border-start border-4 border-warning">
+                <div class="pc-kpi-label mb-1">3. Sản phẩm bán chạy</div>
+                <div class="pc-kpi-value fs-5 text-truncate mb-1" id="kpi-best-product-name"
+                     title="@(Model.BestSellingProduct?.ProductName ?? "Chưa có dữ liệu")">
+                    @(Model.BestSellingProduct?.ProductName ?? "Chưa có dữ liệu")
+                </div>
+                <div class="pc-kpi-sub" id="kpi-best-product-qty">
+                    @(Model.BestSellingProduct != null
+                        ? $"Đã bán: {Model.BestSellingProduct.QuantitySold:N0} sản phẩm"
+                        : "Chưa phát sinh đơn sản phẩm")
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl">
+            <div class="pc-dash-card p-3 h-100 border-start border-4 border-info">
+                <div class="pc-kpi-label mb-1">4. Sản phẩm chờ giao</div>
+                <div class="pc-kpi-value mb-1" id="kpi-pending-qty">@Model.PendingDeliveryProductQty.ToString("N0")</div>
+                <div class="pc-kpi-sub" id="kpi-pending-breakdown">
+                    Chờ lấy: <strong>@Model.AwaitingPickupQty</strong> · Đang giao: <strong>@Model.ShippingQty</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl">
+            <div class="pc-dash-card p-3 h-100 border-start border-4 border-secondary">
+                <div class="pc-kpi-label mb-1">5. Khách hàng</div>
+                <div class="pc-kpi-value mb-1" id="kpi-active-customers">@Model.ActiveCustomersCount.ToString("N0")</div>
+                <div class="pc-kpi-sub" id="kpi-new-customers">
+                    Có đơn trong kỳ · Tài khoản mới: <strong>@Model.NewCustomersCount</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BIỂU ĐỒ DOANH THU + TOP 5 BÁN CHẠY + SẢN PHẨM SẮP HẾT HÀNG -->
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="pc-dash-card p-3 h-100 position-relative">
+                <div id="dash-loading" class="pc-loading-overlay">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Đang tải...</span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 mb-0">Biểu đồ doanh thu</h2>
+                        <small class="text-muted">Theo giờ (xem Ngày) hoặc theo ngày (xem Tuần/Tháng)</small>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="btn-toggle-table">
+                        Xem dạng bảng
+                    </button>
+                </div>
+
+                <div id="chart-container" class="pc-chart-box">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+
+                <div id="chart-empty-note" class="text-center text-muted small mt-2 @(Model.HasRevenueData ? "d-none" : "")">
+                    Không phát sinh doanh thu trong khoảng thời gian đã chọn.
+                </div>
+
+                <div id="revenue-table-wrap" class="table-responsive mt-3 d-none" style="max-height: 300px;">
+                    <table class="table table-sm table-bordered table-hover align-middle mb-0">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th>Mốc thời gian</th>
+                                <th class="text-center">Số đơn</th>
+                                <th class="text-end">Doanh thu (VNĐ)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="revenue-table-body">
+                            @foreach (var pt in Model.RevenueSeries)
+                            {
+                                <tr>
+                                    <td>@pt.FullLabel</td>
+                                    <td class="text-center">@pt.OrderCount</td>
+                                    <td class="text-end fw-semibold">@pt.Revenue.ToString("N0") ₫</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <th>Tổng cộng kỳ</th>
+                                <th class="text-center" id="revenue-table-total-orders">@Model.RevenueSeries.Sum(x => x.OrderCount)</th>
+                                <th class="text-end text-success" id="revenue-table-total-rev">@Model.TotalRevenue.ToString("N0") ₫</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 d-flex flex-column gap-3">
+            <!-- Bảng Top 5 sản phẩm bán chạy -->
+            <div class="pc-dash-card p-3">
+                <h2 class="h5 mb-1">Top 5 sản phẩm bán chạy</h2>
+                <p class="text-muted small mb-2">Trong kỳ thống kê đang chọn</p>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 38px;">#</th>
+                                <th>Sản phẩm</th>
+                                <th class="text-end">SL bán</th>
+                                <th class="text-end">Doanh thu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="top-products-body">
+                            @if (!Model.TopProducts.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">Chưa có dữ liệu bán hàng trong kỳ.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var item in Model.TopProducts)
+                                {
+                                    <tr>
+                                        <td><span class="badge bg-primary">@item.Rank</span></td>
+                                        <td class="fw-semibold">@item.ProductName</td>
+                                        <td class="text-end fw-bold">@item.QuantitySold.ToString("N0")</td>
+                                        <td class="text-end text-muted small">@item.Revenue.ToString("N0") ₫</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Danh sách sản phẩm sắp hết hàng -->
+            <div class="pc-dash-card p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <h2 class="h5 mb-0">Sản phẩm sắp hết hàng</h2>
+                        <small class="text-muted">Tồn kho chạm hoặc dưới ngưỡng cảnh báo</small>
+                    </div>
+                    <span class="badge bg-danger">@Model.LowStockProducts.Count</span>
+                </div>
+
+                <div class="table-responsive" style="max-height: 220px;">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>SKU / Tên sản phẩm</th>
+                                <th class="text-end">Tồn / Ngưỡng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.LowStockProducts.Any())
+                            {
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-3">Tất cả sản phẩm đều đủ tồn kho.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var p in Model.LowStockProducts)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">@p.ProductName</div>
+                                            <small class="text-muted">@p.Sku</small>
+                                        </td>
+                                        <td class="text-end">
+                                            <span class="badge bg-warning text-dark">@p.Stock / @p.LowStockThreshold</span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        const fmtVnd = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(n || 0)) + ' ₫';
+        const fmtNum = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(n || 0));
+
+        let currentPeriod = '@Model.Period';
+        const dateInput = document.getElementById('dash-anchor-date');
+        const periodButtons = document.querySelectorAll('.js-period-btn');
+        const loadingEl = document.getElementById('dash-loading');
+        const errorEl = document.getElementById('dash-error-alert');
+        const tableWrap = document.getElementById('revenue-table-wrap');
+        const btnToggleTable = document.getElementById('btn-toggle-table');
+
+        const initialSeries = @Html.Raw(initialSeriesJson);
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+
+        const revenueChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: initialSeries.map(x => x.label),
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: initialSeries.map(x => x.revenue),
+                    backgroundColor: 'rgba(13, 110, 253, 0.78)',
+                    borderColor: 'rgba(13, 110, 253, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    maxBarThickness: 36
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            title: (items) => {
+                                const idx = items[0].dataIndex;
+                                return revenueChart.$fullLabels?.[idx] || items[0].label;
+                            },
+                            label: (item) => 'Doanh thu: ' + fmtVnd(item.raw)
+                        }
+                    }
+                },
+                scales: {
+                    x: { title: { display: true, text: 'Thời gian' }, grid: { display: false } },
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Doanh thu (VNĐ)' },
+                        ticks: { callback: (val) => new Intl.NumberFormat('vi-VN').format(val) }
+                    }
+                }
+            }
+        });
+        revenueChart.$fullLabels = initialSeries.map(x => x.fullLabel);
+
+        btnToggleTable.addEventListener('click', () => {
+            const isHidden = tableWrap.classList.toggle('d-none');
+            btnToggleTable.textContent = isHidden ? 'Xem dạng bảng' : 'Ẩn dạng bảng';
+        });
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        async function refreshDashboard() {
+            const anchorDate = dateInput.value;
+            if (!anchorDate) return;
+
+            errorEl.classList.add('d-none');
+            loadingEl.classList.add('active');
+
+            try {
+                const url = `/Admin/DashboardData?period=${encodeURIComponent(currentPeriod)}&date=${encodeURIComponent(anchorDate)}`;
+                const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+                const data = await res.json();
+
+                const nextUrl = `/Admin?period=${encodeURIComponent(data.period)}&date=${encodeURIComponent(data.anchorDate)}`;
+                window.history.replaceState({}, '', nextUrl);
+
+                document.getElementById('dash-range-label').textContent = data.rangeLabel;
+                periodButtons.forEach(btn => {
+                    const active = btn.dataset.period === data.period;
+                    btn.classList.toggle('btn-primary', active);
+                    btn.classList.toggle('btn-outline-primary', !active);
+                });
+
+                document.getElementById('kpi-total-revenue').textContent = fmtVnd(data.totalRevenue);
+                document.getElementById('kpi-total-orders').textContent = fmtNum(data.totalOrders);
+                document.getElementById('kpi-order-breakdown').innerHTML =
+                    `Lịch hẹn: <strong>${fmtNum(data.appointmentOrders)}</strong> · Sản phẩm: <strong>${fmtNum(data.productOrders)}</strong>`;
+
+                const bestNameEl = document.getElementById('kpi-best-product-name');
+                const bestQtyEl = document.getElementById('kpi-best-product-qty');
+                if (data.bestSellingProduct) {
+                    bestNameEl.textContent = data.bestSellingProduct.productName;
+                    bestNameEl.title = data.bestSellingProduct.productName;
+                    bestQtyEl.textContent = `Đã bán: ${fmtNum(data.bestSellingProduct.quantitySold)} sản phẩm`;
+                } else {
+                    bestNameEl.textContent = 'Chưa có dữ liệu';
+                    bestNameEl.title = 'Chưa có dữ liệu';
+                    bestQtyEl.textContent = 'Chưa phát sinh đơn sản phẩm';
+                }
+
+                document.getElementById('kpi-pending-qty').textContent = fmtNum(data.pendingDeliveryProductQty);
+                document.getElementById('kpi-pending-breakdown').innerHTML =
+                    `Chờ lấy: <strong>${fmtNum(data.awaitingPickupQty)}</strong> · Đang giao: <strong>${fmtNum(data.shippingQty)}</strong>`;
+
+                document.getElementById('kpi-active-customers').textContent = fmtNum(data.activeCustomersCount);
+                document.getElementById('kpi-new-customers').innerHTML =
+                    `Có đơn trong kỳ · Tài khoản mới: <strong>${fmtNum(data.newCustomersCount)}</strong>`;
+
+                const series = data.revenueSeries || [];
+                revenueChart.data.labels = series.map(x => x.label);
+                revenueChart.data.datasets[0].data = series.map(x => x.revenue);
+                revenueChart.$fullLabels = series.map(x => x.fullLabel);
+                revenueChart.update();
+
+                document.getElementById('chart-empty-note').classList.toggle('d-none', !!data.hasRevenueData);
+
+                document.getElementById('revenue-table-body').innerHTML = series.map(pt => `
+                    <tr>
+                        <td>${escapeHtml(pt.fullLabel)}</td>
+                        <td class="text-center">${fmtNum(pt.orderCount)}</td>
+                        <td class="text-end fw-semibold">${fmtVnd(pt.revenue)}</td>
+                    </tr>
+                `).join('');
+                const totalOrders = series.reduce((acc, x) => acc + (x.orderCount || 0), 0);
+                document.getElementById('revenue-table-total-orders').textContent = fmtNum(totalOrders);
+                document.getElementById('revenue-table-total-rev').textContent = fmtVnd(data.totalRevenue);
+
+                const tops = data.topProducts || [];
+                document.getElementById('top-products-body').innerHTML = tops.length === 0
+                    ? `<tr><td colspan="4" class="text-center text-muted py-3">Chưa có dữ liệu bán hàng trong kỳ.</td></tr>`
+                    : tops.map(item => `
+                        <tr>
+                            <td><span class="badge bg-primary">${item.rank}</span></td>
+                            <td class="fw-semibold">${escapeHtml(item.productName)}</td>
+                            <td class="text-end fw-bold">${fmtNum(item.quantitySold)}</td>
+                            <td class="text-end text-muted small">${fmtVnd(item.revenue)}</td>
+                        </tr>
+                    `).join('');
+            } catch (err) {
+                errorEl.textContent = 'Không thể tải dữ liệu Dashboard. Vui lòng thử lại.';
+                errorEl.classList.remove('d-none');
+            } finally {
+                loadingEl.classList.remove('active');
+            }
+        }
+
+        periodButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (currentPeriod === btn.dataset.period) return;
+                currentPeriod = btn.dataset.period;
+                refreshDashboard();
+            });
+        });
+
+        dateInput.addEventListener('change', refreshDashboard);
+    })();
+</script>

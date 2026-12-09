@@ -1,0 +1,166 @@
+@model PawCare.Web.ViewModels.QuotePageViewModel
+@using PawCare.Web.Models
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Báo giá dịch vụ tự động";
+    var petsJson = JsonSerializer.Serialize(Model.UserPets.Select(p => new
+    {
+        id = p.Id,
+        name = p.Name,
+        species = p.Species.ToString(),
+        weightKg = p.WeightKg,
+        coat = p.Coat.ToString()
+    }));
+}
+
+<div class="container page">
+    <div class="mb-4">
+        <h1 class="fw-bold mb-1">Báo giá dịch vụ Grooming tự động</h1>
+        <p class="text-muted small mb-0">Chọn dịch vụ và thông số của bé để xem chi tiết từng khoản giá minh bạch theo bảng quy định PawCare.</p>
+    </div>
+
+    <div class="row g-4 align-items-start">
+        <!-- Cột trái: Form nhập thông số -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    @if (Model.IsAuthenticated)
+                    {
+                        <div class="bg-light rounded p-3 border mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label for="petProfileSelect" class="form-label fw-semibold mb-0">Điền nhanh từ hồ sơ bé của bạn</label>
+                                <a href="/Pets/Create" class="small text-decoration-none">+ Thêm bé mới</a>
+                            </div>
+                            <select id="petProfileSelect" class="form-select">
+                                <option value="">-- Nhập thông số thủ công --</option>
+                                @foreach (var pet in Model.UserPets)
+                                {
+                                    <option value="@pet.Id" selected="@(Model.SelectedPetId == pet.Id)">
+                                        @pet.Name (@(pet.Species == PetSpecies.Cho ? "Chó" : "Mèo") · @pet.WeightKg.ToString("0.##") kg · @(pet.Coat == CoatLength.Dai ? "Lông dài" : "Lông ngắn"))
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                    }
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="quoteServiceId" class="form-label fw-semibold">1. Chọn dịch vụ</label>
+                            <select id="quoteServiceId" class="form-select">
+                                @foreach (var s in Model.Services)
+                                {
+                                    <option value="@s.Id" selected="@(s.Id == Model.SelectedServiceId)">
+                                        @s.Name (@(s.DurationMinutes ?? 60) phút · @(s.IsOnSale ? $"KM {s.AppliedPrice:N0} đ" : $"{s.OriginalPrice:N0} đ"))
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="quoteSpecies" class="form-label fw-semibold">2. Loài thú cưng</label>
+                            <select id="quoteSpecies" class="form-select">
+                                <option value="Cho" selected="@(Model.SelectedSpecies == PetSpecies.Cho)">Chó</option>
+                                <option value="Meo" selected="@(Model.SelectedSpecies == PetSpecies.Meo)">Mèo</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="quoteWeight" class="form-label fw-semibold">3. Cân nặng (kg)</label>
+                            <input type="text" inputmode="decimal" id="quoteWeight"
+                                   value="@Model.WeightKg.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
+                                   class="form-control" placeholder="0,1 – 100 kg" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="quoteCoat" class="form-label fw-semibold">4. Độ dài lông</label>
+                            <select id="quoteCoat" class="form-select">
+                                <option value="Ngan" selected="@(Model.SelectedCoat == CoatLength.Ngan)">Lông ngắn</option>
+                                <option value="Dai" selected="@(Model.SelectedCoat == CoatLength.Dai)">Lông dài</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Bảng chi tiết báo giá -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h2 class="h6 fw-bold mb-0">Chi tiết báo giá</h2>
+                    <span id="quoteLoadingBadge" class="badge bg-secondary d-none">Đang tính giá...</span>
+                </div>
+                <div class="card-body p-4">
+                    <div id="quoteErrorAlert" class="alert alert-danger @(Model.InitialQuote?.Success == false ? "" : "d-none")" role="alert">
+                        @Model.InitialQuote?.ErrorMessage
+                    </div>
+
+                    <div id="quoteBreakdownBox" class="@(Model.InitialQuote?.Success == true ? "" : "d-none")">
+                        <div class="fw-bold fs-6 mb-3" id="qServiceName">@Model.InitialQuote?.ServiceName</div>
+
+                        <table class="table table-sm align-middle mb-3">
+                            <tbody>
+                                <tr>
+                                    <td class="text-muted">Giá dịch vụ gốc</td>
+                                    <td class="text-end fw-medium" id="qOriginalPrice">@Model.InitialQuote?.OriginalPrice.ToString("N0") đ</td>
+                                </tr>
+                                <tr id="qSaleRow" class="@(Model.InitialQuote?.IsOnSale == true ? "" : "d-none")">
+                                    <td class="text-success">Giá khuyến mãi áp dụng <span class="badge bg-danger-subtle text-danger" id="qDiscountBadge">-@Model.InitialQuote?.DiscountPercent%</span></td>
+                                    <td class="text-end fw-bold text-success" id="qAppliedPrice">@Model.InitialQuote?.AppliedServicePrice.ToString("N0") đ</td>
+                                </tr>
+                                <tr id="qWeightCoatRow" class="@(Model.InitialQuote?.WeightCoatSurcharge > 0 ? "" : "d-none")">
+                                    <td>
+                                        Phụ thu cân nặng / lông
+                                        <div class="small text-muted" id="qWeightCoatLabel">@Model.InitialQuote?.WeightCoatRuleLabel</div>
+                                    </td>
+                                    <td class="text-end fw-medium" id="qWeightCoatSurcharge">+@Model.InitialQuote?.WeightCoatSurcharge.ToString("N0") đ</td>
+                                </tr>
+                                <tr id="qCatRow" class="@(Model.InitialQuote?.CatSurcharge > 0 ? "" : "d-none")">
+                                    <td>Phụ thu riêng cho Mèo</td>
+                                    <td class="text-end fw-medium" id="qCatSurcharge">+@Model.InitialQuote?.CatSurcharge.ToString("N0") đ</td>
+                                </tr>
+                                <tr id="qMultiplierRow" class="@(Model.InitialQuote?.SurchargeMultiplier > 1 ? "" : "d-none")">
+                                    <td class="text-muted small" colspan="2">
+                                        * Dịch vụ Combo áp dụng hệ số phụ thu <strong>×<span id="qMultiplierVal">@Model.InitialQuote?.SurchargeMultiplier</span></strong> (đã bao gồm trong các mức phụ thu trên).
+                                    </td>
+                                </tr>
+                                <tr id="qFixedNoteRow" class="@(Model.InitialQuote?.IsFixedPrice == true ? "" : "d-none")">
+                                    <td class="text-muted small" colspan="2">
+                                        * Dịch vụ trọn gói giá cố định, không cộng phụ thu cân nặng/loài.
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="border-top">
+                                    <th class="fs-6 pt-3">Tổng tiền dự kiến</th>
+                                    <th class="text-end fs-4 text-primary pt-3" id="qTotalPrice">@Model.InitialQuote?.TotalPrice.ToString("N0") đ</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <div class="d-grid mt-3">
+                            <a id="btnBookFromQuote"
+                               href="/Booking?serviceId=@Model.SelectedServiceId@(Model.SelectedPetId.HasValue ? $"&petId={Model.SelectedPetId}" : "")"
+                               class="btn btn-primary btn-lg">
+                                Đặt lịch với dịch vụ này
+                            </a>
+                        </div>
+                        @if (!Model.IsAuthenticated)
+                        {
+                            <p class="text-muted small text-center mt-2 mb-0">
+                                Bạn cần <a href="/Account/Login?ReturnUrl=%2FBaoGia">đăng nhập</a> khi tiến hành đặt lịch.
+                            </p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.PAWCARE_USER_PETS = @Html.Raw(petsJson);
+    </script>
+    <script src="~/js/quote.js" asp-append-version="true"></script>
+}

@@ -3,41 +3,48 @@
     ViewData["Title"] = "Yêu thích";
 }
 
-<div class="container py-4">
-    <h1 class="h3 mb-3">Danh sách yêu thích</h1>
+@section Styles {
+    <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
+}
 
-    @if (Model.Favorites.Count == 0)
-    {
-        <p class="text-muted">Bạn chưa lưu sản phẩm hay dịch vụ nào vào danh sách yêu thích.</p>
-    }
-    else
-    {
-        <div class="row g-3 mb-5">
-            @foreach (var item in Model.Favorites)
-            {
-                <div class="col-6 col-md-4 col-lg-3">
-                    @await Html.PartialAsync("_ProductCard", item)
-                </div>
-            }
+<div class="container page">
+    <section class="section" aria-labelledby="favorites-title">
+        <div class="section-head">
+            <h1 id="favorites-title">Danh sách yêu thích</h1>
         </div>
-    }
 
-    <hr class="my-4" />
+        @if (Model.Favorites.Count == 0)
+        {
+            <p class="muted">Bạn chưa lưu sản phẩm hay dịch vụ nào vào danh sách yêu thích.</p>
+        }
+        else
+        {
+            <div class="grid grid-4">
+                @foreach (var item in Model.Favorites)
+                {
+                    <partial name="_ProductCard" model="item" />
+                }
+            </div>
+        }
+    </section>
 
-    <h2 class="h4 mb-3">Đã xem gần đây</h2>
-    @if (Model.RecentlyViewed.Count == 0)
-    {
-        <p class="text-muted">Chưa có mặt hàng nào được xem gần đây.</p>
-    }
-    else
-    {
-        <div class="row g-3">
-            @foreach (var item in Model.RecentlyViewed)
-            {
-                <div class="col-6 col-md-4 col-lg-3">
-                    @await Html.PartialAsync("_ProductCard", item)
-                </div>
-            }
+    <section class="section recently-viewed-section" aria-labelledby="recent-title">
+        <div class="section-head">
+            <h2 id="recent-title">Đã xem gần đây</h2>
         </div>
-    }
+
+        @if (Model.RecentlyViewed.Count == 0)
+        {
+            <p class="muted">Chưa có mặt hàng nào được xem gần đây.</p>
+        }
+        else
+        {
+            <div class="grid grid-4">
+                @foreach (var item in Model.RecentlyViewed)
+                {
+                    <partial name="_ProductCard" model="item" />
+                }
+            </div>
+        }
+    </section>
 </div>
