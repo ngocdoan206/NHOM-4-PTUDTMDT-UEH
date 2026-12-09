@@ -3,22 +3,65 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
-@* Khu tài khoản ở header (giao diện #116), chức năng F02, link F03 *@
-<div class="header-account">
+@* Khu tài khoản ở header (giao diện #116), chức năng F02, link F03.
+   Hai dạng:
+   - Mặc định: nút "Xin chào, <Họ tên>" mở menu thả xuống (details/summary, site.js đóng khi bấm ra ngoài hoặc Esc).
+   - AccountVariant = "drawer": danh sách link nằm trong menu ☰, chỉ hiện trên điện thoại (< 600px). *@
+@{
+    var isDrawer = ViewData["AccountVariant"] as string == "drawer";
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string Cur(bool on) => on ? "page" : null;
+}
 @if (SignInManager.IsSignedIn(User))
 {
-    var currentUser = await UserManager.GetUserAsync(User);
-    var displayName = !string.IsNullOrWhiteSpace(currentUser?.FullName) ? currentUser.FullName : User.Identity?.Name;
+    if (isDrawer)
+    {
+        <ul class="account-list account-list-drawer" aria-label="Tài khoản">
+            <li><a href="~/Pets" aria-current="@Cur(ctrl == "Pets")">Hồ sơ bé</a></li>
+            @* F23: link Yêu thích đặt tại đây *@
+            <li><a href="~/Orders" aria-current="@Cur(ctrl == "Orders")">Đơn hàng &amp; lịch hẹn</a></li>
+            @if (User.IsInRole("Admin"))
+            {
+                <li><a href="~/Admin" aria-current="@Cur(ctrl.StartsWith("Admin"))">Quản trị</a></li>
+            }
+            <li>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="account-logout">Đăng xuất</button>
+                </form>
+            </li>
+        </ul>
+    }
+    else
+    {
+        var currentUser = await UserManager.GetUserAsync(User);
+        var displayName = !string.IsNullOrWhiteSpace(currentUser?.FullName) ? currentUser.FullName : User.Identity?.Name;
 
-    <a class="account-link" asp-controller="Pets" asp-action="Index">Hồ sơ bé</a>
-    <span class="account-link">Xin chào, @displayName</span>
-    <form asp-controller="Account" asp-action="Logout" method="post">
-        <button type="submit" class="btn btn-outline account-btn">Đăng xuất</button>
-    </form>
+        <details class="header-account account-menu" data-account-menu>
+            <summary class="account-toggle" title="Xin chào, @displayName">
+                <span class="account-name">Xin chào, @displayName</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg>
+            </summary>
+            <ul class="account-list account-dropdown">
+                <li><a href="~/Pets" aria-current="@Cur(ctrl == "Pets")">Hồ sơ bé</a></li>
+                @* F23: link Yêu thích đặt tại đây *@
+                <li><a href="~/Orders" aria-current="@Cur(ctrl == "Orders")">Đơn hàng &amp; lịch hẹn</a></li>
+                @if (User.IsInRole("Admin"))
+                {
+                    <li><a href="~/Admin" aria-current="@Cur(ctrl.StartsWith("Admin"))">Quản trị</a></li>
+                }
+                <li>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="account-logout">Đăng xuất</button>
+                    </form>
+                </li>
+            </ul>
+        </details>
+    }
 }
 else
 {
-    <a class="account-link" asp-controller="Account" asp-action="Login">Đăng nhập</a>
-    <a class="btn btn-outline account-btn" asp-area="Identity" asp-page="/Account/Register">Đăng ký</a>
+    <div class="header-account @(isDrawer ? "account-list-drawer account-guest-drawer" : null)">
+        <a class="account-link" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+        <a class="btn btn-outline account-btn" asp-area="Identity" asp-page="/Account/Register">Đăng ký</a>
+    </div>
 }
-</div>

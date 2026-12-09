@@ -5,12 +5,12 @@
     ViewData["Title"] = isEdit ? $"Chỉnh sửa: {Model.Name}" : "Thêm dịch vụ / sản phẩm mới";
 }
 
-<div class="container py-4">
+<div class="container page">
     <partial name="_AdminNav" />
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <h1 class="h3 fw-bold mb-1">@ViewData["Title"]</h1>
+            <h1 class="fw-bold mb-1">@ViewData["Title"]</h1>
             <p class="text-muted small mb-0">Điền đầy đủ thông tin nghiệp vụ bên dưới. Mọi quy tắc giá và tệp ảnh đều được kiểm tra trên máy chủ.</p>
         </div>
         <a asp-action="Index" class="btn btn-outline-secondary">← Quay lại danh sách</a>

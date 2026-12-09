@@ -101,6 +101,13 @@ h3 {
 h1 { font-size: 2rem;    font-weight: 700; }  /* 32px */
 h2 { font-size: 1.5rem;  font-weight: 700; }  /* 24px */
 h3 { font-size: 1.25rem; font-weight: 600; }  /* 20px */
+
+/* Điện thoại: tiêu đề nhỏ lại một bậc cho đỡ chiếm chỗ (h1 28px, h2 20px).
+   Tiêu đề lớn của hero trang chủ (.hero-title) có cỡ riêng trong pages.css. */
+@media (max-width: 599px) {
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.25rem; }
+}
  
 p {
   margin: 0 0 var(--space-2);

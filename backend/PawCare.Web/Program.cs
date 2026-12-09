@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Rewrite;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PawCare.Web.Data;
@@ -79,6 +80,9 @@ else
 }
 
 app.UseHttpsRedirection();
+// Link cũ tới trang đăng nhập mặc định tiếng Anh của Identity → trang tiếng Việt; giữ nguyên query (ReturnUrl).
+// Có $ ở cuối để không bắt nhầm LoginWith2fa, LoginWithRecoveryCode.
+app.UseRewriter(new RewriteOptions().AddRedirect("(?i)^Identity/Account/Login$", "Account/Login"));
 app.UseRouting();
 var vi = new CultureInfo("vi-VN");
 app.UseRequestLocalization(new RequestLocalizationOptions

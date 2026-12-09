@@ -5,13 +5,13 @@
     ViewData["Title"] = $"Chi tiết đơn {Model.Code}";
 }
 
-<div class="container py-4">
+<div class="container page">
     <partial name="_AdminNav" />
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div>
             <div class="d-flex align-items-center gap-2">
-                <h1 class="h3 fw-bold mb-0">Đơn hàng <span class="font-monospace">@Model.Code</span></h1>
+                <h1 class="fw-bold mb-0">Đơn hàng <span class="font-monospace">@Model.Code</span></h1>
                 <span class="badge bg-primary">@AdminOrderService.GetOrderStatusLabel(Model.Status)</span>
                 @if (Model.IsWalkIn)
                 {

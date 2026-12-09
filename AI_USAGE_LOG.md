@@ -1098,7 +1098,15 @@ Ràng buộc:
 - AI hỗ trợ phân tích mã nguồn, đề xuất phương án, hướng dẫn thao tác và đọc kết quả kiểm thử; không trực tiếp thực thi ứng dụng MVC trên máy của thành viên.
 - Kết quả kiểm tra tràn ngang không thay thế cho kiểm thử trực quan và kiểm thử chức năng.
 - Cần xác nhận đầy đủ các trạng thái của thanh tiến trình đặt lịch và kết quả kiểm thử reduced motion trước khi kết luận hoàn thành toàn bộ tiêu chí của Issue #112.
+**Cập nhật sau khi tích hợp main mới nhất (09/12/2026):**
 
+- Tích hợp PR #148 từ `origin/main` vào nhánh `feat/ui-effects-responsive`.
+- Phát sinh merge conflict tại `Booking/Index.cshtml` và `layout.css`.
+- Giữ phương án header một hàng và menu tài khoản mới của nhóm, loại bỏ phương án header hai hàng đã đề xuất trước đó.
+- Kết hợp giao diện đặt lịch mới với thanh tiến trình 4 bước và hình chó ló đầu, giữ nguyên đường dẫn đăng nhập mới.
+- Kiểm tra Git Diff với `origin/main`: không còn thay đổi ngoài phạm vi Issue #112, thư mục frontend giữ nguyên baseline.
+- Build lại thành công trên .NET 10 với 0 lỗi, 7 cảnh báo cũ ngoài phạm vi chỉnh sửa. Thành viên chạy thử website MVC tại localhost và xác nhận giao diện hoạt động bình thường sau khi tích hợp.
+- Cập nhật PR hiện tại để trưởng nhóm review trước khi hợp nhất vào main.
 ### Nhật ký của Nguyễn Hồng Hạnh
 
 #### B2-HH-01 – Hoàn thiện CSS dùng chung và header/footer cho 4 trang

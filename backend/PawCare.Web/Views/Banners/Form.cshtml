@@ -4,10 +4,10 @@
     ViewData["Title"] = isNew ? "Thêm banner" : "Sửa banner";
 }
 
-<div class="container py-4">
+<div class="container page">
     <partial name="_AdminNav" />
 
-    <h1 class="h3 mb-3 fw-bold">@ViewData["Title"]</h1>
+    <h1 class="mb-3 fw-bold">@ViewData["Title"]</h1>
 
     <form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? (int?)null : Model.Id)" method="post" class="card p-4" style="max-width: 760px;">
         <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>

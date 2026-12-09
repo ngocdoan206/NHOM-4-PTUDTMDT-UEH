@@ -3,12 +3,12 @@
     ViewData["Title"] = "Quản lý Groomer & Lịch làm việc";
 }
 
-<div class="container py-4">
+<div class="container page">
     <partial name="_AdminNav" />
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div>
-            <h1 class="h3 fw-bold mb-1">Quản lý Groomer &amp; Lịch làm việc</h1>
+            <h1 class="fw-bold mb-1">Quản lý Groomer &amp; Lịch làm việc</h1>
             <p class="text-muted small mb-0">
                 Tổng: <strong>@Model.TotalCount</strong> nhân viên (@Model.ActiveCount đang nhận lịch · @(Model.TotalCount - Model.ActiveCount) ngưng làm)
             </p>
