@@ -10,7 +10,7 @@
 @* booking-flow.css: kiểu riêng của trang đặt lịch (nạp trong thân trang để không phụ thuộc _Layout có section Styles) *@
 <link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
 
-<section class="section">
+<section class="page">
     <div class="container">
         <h1>Đặt lịch grooming</h1>
 
@@ -103,7 +103,7 @@
                         <h3>Thông tin bé</h3>
                         @if (!signedIn)
                         {
-                            <p class="note">Bạn cần <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">đăng nhập</a> để giữ chỗ.</p>
+                            <p class="note">Bạn cần <a asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">đăng nhập</a> để giữ chỗ.</p>
                         }
                         else
                         {

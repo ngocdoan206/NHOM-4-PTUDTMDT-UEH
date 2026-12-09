@@ -8,6 +8,8 @@
     static string Vnd(decimal d) => d.ToString("N0") + " ₫";
 }
 
+@* Khung trang chung: cùng độ rộng, lề và khoảng trên/dưới với các trang khác *@
+<div class="container page">
 <h1>Đơn của tôi</h1>
 
 <form method="get" asp-controller="Orders" asp-action="Index" class="mb-3 d-flex gap-2 align-items-center">
@@ -55,3 +57,4 @@ else
         </table>
     </div>
 }
+</div>

@@ -4,6 +4,8 @@
 /* ---------- Slider banner (nằm đúng ô ảnh .hero-img của hero) ---------- */
 .hero-slider {
   position: relative;
+  z-index: 1;                    /* nằm trên mọi hình trang trí của hero (trang-tri.css) */
+  isolation: isolate;
   overflow: hidden;
 }
 
@@ -36,17 +38,34 @@
   border-radius: 0;
 }
 
-.hero-slide-caption {
+/* Chữ banner: tấm nền tối mờ ngay dưới chữ + dải chuyển màu ở đáy ảnh → luôn đọc được dù ảnh sáng hay có họa tiết */
+.hero-slide::after {
+  content: "";
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
+  height: 55%;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .55));
+  pointer-events: none;
+}
+
+.hero-slide-caption {
+  position: absolute;
+  right: var(--space-2, 16px);
+  bottom: var(--space-2, 16px);
+  left: var(--space-2, 16px);
+  z-index: 3;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: var(--space-3, 16px) var(--space-4, 24px);
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--space-2, 16px));
+  padding: 12px var(--space-2, 16px);
   color: #fff;
-  background: linear-gradient(transparent, rgba(0, 0, 0, .75));
+  background-color: rgba(0, 0, 0, .6);
+  border-radius: var(--radius, 8px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
 }
 
 .hero-slide-caption strong {
@@ -56,7 +75,7 @@
 .hero-slider-btn {
   position: absolute;
   top: 50%;
-  z-index: 2;
+  z-index: 4;
   width: 44px;
   height: 44px;
   border: 0;
@@ -179,6 +198,30 @@
 }
 
 @media (max-width: 599px) {
+  /* Ảnh banner thấp: nút ‹ › lên góc trên để không đè chữ ở đáy ảnh */
+  .hero-slider-btn {
+    top: var(--space-1, 8px);
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+    transform: none;
+  }
+
+  .hero-slider-prev { left: var(--space-1, 8px); }
+  .hero-slider-next { right: var(--space-1, 8px); }
+
+  .hero-slide-caption {
+    right: var(--space-1, 8px);
+    bottom: var(--space-1, 8px);
+    left: var(--space-1, 8px);
+    max-width: calc(100% - 2 * var(--space-1, 8px));
+    padding: var(--space-1, 8px) 12px;
+  }
+
+  .hero-slide-caption strong {
+    font-size: 1rem;
+  }
+
   .quick-quote-form {
     grid-template-columns: minmax(0, 1fr);
     padding: var(--space-3, 16px);

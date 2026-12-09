@@ -7,6 +7,8 @@
     string Img(string u) => string.IsNullOrEmpty(u) ? "" : Url.Content("~/" + u.TrimStart('~', '/'));
 }
 
+@* Khung trang chung: cùng độ rộng, lề và khoảng trên/dưới với các trang khác *@
+<div class="container page">
 <h1>Giỏ hàng</h1>
 
 @if (TempData["CartMessage"] is string ok)
@@ -103,7 +105,7 @@ else
 @if (Model.Suggestions.Count > 0)
 {
     <section class="mt-4" aria-labelledby="cart-suggest-title">
-        <h2 id="cart-suggest-title" class="h5">@(Model.Lines.Count == 0 ? "Sản phẩm dành cho bạn" : "Gợi ý bổ sung")</h2>
+        <h2 id="cart-suggest-title">@(Model.Lines.Count == 0 ? "Sản phẩm dành cho bạn" : "Gợi ý bổ sung")</h2>
         <div class="row row-cols-2 row-cols-md-4 g-3">
             @foreach (var s in Model.Suggestions)
             {
@@ -133,3 +135,4 @@ else
 }
 
 <p class="cart-continue"><a asp-controller="Home" asp-action="Index">← Tiếp tục xem dịch vụ</a></p>
+</div>
