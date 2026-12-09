@@ -14,7 +14,7 @@
     <div class="container">
         <h1>Giữ chỗ lịch hẹn</h1>
 
-        <div class="hold-bar @(holding ? "" : "is-expired")" id="hold-bar" role="status" data-seconds="@secondsLeft">
+        <div class="hold-bar @(Model.Status == OrderStatus.DaXacNhan ? "" : (holding ? "" : "is-expired"))" id="hold-bar" role="status" data-seconds="@secondsLeft">
             @if (holding)
             {
                 <span>Đang giữ chỗ cho bạn. Còn lại: <strong id="hold-left">--:--</strong></span>

@@ -89,9 +89,9 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
         else
         {
             if (string.IsNullOrWhiteSpace(form.PetName) || form.PetSpecies == null || form.WeightKg == null
-                || form.WeightKg < 0.1m || form.WeightKg > 100 || form.Coat == null)
+                || form.WeightKg < 1m || form.WeightKg > 70 || form.Coat == null)
             {
-                vm.Error = "Vui lòng nhập tên bé, loài, cân nặng (0,1–100 kg) và độ dài lông.";
+                vm.Error = "Vui lòng nhập tên bé, loài, cân nặng (1–70 kg) và độ dài lông.";
                 return View("Index", vm);
             }
             (petName, species, weight, coat) = (form.PetName.Trim(), form.PetSpecies.Value, form.WeightKg.Value, form.Coat.Value);
