@@ -36,7 +36,7 @@ public class PetFormViewModel : IValidatableObject
     public string Breed { get; set; }
 
     [Required(ErrorMessage = "Vui lòng nhập cân nặng của bé.")]
-    [Range(0.1, 100, ErrorMessage = "Cân nặng phải nằm trong khoảng từ 0,1 đến 100 kg.")]
+    [Range(1, 70, ErrorMessage = "Cân nặng phải nằm trong khoảng từ 1 đến 70 kg.")]
     [Display(Name = "Cân nặng (kg)")]
     public decimal? WeightKg { get; set; }
 
