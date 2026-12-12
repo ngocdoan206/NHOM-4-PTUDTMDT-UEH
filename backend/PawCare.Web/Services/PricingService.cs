@@ -44,12 +44,12 @@ public class PricingService(ApplicationDbContext db) : IPricingService
     public async Task<QuoteBreakdownResult> CalculateServiceQuoteAsync(
         int serviceId, PetSpecies species, decimal weightKg, CoatLength coat, DateTime? asOf = null)
     {
-        if (weightKg < 0.1m || weightKg > 100m)
+        if (weightKg < 1m || weightKg > 70m)
         {
             return new QuoteBreakdownResult
             {
                 Success = false,
-                ErrorMessage = "Cân nặng phải nằm trong khoảng từ 0,1 đến 100 kg."
+                ErrorMessage = "Cân nặng phải nằm trong khoảng từ 1 đến 70 kg."
             };
         }
 
