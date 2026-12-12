@@ -36,7 +36,9 @@
     });
   });
 
-  // Đánh dấu bước đang xem: bước có mốc thời gian lớn nhất mà không vượt quá thời điểm hiện tại
+  // Đánh dấu bước đang xem: bước có mốc thời gian lớn nhất mà không vượt quá thời điểm hiện tại.
+  // timeupdate chạy khoảng 4 lần/giây: chỉ sửa DOM khi bước đang xem thực sự đổi.
+  var activePrev;
   video.addEventListener('timeupdate', function () {
     var t = video.currentTime;
     var active = null;
@@ -47,6 +49,9 @@
         active = chip;
       }
     });
+
+    if (active === activePrev) return;
+    activePrev = active;
 
     chips.forEach(function (chip) {
       var on = chip === active;

@@ -7,6 +7,8 @@
     var holding = Model.Status == OrderStatus.ChoThanhToan && secondsLeft > 0;
     var first = Model.Appointments.OrderBy(a => a.StartAt).FirstOrDefault();
     var last = Model.Appointments.OrderBy(a => a.EndAt).LastOrDefault();
+    var chiTietGia = ViewBag.ChiTietGia as Dictionary<int, PawCare.Web.ViewModels.QuoteBreakdownResult>
+                     ?? new Dictionary<int, PawCare.Web.ViewModels.QuoteBreakdownResult>();
 }
 
 <link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
@@ -78,6 +80,33 @@
                     <dt>Tổng cộng</dt>
                     <dd><strong>@Model.Total.ToString("N0") ₫</strong></dd>
                 </dl>
+
+                @* Giá từng dịch vụ: giá gốc, phụ thu cân nặng/lông, phụ thu mèo, thành tiền (thành tiền = giá đã lưu khi giữ chỗ) *@
+                <table class="price-table">
+                    <caption class="sr-only">Chi tiết giá từng dịch vụ</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Dịch vụ</th>
+                            <th scope="col">Giá gốc</th>
+                            <th scope="col">Phụ thu cân nặng/lông</th>
+                            <th scope="col">Phụ thu mèo</th>
+                            <th scope="col">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.Appointments.OrderBy(a => a.StartAt))
+                        {
+                            var ct = chiTietGia.GetValueOrDefault(a.Id);
+                            <tr>
+                                <th scope="row">@a.Service.Name</th>
+                                <td>@(ct != null ? ct.AppliedServicePrice.ToString("N0") + " ₫" : "–")</td>
+                                <td>@(ct != null ? ct.WeightCoatSurcharge.ToString("N0") + " ₫" : "–")</td>
+                                <td>@(ct != null ? ct.CatSurcharge.ToString("N0") + " ₫" : "–")</td>
+                                <td><strong>@a.Price.ToString("N0") ₫</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             }
 
             @if (holding)
@@ -101,10 +130,11 @@
             @if (holding)
             {
                 <form method="post" asp-action="ChonThanhToan" asp-route-id="@Model.Id" class="pay-choice">
+                    <p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
                     <label class="check">
-                        <input type="checkbox" name="dongY" value="true" required />
+                        <input type="checkbox" name="dongY" value="true" required aria-required="true" />
                         Tôi xác nhận bé không đang mang thai, không đang điều trị bệnh và không mới phẫu thuật (điều kiện
-                        tiếp nhận của tiệm).
+                        tiếp nhận của tiệm). <span class="req" aria-hidden="true">*</span>
                     </label>
                     <div class="actions">
                         @if (VnPay.IsConfigured)

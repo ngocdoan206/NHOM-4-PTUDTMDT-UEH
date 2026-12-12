@@ -18,7 +18,7 @@ const DIR17 = path.join(ROOT, 'docs', 'testing', 'F17');
 const PASSWORD = 'Test@1234';   // Mật khẩu của tài khoản thử nghiệm tự tạo (không phải tài khoản thật)
 const PRODUCT_FOOD = 8;          // Thức ăn hạt cho chó (129.000 ₫ khuyến mãi)
 const PRODUCT_PATE = 10;         // Pate cho mèo (25.000 ₫)
-const SERVICE_COMBO = 6;         // Combo Tắm sấy + Cắt tỉa (280.000 ₫)
+const SERVICE_COMBO = 6;         // Combo Tắm sấy + Cắt tỉa (giá gốc 280.000 ₫, hệ số phụ thu 2)
 
 fs.mkdirSync(DIR16, { recursive: true });
 fs.mkdirSync(DIR17, { recursive: true });
@@ -144,7 +144,7 @@ async function placeOrder(page, method) {
   await clickNav(page, 'form button[type=submit]:has-text("Đặt hàng")');
 }
 
-// Giữ chỗ lịch hẹn: dịch vụ Combo, ngày mai, giờ trống đầu tiên, nhập tay thông tin bé
+// Giữ chỗ lịch hẹn: dịch vụ Combo, ngày mai, giờ trống đầu tiên, nhập tay thông tin bé (Mèo, 5 kg, lông dài)
 async function holdBooking(page) {
   await page.goto(`${BASE}/Booking?serviceIds=${SERVICE_COMBO}`);
   const d = new Date(Date.now() + 24 * 3600 * 1000);
@@ -367,13 +367,15 @@ const dayOffset = n => ymd(new Date(Date.now() + n * 24 * 3600 * 1000));
   // ----- F16-11, F17-03: khách D đặt lịch, áp mã ở trang giữ chỗ
   let holdId = null;
   const pawBeforeD = usedCount('PAWCARE10');
-  await step('F16', '11', 'Khách D đặt lịch "Combo Tắm sấy + Cắt tỉa" (280.000 ₫), trang giữ chỗ áp PAWCARE10',
-    'Tạm tính 280.000 ₫, Giảm giá −28.000 ₫ (mã PAWCARE10), Phí giao 0 ₫, Tổng 252.000 ₫', 'F16-11-ap-ma-dat-lich-dat.png', D.page, async () => {
+  // Giá giữ chỗ theo phụ thu (b1): mèo 5 kg lông dài, Combo hệ số 2 = 280.000 + 140.000×2 + 50.000 (mèo, không nhân hệ số) = 610.000 ₫.
+  // PAWCARE10 giảm 10% = 61.000 ₫ nhưng tối đa 50.000 ₫ -> Tổng 560.000 ₫.
+  await step('F16', '11', 'Khách D đặt lịch "Combo Tắm sấy + Cắt tỉa" cho mèo 5 kg lông dài (610.000 ₫), trang giữ chỗ áp PAWCARE10',
+    'Tạm tính 610.000 ₫, Giảm giá −50.000 ₫ (mã PAWCARE10, chạm mức tối đa), Phí giao 0 ₫, Tổng 560.000 ₫', 'F16-11-ap-ma-dat-lich-dat.png', D.page, async () => {
       holdId = await holdBooking(D.page);
       await applyOnHeld(D.page, 'PAWCARE10');
       const t = await D.page.textContent('.summary');
-      const okText = t.includes(money(280000)) && t.includes('−' + money(28000)) && t.includes('PAWCARE10')
-        && t.includes('0 ₫ (dịch vụ tại tiệm)') && t.includes(money(252000));
+      const okText = t.includes(money(610000)) && t.includes('−' + money(50000)) && t.includes('PAWCARE10')
+        && t.includes('0 ₫ (dịch vụ tại tiệm)') && t.includes(money(560000));
       const after = usedCount('PAWCARE10');
       return { ok: okText && after === pawBeforeD + 1, actual: `Đơn #${holdId}: ${t.replace(/\s+/g, ' ').trim()}; UsedCount ${pawBeforeD} → ${after}` };
     });

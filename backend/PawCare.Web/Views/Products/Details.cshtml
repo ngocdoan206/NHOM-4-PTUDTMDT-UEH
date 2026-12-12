@@ -63,6 +63,10 @@
             }
             else
             {
+                @if (TempData["CartMessage"] is string cartOk)
+                {
+                    <p class="cart-feedback" role="status">@cartOk <a href="~/Cart">Xem giỏ hàng</a></p>
+                }
                 @if (TempData["CartError"] is string cartError)
                 {
                     <p class="cart-feedback cart-feedback-error" role="alert">@cartError</p>
@@ -80,6 +84,8 @@
                 {
                     <form class="add-to-cart-form" asp-controller="Cart" asp-action="Add" method="post">
                         <input type="hidden" name="productId" value="@Model.Card.Id" />
+                        @* Thêm xong quay về đúng trang khách đang xem (CartController chỉ nhận đường dẫn cục bộ) *@
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
                         <div class="quantity-field"><label for="quantity">Số lượng</label><input id="quantity" name="quantity" type="number" min="1" max="@maxQuantity" value="1" @(Model.Stock is null or 0 ? "disabled" : null) /></div>
                         <button class="btn btn-primary btn-large" type="submit" @(Model.Stock is null or 0 ? "disabled" : null)>Thêm vào giỏ hàng</button>
                     </form>

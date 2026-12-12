@@ -152,3 +152,12 @@
   .stepper li { font-size: 0.75rem; }
   .actions .btn { flex: 1; }
 }
+
+/* Mục 1 (b1): giá từng dịch vụ theo bé trên trang Đặt lịch và bảng chi tiết giá trên trang Giữ chỗ */
+.price-lines { margin: 0 0 6px; padding-left: 20px; }
+.price-lines li { margin-bottom: 4px; }
+.price-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.95rem; }
+.price-table th, .price-table td { padding: 8px; border-bottom: 1px solid #e3e6e8; text-align: right; }
+.price-table th:first-child, .price-table td:first-child { text-align: left; }
+.price-table thead th { font-weight: 600; }
+@media (max-width: 600px) { .price-table { font-size: 0.85rem; } .price-table th, .price-table td { padding: 6px 4px; } }

@@ -60,10 +60,30 @@
                     <div id="hold-form-wrap" class="panel tt-lo-dau">
                         <h2>2. Chọn groomer, ngày và giờ</h2>
                         <p class="summary-line">
-                            @string.Join(" + ", Model.Selected.Select(s => s.Name)) · @Model.TotalMinutes phút · tạm tính
-                            @Model.EstimatedPrice.ToString("N0") ₫
+                            @string.Join(" + ", Model.Selected.Select(s => s.Name)) · @Model.TotalMinutes phút
                         </p>
-                        <p class="note">Giá chính thức được báo ở bước đặt hàng. <a asp-action="Index">Đổi dịch vụ</a></p>
+                        @* Giá dự kiến theo bé: máy chủ tính (cùng cách với trang Báo giá); booking-slots.js tải lại khi đổi bé *@
+                        <div id="price-box" aria-live="polite"
+                             data-price-url="@Url.Action("Gia", "Booking")">
+                            <ul class="price-lines" id="price-lines">
+                                @foreach (var l in Model.PriceLines)
+                                {
+                                    <li>@l.ServiceName: @l.AppliedServicePrice.ToString("N0") ₫@(l.WeightCoatSurcharge > 0 ? $" + phụ thu cân nặng/lông {l.WeightCoatSurcharge:N0} ₫" : "")@(l.CatSurcharge > 0 ? $" + phụ thu mèo {l.CatSurcharge:N0} ₫" : "") = <strong>@l.TotalPrice.ToString("N0") ₫</strong></li>
+                                }
+                            </ul>
+                            <p class="summary-line" id="price-total">
+                                @if (Model.PriceLines.Count > 0)
+                                {
+                                    <text>Tạm tính theo bé: <strong>@Model.EstimatedPrice.ToString("N0") ₫</strong></text>
+                                }
+                                else
+                                {
+                                    <text>Giá gốc: @Model.EstimatedPrice.ToString("N0") ₫. Giá cuối tính theo loài, cân nặng và độ dài lông của bé.</text>
+                                }
+                            </p>
+                            <p class="form-error" id="price-error" role="alert" @(string.IsNullOrEmpty(Model.PriceError) ? "hidden" : null)>@Model.PriceError</p>
+                        </div>
+                        <p class="note"><a asp-action="Index">Đổi dịch vụ</a></p>
 
                         @if (Model.Groomers.Count == 0)
                         {
@@ -79,6 +99,7 @@
                                         <input type="hidden" name="ServiceIds" value="@s.Id" />
                                     }
                                     <input type="hidden" name="StartAt" id="start-at" value="@Model.Form.StartAt" />
+                                    <p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
 
                                     <div class="field">
                                         <label for="groomer-id">Groomer</label>
@@ -92,13 +113,13 @@
                                     </div>
 
                                     <div class="field">
-                                        <label for="booking-date">Ngày</label>
-                                        <input type="date" id="booking-date" name="BookingDate" value="@dateValue"
+                                        <label for="booking-date">Ngày <span class="req" aria-hidden="true">*</span></label>
+                                        <input type="date" id="booking-date" name="BookingDate" value="@dateValue" required aria-required="true"
                                                min="@Model.MinDate.ToString("yyyy-MM-dd")" max="@Model.MaxDate.ToString("yyyy-MM-dd")" />
                                     </div>
 
                                     <div class="time-group">
-                                        <p class="summary-line" id="slot-title">Giờ còn trống</p>
+                                        <p class="summary-line" id="slot-title">Giờ còn trống <span class="req" aria-hidden="true">*</span></p>
                                         <div id="slot-list" class="time-chips" role="group" aria-labelledby="slot-title" aria-live="polite">
                                         </div>
                                         <p class="note" id="slot-empty" hidden>Ngày này không còn giờ trống. Mời bạn chọn ngày hoặc groomer
@@ -143,24 +164,24 @@
                                                         }
                                                         <div class="field-row" id="pet-manual">
                                                             <div class="field">
-                                                                <label for="pet-name">Tên bé</label>
-                                                                <input id="pet-name" name="PetName" maxlength="50" value="@Model.Form.PetName" />
+                                                                <label for="pet-name">Tên bé <span class="req" aria-hidden="true">*</span></label>
+                                                                <input id="pet-name" name="PetName" maxlength="50" value="@Model.Form.PetName" required aria-required="true" />
                                                             </div>
                                                             <div class="field">
-                                                                <label for="pet-species">Loài</label>
-                                                                <select id="pet-species" name="PetSpecies">
+                                                                <label for="pet-species">Loài <span class="req" aria-hidden="true">*</span></label>
+                                                                <select id="pet-species" name="PetSpecies" required aria-required="true">
                                                                     <option value="1" selected="@(Model.Form.PetSpecies != PetSpecies.Meo)">Chó</option>
                                                                     <option value="2" selected="@(Model.Form.PetSpecies == PetSpecies.Meo)">Mèo</option>
                                                                 </select>
                                                             </div>
                                                             <div class="field">
-                                                                <label for="pet-weight">Cân nặng (kg)</label>
-                                                                <input id="pet-weight" name="WeightKg" type="number" step="0.1" min="1" max="70"
+                                                                <label for="pet-weight">Cân nặng (kg) <span class="req" aria-hidden="true">*</span></label>
+                                                                <input id="pet-weight" name="WeightKg" type="number" step="0.1" min="1" max="70" required aria-required="true"
                                                                        value="@(Model.Form.WeightKg?.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
                                                             </div>
                                                             <div class="field">
-                                                                <label for="pet-coat">Lông</label>
-                                                                <select id="pet-coat" name="Coat">
+                                                                <label for="pet-coat">Lông <span class="req" aria-hidden="true">*</span></label>
+                                                                <select id="pet-coat" name="Coat" required aria-required="true">
                                                                     <option value="1" selected="@(Model.Form.Coat != CoatLength.Dai)">Ngắn</option>
                                                                     <option value="2" selected="@(Model.Form.Coat == CoatLength.Dai)">Dài</option>
                                                                 </select>

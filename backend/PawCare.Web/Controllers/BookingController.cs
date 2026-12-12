@@ -6,21 +6,74 @@ using Microsoft.EntityFrameworkCore;
 using PawCare.Web.Data;
 using PawCare.Web.Models;
 using PawCare.Web.Services;
+using PawCare.Web.ViewModels;
 
 namespace PawCare.Web.Controllers;
 
 // F08: chọn dịch vụ, groomer, ngày, giờ trống và giữ chỗ 10 phút.
 // Luồng đầy đủ: Booking (F08) -> Đặt hàng (F10) -> thanh toán (F11). Trong lúc F10 chưa có,
 // action Hold bên dưới tạo luôn đơn "Chờ thanh toán" để giữ chỗ; F10 sau này gọi IBookingService.HoldAsync y như vậy.
-public class BookingController(ApplicationDbContext db, IBookingService booking, VoucherService vouchers) : Controller
+public class BookingController(ApplicationDbContext db, IBookingService booking, VoucherService vouchers,
+                               IPricingService pricing) : Controller
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-    // Bước 1 (chưa chọn dịch vụ) và bước 2 (đã chọn: chọn groomer, ngày, giờ)
-    public async Task<IActionResult> Index(List<int> serviceIds)
+    // Bước 1 (chưa chọn dịch vụ) và bước 2 (đã chọn: chọn groomer, ngày, giờ).
+    // Nhận thêm thông tin bé từ nút "Đặt lịch với dịch vụ này" ở trang Báo giá (tùy chọn):
+    // petId chỉ dùng khi bé thuộc tài khoản đang đăng nhập và đang hoạt động; không thì dùng species/weightKg/coat nếu có.
+    public async Task<IActionResult> Index(List<int> serviceIds, int? petId = null, PetSpecies? species = null,
+                                           decimal? weightKg = null, CoatLength? coat = null)
     {
         var vm = await BuildPageAsync(serviceIds);
+
+        if (petId != null && vm.Pets.Any(p => p.Id == petId))
+            vm.Form.PetId = petId;
+        else if (species != null && Enum.IsDefined(species.Value))
+        {
+            vm.Form.PetSpecies = species;
+            if (weightKg is >= 1m and <= 70m) vm.Form.WeightKg = weightKg;
+            if (coat != null && Enum.IsDefined(coat.Value)) vm.Form.Coat = coat;
+        }
+
+        await TinhGiaTrangAsync(vm);
         return View(vm);
+    }
+
+    // Giá dự kiến theo bé đang chọn trên trang Đặt lịch (JSON). Máy chủ tự tính, trang chỉ gửi lựa chọn.
+    [HttpGet]
+    public async Task<IActionResult> Gia(List<int> serviceIds, int? petId, PetSpecies? species, decimal? weightKg, CoatLength? coat)
+    {
+        Response.Headers.CacheControl = "no-store";
+        var now = BookingRules.Now();
+        var services = await LayDichVuDaChonAsync(serviceIds);
+        if (services == null) return BadRequest(new { ok = false, message = "Dịch vụ đã chọn không hợp lệ." });
+
+        if (petId != null)
+        {
+            var pet = UserId == null ? null
+                : await db.Pets.AsNoTracking().FirstOrDefaultAsync(p => p.Id == petId && p.OwnerId == UserId && p.IsActive);
+            if (pet == null) return BadRequest(new { ok = false, message = "Không tìm thấy hồ sơ bé đã chọn." });
+            (species, weightKg, coat) = (pet.Species, pet.WeightKg, pet.Coat);
+        }
+        if (species == null || weightKg == null || coat == null)
+            return BadRequest(new { ok = false, message = "Nhập loài, cân nặng và độ dài lông để xem giá theo bé." });
+
+        var (lines, error) = await TinhGiaAsync(services, species.Value, weightKg.Value, coat.Value, now);
+        if (error != null) return BadRequest(new { ok = false, message = error });
+
+        return Json(new
+        {
+            ok = true,
+            total = lines.Sum(l => l.TotalPrice),
+            lines = lines.Select(l => new
+            {
+                name = l.ServiceName,
+                basePrice = l.AppliedServicePrice,
+                weightCoat = l.WeightCoatSurcharge,
+                cat = l.CatSurcharge,
+                total = l.TotalPrice
+            })
+        });
     }
 
     // Trả về các giờ trống của một ngày (JSON) để trang tải lại không cần tải cả trang
@@ -60,6 +113,7 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
         var vm = await BuildPageAsync(serviceIds);
         vm.Form = form;
         vm.GroomerId = form.GroomerId;
+        await TinhGiaTrangAsync(vm);   // Hiện lại giá theo bé nếu phải trả trang về vì lỗi
 
         if (!DateTime.TryParseExact(form.StartAt, "yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var startAt))
         {
@@ -97,8 +151,14 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
             (petName, species, weight, coat) = (form.PetName.Trim(), form.PetSpecies.Value, form.WeightKg.Value, form.Coat.Value);
         }
 
-        // Giá lấy từ CSDL. Đây là giá niêm yết đang áp dụng; phụ thu theo cân nặng, độ dài lông do F07 tính và thay vào đây.
-        var lines = vm.Selected.Select(s => new HoldLine(s.Id, s.CurrentPrice(now), petId, petName, species, weight, coat)).ToList();
+        // Giá từng dịch vụ = giá dịch vụ + phụ thu cân nặng/lông + phụ thu mèo, tính bằng đúng hàm của trang Báo giá (F07)
+        var (gia, loiGia) = await TinhGiaAsync(vm.Selected, species, weight, coat, now);
+        if (loiGia != null)
+        {
+            vm.Error = loiGia;
+            return View("Index", vm);
+        }
+        var lines = vm.Selected.Select((s, i) => new HoldLine(s.Id, gia[i].TotalPrice, petId, petName, species, weight, coat)).ToList();
         var subtotal = lines.Sum(l => l.Price);
 
         var order = new Order
@@ -129,6 +189,16 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
         var order = await LoadOwnOrderAsync(id);
         if (order == null) return NotFound();
         ViewBag.SecondsLeft = SecondsLeft(order);
+
+        // Chi tiết giá từng dòng. Bảng Appointment chỉ lưu thành tiền (Price), nên tính lại các khoản theo thông tin bé
+        // đã lưu và bảng giá tại lúc tạo đơn. Chỉ hiện chi tiết khi tổng tính lại khớp Price đã lưu (đơn cũ không bị sửa giá).
+        var chiTiet = new Dictionary<int, QuoteBreakdownResult>();
+        foreach (var a in order.Appointments)
+        {
+            var q = await pricing.CalculateServiceQuoteAsync(a.ServiceId, a.PetSpecies, a.WeightKg, a.Coat, order.CreatedAt);
+            if (q.Success && q.TotalPrice == a.Price) chiTiet[a.Id] = q;
+        }
+        ViewBag.ChiTietGia = chiTiet;
         return View(order);
     }
 
@@ -231,6 +301,51 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
         if (User.Identity?.IsAuthenticated == true)
             vm.Pets = await db.Pets.Where(p => p.OwnerId == UserId && p.IsActive).OrderBy(p => p.Name).AsNoTracking().ToListAsync();
         return vm;
+    }
+
+    // Tính giá từng dịch vụ cho một bé bằng PricingService (cùng hàm với trang Báo giá). Lỗi đầu tiên (nếu có) trả về dạng chữ.
+    private async Task<(List<QuoteBreakdownResult> Lines, string Error)> TinhGiaAsync(
+        IEnumerable<Product> services, PetSpecies species, decimal weightKg, CoatLength coat, DateTime now)
+    {
+        var lines = new List<QuoteBreakdownResult>();
+        foreach (var s in services)
+        {
+            var q = await pricing.CalculateServiceQuoteAsync(s.Id, species, weightKg, coat, now);
+            if (!q.Success) return (null, q.ErrorMessage);
+            lines.Add(q);
+        }
+        return (lines, null);
+    }
+
+    // Giá dự kiến trên trang Đặt lịch: nếu đã biết bé (hồ sơ hoặc đủ loài, cân nặng, lông) thì tính theo bé
+    private async Task TinhGiaTrangAsync(BookingPageViewModel vm)
+    {
+        if (vm.Selected.Count == 0) return;
+
+        PetSpecies? species = vm.Form.PetSpecies; decimal? weight = vm.Form.WeightKg; CoatLength? coat = vm.Form.Coat;
+        if (vm.Form.PetId != null)
+        {
+            var pet = vm.Pets.FirstOrDefault(p => p.Id == vm.Form.PetId);
+            if (pet == null) return;
+            (species, weight, coat) = (pet.Species, pet.WeightKg, pet.Coat);
+        }
+        if (species == null || weight == null || coat == null) return;
+
+        var (lines, error) = await TinhGiaAsync(vm.Selected, species.Value, weight.Value, coat.Value, BookingRules.Now());
+        if (error != null) { vm.PriceError = error; return; }
+        vm.PriceLines = lines;
+        vm.EstimatedPrice = lines.Sum(l => l.TotalPrice);
+    }
+
+    // Lấy các dịch vụ đang bán theo đúng thứ tự khách chọn; null nếu có mã không hợp lệ
+    private async Task<List<Product>> LayDichVuDaChonAsync(List<int> serviceIds)
+    {
+        serviceIds = serviceIds?.Distinct().ToList() ?? new List<int>();
+        if (serviceIds.Count == 0) return null;
+        var found = await db.Products.AsNoTracking()
+            .Where(p => serviceIds.Contains(p.Id) && p.Type == ItemType.DichVu && p.IsActive).ToListAsync();
+        if (found.Count != serviceIds.Count) return null;
+        return serviceIds.Select(id => found.First(p => p.Id == id)).ToList();
     }
 
     private Task<Order> LoadOwnOrderAsync(int id) =>

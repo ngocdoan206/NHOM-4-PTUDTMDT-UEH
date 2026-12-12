@@ -14,12 +14,12 @@ public class BannerForm : IValidatableObject
     [StringLength(300, ErrorMessage = "Phụ đề tối đa 300 ký tự.")]
     public string Subtitle { get; set; }
 
-    [Required(ErrorMessage = "Vui lòng nhập đường dẫn ảnh."), StringLength(300)]
+    [Required(ErrorMessage = "Vui lòng nhập đường dẫn ảnh."), StringLength(300, ErrorMessage = "{0} tối đa {1} ký tự.")]
     [RegularExpression(@"^/[^\s?#]+\.(jpg|jpeg|png|webp|gif)$", ErrorMessage = "Ảnh phải là đường dẫn trong wwwroot, bắt đầu bằng / và có đuôi .jpg, .jpeg, .png, .webp hoặc .gif.")]
     public string ImageUrl { get; set; }
 
     // Chỉ nhận đường dẫn nội bộ ("/..." nhưng không phải "//..."), tránh dẫn khách ra trang ngoài
-    [StringLength(300)]
+    [StringLength(300, ErrorMessage = "{0} tối đa {1} ký tự.")]
     [RegularExpression(@"^/(?!/)\S*$", ErrorMessage = "Liên kết phải là đường dẫn trong website, bắt đầu bằng /, ví dụ /Booking.")]
     public string LinkUrl { get; set; }
 

@@ -120,10 +120,80 @@
 
   // Chọn hồ sơ bé thì ẩn các ô nhập tay
   if (petSelect && petManual) {
-    const sync = function () { petManual.hidden = petSelect.value !== ''; };
+    // Ô nhập tay bị ẩn thì bỏ required để không chặn gửi form (giá và thông tin bé lấy từ hồ sơ)
+    const sync = function () {
+      const dungHoSo = petSelect.value !== '';
+      petManual.hidden = dungHoSo;
+      petManual.querySelectorAll('input, select').forEach(function (el) {
+        el.required = !dungHoSo;
+        el.setAttribute('aria-required', dungHoSo ? 'false' : 'true');
+      });
+    };
     petSelect.addEventListener('change', sync);
     sync();
   }
+
+  // Giá dự kiến theo bé: máy chủ tính (cùng cách với trang Báo giá), trang chỉ gửi lựa chọn
+  const priceBox = document.getElementById('price-box');
+  const priceLines = document.getElementById('price-lines');
+  const priceTotal = document.getElementById('price-total');
+  const priceError = document.getElementById('price-error');
+  const speciesEl = document.getElementById('pet-species');
+  const weightEl = document.getElementById('pet-weight');
+  const coatEl = document.getElementById('pet-coat');
+  const fmt = function (n) { return Math.round(n).toLocaleString('vi-VN') + ' ₫'; };
+  let priceTimer = null;
+
+  async function loadPrice() {
+    if (!priceBox) return;
+    const params = new URLSearchParams();
+    serviceIds.forEach(function (id) { params.append('serviceIds', id); });
+    if (petSelect && petSelect.value) {
+      params.set('petId', petSelect.value);
+    } else {
+      if (!speciesEl || !weightEl || !coatEl || !weightEl.value.trim()) return;  // Chưa đủ thông tin bé: giữ giá gốc
+      params.set('species', speciesEl.value);
+      params.set('weightKg', weightEl.value.trim().replace(',', '.'));
+      params.set('coat', coatEl.value);
+    }
+
+    let data;
+    try {
+      const res = await fetch(priceBox.dataset.priceUrl + '?' + params.toString(), { headers: { 'Accept': 'application/json' } });
+      data = await res.json();
+    } catch (e) {
+      return;
+    }
+    if (!data.ok) {
+      priceError.textContent = data.message || 'Không tính được giá theo bé.';
+      priceError.hidden = false;
+      return;
+    }
+    priceError.hidden = true;
+    priceLines.replaceChildren();
+    data.lines.forEach(function (l) {
+      const li = document.createElement('li');
+      let text = l.name + ': ' + fmt(l.basePrice);
+      if (l.weightCoat > 0) text += ' + phụ thu cân nặng/lông ' + fmt(l.weightCoat);
+      if (l.cat > 0) text += ' + phụ thu mèo ' + fmt(l.cat);
+      li.textContent = text + ' = ';
+      const strong = document.createElement('strong');
+      strong.textContent = fmt(l.total);
+      li.appendChild(strong);
+      priceLines.appendChild(li);
+    });
+    priceTotal.replaceChildren(document.createTextNode('Tạm tính theo bé: '));
+    const total = document.createElement('strong');
+    total.textContent = fmt(data.total);
+    priceTotal.appendChild(total);
+  }
+
+  function schedulePrice() {
+    clearTimeout(priceTimer);
+    priceTimer = setTimeout(loadPrice, 300);
+  }
+  [petSelect, speciesEl, coatEl].forEach(function (el) { if (el) el.addEventListener('change', schedulePrice); });
+  if (weightEl) weightEl.addEventListener('input', schedulePrice);
 
   loadSlots();
   setInterval(loadSlots, 30000);

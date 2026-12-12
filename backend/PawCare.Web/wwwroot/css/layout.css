@@ -765,3 +765,14 @@ a.cart-box {
     grid-template-columns: 1fr;
   }
 }
+
+/* b1 mục 5: đang ở trang Giỏ hàng thì tô biểu tượng giỏ; đang ở trang Đặt lịch thì viền nút Đặt lịch */
+a.cart-box[aria-current] {
+  color: #FFFFFF;
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.header-btn[aria-current] {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

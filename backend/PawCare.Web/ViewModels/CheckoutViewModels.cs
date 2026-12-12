@@ -6,14 +6,14 @@ namespace PawCare.Web.ViewModels;
 // Dữ liệu khách nhập ở trang Đặt hàng. Không có trường giá nào: mọi khoản tiền do máy chủ tính.
 public class CheckoutForm
 {
-    [Required(ErrorMessage = "Vui lòng nhập họ tên người nhận."), StringLength(100)]
+    [Required(ErrorMessage = "Vui lòng nhập họ tên người nhận."), StringLength(100, ErrorMessage = "{0} tối đa {1} ký tự.")]
     public string ReceiverName { get; set; }
 
     [Required(ErrorMessage = "Vui lòng nhập số điện thoại."),
-     RegularExpression(@"^(0|\+84)\d{9,10}$", ErrorMessage = "Số điện thoại không hợp lệ.")]
+     SoDienThoaiVN] // Quy tắc chung (Helpers/PhoneHelper); lưu dạng 0xxxxxxxxx
     public string ReceiverPhone { get; set; }
 
-    [Required(ErrorMessage = "Vui lòng nhập địa chỉ giao hàng."), StringLength(300)]
+    [Required(ErrorMessage = "Vui lòng nhập địa chỉ giao hàng."), StringLength(300, ErrorMessage = "{0} tối đa {1} ký tự.")]
     public string ShippingAddress { get; set; }
 
     [Range(1, int.MaxValue, ErrorMessage = "Vui lòng chọn khu vực giao hàng.")]
@@ -21,11 +21,11 @@ public class CheckoutForm
 
     public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.COD;
 
-    [StringLength(500)]
+    [StringLength(500, ErrorMessage = "{0} tối đa {1} ký tự.")]
     public string Note { get; set; }
 
     // Mã giảm giá khách nhập (F16), không bắt buộc; máy chủ chuẩn hóa và kiểm tra lại khi đặt
-    [StringLength(30)]
+    [StringLength(30, ErrorMessage = "{0} tối đa {1} ký tự.")]
     public string VoucherCode { get; set; }
 }
 

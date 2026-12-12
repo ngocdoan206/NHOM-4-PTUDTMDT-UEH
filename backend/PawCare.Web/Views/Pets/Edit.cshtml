@@ -9,6 +9,7 @@
         <div class="card-body">
             <form asp-action="Edit" method="post">
                 <input type="hidden" asp-for="Id" />
+                <p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
                 <partial name="_PetFormFields" model="Model" />
                 <div class="d-flex gap-2 mt-4">

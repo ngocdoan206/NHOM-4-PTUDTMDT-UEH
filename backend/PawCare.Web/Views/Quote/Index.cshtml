@@ -3,6 +3,10 @@
 @using System.Text.Json
 @{
     ViewData["Title"] = "Báo giá dịch vụ tự động";
+    // Nút "Đặt lịch với dịch vụ này": gửi dịch vụ và bé (hồ sơ bé hoặc thông tin nhập tay); quote.js cập nhật khi khách đổi lựa chọn
+    var bookHref = Model.SelectedPetId.HasValue
+        ? $"/Booking?serviceIds={Model.SelectedServiceId}&petId={Model.SelectedPetId}"
+        : $"/Booking?serviceIds={Model.SelectedServiceId}&species={Model.SelectedSpecies}&weightKg={Model.WeightKg.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}&coat={Model.SelectedCoat}";
     var petsJson = JsonSerializer.Serialize(Model.UserPets.Select(p => new
     {
         id = p.Id,
@@ -43,10 +47,11 @@
                         </div>
                     }
 
+                    <p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
                     <div class="row g-3">
                         <div class="col-12">
-                            <label for="quoteServiceId" class="form-label fw-semibold">1. Chọn dịch vụ</label>
-                            <select id="quoteServiceId" class="form-select">
+                            <label for="quoteServiceId" class="form-label fw-semibold">1. Chọn dịch vụ <span class="req" aria-hidden="true">*</span></label>
+                            <select id="quoteServiceId" class="form-select" required aria-required="true">
                                 @foreach (var s in Model.Services)
                                 {
                                     <option value="@s.Id" selected="@(s.Id == Model.SelectedServiceId)">
@@ -57,23 +62,23 @@
                         </div>
 
                         <div class="col-md-4">
-                            <label for="quoteSpecies" class="form-label fw-semibold">2. Loài thú cưng</label>
-                            <select id="quoteSpecies" class="form-select">
+                            <label for="quoteSpecies" class="form-label fw-semibold">2. Loài thú cưng <span class="req" aria-hidden="true">*</span></label>
+                            <select id="quoteSpecies" class="form-select" required aria-required="true">
                                 <option value="Cho" selected="@(Model.SelectedSpecies == PetSpecies.Cho)">Chó</option>
                                 <option value="Meo" selected="@(Model.SelectedSpecies == PetSpecies.Meo)">Mèo</option>
                             </select>
                         </div>
 
                         <div class="col-md-4">
-                            <label for="quoteWeight" class="form-label fw-semibold">3. Cân nặng (kg)</label>
+                            <label for="quoteWeight" class="form-label fw-semibold">3. Cân nặng (kg) <span class="req" aria-hidden="true">*</span></label>
                             <input type="text" inputmode="decimal" id="quoteWeight"
                                    value="@Model.WeightKg.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
-                                   class="form-control" placeholder="1 – 70 kg" />
+                                   class="form-control" placeholder="1 – 70 kg" required aria-required="true" />
                         </div>
 
                         <div class="col-md-4">
-                            <label for="quoteCoat" class="form-label fw-semibold">4. Độ dài lông</label>
-                            <select id="quoteCoat" class="form-select">
+                            <label for="quoteCoat" class="form-label fw-semibold">4. Độ dài lông <span class="req" aria-hidden="true">*</span></label>
+                            <select id="quoteCoat" class="form-select" required aria-required="true">
                                 <option value="Ngan" selected="@(Model.SelectedCoat == CoatLength.Ngan)">Lông ngắn</option>
                                 <option value="Dai" selected="@(Model.SelectedCoat == CoatLength.Dai)">Lông dài</option>
                             </select>
@@ -116,12 +121,12 @@
                                     <td class="text-end fw-medium" id="qWeightCoatSurcharge">+@Model.InitialQuote?.WeightCoatSurcharge.ToString("N0") đ</td>
                                 </tr>
                                 <tr id="qCatRow" class="@(Model.InitialQuote?.CatSurcharge > 0 ? "" : "d-none")">
-                                    <td>Phụ thu riêng cho Mèo</td>
+                                    <td>Phụ thu riêng cho mèo <div class="small text-muted">Cộng cố định cho mỗi dịch vụ có phụ thu, không nhân hệ số</div></td>
                                     <td class="text-end fw-medium" id="qCatSurcharge">+@Model.InitialQuote?.CatSurcharge.ToString("N0") đ</td>
                                 </tr>
                                 <tr id="qMultiplierRow" class="@(Model.InitialQuote?.SurchargeMultiplier > 1 ? "" : "d-none")">
                                     <td class="text-muted small" colspan="2">
-                                        * Dịch vụ Combo áp dụng hệ số phụ thu <strong>×<span id="qMultiplierVal">@Model.InitialQuote?.SurchargeMultiplier</span></strong> (đã bao gồm trong các mức phụ thu trên).
+                                        * Dịch vụ combo nhân phụ thu cân nặng / lông với hệ số <strong>×<span id="qMultiplierVal">@Model.InitialQuote?.SurchargeMultiplier</span></strong> (đã tính trong mức phụ thu trên). Phụ thu mèo không nhân hệ số.
                                     </td>
                                 </tr>
                                 <tr id="qFixedNoteRow" class="@(Model.InitialQuote?.IsFixedPrice == true ? "" : "d-none")">
@@ -140,7 +145,7 @@
 
                         <div class="d-grid mt-3">
                             <a id="btnBookFromQuote"
-                               href="/Booking?serviceId=@Model.SelectedServiceId@(Model.SelectedPetId.HasValue ? $"&petId={Model.SelectedPetId}" : "")"
+                               href="@bookHref"
                                class="btn btn-primary btn-lg">
                                 Đặt lịch với dịch vụ này
                             </a>

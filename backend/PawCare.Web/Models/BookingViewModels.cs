@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using PawCare.Web.Services;
+using PawCare.Web.ViewModels;
 
 namespace PawCare.Web.Models;
 
@@ -11,7 +12,10 @@ public class BookingPageViewModel
     public List<Groomer> Groomers { get; set; } = new();        // Groomer làm được toàn bộ dịch vụ đã chọn
     public List<Pet> Pets { get; set; } = new();                // Hồ sơ bé của khách đang đăng nhập (F03)
     public int TotalMinutes { get; set; }
-    public decimal EstimatedPrice { get; set; }                 // Giá tạm tính; báo giá chính thức theo F07
+    public decimal EstimatedPrice { get; set; }                 // Giá tạm tính: theo bé nếu đã biết bé, không thì giá gốc
+    // Giá từng dịch vụ theo thông tin bé (cùng cách tính với trang Báo giá F07). Rỗng khi chưa biết bé.
+    public List<QuoteBreakdownResult> PriceLines { get; set; } = new();
+    public string PriceError { get; set; }                      // Lỗi tính giá (ví dụ cân nặng ngoài 1–70 kg)
     public DateOnly MinDate { get; set; }
     public DateOnly MaxDate { get; set; }
 
@@ -31,7 +35,7 @@ public class HoldForm
     public string StartAt { get; set; }                         // yyyy-MM-ddTHH:mm
 
     public int? PetId { get; set; }                             // Chọn từ hồ sơ bé...
-    [StringLength(50)] public string PetName { get; set; }      // ...hoặc nhập tay
+    [StringLength(50, ErrorMessage = "{0} tối đa {1} ký tự.")] public string PetName { get; set; }      // ...hoặc nhập tay
     public PetSpecies? PetSpecies { get; set; }
     [Range(1, 70, ErrorMessage = "Cân nặng phải nằm trong khoảng từ 1 đến 70 kg.")] public decimal? WeightKg { get; set; }
     public CoatLength? Coat { get; set; }

@@ -149,15 +149,17 @@ public class PricingService(ApplicationDbContext db) : IPricingService
             : $"từ {matchedWeightRule.MinKg ?? 0:0.#} kg trở lên";
         result.WeightCoatRuleLabel = $"{rangeText}, {coatText}";
 
-        // 2. Quy tắc phụ thu theo loài (ví dụ Mèo +50.000đ): chỉ áp dụng cho dịch vụ dùng chung (service.Species == null)
-        if (!service.Species.HasValue)
+        // 2. Phụ thu mèo (quy tắc nhóm đã chốt): cộng CỐ ĐỊNH speciesRule.Amount (50.000đ) vào từng dịch vụ có
+        //    SurchargeMultiplier > 0, KHÔNG nhân theo hệ số. Dịch vụ hệ số 0 đã trả về ở trên nên không cộng.
+        //    Chỉ áp dụng cho dịch vụ dùng chung (service.Species == null).
+        if (!service.Species.HasValue && species == PetSpecies.Meo)
         {
             var speciesRule = rules.FirstOrDefault(r =>
                 r.Species == species && !r.MinKg.HasValue && !r.MaxKg.HasValue);
 
-            if (speciesRule != null && species == PetSpecies.Meo)
+            if (speciesRule != null)
             {
-                result.CatSurcharge = speciesRule.Amount * service.SurchargeMultiplier;
+                result.CatSurcharge = speciesRule.Amount;
             }
         }
 
