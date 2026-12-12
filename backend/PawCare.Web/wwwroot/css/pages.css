@@ -323,19 +323,29 @@
 .about-video-play.is-hidden { display: none; }
 .about-video-play:focus-visible { outline: 3px solid var(--color-primary-hover); outline-offset: 4px; }
 @keyframes playPulse { 0% { box-shadow: 0 0 0 0 rgba(252,112,96,.6); } 70% { box-shadow: 0 0 0 22px rgba(252,112,96,0); } 100% { box-shadow: 0 0 0 0 rgba(252,112,96,0); } }
-.video-chapters { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.video-chapters button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border: 2px solid #CDEBE6; border-radius: 999px; background: #fff; color: var(--color-text); font: inherit; font-weight: 600; cursor: pointer; transition: background .2s, border-color .2s, transform .2s; }
-.video-chapters .chip-label { display: inline-flex; align-items: center; gap: 8px; }
-.video-chapters .chip-time { color: var(--color-muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-.video-chapters button:hover { border-color: var(--color-primary); transform: translateX(4px); }
-.video-chapters button.is-current { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
-.video-chapters button.is-current .chip-time { color: #E8F5F3; }
 .about-video-cta { margin-top: 20px; text-align: center; }
-@media (prefers-reduced-motion: reduce) { .about-video-play { animation: none; } .video-chapters button { transition: none; } .video-chapters button:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .about-video-play { animation: none; } }
 @media (max-width: 767px) {
   .about-video-grid { grid-template-columns: 1fr; }
-  .video-chapters { flex-direction: row; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
-  .video-chapters li { flex: 0 0 auto; scroll-snap-align: start; }
-  .video-chapters button { width: auto; }
   .about-video-play { width: 80px; height: 80px; font-size: 26px; }
+}
+
+/* ---------- Trang Giới thiệu: danh sách bước cạnh video ---------- */
+.video-chapters { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.video-chapters button { width: 100%; display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 14px; padding: 8px 14px 8px 8px; border: 1px solid #E3E8EC; border-radius: 12px; background: #fff; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, background-color .2s; }
+.video-chapters img { width: 96px; height: 54px; object-fit: cover; border-radius: 8px; display: block; }
+.video-chapters .step-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.video-chapters .step-no { font-size: 12px; font-weight: 600; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.video-chapters strong { font-size: 16px; line-height: 1.3; }
+.video-chapters .step-desc { font-size: 13.5px; color: var(--color-muted); }
+.video-chapters .step-time { font-size: 13px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.video-chapters button:hover { border-color: var(--color-primary); }
+.video-chapters button:focus-visible { outline: 3px solid var(--color-primary-hover); outline-offset: 2px; }
+.video-chapters button.is-current { border-color: var(--color-primary); background: #F2FAF8; box-shadow: inset 3px 0 0 var(--color-primary); }
+.video-chapters button.is-current .step-no,
+.video-chapters button.is-current .step-time { color: var(--color-primary); }
+@media (prefers-reduced-motion: reduce) { .video-chapters button { transition: none; } }
+@media (max-width: 480px) {
+  .video-chapters button { grid-template-columns: 72px 1fr auto; gap: 10px; }
+  .video-chapters img { width: 72px; height: 40px; }
 }
