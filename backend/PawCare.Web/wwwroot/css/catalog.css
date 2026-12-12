@@ -128,3 +128,60 @@
   .star-input-stars label { transition: none; }
   .star-input-stars label:hover { transform: none; }
 }
+/* F23: Nút yêu thích (trái tim) */
+.btn-fav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #64748b;
+  font-size: 1.15rem;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-fav:hover {
+  color: #e11d48;
+  border-color: #fecdd3;
+  transform: scale(1.06);
+}
+
+.btn-fav.is-favorited {
+  color: #e11d48;
+  border-color: #fda4af;
+  background-color: #fff1f2;
+}
+
+.product-card-fav {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+}
+
+/* F23: Khối Đã xem gần đây */
+.recently-viewed-section {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid #e2e8f0;
+}
+.product-card {
+  position: relative;
+}
+
+.detail-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.detail-title-row h1 {
+  margin: 0;
+}

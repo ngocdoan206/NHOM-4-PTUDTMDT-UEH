@@ -15,6 +15,7 @@ public class ProductCardViewModel
     public int DiscountPercent { get; init; }
     public double AverageRating { get; init; }
     public int ReviewCount { get; init; }
+    public bool IsFavorited { get; set; }
 }
 
 public class CatalogFilterViewModel
@@ -55,6 +56,7 @@ public class ProductDetailsViewModel
     public IReadOnlyList<string> Images { get; init; } = [];
     public IReadOnlyList<PriceReferenceRowViewModel> PriceReferences { get; init; } = [];
     public IReadOnlyList<ProductCardViewModel> RelatedProducts { get; init; } = [];
+    public IReadOnlyList<ProductCardViewModel> RecentlyViewed { get; set; } = [];
     public ProductReviewSectionViewModel ReviewSection { get; set; } = new();   // Khối "Đánh giá" (F18), controller điền
 }
 

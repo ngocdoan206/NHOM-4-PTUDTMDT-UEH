@@ -87,3 +87,41 @@ document.addEventListener("change", function (event) {
   // Đổi khổ màn hình thì đóng hết để không còn trạng thái lệch.
   window.matchMedia("(min-width: 1200px)").addEventListener("change", () => closeAll(null));
 })();
+
+// F23: Xử lý bấm nút yêu thích (trái tim)
+document.addEventListener("submit", async function (e) {
+    const form = e.target.closest("form[data-fav-form]");
+    if (!form) return;
+
+    e.preventDefault();
+    const btn = form.querySelector(".btn-fav");
+    if (!btn || btn.disabled) return;
+
+    btn.disabled = true;
+    try {
+        const response = await fetch(form.action, {
+            method: "POST",
+            body: new FormData(form),
+            headers: {
+                "X-Requested-With": "XMLHttpRequest",
+                "Accept": "application/json"
+            }
+        });
+
+        if (response.redirected) {
+            window.location.href = response.url;
+            return;
+        }
+
+        if (response.ok) {
+            const data = await response.json();
+            btn.classList.toggle("is-favorited", data.isFavorited);
+            btn.setAttribute("aria-pressed", data.isFavorited ? "true" : "false");
+            btn.textContent = data.isFavorited ? "♥" : "♡";
+        }
+    } catch {
+        form.submit(); // Fallback về submit thường nếu fetch lỗi
+    } finally {
+        btn.disabled = false;
+    }
+});

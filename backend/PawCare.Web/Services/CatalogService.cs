@@ -10,6 +10,7 @@ public interface ICatalogService
     Task<HomeViewModel> GetHomeAsync(CancellationToken cancellationToken = default);
     Task<CatalogIndexViewModel> SearchAsync(CatalogFilterViewModel filter, CancellationToken cancellationToken = default);
     Task<ProductDetailsViewModel> GetDetailsAsync(int id, CancellationToken cancellationToken = default);
+    Task<List<ProductCardViewModel>> GetCardsByIdsAsync(IEnumerable<int> ids, IReadOnlySet<int>? favoriteIds = null, CancellationToken cancellationToken = default);
 }
 
 public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) : ICatalogService
@@ -205,6 +206,32 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
             PriceReferences = references,
             RelatedProducts = related.Select(p => ToCard(p, now)).ToList()
         };
+    }
+
+    // F23: Lấy danh sách thẻ theo danh sách Id, giữ đúng thứ tự ids truyền vào
+    public async Task<List<ProductCardViewModel>> GetCardsByIdsAsync(
+        IEnumerable<int> ids,
+        IReadOnlySet<int>? favoriteIds = null,
+        CancellationToken cancellationToken = default)
+    {
+        var orderedIds = ids.Distinct().ToList();
+        if (orderedIds.Count == 0) return [];
+
+        var now = BookingRules.Now();
+        var products = await LoadActiveProducts()
+            .Where(p => orderedIds.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, cancellationToken);
+
+        var result = new List<ProductCardViewModel>(orderedIds.Count);
+        foreach (var id in orderedIds)
+        {
+            if (!products.TryGetValue(id, out var product)) continue;
+            var card = ToCard(product, now);
+            card.IsFavorited = favoriteIds?.Contains(id) ?? false;
+            result.Add(card);
+        }
+
+        return result;
     }
 
     private IQueryable<Product> LoadActiveProducts() => db.Products.AsNoTracking().AsSplitQuery()

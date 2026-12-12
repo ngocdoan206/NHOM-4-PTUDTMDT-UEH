@@ -1,0 +1,50 @@
+@model PawCare.Web.ViewModels.FavoritesPageVm
+@{
+    ViewData["Title"] = "Yêu thích";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
+}
+
+<div class="container page">
+    <section class="section" aria-labelledby="favorites-title">
+        <div class="section-head">
+            <h1 id="favorites-title">Danh sách yêu thích</h1>
+        </div>
+
+        @if (Model.Favorites.Count == 0)
+        {
+            <p class="muted">Bạn chưa lưu sản phẩm hay dịch vụ nào vào danh sách yêu thích.</p>
+        }
+        else
+        {
+            <div class="grid grid-4">
+                @foreach (var item in Model.Favorites)
+                {
+                    <partial name="_ProductCard" model="item" />
+                }
+            </div>
+        }
+    </section>
+
+    <section class="section recently-viewed-section" aria-labelledby="recent-title">
+        <div class="section-head">
+            <h2 id="recent-title">Đã xem gần đây</h2>
+        </div>
+
+        @if (Model.RecentlyViewed.Count == 0)
+        {
+            <p class="muted">Chưa có mặt hàng nào được xem gần đây.</p>
+        }
+        else
+        {
+            <div class="grid grid-4">
+                @foreach (var item in Model.RecentlyViewed)
+                {
+                    <partial name="_ProductCard" model="item" />
+                }
+            </div>
+        }
+    </section>
+</div>
