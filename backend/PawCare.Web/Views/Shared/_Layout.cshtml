@@ -139,6 +139,13 @@
     </header>
 
     <main id="main" class="@(isIdentity ? "container page" : null)">
+        @* Thông báo một lần (TempData["ThongBao"]), ví dụ "Đã xác thực email" sau khi nhập đúng mã OTP *@
+        @if (TempData["ThongBao"] is string thongBao)
+        {
+            <div class="container pt-3">
+                <div class="alert alert-success mb-0" role="alert">@thongBao</div>
+            </div>
+        }
         @RenderBody()
     </main>
 

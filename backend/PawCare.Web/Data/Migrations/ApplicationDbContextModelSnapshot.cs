@@ -445,6 +445,44 @@ namespace PawCare.Web.Data.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("PawCare.Web.Models.EmailOtp", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("DaDung")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("HetHanLuc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("MaBam")
+                        .HasMaxLength(32)
+                        .HasColumnType("varbinary(32)");
+
+                    b.Property<byte[]>("MuoiNgauNhien")
+                        .HasMaxLength(16)
+                        .HasColumnType("varbinary(16)");
+
+                    b.Property<int>("SoLanNhapSai")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ThoiDiemGui")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "ThoiDiemGui");
+
+                    b.ToTable("EmailOtps");
+                });
+
             modelBuilder.Entity("PawCare.Web.Models.Groomer", b =>
                 {
                     b.Property<int>("Id")
@@ -1261,6 +1299,16 @@ namespace PawCare.Web.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("PawCare.Web.Models.EmailOtp", b =>
+                {
+                    b.HasOne("PawCare.Web.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("PawCare.Web.Models.GroomerDayOff", b =>

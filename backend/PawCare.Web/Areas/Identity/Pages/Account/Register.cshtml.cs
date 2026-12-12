@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using PawCare.Web.Models;
+using PawCare.Web.Services;
 
 namespace PawCare.Web.Areas.Identity.Pages.Account
 {
@@ -14,18 +15,21 @@ namespace PawCare.Web.Areas.Identity.Pages.Account
         private readonly IUserStore<ApplicationUser> _userStore;
         private readonly IUserEmailStore<ApplicationUser> _emailStore;
         private readonly ILogger<RegisterModel> _logger;
+        private readonly EmailOtpService _otp;
 
         public RegisterModel(
             UserManager<ApplicationUser> userManager,
             IUserStore<ApplicationUser> userStore,
             SignInManager<ApplicationUser> signInManager,
-            ILogger<RegisterModel> logger)
+            ILogger<RegisterModel> logger,
+            EmailOtpService otp)
         {
             _userManager = userManager;
             _userStore = userStore;
             _emailStore = GetEmailStore();
             _signInManager = signInManager;
             _logger = logger;
+            _otp = otp;
         }
 
         [BindProperty]
@@ -74,11 +78,18 @@ namespace PawCare.Web.Areas.Identity.Pages.Account
 
             if (ModelState.IsValid)
             {
-                var existingUser = await _userManager.FindByEmailAsync(Input.Email.Trim());
+                var email = Input.Email.Trim();
+                var existingUser = await _userManager.FindByEmailAsync(email);
                 if (existingUser != null)
                 {
-                    ModelState.AddModelError("Input.Email", "Email này đã được đăng ký. Vui lòng sử dụng email khác hoặc đăng nhập.");
-                    return Page();
+                    // Không tiết lộ email đã tồn tại: vẫn chuyển sang trang xác thực với câu chung.
+                    // Nếu tài khoản đó chưa xác thực thì gửi mã (kết quả không hiển thị để không lộ thông tin).
+                    HttpContext.Session.SetString(EmailOtpService.KhoaPhienEmail, email);
+                    if (!existingUser.EmailConfirmed)
+                    {
+                        await _otp.GuiMaMoiAsync(existingUser);
+                    }
+                    return LocalRedirect(Url.Action("XacThucEmail", "Account", new { returnUrl }) ?? "/");
                 }
 
                 var user = new ApplicationUser
@@ -87,16 +98,22 @@ namespace PawCare.Web.Areas.Identity.Pages.Account
                     PhoneNumber = PhoneHelper.Normalize(Input.PhoneNumber) // Lưu dạng 0xxxxxxxxx
                 };
 
-                await _userStore.SetUserNameAsync(user, Input.Email.Trim(), CancellationToken.None);
-                await _emailStore.SetEmailAsync(user, Input.Email.Trim(), CancellationToken.None);
+                await _userStore.SetUserNameAsync(user, email, CancellationToken.None);
+                await _emailStore.SetEmailAsync(user, email, CancellationToken.None);
 
+                // EmailConfirmed mặc định là false: tài khoản phải xác thực bằng mã OTP mới đăng nhập được
                 var result = await _userManager.CreateAsync(user, Input.Password);
 
                 if (result.Succeeded)
                 {
-                    _logger.LogInformation("Khách hàng mới đã tạo tài khoản thành công.");
-                    await _signInManager.SignInAsync(user, isPersistent: false);
-                    return LocalRedirect(returnUrl);
+                    _logger.LogInformation("Khách hàng mới đã tạo tài khoản, chờ xác thực email.");
+                    HttpContext.Session.SetString(EmailOtpService.KhoaPhienEmail, email);
+                    var guiMa = await _otp.GuiMaMoiAsync(user);
+                    if (!guiMa.ThanhCong)
+                    {
+                        TempData["LoiGui"] = guiMa.ThongBao;
+                    }
+                    return LocalRedirect(Url.Action("XacThucEmail", "Account", new { returnUrl }) ?? "/");
                 }
 
                 // Câu lỗi lấy từ VietnameseIdentityErrorDescriber / LetterPasswordValidator, hiện ngay dưới đúng ô
