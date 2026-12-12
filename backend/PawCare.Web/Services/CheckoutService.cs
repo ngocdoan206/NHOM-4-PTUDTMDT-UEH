@@ -87,7 +87,7 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
             Code = await NewCodeAsync(now),
             UserId = userId,
             ReceiverName = form.ReceiverName.Trim(),
-            ReceiverPhone = form.ReceiverPhone.Trim(),
+            ReceiverPhone = PhoneHelper.Normalize(form.ReceiverPhone), // Lưu dạng 0xxxxxxxxx
             ShippingAddress = form.ShippingAddress.Trim(),
             ShippingZoneId = zone.Id,
             PaymentMethod = form.PaymentMethod,

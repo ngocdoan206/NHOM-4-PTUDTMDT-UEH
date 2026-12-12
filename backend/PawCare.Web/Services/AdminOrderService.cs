@@ -35,7 +35,7 @@ public interface IAdminOrderService
         AdminWalkInViewModel model);
 }
 
-public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService groomerService) : IAdminOrderService
+public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService groomerService, IPricingService pricing) : IAdminOrderService
 {
     private const int CleanupBufferMinutes = 5;
 
@@ -779,7 +779,9 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             }
 
             vm.AvailableSlots = slotSet.Select(t => t.ToString("HH:mm")).ToList();
-            vm.EstimatedPrice = await CalculateServicePriceAsync(selectedService, vm.PetSpecies, vm.WeightKg, vm.Coat, now);
+            // Giá tại quầy tính bằng đúng hàm của trang Báo giá (F07); cân nặng ngoài 1–70 kg thì không hiện giá
+            var quote = await pricing.CalculateServiceQuoteAsync(selectedService.Id, vm.PetSpecies, vm.WeightKg, vm.Coat, now);
+            vm.EstimatedPrice = quote.Success ? quote.TotalPrice : null;
         }
 
         return vm;
@@ -798,6 +800,11 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
 
         if (service == null)
             return (false, nameof(model.ServiceId), "Dịch vụ được chọn không tồn tại hoặc đang ẩn.", null);
+
+        // Giá tại quầy tính bằng đúng hàm của trang Báo giá (F07): giá dịch vụ + phụ thu cân nặng/lông + phụ thu mèo
+        var gia = await pricing.CalculateServiceQuoteAsync(service.Id, model.PetSpecies, model.WeightKg, model.Coat, now);
+        if (!gia.Success)
+            return (false, nameof(model.WeightKg), gia.ErrorMessage, null);
 
         int duration = service.DurationMinutes ?? 60;
         var startAt = model.Date.ToDateTime(startTime);
@@ -866,7 +873,7 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
                 chosenGroomerId = picked.Value;
             }
 
-            decimal servicePrice = await CalculateServicePriceAsync(service, model.PetSpecies, model.WeightKg, model.Coat, now);
+            decimal servicePrice = gia.TotalPrice;
             string code = await GenerateUniqueOrderCodeAsync(now);
 
             var order = new Order
@@ -874,7 +881,7 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
                 Code = code,
                 UserId = null, // Khách vãng lai tại quầy
                 GuestName = model.GuestName.Trim(),
-                GuestPhone = model.GuestPhone.Trim(),
+                GuestPhone = PhoneHelper.Normalize(model.GuestPhone), // Lưu dạng 0xxxxxxxxx
                 Status = OrderStatus.DaXacNhan,
                 PaymentMethod = PaymentMethod.TraTaiTiem,
                 Subtotal = servicePrice,
@@ -923,33 +930,6 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
 
         order.Subtotal = productTotal + serviceTotal;
         order.Total = Math.Max(0, order.Subtotal - order.Discount + order.ShippingFee);
-    }
-
-    private async Task<decimal> CalculateServicePriceAsync(
-        Product service, PetSpecies species, decimal weightKg, CoatLength coat, DateTime now)
-    {
-        decimal basePrice = service.CurrentPrice(now);
-        if (service.SurchargeMultiplier <= 0)
-            return basePrice;
-
-        var rules = await db.SurchargeRules.AsNoTracking().ToListAsync();
-        decimal surcharge = 0;
-
-        // Quy tắc phụ thu theo loài (ví dụ Mèo +50.000đ)
-        var speciesRule = rules.FirstOrDefault(r => r.Species == species && !r.MinKg.HasValue && !r.MaxKg.HasValue);
-        if (speciesRule != null)
-            surcharge += speciesRule.Amount;
-
-        // Quy tắc phụ thu theo cân nặng & độ dài lông
-        var weightRule = rules.FirstOrDefault(r =>
-            !r.Species.HasValue &&
-            (!r.MinKg.HasValue || weightKg >= r.MinKg.Value) &&
-            (!r.MaxKg.HasValue || weightKg < r.MaxKg.Value) &&
-            (!r.Coat.HasValue || r.Coat == coat));
-        if (weightRule != null)
-            surcharge += weightRule.Amount;
-
-        return basePrice + surcharge * service.SurchargeMultiplier;
     }
 
     private async Task<string> GenerateUniqueOrderCodeAsync(DateTime now)

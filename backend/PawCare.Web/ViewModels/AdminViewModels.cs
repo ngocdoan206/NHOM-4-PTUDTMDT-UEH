@@ -502,17 +502,18 @@ public class ScheduleAppointmentBlock
 public class AdminWalkInViewModel
 {
     [Required(ErrorMessage = "Vui lòng nhập tên khách hàng.")]
-    [StringLength(100)]
+    [StringLength(100, ErrorMessage = "{0} tối đa {1} ký tự.")]
     [Display(Name = "Tên khách hàng")]
     public string GuestName { get; set; }
 
     [Required(ErrorMessage = "Vui lòng nhập số điện thoại khách.")]
-    [StringLength(20)]
+    [StringLength(20, ErrorMessage = "{0} tối đa {1} ký tự.")]
+    [SoDienThoaiVN] // Quy tắc chung (Helpers/PhoneHelper); lưu dạng 0xxxxxxxxx
     [Display(Name = "Số điện thoại")]
     public string GuestPhone { get; set; }
 
     [Required(ErrorMessage = "Vui lòng nhập tên thú cưng.")]
-    [StringLength(50)]
+    [StringLength(50, ErrorMessage = "{0} tối đa {1} ký tự.")]
     [Display(Name = "Tên thú cưng")]
     public string PetName { get; set; }
 
@@ -541,7 +542,7 @@ public class AdminWalkInViewModel
     [Display(Name = "Giờ bắt đầu")]
     public string StartTime { get; set; }
 
-    [StringLength(500)]
+    [StringLength(500, ErrorMessage = "{0} tối đa {1} ký tự.")]
     [Display(Name = "Ghi chú tại quầy")]
     public string Note { get; set; }
 

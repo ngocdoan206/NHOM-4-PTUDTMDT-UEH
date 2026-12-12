@@ -15,24 +15,25 @@
 
 <form method="get" asp-controller="Care" asp-action="Index" class="row g-3 mb-4">
     <input type="hidden" name="go" value="1" />
+    <div class="col-12"><p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p></div>
     <div class="col-md-3">
-        <label for="Species" class="form-label">Loài</label>
-        <select id="Species" name="Species" class="form-select">
+        <label for="Species" class="form-label">Loài <span class="req" aria-hidden="true">*</span></label>
+        <select id="Species" name="Species" class="form-select" required aria-required="true">
             <option value="1" selected="@(f.Species == PetSpecies.Cho)">Chó</option>
             <option value="2" selected="@(f.Species == PetSpecies.Meo)">Mèo</option>
         </select>
     </div>
     <div class="col-md-3">
-        <label for="Breed" class="form-label">Giống</label>
-        <input id="Breed" name="Breed" class="form-control" value="@f.Breed" placeholder="Ví dụ: Poodle" />
+        <label for="Breed" class="form-label">Giống <span class="req" aria-hidden="true">*</span></label>
+        <input id="Breed" name="Breed" class="form-control" value="@f.Breed" placeholder="Ví dụ: Poodle" required aria-required="true" />
     </div>
     <div class="col-md-2">
-        <label for="WeightText" class="form-label">Cân nặng (kg)</label>
-        <input id="WeightText" name="WeightText" class="form-control" value="@f.WeightText" placeholder="6.5" />
+        <label for="WeightText" class="form-label">Cân nặng (kg) <span class="req" aria-hidden="true">*</span></label>
+        <input id="WeightText" name="WeightText" class="form-control" value="@f.WeightText" placeholder="6.5" required aria-required="true" />
     </div>
     <div class="col-md-2">
-        <label for="Coat" class="form-label">Độ dài lông</label>
-        <select id="Coat" name="Coat" class="form-select">
+        <label for="Coat" class="form-label">Độ dài lông <span class="req" aria-hidden="true">*</span></label>
+        <select id="Coat" name="Coat" class="form-select" required aria-required="true">
             <option value="1" selected="@(f.Coat == CoatLength.Ngan)">Ngắn</option>
             <option value="2" selected="@(f.Coat == CoatLength.Dai)">Dài</option>
         </select>

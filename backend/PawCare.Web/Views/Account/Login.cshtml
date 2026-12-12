@@ -13,17 +13,21 @@
                     <p class="text-muted text-center small mb-4">Đăng nhập để đặt lịch spa và mua sắm cho thú cưng</p>
 
                     <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post">
+                        <p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
                         <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
 
                         <div class="mb-3">
-                            <label asp-for="Email" class="form-label fw-semibold"></label>
-                            <input asp-for="Email" class="form-control" placeholder="name@example.com" autocomplete="username" />
+                            <label asp-for="Email" class="form-label fw-semibold">Email <span class="req" aria-hidden="true">*</span></label>
+                            <input asp-for="Email" class="form-control" placeholder="name@example.com" autocomplete="username" required aria-required="true" />
                             <span asp-validation-for="Email" class="text-danger small"></span>
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="Password" class="form-label fw-semibold"></label>
-                            <input asp-for="Password" class="form-control" placeholder="••••••••" autocomplete="current-password" />
+                            <label asp-for="Password" class="form-label fw-semibold">Mật khẩu <span class="req" aria-hidden="true">*</span></label>
+                            <div class="pw-field">
+                                <input asp-for="Password" class="form-control" placeholder="••••••••" autocomplete="current-password" required aria-required="true" />
+                                <partial name="_PasswordToggle" model="@("Password")" />
+                            </div>
                             <span asp-validation-for="Password" class="text-danger small"></span>
                         </div>
 
@@ -42,4 +46,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/password-toggle.js" asp-append-version="true"></script>
 }

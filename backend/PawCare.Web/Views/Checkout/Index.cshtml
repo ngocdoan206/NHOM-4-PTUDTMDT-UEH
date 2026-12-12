@@ -13,6 +13,7 @@
 <h1>Đặt hàng</h1>
 
 <form asp-controller="Checkout" asp-action="Place" method="post">
+    <p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
     <div asp-validation-summary="All" class="text-danger"></div>
 
     <div class="row g-4">
@@ -20,23 +21,23 @@
             <h2>Thông tin giao hàng</h2>
 
             <div class="mb-3">
-                <label asp-for="Form.ReceiverName" class="form-label">Họ tên người nhận</label>
-                <input asp-for="Form.ReceiverName" class="form-control" />
+                <label asp-for="Form.ReceiverName" class="form-label">Họ tên người nhận <span class="req" aria-hidden="true">*</span></label>
+                <input asp-for="Form.ReceiverName" class="form-control" autocomplete="name" required aria-required="true" />
                 <span asp-validation-for="Form.ReceiverName" class="text-danger"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="Form.ReceiverPhone" class="form-label">Số điện thoại</label>
-                <input asp-for="Form.ReceiverPhone" class="form-control" />
+                <label asp-for="Form.ReceiverPhone" class="form-label">Số điện thoại <span class="req" aria-hidden="true">*</span></label>
+                <input asp-for="Form.ReceiverPhone" type="tel" class="form-control" autocomplete="tel" placeholder="0912 345 678 hoặc +84 912 345 678" required aria-required="true" />
                 <span asp-validation-for="Form.ReceiverPhone" class="text-danger"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="Form.ShippingAddress" class="form-label">Địa chỉ giao hàng</label>
-                <input asp-for="Form.ShippingAddress" class="form-control" />
+                <label asp-for="Form.ShippingAddress" class="form-label">Địa chỉ giao hàng <span class="req" aria-hidden="true">*</span></label>
+                <input asp-for="Form.ShippingAddress" class="form-control" autocomplete="street-address" required aria-required="true" />
                 <span asp-validation-for="Form.ShippingAddress" class="text-danger"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="Form.ShippingZoneId" class="form-label">Khu vực</label>
-                <select asp-for="Form.ShippingZoneId" id="zone" class="form-select">
+                <label asp-for="Form.ShippingZoneId" class="form-label">Khu vực <span class="req" aria-hidden="true">*</span></label>
+                <select asp-for="Form.ShippingZoneId" id="zone" class="form-select" required aria-required="true">
                     <option value="0">-- Chọn khu vực --</option>
                     @foreach (var z in Model.Zones)
                     {
@@ -50,7 +51,7 @@
                 <textarea asp-for="Form.Note" class="form-control" rows="2"></textarea>
             </div>
 
-            <h2>Phương thức thanh toán</h2>
+            <h2>Phương thức thanh toán <span class="req" aria-hidden="true">*</span></h2>
             <div class="form-check">
                 <input class="form-check-input" type="radio" name="Form.PaymentMethod" id="pm-cod" value="COD"
                        checked="@(Model.Form.PaymentMethod == PaymentMethod.COD || !VnPay.IsConfigured)">

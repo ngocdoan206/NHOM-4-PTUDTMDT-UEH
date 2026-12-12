@@ -21,7 +21,16 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 {
     options.SignIn.RequireConfirmedAccount = false;
     options.User.RequireUniqueEmail = true;
+
+    // Quy tắc mật khẩu đã chốt: tối thiểu 8 ký tự, có chữ cái (LetterPasswordValidator) và chữ số;
+    // không bắt chữ hoa, không bắt ký tự đặc biệt. Chỉ áp khi tạo/đổi mật khẩu, tài khoản cũ vẫn đăng nhập bình thường.
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
 })
+    .AddPasswordValidator<PawCare.Web.Services.LetterPasswordValidator>()
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddErrorDescriber<VietnameseIdentityErrorDescriber>();
@@ -33,7 +42,25 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Account/Login";
 });
 
-builder.Services.AddControllersWithViews(o => o.ModelBinderProviders.Insert(0, new PawCare.Web.Services.DecimalModelBinderProvider()));
+builder.Services.AddControllersWithViews(o =>
+{
+    o.ModelBinderProviders.Insert(0, new PawCare.Web.Services.DecimalModelBinderProvider());
+
+    // Câu lỗi mặc định khi gắn dữ liệu form (thay cho "The value '...' is not valid ..." tiếng Anh).
+    // Dùng chung cho MVC và Razor Pages (trang Đăng ký); câu "phải là số" cũng được dùng cho kiểm tra phía trình duyệt.
+    var m = o.ModelBindingMessageProvider;
+    m.SetValueIsInvalidAccessor(v => $"Giá trị '{v}' không hợp lệ.");
+    m.SetValueMustBeANumberAccessor(f => $"{f} phải là số.");
+    m.SetValueMustNotBeNullAccessor(v => "Vui lòng điền mục này.");
+    m.SetMissingBindRequiredValueAccessor(f => $"Thiếu giá trị cho {f}.");
+    m.SetMissingKeyOrValueAccessor(() => "Thiếu giá trị.");
+    m.SetMissingRequestBodyRequiredValueAccessor(() => "Thiếu dữ liệu gửi lên.");
+    m.SetNonPropertyAttemptedValueIsInvalidAccessor(v => $"Giá trị '{v}' không hợp lệ.");
+    m.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Giá trị không hợp lệ.");
+    m.SetNonPropertyValueMustBeANumberAccessor(() => "Giá trị phải là số.");
+    m.SetUnknownValueIsInvalidAccessor(f => $"Giá trị của {f} không hợp lệ.");
+    m.SetAttemptedValueIsInvalidAccessor((v, f) => $"Giá trị '{v}' của {f} không hợp lệ.");
+});
 builder.Services.AddSession();
 
 builder.Services.Configure<PawCare.Web.Services.VnPayOptions>(
@@ -84,6 +111,17 @@ app.UseHttpsRedirection();
 // Link cũ tới trang đăng nhập mặc định tiếng Anh của Identity → trang tiếng Việt; giữ nguyên query (ReturnUrl).
 // Có $ ở cuối để không bắt nhầm LoginWith2fa, LoginWithRecoveryCode.
 app.UseRewriter(new RewriteOptions().AddRedirect("(?i)^Identity/Account/Login$", "Account/Login"));
+
+// Video/ảnh trong wwwroot/media đi qua StaticFiles (hỗ trợ đúng Range, trả 206 đúng đoạn được hỏi).
+// Khi chạy local (Development), MapStaticAssets trả về CẢ FILE cho mỗi yêu cầu Range dù báo 206,
+// nên trình duyệt tải lại 4,5 MB mỗi lần đệm/tua và video bị giật. Đặt trước UseRouting để được xử lý trước.
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(
+        Path.Combine(app.Environment.WebRootPath, "media")),
+    RequestPath = "/media"
+});
+
 app.UseRouting();
 var vi = new CultureInfo("vi-VN");
 app.UseRequestLocalization(new RequestLocalizationOptions

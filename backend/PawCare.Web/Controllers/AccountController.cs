@@ -66,7 +66,8 @@ public class AccountController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không chính xác.");
+        // Không nói rõ sai email hay sai mật khẩu; hiện ngay dưới ô mật khẩu, email đã nhập được giữ lại
+        ModelState.AddModelError(nameof(LoginInputModel.Password), "Email hoặc mật khẩu chưa đúng.");
         return View(model);
     }
 

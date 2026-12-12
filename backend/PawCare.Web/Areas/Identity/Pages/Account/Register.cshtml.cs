@@ -46,12 +46,12 @@ namespace PawCare.Web.Areas.Identity.Pages.Account
             public string Email { get; set; } = string.Empty;
 
             [Required(ErrorMessage = "Vui lòng nhập số điện thoại.")]
-            [RegularExpression(@"^(03|05|07|08|09)\d{8}$", ErrorMessage = "Số điện thoại di động Việt Nam không hợp lệ (gồm 10 chữ số, bắt đầu bằng 03, 05, 07, 08 hoặc 09).")]
+            [SoDienThoaiVN] // Quy tắc chung (Helpers/PhoneHelper): nhận 0912…, +84 912…, 84912…
             [Display(Name = "Số điện thoại")]
             public string PhoneNumber { get; set; } = string.Empty;
 
             [Required(ErrorMessage = "Vui lòng nhập mật khẩu.")]
-            [StringLength(100, ErrorMessage = "Mật khẩu phải có từ {2} đến {1} ký tự.", MinimumLength = 6)]
+            [StringLength(100, ErrorMessage = "Mật khẩu phải có từ {2} đến {1} ký tự.", MinimumLength = 8)]
             [DataType(DataType.Password)]
             [Display(Name = "Mật khẩu")]
             public string Password { get; set; } = string.Empty;
@@ -84,7 +84,7 @@ namespace PawCare.Web.Areas.Identity.Pages.Account
                 var user = new ApplicationUser
                 {
                     FullName = Input.FullName.Trim(),
-                    PhoneNumber = Input.PhoneNumber.Trim()
+                    PhoneNumber = PhoneHelper.Normalize(Input.PhoneNumber) // Lưu dạng 0xxxxxxxxx
                 };
 
                 await _userStore.SetUserNameAsync(user, Input.Email.Trim(), CancellationToken.None);
@@ -99,19 +99,17 @@ namespace PawCare.Web.Areas.Identity.Pages.Account
                     return LocalRedirect(returnUrl);
                 }
 
+                // Câu lỗi lấy từ VietnameseIdentityErrorDescriber / LetterPasswordValidator, hiện ngay dưới đúng ô
                 foreach (var error in result.Errors)
                 {
-                    var message = error.Code switch
+                    var key = error.Code switch
                     {
-                        "DuplicateUserName" or "DuplicateEmail" => "Email này đã được đăng ký.",
-                        "PasswordTooShort" => "Mật khẩu phải có ít nhất 6 ký tự.",
-                        "PasswordRequiresNonAlphanumeric" => "Mật khẩu phải chứa ít nhất một ký tự đặc biệt (ví dụ: @, #, !).",
-                        "PasswordRequiresDigit" => "Mật khẩu phải chứa ít nhất một chữ số (0-9).",
-                        "PasswordRequiresLower" => "Mật khẩu phải chứa ít nhất một chữ cái thường (a-z).",
-                        "PasswordRequiresUpper" => "Mật khẩu phải chứa ít nhất một chữ cái in hoa (A-Z).",
-                        _ => error.Description
+                        "DuplicateUserName" or "DuplicateEmail" or "InvalidEmail" or "InvalidUserName" => "Input.Email",
+                        _ when error.Code.StartsWith("Password") => "Input.Password",
+                        _ => string.Empty
                     };
-                    ModelState.AddModelError(string.Empty, message);
+                    var message = error.Code is "DuplicateUserName" or "DuplicateEmail" ? "Email này đã được đăng ký." : error.Description;
+                    ModelState.AddModelError(key, message);
                 }
             }
 

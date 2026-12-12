@@ -6,12 +6,31 @@
     var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     bool isIdentity = string.Equals(area, "Identity", StringComparison.OrdinalIgnoreCase);
     bool isHome = ctrl == "Home" && !isIdentity;
-    bool isShop = ctrl is "Products" or "Cart" or "Checkout";
     bool isBooking = ctrl == "Booking";
     bool isAdmin = User.IsInRole("Admin");
 // Trang chủ, đặt lịch, sản phẩm, phiếu kết quả dùng CSS riêng; các trang còn lại (đăng nhập, hồ sơ bé, giỏ hàng, quản trị...) dùng lớp Bootstrap
     bool useBootstrap = !(isHome || isBooking || ctrl is "Products" or "GroomingReports" or "GroomingHistory");
-    string Cur(bool on) => on ? "page" : null;
+
+    // Mục menu đang mở, xác định theo controller + action; mỗi trang tối đa 1 mục sáng.
+    // Giỏ hàng chỉ tô biểu tượng giỏ; Đặt hàng, Đơn hàng, Hồ sơ bé, Tài khoản, Identity, trang lỗi không tô mục nào.
+    string MucDangMo()
+    {
+        if (isIdentity) return null;
+        var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+        return ctrl switch
+        {
+            "Home" when act == "Index" => "home",
+            "Home" when act == "About" => "about",
+            "Products" => "shop",
+            "Care" => "care",
+            "Quote" => "quote",
+            "Booking" => "booking",
+            "Cart" => "cart",
+            _ => null
+        };
+    }
+    var mucMo = MucDangMo();
+    string Menu(string muc) => mucMo == muc ? "page" : null;
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -59,11 +78,11 @@
             <div class="header-menu" id="header-menu">
                 <nav class="main-nav" aria-label="Menu chính">
                     <ul class="nav-list">
-                        <li><a href="~/" aria-current="@Cur(isHome)">Trang chủ</a></li>
-                        <li><a href="~/Products" aria-current="@Cur(isShop)">Dịch vụ &amp; Sản phẩm</a></li>
-                        <li><a href="~/Home/About" aria-current="@Cur(ctrl == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "About")">Giới thiệu</a></li>
-                        <li><a href="~/LoTrinh" aria-current="@Cur(ctrl == "Care")">Lộ trình chăm sóc</a></li>
-                        <li><a href="~/BaoGia" aria-current="@Cur(ctrl == "Quote")">Báo giá</a></li>
+                        <li><a href="~/" aria-current="@Menu("home")">Trang chủ</a></li>
+                        <li><a href="~/Products" aria-current="@Menu("shop")">Dịch vụ &amp; Sản phẩm</a></li>
+                        <li><a href="~/Home/About" aria-current="@Menu("about")">Giới thiệu</a></li>
+                        <li><a href="~/LoTrinh" aria-current="@Menu("care")">Lộ trình chăm sóc</a></li>
+                        <li><a href="~/BaoGia" aria-current="@Menu("quote")">Báo giá</a></li>
                     </ul>
                 </nav>
 
@@ -88,7 +107,7 @@
                 </svg>
             </button>
 
-            <a class="btn btn-primary header-btn" href="~/Booking" aria-current="@Cur(isBooking)">
+            <a class="btn btn-primary header-btn" href="~/Booking" aria-current="@Menu("booking")">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <path d="M8 2v4"></path>
                     <path d="M16 2v4"></path>
@@ -98,7 +117,7 @@
                 Đặt lịch
             </a>
 
-            <a class="cart-box" href="~/Cart" aria-label="Giỏ hàng">
+            <a class="cart-box" href="~/Cart" aria-label="Giỏ hàng" aria-current="@Menu("cart")">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <circle cx="8" cy="21" r="1"></circle>
                     <circle cx="19" cy="21" r="1"></circle>
@@ -166,6 +185,7 @@
     {
         <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     }
+    <script src="~/js/form-vi.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/effects.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

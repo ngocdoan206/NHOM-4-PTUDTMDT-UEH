@@ -120,7 +120,7 @@ public class QuoteBreakdownResult
     public int SurchargeMultiplier { get; set; }
     public bool IsFixedPrice => SurchargeMultiplier == 0;
 
-    // Các khoản phụ thu (đã nhân với SurchargeMultiplier)
+    // Phụ thu cân nặng/lông đã nhân SurchargeMultiplier; phụ thu mèo cộng cố định, không nhân hệ số
     public decimal WeightCoatSurcharge { get; set; }
     public string WeightCoatRuleLabel { get; set; }
 
