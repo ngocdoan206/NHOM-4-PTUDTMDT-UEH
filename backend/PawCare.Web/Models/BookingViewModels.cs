@@ -33,6 +33,6 @@ public class HoldForm
     public int? PetId { get; set; }                             // Chọn từ hồ sơ bé...
     [StringLength(50)] public string PetName { get; set; }      // ...hoặc nhập tay
     public PetSpecies? PetSpecies { get; set; }
-    [Range(0.1, 100)] public decimal? WeightKg { get; set; }
+    [Range(1, 70, ErrorMessage = "Cân nặng phải nằm trong khoảng từ 1 đến 70 kg.")] public decimal? WeightKg { get; set; }
     public CoatLength? Coat { get; set; }
 }

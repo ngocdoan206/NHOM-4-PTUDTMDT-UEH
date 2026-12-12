@@ -507,7 +507,7 @@ public class AdminWalkInViewModel
     [Display(Name = "Loài")]
     public PetSpecies PetSpecies { get; set; } = PetSpecies.Cho;
 
-    [Range(0.2, 100, ErrorMessage = "Cân nặng từ 0.2 đến 100 kg.")]
+    [Range(1, 70, ErrorMessage = "Cân nặng từ 1 đến 70 kg.")]
     [Display(Name = "Cân nặng (kg)")]
     public decimal WeightKg { get; set; } = 5;
 
