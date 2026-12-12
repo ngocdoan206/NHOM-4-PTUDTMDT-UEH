@@ -2,62 +2,58 @@
 @{
     var isNew = Model.Id == 0;
     ViewData["Title"] = isNew ? "Thêm banner" : "Sửa banner";
+    ViewData["Breadcrumb"] = "Banner";
+    ViewData["BreadcrumbHref"] = Url.Action("Index", "Banners");
 }
 
-<div class="container page">
-    <partial name="_AdminNav" />
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? (int?)null : Model.Id)" method="post" class="adm-card adm-card-pad ban-form">
+    <div asp-validation-summary="ModelOnly" class="adm-alert adm-alert-bad"></div>
+    <input type="hidden" asp-for="Id" />
 
-    <h1 class="mb-3 fw-bold">@ViewData["Title"]</h1>
+    <div class="adm-form-grid">
+        <div class="span-2">
+            <label asp-for="Title" class="adm-label">Tiêu đề</label>
+            <input asp-for="Title" class="adm-input" maxlength="150" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+        <div class="span-2">
+            <label asp-for="Subtitle" class="adm-label">Phụ đề (không bắt buộc)</label>
+            <input asp-for="Subtitle" class="adm-input" maxlength="300" />
+            <span asp-validation-for="Subtitle" class="text-danger"></span>
+        </div>
+        <div class="span-2">
+            <label asp-for="ImageUrl" class="adm-label">Đường dẫn ảnh trong wwwroot</label>
+            <input asp-for="ImageUrl" class="adm-input" placeholder="/images/pages/banner-trangchu.jpg" />
+            <div class="adm-hint">Ảnh nên có tỉ lệ khoảng 2:1 (ví dụ 1366×500).</div>
+            <span asp-validation-for="ImageUrl" class="text-danger"></span>
+        </div>
+        <div class="span-2">
+            <label asp-for="LinkUrl" class="adm-label">Liên kết khi bấm (không bắt buộc)</label>
+            <input asp-for="LinkUrl" class="adm-input" placeholder="/Booking" />
+            <span asp-validation-for="LinkUrl" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="StartAt" class="adm-label">Bắt đầu hiển thị (để trống là ngay)</label>
+            <input asp-for="StartAt" type="datetime-local" class="adm-input" />
+            <span asp-validation-for="StartAt" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="EndAt" class="adm-label">Kết thúc (để trống là không giới hạn)</label>
+            <input asp-for="EndAt" type="datetime-local" class="adm-input" />
+            <span asp-validation-for="EndAt" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="SortOrder" class="adm-label">Thứ tự</label>
+            <input asp-for="SortOrder" type="number" min="0" max="999" class="adm-input" />
+            <span asp-validation-for="SortOrder" class="text-danger"></span>
+        </div>
+    </div>
 
-    <form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? (int?)null : Model.Id)" method="post" class="card p-4" style="max-width: 760px;">
-        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-        <input type="hidden" asp-for="Id" />
-
-        <div class="mb-3">
-            <label asp-for="Title" class="form-label">Tiêu đề</label>
-            <input asp-for="Title" class="form-control" maxlength="150" />
-            <span asp-validation-for="Title" class="text-danger small"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="Subtitle" class="form-label">Phụ đề (không bắt buộc)</label>
-            <input asp-for="Subtitle" class="form-control" maxlength="300" />
-            <span asp-validation-for="Subtitle" class="text-danger small"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="ImageUrl" class="form-label">Đường dẫn ảnh trong wwwroot</label>
-            <input asp-for="ImageUrl" class="form-control" placeholder="/images/pages/banner-trangchu.jpg" />
-            <div class="form-text">Ảnh nên có tỉ lệ khoảng 2:1 (ví dụ 1366×500).</div>
-            <span asp-validation-for="ImageUrl" class="text-danger small"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="LinkUrl" class="form-label">Liên kết khi bấm (không bắt buộc)</label>
-            <input asp-for="LinkUrl" class="form-control" placeholder="/Booking" />
-            <span asp-validation-for="LinkUrl" class="text-danger small"></span>
-        </div>
-        <div class="row g-3 mb-3">
-            <div class="col-md-5">
-                <label asp-for="StartAt" class="form-label">Bắt đầu hiển thị (để trống = ngay)</label>
-                <input asp-for="StartAt" type="datetime-local" class="form-control" />
-                <span asp-validation-for="StartAt" class="text-danger small"></span>
-            </div>
-            <div class="col-md-5">
-                <label asp-for="EndAt" class="form-label">Kết thúc (để trống = không giới hạn)</label>
-                <input asp-for="EndAt" type="datetime-local" class="form-control" />
-                <span asp-validation-for="EndAt" class="text-danger small"></span>
-            </div>
-            <div class="col-md-2">
-                <label asp-for="SortOrder" class="form-label">Thứ tự</label>
-                <input asp-for="SortOrder" type="number" min="0" max="999" class="form-control" />
-                <span asp-validation-for="SortOrder" class="text-danger small"></span>
-            </div>
-        </div>
-
-        <div class="d-flex gap-2">
-            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
-            <button type="submit" class="btn btn-primary">@(isNew ? "Tạo banner" : "Lưu thay đổi")</button>
-        </div>
-    </form>
-</div>
+    <div class="vch-actions">
+        <a asp-action="Index" class="adm-btn adm-btn-lg">Quay lại</a>
+        <button type="submit" class="adm-btn adm-btn-primary adm-btn-lg ms-2">@(isNew ? "Tạo banner" : "Lưu thay đổi")</button>
+    </div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -1,37 +1,36 @@
 @model Appointment
 @{
-    ViewData["Title"] = "Phiếu kết quả";
+    ViewData["Title"] = "Chi tiết phiếu kết quả";
+    ViewData["Breadcrumb"] = "Phiếu kết quả";
+    ViewData["BreadcrumbHref"] = Url.Action("Index", "GroomingReports");
     var r = Model.Report;
 }
 
-<link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+@section PageActions {
+    <a class="adm-btn" asp-action="Index">Quay lại danh sách</a>
+}
 
-<section class="page">
-    <div class="container">
-        <h1>Phiếu kết quả grooming</h1>
+<div class="rpt-grid">
+    <section class="adm-card adm-card-pad">
+        <h2 class="adm-card-title">Lịch hẹn</h2>
+        <dl class="rpt-dl">
+            <div><dt>Bé</dt><dd>@Model.PetName</dd></div>
+            <div><dt>Dịch vụ</dt><dd>@Model.Service.Name</dd></div>
+            <div><dt>Groomer</dt><dd>@Model.Groomer.Name</dd></div>
+            <div><dt>Ngày làm</dt><dd>@Model.StartAt.ToString("dd/MM/yyyy")</dd></div>
+            <div><dt>Lập lúc</dt><dd>@r.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd></div>
+        </dl>
+    </section>
 
-        @if (TempData["Success"] is string ok)
-        {
-            <p class="summary-line" role="status">@ok</p>
-        }
-
-        <div class="panel">
-            <dl class="summary">
-                <dt>Bé</dt><dd>@Model.PetName</dd>
-                <dt>Dịch vụ</dt><dd>@Model.Service.Name</dd>
-                <dt>Groomer</dt><dd>@Model.Groomer.Name</dd>
-                <dt>Ngày làm</dt><dd>@Model.StartAt.ToString("dd/MM/yyyy")</dd>
-                <dt>Da</dt><dd>@r.Skin</dd>
-                <dt>Lông</dt><dd>@r.Coat</dd>
-                <dt>Tai</dt><dd>@r.Ears</dd>
-                <dt>Móng</dt><dd>@r.Nails</dd>
-                <dt>Răng</dt><dd>@r.Teeth</dd>
-                <dt>Ghi chú cho chủ</dt><dd>@(string.IsNullOrEmpty(r.NoteForOwner) ? "Không có" : r.NoteForOwner)</dd>
-                <dt>Lập lúc</dt><dd>@r.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
-            </dl>
-            <div class="actions">
-                <a class="btn btn-outline" href="~/Admin/GroomingReports">Quay lại danh sách</a>
-            </div>
-        </div>
-    </div>
-</section>
+    <section class="adm-card adm-card-pad">
+        <h2 class="adm-card-title">Kết quả sau khi làm</h2>
+        <dl class="rpt-dl">
+            <div><dt>Da</dt><dd>@r.Skin</dd></div>
+            <div><dt>Lông</dt><dd>@r.Coat</dd></div>
+            <div><dt>Tai</dt><dd>@r.Ears</dd></div>
+            <div><dt>Móng</dt><dd>@r.Nails</dd></div>
+            <div><dt>Răng</dt><dd>@r.Teeth</dd></div>
+            <div><dt>Ghi chú cho chủ</dt><dd>@(string.IsNullOrEmpty(r.NoteForOwner) ? "Không có" : r.NoteForOwner)</dd></div>
+        </dl>
+    </section>
+</div>

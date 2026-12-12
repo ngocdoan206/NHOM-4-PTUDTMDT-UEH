@@ -1,162 +1,117 @@
 @model PawCare.Web.ViewModels.AdminGroomerListViewModel
 @{
-    ViewData["Title"] = "Quản lý Groomer & Lịch làm việc";
+    ViewData["Title"] = "Groomer và ca làm";
+    bool hasFilter = !string.IsNullOrWhiteSpace(Model.Keyword);
+
+    var tabs = new (string Key, string Text, int Count)[]
+    {
+        ("all", "Tất cả", Model.TotalCount),
+        ("active", "Đang nhận lịch", Model.ActiveCount),
+        ("inactive", "Ngưng làm", Model.TotalCount - Model.ActiveCount)
+    };
 }
 
-<div class="container page">
-    <partial name="_AdminNav" />
+@section PageActions {
+    <a asp-action="Create" class="adm-btn adm-btn-primary">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+        Thêm groomer
+    </a>
+}
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <div>
-            <h1 class="fw-bold mb-1">Quản lý Groomer &amp; Lịch làm việc</h1>
-            <p class="text-muted small mb-0">
-                Tổng: <strong>@Model.TotalCount</strong> nhân viên (@Model.ActiveCount đang nhận lịch · @(Model.TotalCount - Model.ActiveCount) ngưng làm)
-            </p>
-        </div>
-        <a asp-action="Create" class="btn btn-primary">+ Thêm Groomer mới</a>
-    </div>
+<div class="adm-card">
+    <nav class="adm-tabs" aria-label="Trạng thái làm việc">
+        @foreach (var tab in tabs)
+        {
+            <a class="adm-tab" asp-action="Index"
+               asp-route-status="@tab.Key"
+               asp-route-keyword="@Model.Keyword"
+               aria-current="@(Model.Status == tab.Key ? "page" : null)">
+                @tab.Text <small>@tab.Count</small>
+            </a>
+        }
+    </nav>
 
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    <form method="get" asp-action="Index" class="adm-filter-row" role="search">
+        <input type="hidden" name="status" value="@Model.Status" />
+        <div class="adm-search-field">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" name="keyword" value="@Model.Keyword" class="adm-input"
+                   placeholder="Tìm theo tên, chức danh hoặc thế mạnh" aria-label="Tìm groomer" />
         </div>
-    }
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            @TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-        </div>
-    }
-
-    <form method="get" asp-action="Index" class="card border-0 shadow-sm mb-4">
-        <div class="card-body">
-            <div class="row g-3 align-items-end">
-                <div class="col-md-5">
-                    <label class="form-label small fw-semibold">Tìm kiếm Groomer</label>
-                    <input type="text" name="keyword" value="@Model.Keyword" class="form-control"
-                           placeholder="Nhập tên, chức danh hoặc thế mạnh..." />
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Trạng thái làm việc</label>
-                    <select name="status" class="form-select">
-                        <option value="all" selected="@(Model.Status == "all")">Tất cả trạng thái</option>
-                        <option value="active" selected="@(Model.Status == "active")">Đang hoạt động</option>
-                        <option value="inactive" selected="@(Model.Status == "inactive")">Ngưng làm</option>
-                    </select>
-                </div>
-                <div class="col-md-3 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary flex-fill py-2 px-3 text-nowrap">
-                        Lọc
-                    </button>
-                    <a asp-action="Index" class="btn btn-outline-secondary flex-fill py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center">
-                        Xóa lọc
-                    </a>
-                </div>
-            </div>
-        </div>
+        <button type="submit" class="visually-hidden">Lọc</button>
+        <a class="adm-btn @(hasFilter ? "" : "disabled")" asp-action="Index" asp-route-status="@Model.Status">Xóa lọc</a>
     </form>
-
-    <div class="card border-0 shadow-sm">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th style="width: 68px;">Ảnh</th>
-                        <th>Groomer</th>
-                        <th>Dịch vụ đảm nhận</th>
-                        <th>Ca làm hằng tuần</th>
-                        <th class="text-center">Lịch sắp tới</th>
-                        <th>Trạng thái</th>
-                        <th class="text-end" style="width: 260px;">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.Items.Any())
-                    {
-                        <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">
-                                Chưa có Groomer nào phù hợp với bộ lọc.
-                            </td>
-                        </tr>
-                    }
-                    else
-                    {
-                        foreach (var item in Model.Items)
-                        {
-                            <tr class="@(!item.IsActive ? "table-secondary opacity-75" : "")">
-                                <td>
-                                    <img src="@(string.IsNullOrEmpty(item.PhotoUrl) ? "/images/logo/logo-icon.png" : item.PhotoUrl)"
-                                         alt="@item.Name"
-                                         class="admin-product-thumb rounded-circle border" />
-                                </td>
-                                <td>
-                                    <div class="fw-semibold">@item.Name</div>
-                                    <div class="small text-muted">
-                                        @(string.IsNullOrEmpty(item.Title) ? "Groomer" : item.Title) · @item.ExperienceYears năm KN
-                                    </div>
-                                    @if (!string.IsNullOrEmpty(item.Specialties))
-                                    {
-                                        <div class="small text-primary">@item.Specialties</div>
-                                    }
-                                </td>
-                                <td>
-                                    @if (item.ServiceNames.Any())
-                                    {
-                                        <div class="d-flex flex-wrap gap-1">
-                                            @foreach (var svc in item.ServiceNames)
-                                            {
-                                                <span class="badge bg-light text-dark border">@svc</span>
-                                            }
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted small">Chưa gán dịch vụ</span>
-                                    }
-                                </td>
-                                <td>
-                                    <div class="small text-muted" style="max-width: 280px;">@item.WeeklyShiftSummary</div>
-                                </td>
-                                <td class="text-center">
-                                    <span class="badge @(item.UpcomingAppointmentCount > 0 ? "bg-primary-subtle text-primary" : "bg-light text-muted") border">
-                                        @item.UpcomingAppointmentCount lịch
-                                    </span>
-                                </td>
-                                <td>
-                                    @if (item.IsActive)
-                                    {
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Đang hoạt động</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary">Ngưng làm</span>
-                                    }
-                                </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
-                                        <a asp-action="Schedule" asp-route-id="@item.Id" class="btn btn-sm btn-primary">
-                                            Ca làm &amp; Nghỉ
-                                        </a>
-                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
-                                            Sửa
-                                        </a>
-                                        <form asp-action="ToggleActive" asp-route-id="@item.Id" method="post" class="d-inline"
-                                              onsubmit="return confirm('@(item.IsActive ? $"Chuyển Groomer {item.Name} sang ngưng làm?" : $"Kích hoạt lại Groomer {item.Name}?")');">
-                                            @Html.AntiForgeryToken()
-                                            <button type="submit" class="btn btn-sm @(item.IsActive ? "btn-outline-secondary" : "btn-outline-success")">
-                                                @(item.IsActive ? "Ngưng làm" : "Kích hoạt")
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
 </div>
+
+@if (!Model.Items.Any())
+{
+    <div class="adm-card adm-empty grm-empty">Chưa có groomer nào phù hợp với bộ lọc.</div>
+}
+else
+{
+    <div class="grm-grid">
+        @foreach (var item in Model.Items)
+        {
+            <article class="adm-card grm-card @(item.IsActive ? "" : "grm-off")">
+                <header class="grm-head">
+                    <img src="@(string.IsNullOrEmpty(item.PhotoUrl) ? "/images/logo/logo-icon.png" : item.PhotoUrl)"
+                         alt="" class="grm-photo" loading="lazy" onerror="this.onerror=null;this.src='/images/logo/logo-icon.png'" />
+                    <div class="grm-who">
+                        <h2 class="grm-name">@item.Name</h2>
+                        <span class="adm-cell-sub">@(string.IsNullOrEmpty(item.Title) ? "Groomer" : item.Title) · @item.ExperienceYears năm kinh nghiệm</span>
+                    </div>
+                    <form asp-action="ToggleActive" asp-route-id="@item.Id" method="post" class="grm-toggle"
+                          onsubmit="return confirm('@(item.IsActive ? $"Chuyển Groomer {item.Name} sang ngưng làm?" : $"Kích hoạt lại Groomer {item.Name}?")');">
+                        <button type="submit" class="adm-switch adm-switch-btn @(item.IsActive ? "is-on" : "")" role="switch"
+                                aria-checked="@(item.IsActive ? "true" : "false")"
+                                aria-label="@(item.IsActive ? "Đang nhận lịch, bấm để ngưng làm: " : "Đang ngưng làm, bấm để kích hoạt: ")@item.Name">
+                            <span></span>
+                        </button>
+                    </form>
+                </header>
+
+                @if (!string.IsNullOrEmpty(item.Specialties))
+                {
+                    <p class="grm-spec">@item.Specialties</p>
+                }
+
+                <dl class="grm-info">
+                    <div>
+                        <dt>Dịch vụ đảm nhận</dt>
+                        <dd>
+                            @if (item.ServiceNames.Any())
+                            {
+                                <span class="grm-tags">
+                                    @foreach (var svc in item.ServiceNames)
+                                    {
+                                        <span class="adm-badge b-done no-dot">@svc</span>
+                                    }
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="adm-muted">Chưa gán dịch vụ</span>
+                            }
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Ca làm hằng tuần</dt>
+                        <dd>@item.WeeklyShiftSummary</dd>
+                    </div>
+                    <div>
+                        <dt>Lịch sắp tới</dt>
+                        <dd>
+                            <span class="adm-badge @(item.UpcomingAppointmentCount > 0 ? "b-ok" : "b-done") no-dot">@item.UpcomingAppointmentCount lịch</span>
+                            <span class="adm-badge @(item.IsActive ? "b-ok" : "b-done")">@(item.IsActive ? "Đang nhận lịch" : "Ngưng làm")</span>
+                        </dd>
+                    </div>
+                </dl>
+
+                <footer class="grm-foot">
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="adm-btn adm-btn-sm">Sửa hồ sơ</a>
+                    <a asp-action="Schedule" asp-route-id="@item.Id" class="adm-btn adm-btn-sm adm-btn-primary">Ca làm và ngày nghỉ</a>
+                </footer>
+            </article>
+        }
+    </div>
+}

@@ -1,67 +1,67 @@
 @model GroomingReportForm
 @{
     ViewData["Title"] = "Lập phiếu kết quả";
+    ViewData["Breadcrumb"] = "Phiếu kết quả";
+    ViewData["BreadcrumbHref"] = Url.Action("Index", "GroomingReports");
     var appt = (Appointment)ViewBag.Appointment;
 }
 
-<link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+<div class="rpt-grid">
+    <section class="adm-card adm-card-pad">
+        <h2 class="adm-card-title">Thông tin lịch hẹn</h2>
+        <dl class="rpt-dl">
+            <div><dt>Mã đơn</dt><dd class="adm-mono">@appt.Order.Code</dd></div>
+            <div><dt>Bé</dt><dd>@appt.PetName</dd></div>
+            <div><dt>Dịch vụ</dt><dd>@appt.Service.Name</dd></div>
+            <div><dt>Groomer</dt><dd>@appt.Groomer.Name</dd></div>
+            <div><dt>Thời gian</dt><dd>@appt.StartAt.ToString("dd/MM/yyyy HH:mm") – @appt.EndAt.ToString("HH:mm")</dd></div>
+        </dl>
+    </section>
 
-<section class="page">
-    <div class="container">
-        <h1>Lập phiếu kết quả grooming</h1>
+    <form method="post" asp-action="Create" asp-route-appointmentId="@appt.Id" class="adm-card adm-card-pad">
+        <h2 class="adm-card-title">Kết quả sau khi làm</h2>
+        <div asp-validation-summary="ModelOnly" class="adm-alert adm-alert-bad mt-3"></div>
+        <input type="hidden" asp-for="AppointmentId" value="@appt.Id" />
 
-        <div class="panel">
-            <dl class="summary">
-                <dt>Mã đơn</dt><dd>@appt.Order.Code</dd>
-                <dt>Bé</dt><dd>@appt.PetName</dd>
-                <dt>Dịch vụ</dt><dd>@appt.Service.Name</dd>
-                <dt>Groomer</dt><dd>@appt.Groomer.Name</dd>
-                <dt>Thời gian</dt><dd>@appt.StartAt.ToString("dd/MM/yyyy HH:mm") – @appt.EndAt.ToString("HH:mm")</dd>
-            </dl>
+        <div class="adm-form-grid mt-3">
+            <div>
+                <label asp-for="Skin" class="adm-label">Da</label>
+                <input asp-for="Skin" maxlength="300" class="adm-input" placeholder="Ví dụ: da sạch, không đỏ, không gàu" />
+                <span asp-validation-for="Skin" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="Coat" class="adm-label">Lông</label>
+                <input asp-for="Coat" maxlength="300" class="adm-input" placeholder="Ví dụ: lông mượt, hơi rối ở chân sau" />
+                <span asp-validation-for="Coat" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="Ears" class="adm-label">Tai</label>
+                <input asp-for="Ears" maxlength="300" class="adm-input" placeholder="Ví dụ: tai sạch, không có mùi" />
+                <span asp-validation-for="Ears" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="Nails" class="adm-label">Móng</label>
+                <input asp-for="Nails" maxlength="300" class="adm-input" placeholder="Ví dụ: đã cắt gọn" />
+                <span asp-validation-for="Nails" class="text-danger"></span>
+            </div>
+            <div class="span-2">
+                <label asp-for="Teeth" class="adm-label">Răng</label>
+                <input asp-for="Teeth" maxlength="300" class="adm-input" placeholder="Ví dụ: có cao răng nhẹ" />
+                <span asp-validation-for="Teeth" class="text-danger"></span>
+            </div>
+            <div class="span-2">
+                <label asp-for="NoteForOwner" class="adm-label">Ghi chú cho chủ</label>
+                <textarea asp-for="NoteForOwner" rows="4" maxlength="1000" class="adm-textarea" placeholder="Lời dặn chăm sóc tại nhà, lịch hẹn lần sau"></textarea>
+                <span asp-validation-for="NoteForOwner" class="text-danger"></span>
+            </div>
         </div>
 
-        <form method="post" asp-action="Create" asp-route-appointmentId="@appt.Id" class="panel">
-            <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
-            <input type="hidden" asp-for="AppointmentId" value="@appt.Id" />
-
-            <div class="field">
-                <label asp-for="Skin">Da</label>
-                <input asp-for="Skin" maxlength="300" placeholder="Ví dụ: da sạch, không đỏ, không gàu" />
-                <span asp-validation-for="Skin" class="form-error"></span>
-            </div>
-            <div class="field">
-                <label asp-for="Coat">Lông</label>
-                <input asp-for="Coat" maxlength="300" placeholder="Ví dụ: lông mượt, hơi rối ở chân sau" />
-                <span asp-validation-for="Coat" class="form-error"></span>
-            </div>
-            <div class="field">
-                <label asp-for="Ears">Tai</label>
-                <input asp-for="Ears" maxlength="300" placeholder="Ví dụ: tai sạch, không có mùi" />
-                <span asp-validation-for="Ears" class="form-error"></span>
-            </div>
-            <div class="field">
-                <label asp-for="Nails">Móng</label>
-                <input asp-for="Nails" maxlength="300" placeholder="Ví dụ: đã cắt gọn" />
-                <span asp-validation-for="Nails" class="form-error"></span>
-            </div>
-            <div class="field">
-                <label asp-for="Teeth">Răng</label>
-                <input asp-for="Teeth" maxlength="300" placeholder="Ví dụ: có cao răng nhẹ" />
-                <span asp-validation-for="Teeth" class="form-error"></span>
-            </div>
-            <div class="field">
-                <label asp-for="NoteForOwner">Ghi chú cho chủ</label>
-                <textarea asp-for="NoteForOwner" rows="4" maxlength="1000" placeholder="Lời dặn chăm sóc tại nhà, lịch hẹn lần sau..."></textarea>
-                <span asp-validation-for="NoteForOwner" class="form-error"></span>
-            </div>
-
-            <div class="actions">
-                <a class="btn btn-outline" asp-action="Index">Quay lại</a>
-                <button type="submit" class="btn btn-primary">Lưu phiếu</button>
-            </div>
-        </form>
-    </div>
-</section>
+        <div class="vch-actions">
+            <a class="adm-btn adm-btn-lg" asp-action="Index">Quay lại</a>
+            <button type="submit" class="adm-btn adm-btn-primary adm-btn-lg ms-2">Lưu phiếu</button>
+        </div>
+    </form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
