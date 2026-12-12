@@ -21,6 +21,30 @@
  
       <img class="about-img" src="~/images/pages/gioithieu-cuahang.jpg" alt="Ảnh minh họa cửa hàng PawCare" width="600" height="400">
     </div>
+
+    <!-- ===== VIDEO GIỚI THIỆU: video + các bước bấm để tua ===== -->
+    <section class="section about-video-section" id="video" aria-labelledby="video-title">
+      <h2 id="video-title">Một buổi spa ở PawCare</h2>
+      <p class="note">27 giây theo chân một bé Yorkshire từ lúc tắm đến lúc tỉa xong. Bấm vào từng bước để xem đúng cảnh đó.</p>
+      <div class="about-video-grid">
+        <div class="about-video-frame">
+          <video id="about-video" controls playsinline preload="metadata" poster="~/media/PawCare_Hero_poster.jpg" width="1280" height="720">
+            <source src="~/media/PawCare_GioiThieu_720p.mp4" type="video/mp4">
+            Trình duyệt của bạn không phát được video.
+          </video>
+          <button type="button" class="about-video-play" data-video-play aria-label="Phát video giới thiệu PawCare"><span aria-hidden="true">▶</span><small>Xem 27 giây</small></button>
+        </div>
+        <ol class="video-chapters" aria-label="Các bước trong video">
+          <li><button type="button" data-time="0"><span class="chip-label"><span aria-hidden="true">🛁</span> Tắm</span><span class="chip-time">0:00</span></button></li>
+          <li><button type="button" data-time="4"><span class="chip-label"><span aria-hidden="true">🧺</span> Lau khô</span><span class="chip-time">0:04</span></button></li>
+          <li><button type="button" data-time="8"><span class="chip-label"><span aria-hidden="true">💨</span> Sấy</span><span class="chip-time">0:08</span></button></li>
+          <li><button type="button" data-time="12"><span class="chip-label"><span aria-hidden="true">✂️</span> Cắt kéo</span><span class="chip-time">0:12</span></button></li>
+          <li><button type="button" data-time="16"><span class="chip-label"><span aria-hidden="true">🐾</span> Tỉa lông</span><span class="chip-time">0:16</span></button></li>
+          <li><button type="button" data-time="19.5"><span class="chip-label"><span aria-hidden="true">✨</span> Hoàn thiện</span><span class="chip-time">0:19</span></button></li>
+        </ol>
+      </div>
+      <p class="about-video-cta"><a class="btn btn-primary" href="~/Booking">Đặt lịch cho bé</a></p>
+    </section>
  
     <!-- ===== 3 GIÁ TRỊ ===== -->
     <section class="section" aria-labelledby="values-title">
@@ -66,4 +90,5 @@
 
 @section Scripts {
     <script src="~/js/open-status.js"></script>
+    <script src="~/js/about-video.js" asp-append-version="true"></script>
 }

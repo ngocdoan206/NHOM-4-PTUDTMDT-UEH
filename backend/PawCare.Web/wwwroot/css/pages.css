@@ -312,3 +312,30 @@
 .open-status { display: inline-block; margin: 0 0 var(--space-2); padding: 2px 10px; font-size: 0.875rem; font-weight: 600; border-radius: 999px; }
 .open-status.is-open { color: #1b5e20; background-color: #e3f4e5; }
 .open-status.is-closed { color: #8a1c1c; background-color: #fbe4e4; }
+
+/* ---------- Trang Giới thiệu: video "Một buổi spa ở PawCare" ---------- */
+.about-video-section h2 { margin-bottom: 4px; }
+.about-video-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 24px; align-items: center; margin-top: 16px; }
+.about-video-frame { position: relative; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,122,110,.18); background: #000; }
+.about-video-frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.about-video-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 104px; height: 104px; border: 0; border-radius: 50%; background: var(--color-accent); color: #fff; font-size: 34px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 0 0 0 rgba(252,112,96,.6); animation: playPulse 2s infinite; }
+.about-video-play small { font-size: 12px; font-weight: 600; margin-top: 2px; }
+.about-video-play.is-hidden { display: none; }
+.about-video-play:focus-visible { outline: 3px solid var(--color-primary-hover); outline-offset: 4px; }
+@keyframes playPulse { 0% { box-shadow: 0 0 0 0 rgba(252,112,96,.6); } 70% { box-shadow: 0 0 0 22px rgba(252,112,96,0); } 100% { box-shadow: 0 0 0 0 rgba(252,112,96,0); } }
+.video-chapters { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.video-chapters button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border: 2px solid #CDEBE6; border-radius: 999px; background: #fff; color: var(--color-text); font: inherit; font-weight: 600; cursor: pointer; transition: background .2s, border-color .2s, transform .2s; }
+.video-chapters .chip-label { display: inline-flex; align-items: center; gap: 8px; }
+.video-chapters .chip-time { color: var(--color-muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.video-chapters button:hover { border-color: var(--color-primary); transform: translateX(4px); }
+.video-chapters button.is-current { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.video-chapters button.is-current .chip-time { color: #E8F5F3; }
+.about-video-cta { margin-top: 20px; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .about-video-play { animation: none; } .video-chapters button { transition: none; } .video-chapters button:hover { transform: none; } }
+@media (max-width: 767px) {
+  .about-video-grid { grid-template-columns: 1fr; }
+  .video-chapters { flex-direction: row; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+  .video-chapters li { flex: 0 0 auto; scroll-snap-align: start; }
+  .video-chapters button { width: auto; }
+  .about-video-play { width: 80px; height: 80px; font-size: 26px; }
+}
