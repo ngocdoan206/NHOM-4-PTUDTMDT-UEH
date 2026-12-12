@@ -1,19 +1,34 @@
 @model PawCare.Web.ViewModels.ProductCardViewModel
 @using PawCare.Web.Services
+@{
+    var isService = Model.Type == ItemType.DichVu;
+    var stockLeft = Model.Stock ?? 0;
+    // Thanh tồn kho: đầy khi còn bằng ngưỡng cảnh báo, ngắn dần khi càng ít (tối thiểu 8% để vẫn nhìn thấy)
+    var stockPercent = Model.LowStockThreshold > 0 ? Math.Clamp(stockLeft * 100 / Model.LowStockThreshold, 8, 100) : 8;
+}
 
-<article class="card product-card">
+@* Thẻ mặt hàng dùng chung (trang Sản phẩm, trang chủ, sản phẩm liên quan, yêu thích). Giao diện trong wwwroot/css/shop.css *@
+<article class="card product-card pc">
     <div class="product-card-fav">
         <partial name="_FavButton" model="(Model.Id, Model.IsFavorited)" />
     </div>
-    <a class="product-card-link" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">
-        <div class="card-media">
-            <img class="card-img @(Model.Type == ItemType.SanPham ? "card-img-square" : "")"
-                 src="@(Model.ImageUrl ?? "/images/logo/logo-icon.png")" alt="@Model.Name" width="600" height="450" loading="lazy" />
+    <a class="product-card-link pc-link" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">
+        <div class="card-media pc-media">
+            <img class="card-img card-img-square"
+                 src="@(Model.ImageUrl ?? "/images/logo/logo-icon.png")" alt="@Model.Name" width="600" height="600" loading="lazy" />
+            @if (Model.IsFlashSale)
+            {
+                <span class="pc-badge pc-badge-flash">Flash sale</span>
+            }
+            else if (Model.IsBestSeller)
+            {
+                <span class="pc-badge pc-badge-hot">Bán chạy</span>
+            }
         </div>
-        <span class="item-type">@(Model.Type == ItemType.DichVu ? "Dịch vụ" : "Sản phẩm")</span>
-        <h3 class="card-title">@Model.Name</h3>
+        <span class="item-type pc-type">@(isService ? "Dịch vụ" : "Sản phẩm")</span>
+        <h3 class="card-title pc-title">@Model.Name</h3>
     </a>
-    <p class="card-note">@Model.CategoryName</p>
+    <p class="card-note pc-cat">@Model.CategoryName</p>
     <p class="product-rating" aria-label="@(Model.ReviewCount == 0 ? "Chưa có đánh giá" : $"{Model.AverageRating:0.0} trên 5 sao")">
         <span aria-hidden="true">★</span>
         @if (Model.ReviewCount > 0)
@@ -25,17 +40,42 @@
             <span class="muted">Chưa có đánh giá</span>
         }
     </p>
-    <p class="card-price">
+    <p class="card-price pc-price">
+        <strong class="pc-price-now">@(Model.IsPriceFrom ? "Từ " : "")@TextHelper.FormatCurrency(Model.CurrentPrice)</strong>
         @if (Model.DiscountPercent > 0)
         {
-            <strong>@(Model.IsPriceFrom ? "Từ " : "")@TextHelper.FormatCurrency(Model.CurrentPrice)</strong>
-            <del>@TextHelper.FormatCurrency(Model.Price)</del>
-            <span class="sale-badge">-@Model.DiscountPercent%</span>
-        }
-        else
-        {
-            <strong>@(Model.IsPriceFrom ? "Từ " : "")@TextHelper.FormatCurrency(Model.CurrentPrice)</strong>
+            <del class="pc-price-old">@TextHelper.FormatCurrency(Model.Price)</del>
+            <span class="sale-badge pc-off">-@Model.DiscountPercent%</span>
         }
     </p>
-    <a class="btn btn-outline card-action" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">Xem chi tiết</a>
+    @if (Model.IsFlashSale && Model.SaleEndAt.HasValue)
+    {
+        <p class="pc-timer" role="timer" data-pc-end="@Model.SaleEndAt.Value.ToString("yyyy-MM-ddTHH:mm:ss")+07:00">Kết thúc sau <strong data-pc-clock>--:--:--</strong></p>
+    }
+    @if (!isService && !Model.IsOutOfStock && Model.IsLowStock)
+    {
+        <div class="pc-stock">
+            <span class="pc-stock-bar" aria-hidden="true"><span style="width:@stockPercent%"></span></span>
+            <span class="pc-stock-text">Sắp hết · còn @stockLeft</span>
+        </div>
+    }
+
+    @if (isService)
+    {
+        <a class="pc-btn pc-btn-link" asp-controller="Booking" asp-action="Index" asp-route-serviceIds="@Model.Id">Đặt lịch</a>
+    }
+    else if (Model.IsOutOfStock)
+    {
+        <button type="button" class="pc-btn pc-btn-out" disabled>Hết hàng</button>
+    }
+    else
+    {
+        @* Không có JavaScript thì form gửi bình thường như trước; có JavaScript thì shop.js gửi bằng fetch và hiện toast *@
+        <form class="pc-add" method="post" asp-controller="Cart" asp-action="Add" data-add-to-cart data-product-name="@Model.Name">
+            <input type="hidden" name="productId" value="@Model.Id" />
+            <input type="hidden" name="quantity" value="1" />
+            <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+            <button type="submit" class="pc-btn">Thêm vào giỏ</button>
+        </form>
+    }
 </article>

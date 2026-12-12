@@ -11,12 +11,24 @@ public class CartController(CartService cart) : Controller
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
+    // Yêu cầu do JavaScript gửi (shop.js đặt tiêu đề này); form thường không có thì vẫn chuyển trang như cũ
+    private bool IsFetch => Request.Headers["X-Requested-With"] == "fetch";
+
     public async Task<IActionResult> Index() => View(await cart.GetAsync(UserId));
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Add(int productId, int quantity = 1, string returnUrl = null)
     {
-        Notify(await cart.AddAsync(UserId, productId, quantity));
+        var result = await cart.AddAsync(UserId, productId, quantity);
+
+        // Gửi bằng fetch (shop.js): trả JSON gồm kết quả, thông báo và số lượng trong giỏ để trang cập nhật mà không tải lại
+        if (IsFetch)
+        {
+            Response.Headers.CacheControl = "no-store";
+            return Json(new { ok = result.Ok, message = result.Message, count = await cart.CountAsync(UserId) });
+        }
+
+        Notify(result);
         return !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)
             ? LocalRedirect(returnUrl)
             : RedirectToAction(nameof(Index));

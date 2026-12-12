@@ -100,7 +100,7 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
             Banners = banners,
             FlashSales = flashSales,
             HotServices = CardsFor(hotServiceIds),
-            BestSellers = CardsFor(bestSellerIds),
+            BestSellers = CardsFor(bestSellerIds).Select(c => { c.IsBestSeller = true; return c; }).ToList(),
             Reviews = reviews.Select(r => new HomeReviewViewModel
             {
                 CustomerName = TextHelper.ShortenName(r.FullName),
@@ -255,7 +255,12 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
             CurrentPrice = product.CurrentPrice(now),
             DiscountPercent = product.DiscountPercent(now),
             AverageRating = reviews.Count == 0 ? 0 : reviews.Average(r => r.Rating),
-            ReviewCount = reviews.Count
+            ReviewCount = reviews.Count,
+            Stock = product.Type == ItemType.SanPham ? product.Stock ?? 0 : null,
+            LowStockThreshold = product.LowStockThreshold,
+            IsLowStock = product.IsLowStock,
+            IsFlashSale = product.IsOnSale(now) && product.SaleEndAt != null,
+            SaleEndAt = product.IsOnSale(now) ? product.SaleEndAt : null
         };
     }
 
