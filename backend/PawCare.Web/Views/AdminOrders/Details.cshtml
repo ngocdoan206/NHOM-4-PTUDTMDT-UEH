@@ -152,14 +152,16 @@
             {
                 <section class="adm-card">
                     <div class="adm-card-head">
-                        <h2 class="adm-card-title">Lịch hẹn · @Model.Appointments.Count bé</h2>
+                        @* Bước 2: một đơn có thể gồm nhiều bé, mỗi bé nhiều dịch vụ (mỗi cặp bé–dịch vụ là một dòng) *@
+                        <h2 class="adm-card-title">Lịch hẹn · @Model.Appointments.Select(a => a.PetName).Distinct().Count() bé · @Model.Appointments.Count() dịch vụ</h2>
                         @if (pickupAt.HasValue)
                         {
                             <span class="adm-card-sub ms-auto">Dự kiến xong @pickupAt.Value.ToString("HH:mm")</span>
                         }
                     </div>
                     <div class="ord-pets">
-                        @foreach (var appt in Model.Appointments)
+                        @* Các dịch vụ của cùng một bé đứng liền nhau, theo giờ bắt đầu *@
+                        @foreach (var appt in Model.Appointments.OrderBy(a => a.StartAt).GroupBy(a => a.PetName).SelectMany(g => g))
                         {
                             <article class="ord-pet">
                                 <div class="ord-pet-main">

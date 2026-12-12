@@ -42,6 +42,9 @@ public class Order
 
     public DateTime? HoldExpiresAt { get; set; } // Hết 10 phút giữ chỗ mà chưa thanh toán thì hủy (F08, F11)
 
+    // Cách xếp các bé trong một lần hẹn (Bước 2). Đơn cũ và lịch tại quầy là Nối tiếp.
+    public CachXep CachXep { get; set; } = CachXep.NoiTiep;
+
     [StringLength(500)] public string Note { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;

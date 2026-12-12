@@ -2,209 +2,192 @@
 @using PawCare.Web.Services
 @{
     ViewData["Title"] = "Đặt lịch";
-    var signedIn = User.Identity?.IsAuthenticated == true;
-    var hasSelection = Model.Selected.Count > 0;
-    var dateValue = (Model.SelectedDate ?? Model.MinDate).ToString("yyyy-MM-dd");
+    var data = new
+    {
+        pets = Model.Pets,
+        services = Model.Services,
+        groomers = Model.Groomers,
+        prefill = Model.Prefill,
+        minDate = Model.MinDate.ToString("yyyy-MM-dd"),
+        maxDate = Model.MaxDate.ToString("yyyy-MM-dd"),
+        maxPets = BookingRules.MaxPetsPerOrder,
+        maxServices = BookingRules.MaxServicesPerPet,
+        gioiHan = Model.GioiHanLoi,
+        urls = new
+        {
+            gia = Url.Action("Gia", "Booking"),
+            slots = Url.Action("Slots", "Booking"),
+            ngay = Url.Action("Ngay", "Booking")
+        }
+    };
 }
 
-@* booking-flow.css: kiểu riêng của trang đặt lịch (nạp trong thân trang để không phụ thuộc _Layout có section Styles) *@
+@* booking-flow.css + decor.css: kiểu riêng của trang đặt lịch (nạp trong thân trang để không phụ thuộc _Layout có section Styles) *@
 <link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/decor.css" asp-append-version="true" />
+<partial name="_Icon" />
 
-<section class="page">
-    <div class="container">
-        <h1>Đặt lịch grooming</h1>
+<div class="bk" id="bk">
+    <partial name="_PageHero" model='new PageHero("Đặt lịch grooming cho bé", "Chọn bé, dịch vụ cho từng bé, rồi chọn groomer và giờ còn trống. Mỗi lần hẹn tối đa " + BookingRules.MaxPetsPerOrder + " bé.", "/images/illust/cun-lich.svg", "Tranh vẽ chú cún ngồi cạnh tờ lịch", "grooming")' />
 
-        <ol class="booking-stepper" id="booking-stepper" aria-label="Tiến trình đặt lịch">
-            <li class="@(hasSelection ? "is-done" : "is-current")" aria-current="@(hasSelection ? null : "step")">
-                Chọn dịch vụ
-            </li>
-            <li class="@(hasSelection ? "is-current" : "")" aria-current="@(hasSelection ? "step" : null)">
-                Groomer và ngày
-            </li>
-            <li>Chọn giờ</li>
-            <li>Xác nhận và thanh toán</li>
+    <div class="container bk-wrap">
+        <ol class="bk-stepper" id="bk-stepper" aria-label="Tiến trình đặt lịch">
+            <li class="is-current" aria-current="step" data-step="1"><span class="bk-stepper__num">1</span><span>Bé và dịch vụ</span></li>
+            <li data-step="2"><span class="bk-stepper__num">2</span><span>Groomer và giờ</span></li>
+            <li data-step="3"><span class="bk-stepper__num">3</span><span>Xác nhận</span></li>
+            <li data-step="4"><span class="bk-stepper__num">4</span><span>Hoàn tất</span></li>
         </ol>
 
         @if (!string.IsNullOrEmpty(Model.Error))
         {
-            <p class="form-error" role="alert">@Model.Error</p>
+            <p class="bk-alert bk-alert--error" role="alert"><svg class="ti" aria-hidden="true"><use href="#ti-alert-triangle" /></svg><span>@Model.Error</span></p>
+        }
+        @if (!string.IsNullOrEmpty(Model.GioiHanLoi))
+        {
+            <p class="bk-alert bk-alert--warn" role="status"><svg class="ti" aria-hidden="true"><use href="#ti-info-circle" /></svg>
+                <span>@Model.GioiHanLoi <a asp-controller="Orders" asp-action="Index">Xem lịch hẹn của tôi</a></span></p>
         }
 
-        @if (!hasSelection)
-        {
-            @* ---------- Bước 1: chọn dịch vụ ---------- *@
-            <form method="get" asp-action="Index" class="panel tt-lo-dau">
-                <h2>1. Chọn dịch vụ</h2>
-                <p class="note">Chọn một hoặc nhiều dịch vụ làm trong cùng một buổi. Các dịch vụ được xếp nối tiếp nhau,
-                    cùng một groomer.</p>
-                    <fieldset class="service-list">
-                        <legend class="sr-only">Dịch vụ</legend>
-                        @foreach (var s in Model.AllServices)
-                        {
-                            <label class="service-card">
-                                <input type="checkbox" name="serviceIds" value="@s.Id" />
-                                <span class="service-name">@s.Name</span>
-                                <span class="service-meta">@((s.DurationMinutes ?? BookingRules.DefaultDurationMinutes)) phút ·
-                                    @(s.IsPriceFrom ? "Từ " : "")@s.CurrentPrice(BookingRules.Now()).ToString("N0") ₫</span>
-                                </label>
-                            }
+        <div class="bk-layout">
+            <div class="bk-main">
+                @* ---------------- Màn 1: chọn bé và dịch vụ cho từng bé ---------------- *@
+                <section class="bk-screen" id="man-1" aria-labelledby="man-1-title">
+                    <div class="bk-card">
+                        <div class="bk-card__head">
+                            <h2 class="bk-h2" id="man-1-title" tabindex="-1">Chọn bé</h2>
+                            <span class="bk-note" id="pet-count">Tối đa @BookingRules.MaxPetsPerOrder bé mỗi lần hẹn</span>
+                        </div>
+                        <div class="bk-pets" id="pet-list" role="group" aria-label="Hồ sơ bé">
+                            @* booking-wizard.js vẽ danh sách bé; không có JS thì hiện câu này *@
+                            <noscript><p class="bk-note">Trang đặt lịch cần bật JavaScript.</p></noscript>
+                        </div>
+                        <p class="bk-note" id="pet-empty" hidden>Bạn chưa có hồ sơ bé nào. Thêm nhanh bé bên dưới để đặt lịch.</p>
+                        <div class="bk-row bk-row--start">
+                            <button type="button" class="btn btn-soft" id="qa-open"><svg class="ti" aria-hidden="true"><use href="#ti-plus" /></svg>Thêm nhanh bé</button>
+                        </div>
+                        <partial name="_ThemNhanhBe" model="Model.Prefill.ThemNhanh" />
+                    </div>
+
+                    <div id="pet-services" class="bk-stack" aria-live="polite"></div>
+                    <p class="form-error" id="man-1-error" role="alert" hidden></p>
+                </section>
+
+                @* ---------------- Màn 2: cách xếp, groomer, ngày, giờ ---------------- *@
+                <section class="bk-screen" id="man-2" aria-labelledby="man-2-title" hidden>
+                    <div class="bk-card">
+                        <div class="bk-card__head">
+                            <h2 class="bk-h2" id="man-2-title" tabindex="-1">Groomer và giờ</h2>
+                            <button type="button" class="btn btn-ghost" id="back-1"><svg class="ti" aria-hidden="true"><use href="#ti-arrow-left" /></svg>Sửa bé và dịch vụ</button>
+                        </div>
+                        <p class="bk-summary" id="man-2-summary"></p>
+
+                        <fieldset class="bk-arrange" id="arrange" hidden>
+                            <legend class="bk-h3">Cách xếp</legend>
+                            <label class="bk-option">
+                                <input type="radio" name="cach-xep" value="2" checked />
+                                <span class="bk-option__body">
+                                    <strong>Nối tiếp</strong>
+                                    <span class="bk-note">Một groomer làm lần lượt từng bé.</span>
+                                </span>
+                            </label>
+                            <label class="bk-option" id="opt-cung-luc">
+                                <input type="radio" name="cach-xep" value="1" />
+                                <span class="bk-option__body">
+                                    <strong>Cùng lúc</strong>
+                                    <span class="bk-note">Mỗi bé một groomer, các bé bắt đầu cùng giờ.</span>
+                                </span>
+                            </label>
                         </fieldset>
-                        <div class="actions">
-                            <button type="submit" class="btn btn-primary">Tiếp tục chọn giờ</button>
+                    </div>
+
+                    <div class="bk-card">
+                        <h3 class="bk-h3">Groomer</h3>
+                        <div id="groomer-area" class="bk-stack"></div>
+                    </div>
+
+                    <div class="bk-card">
+                        <h3 class="bk-h3">Ngày</h3>
+                        <div class="bk-days">
+                            <button type="button" class="btn btn-outline bk-days__nav" id="day-prev" aria-label="7 ngày trước"><svg class="ti" aria-hidden="true"><use href="#ti-chevron-left" /></svg></button>
+                            <div class="bk-days__list" id="day-list" role="group" aria-label="Chọn ngày"></div>
+                            <button type="button" class="btn btn-outline bk-days__nav" id="day-next" aria-label="7 ngày sau"><svg class="ti" aria-hidden="true"><use href="#ti-chevron-right" /></svg></button>
                         </div>
-                    </form>
-                }
-        else
-                {
-                    @* ---------- Bước 2: chọn groomer, ngày, giờ ---------- *@
-                    <div id="hold-form-wrap" class="panel tt-lo-dau">
-                        <h2>2. Chọn groomer, ngày và giờ</h2>
-                        <p class="summary-line">
-                            @string.Join(" + ", Model.Selected.Select(s => s.Name)) · @Model.TotalMinutes phút
-                        </p>
-                        @* Giá dự kiến theo bé: máy chủ tính (cùng cách với trang Báo giá); booking-slots.js tải lại khi đổi bé *@
-                        <div id="price-box" aria-live="polite"
-                             data-price-url="@Url.Action("Gia", "Booking")">
-                            <ul class="price-lines" id="price-lines">
-                                @foreach (var l in Model.PriceLines)
-                                {
-                                    <li>@l.ServiceName: @l.AppliedServicePrice.ToString("N0") ₫@(l.WeightCoatSurcharge > 0 ? $" + phụ thu cân nặng/lông {l.WeightCoatSurcharge:N0} ₫" : "")@(l.CatSurcharge > 0 ? $" + phụ thu mèo {l.CatSurcharge:N0} ₫" : "") = <strong>@l.TotalPrice.ToString("N0") ₫</strong></li>
-                                }
-                            </ul>
-                            <p class="summary-line" id="price-total">
-                                @if (Model.PriceLines.Count > 0)
-                                {
-                                    <text>Tạm tính theo bé: <strong>@Model.EstimatedPrice.ToString("N0") ₫</strong></text>
-                                }
-                                else
-                                {
-                                    <text>Giá gốc: @Model.EstimatedPrice.ToString("N0") ₫. Giá cuối tính theo loài, cân nặng và độ dài lông của bé.</text>
-                                }
-                            </p>
-                            <p class="form-error" id="price-error" role="alert" @(string.IsNullOrEmpty(Model.PriceError) ? "hidden" : null)>@Model.PriceError</p>
+
+                        <h3 class="bk-h3" id="slot-title">Giờ bắt đầu</h3>
+                        <p class="bk-note">Giờ mở cửa 8:00–19:00. Bé cuối cùng xong trước 19:00.</p>
+                        <div id="slot-area" aria-live="polite" aria-labelledby="slot-title"></div>
+                        <div class="bk-alert bk-alert--warn" id="slot-message" role="status" hidden>
+                            <svg class="ti" aria-hidden="true"><use href="#ti-info-circle" /></svg>
+                            <div>
+                                <p id="slot-message-text"></p>
+                                <button type="button" class="btn btn-soft" id="to-noi-tiep" hidden>Chuyển sang Nối tiếp</button>
+                            </div>
                         </div>
-                        <p class="note"><a asp-action="Index">Đổi dịch vụ</a></p>
+                        <div id="suggest-area" hidden>
+                            <p class="bk-summary">Giờ gần nhất còn trống</p>
+                            <div class="bk-slots" id="suggest-list"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
 
-                        @if (Model.Groomers.Count == 0)
-                        {
-                            <p class="form-error" role="alert">Hiện chưa có groomer nào làm được cùng lúc các dịch vụ này. Vui lòng chọn
-                                ít dịch vụ hơn.</p>
-                            }
-                else
-                            {
-                                <form method="post" asp-action="Hold" id="hold-form" data-slots-url="@Url.Action("Slots", "Booking")"
-                                      data-service-ids="@string.Join(",", Model.Selected.Select(s => s.Id))">
-                                    @foreach (var s in Model.Selected)
-                                    {
-                                        <input type="hidden" name="ServiceIds" value="@s.Id" />
-                                    }
-                                    <input type="hidden" name="StartAt" id="start-at" value="@Model.Form.StartAt" />
-                                    <p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
+            <aside class="bk-side" aria-label="Thông tin đặt lịch">
+                <div class="bk-card bk-card--info">
+                    <h2 class="bk-h3"><svg class="ti" aria-hidden="true"><use href="#ti-info-circle" /></svg>Trước khi đặt</h2>
+                    <ul class="bk-list">
+                        <li>Tiệm nhận bé từ 8:00, bé cuối cùng xong trước 19:00.</li>
+                        <li>Mỗi lần hẹn tối đa @BookingRules.MaxPetsPerOrder bé, mỗi bé tối đa @BookingRules.MaxServicesPerPet dịch vụ.</li>
+                        <li>Giá tính theo loài, cân nặng và độ dài lông của từng bé.</li>
+                        <li>Giờ đã chọn được giữ @BookingRules.HoldMinutes phút để bạn xác nhận.</li>
+                    </ul>
+                </div>
+                <div class="bk-card bk-card--warm">
+                    <h2 class="bk-h3">Mỗi tài khoản</h2>
+                    <p>Tối đa @BookingRules.MaxUpcomingOrders lần hẹn chưa diễn ra. Mỗi bé chỉ có một lịch hẹn mỗi ngày.</p>
+                </div>
+                <div class="bk-card bk-card--price" id="price-card">
+                    <h2 class="bk-h3">Giá tạm tính</h2>
+                    <div id="price-lines" class="bk-price-lines" aria-live="polite">
+                        <p class="bk-note">Chọn bé và dịch vụ để xem giá theo từng bé.</p>
+                    </div>
+                    <div class="bk-pick" id="pick-summary" hidden></div>
+                    <div class="bk-total">
+                        <span>Tổng</span>
+                        <strong class="bk-money" id="price-total">0 ₫</strong>
+                    </div>
+                    <button type="button" class="btn btn-primary bk-block" id="go-2">Chọn groomer và giờ</button>
+                    <button type="button" class="btn btn-cta bk-block" id="hold-btn" hidden>Giữ chỗ @BookingRules.HoldMinutes phút</button>
+                    <p class="form-error" id="hold-error" role="alert" hidden></p>
+                </div>
+            </aside>
+        </div>
+    </div>
 
-                                    <div class="field">
-                                        <label for="groomer-id">Groomer</label>
-                                        <select id="groomer-id" name="GroomerId">
-                                            <option value="0" selected="@(Model.GroomerId == 0)">Bất kỳ groomer còn trống</option>
-                                            @foreach (var g in Model.Groomers)
-                                            {
-                                                <option value="@g.Id" selected="@(Model.GroomerId == g.Id)">@g.Name – @g.Title</option>
-                                            }
-                                        </select>
-                                    </div>
+    @* Thanh dưới cùng trên điện thoại / máy tính bảng (< 992px): tổng tiền, groomer, giờ và nút chính *@
+    <div class="bk-bottombar" id="bottombar">
+        <div class="bk-bottombar__info">
+            <span class="bk-bottombar__avatars" id="bb-avatars"></span>
+            <span class="bk-bottombar__text">
+                <strong class="bk-money" id="bb-total">0 ₫</strong>
+                <span class="bk-note" id="bb-time"></span>
+            </span>
+        </div>
+        <button type="button" class="btn btn-primary" id="bb-go-2">Chọn groomer và giờ</button>
+        <button type="button" class="btn btn-cta" id="bb-hold" hidden>Giữ chỗ @BookingRules.HoldMinutes phút</button>
+        <p class="form-error" id="bb-error" role="alert" hidden></p>
+    </div>
 
-                                    <div class="field">
-                                        <label for="booking-date">Ngày <span class="req" aria-hidden="true">*</span></label>
-                                        <input type="date" id="booking-date" name="BookingDate" value="@dateValue" required aria-required="true"
-                                               min="@Model.MinDate.ToString("yyyy-MM-dd")" max="@Model.MaxDate.ToString("yyyy-MM-dd")" />
-                                    </div>
+    @* Form giữ chỗ: booking-wizard.js điền các ô ẩn rồi gửi bằng fetch (máy chủ kiểm tra lại toàn bộ) *@
+    <form method="post" asp-action="Hold" id="hold-form" hidden>
+        <input type="hidden" name="CachXep" id="f-cach" value="2" />
+        <input type="hidden" name="GroomerId" id="f-groomer" value="0" />
+        <input type="hidden" name="StartAt" id="f-start" />
+        <div id="f-chon"></div>
+    </form>
+</div>
 
-                                    <div class="time-group">
-                                        <p class="summary-line" id="slot-title">Giờ còn trống <span class="req" aria-hidden="true">*</span></p>
-                                        <div id="slot-list" class="time-chips" role="group" aria-labelledby="slot-title" aria-live="polite">
-                                        </div>
-                                        <p class="note" id="slot-empty" hidden>Ngày này không còn giờ trống. Mời bạn chọn ngày hoặc groomer
-                                            khác.</p>
-                                        </div>
+<script type="application/json" id="bk-data">@Json.Serialize(data)</script>
 
-                                        @if (Model.Suggestions.Count > 0)
-                                        {
-                                            <div class="suggest" id="suggest-list">
-                                                <p>Giờ gần nhất còn trống:</p>
-                                                @foreach (var s in Model.Suggestions)
-                                                {
-                                                    <button type="button" class="time-chip"
-                                                            data-suggest="@s.Start.ToString("yyyy-MM-ddTHH:mm")">@s.Start.ToString("dd/MM")
-                                                        @s.Start.ToString("HH:mm")</button>
-                                                    }
-                                                </div>
-                                            }
-
-                                            <h3>Thông tin bé</h3>
-                                            @if (!signedIn)
-                                            {
-                                                <p class="note">Bạn cần <a asp-area="" asp-controller="Account" asp-action="Login"
-                                                                               asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">đăng nhập</a> để giữ
-                                                    chỗ.</p>
-                                                }
-                        else
-                                                {
-                                                    @if (Model.Pets.Count > 0)
-                                                    {
-                                                        <div class="field">
-                                                            <label for="pet-id">Chọn hồ sơ bé</label>
-                                                            <select id="pet-id" name="PetId">
-                                                                <option value="">Nhập thông tin khác bên dưới</option>
-                                                                @foreach (var p in Model.Pets)
-                                                                {
-                                                                    <option value="@p.Id" selected="@(Model.Form.PetId == p.Id)">@p.Name (@(p.Species ==
-                                                                                                    PetSpecies.Cho ? "chó" : "mèo"), @p.WeightKg kg)</option>
-                                                                    }
-                                                                </select>
-                                                            </div>
-                                                        }
-                                                        <div class="field-row" id="pet-manual">
-                                                            <div class="field">
-                                                                <label for="pet-name">Tên bé <span class="req" aria-hidden="true">*</span></label>
-                                                                <input id="pet-name" name="PetName" maxlength="50" value="@Model.Form.PetName" required aria-required="true" />
-                                                            </div>
-                                                            <div class="field">
-                                                                <label for="pet-species">Loài <span class="req" aria-hidden="true">*</span></label>
-                                                                <select id="pet-species" name="PetSpecies" required aria-required="true">
-                                                                    <option value="1" selected="@(Model.Form.PetSpecies != PetSpecies.Meo)">Chó</option>
-                                                                    <option value="2" selected="@(Model.Form.PetSpecies == PetSpecies.Meo)">Mèo</option>
-                                                                </select>
-                                                            </div>
-                                                            <div class="field">
-                                                                <label for="pet-weight">Cân nặng (kg) <span class="req" aria-hidden="true">*</span></label>
-                                                                <input id="pet-weight" name="WeightKg" type="number" step="0.1" min="1" max="70" required aria-required="true"
-                                                                       value="@(Model.Form.WeightKg?.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
-                                                            </div>
-                                                            <div class="field">
-                                                                <label for="pet-coat">Lông <span class="req" aria-hidden="true">*</span></label>
-                                                                <select id="pet-coat" name="Coat" required aria-required="true">
-                                                                    <option value="1" selected="@(Model.Form.Coat != CoatLength.Dai)">Ngắn</option>
-                                                                    <option value="2" selected="@(Model.Form.Coat == CoatLength.Dai)">Dài</option>
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                    }
-
-                                                    <p class="note">Bấm giữ chỗ để khóa giờ này trong @BookingRules.HoldMinutes phút. Quá thời gian mà chưa
-                                                        thanh toán, giờ sẽ tự mở lại.</p>
-                                                        <div class="actions">
-                                                            <button type="submit" class="btn btn-primary" id="hold-btn" disabled="@(!signedIn)">Giữ chỗ
-                                                                @BookingRules.HoldMinutes phút</button>
-                                                            </div>
-                                                        </form>
-                                                    }
-                                                </div>
-                                            }
-                                        </div>
-                                    </section>
-
-                                    @section Scripts {
-                                        @if (hasSelection)
-                                        {
-                                            <script src="~/js/booking-slots.js" asp-append-version="true"></script>
-                                        }
-                                    }
+@section Scripts {
+    <script src="~/js/booking-wizard.js" asp-append-version="true"></script>
+}

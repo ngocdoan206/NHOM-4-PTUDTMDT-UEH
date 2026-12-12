@@ -4,168 +4,241 @@
 @{
     ViewData["Title"] = "Đang giữ chỗ";
     int secondsLeft = ViewBag.SecondsLeft;
+    int conBe = ViewBag.ConBe ?? 0;
+    string gioiHan = ViewBag.GioiHan;
     var holding = Model.Status == OrderStatus.ChoThanhToan && secondsLeft > 0;
-    var first = Model.Appointments.OrderBy(a => a.StartAt).FirstOrDefault();
-    var last = Model.Appointments.OrderBy(a => a.EndAt).LastOrDefault();
+    var confirmed = Model.Status is OrderStatus.DaXacNhan or OrderStatus.DaCheckIn or OrderStatus.DangThucHien or OrderStatus.SanSangDon or OrderStatus.HoanTat;
+    var appts = Model.Appointments.OrderBy(a => a.StartAt).ThenBy(a => a.Id).ToList();
+    var first = appts.FirstOrDefault();
+    var lastEnd = appts.Count > 0 ? appts.Max(a => a.EndAt) : (DateTime?)null;
+    // Mỗi bé một nhóm: các dịch vụ của bé làm liền nhau bởi cùng một groomer
+    var nhomBe = appts.GroupBy(a => (a.PetId, a.PetName)).ToList();
     var chiTietGia = ViewBag.ChiTietGia as Dictionary<int, PawCare.Web.ViewModels.QuoteBreakdownResult>
                      ?? new Dictionary<int, PawCare.Web.ViewModels.QuoteBreakdownResult>();
+    string[] thu = { "Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy" };
+    string[] buoc = { "Bé và dịch vụ", "Groomer và giờ", "Xác nhận", "Hoàn tất" };
+    var step = confirmed ? 4 : 3;
+    var loiDongY = TempData["LoiDongY"] as string;
 }
 
 <link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/decor.css" asp-append-version="true" />
+<partial name="_Icon" />
 
-<section class="page">
-    <div class="container">
-        <h1>Giữ chỗ lịch hẹn</h1>
-
-        @if (holding || Model.Status == OrderStatus.DaXacNhan)
-        {
-            <ol class="booking-stepper" aria-label="Tiến trình đặt lịch">
-
-                <li class="is-done">Chọn dịch vụ</li>
-
-                <li class="is-done">Groomer và ngày</li>
-
-                <li class="is-done">Chọn giờ</li>
-
-                <li class="@(Model.Status == OrderStatus.DaXacNhan ? "is-done" : "is-current")"
-                    aria-current="@(holding ? "step" : null)">
-                    Xác nhận và thanh toán
-                </li>
-
-            </ol>
-        }
-
-        <div class="hold-bar @(Model.Status == OrderStatus.DaXacNhan ? "" : (holding ? "" : "is-expired"))"
-             id="hold-bar" role="status" data-seconds="@secondsLeft">
-            @if (holding)
-            {
-                <span>Đang giữ chỗ cho bạn. Còn lại: <strong id="hold-left">--:--</strong></span>
-            }
-            else if (Model.Status == OrderStatus.DaHuy)
-            {
-                <span>Lịch giữ chỗ đã hết hạn hoặc đã được hủy. Khung giờ đã mở lại cho khách khác.</span>
-            }
-            else
-            {
-                <span>Lịch hẹn đã được xác nhận.</span>
-            }
-        </div>
-
-        <div class="panel">
-            <h2>Mã đơn @Model.Code</h2>
-            @if (first != null)
-            {
-                <dl class="summary">
-                    <dt>Groomer</dt>
-                    <dd>@first.Groomer.Name</dd>
-                    <dt>Ngày</dt>
-                    <dd>@first.StartAt.ToString("dd/MM/yyyy")</dd>
-                    <dt>Giờ</dt>
-                    <dd>@first.StartAt.ToString("HH:mm") – @last.EndAt.ToString("HH:mm")</dd>
-                    <dt>Bé</dt>
-                    <dd>@first.PetName</dd>
-                    <dt>Dịch vụ</dt>
-                    <dd>
-                        @foreach (var a in Model.Appointments.OrderBy(a => a.StartAt))
-                        {
-                            <span>@a.StartAt.ToString("HH:mm") – @a.EndAt.ToString("HH:mm"): @a.Service.Name</span><br />
-                        }
-                    </dd>
-                    <dt>Tạm tính</dt>
-                    <dd>@Model.Subtotal.ToString("N0") ₫</dd>
-                    <dt>Giảm giá</dt>
-                    <dd>@(Model.Discount > 0 ? "−" : "")@Model.Discount.ToString("N0") ₫@(Model.Voucher != null ? $" (mã {Model.Voucher.Code})" : "")</dd>
-                    <dt>Phí giao hàng</dt>
-                    <dd>0 ₫ (dịch vụ tại tiệm)</dd>
-                    <dt>Tổng cộng</dt>
-                    <dd><strong>@Model.Total.ToString("N0") ₫</strong></dd>
-                </dl>
-
-                @* Giá từng dịch vụ: giá gốc, phụ thu cân nặng/lông, phụ thu mèo, thành tiền (thành tiền = giá đã lưu khi giữ chỗ) *@
-                <table class="price-table">
-                    <caption class="sr-only">Chi tiết giá từng dịch vụ</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Dịch vụ</th>
-                            <th scope="col">Giá gốc</th>
-                            <th scope="col">Phụ thu cân nặng/lông</th>
-                            <th scope="col">Phụ thu mèo</th>
-                            <th scope="col">Thành tiền</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var a in Model.Appointments.OrderBy(a => a.StartAt))
-                        {
-                            var ct = chiTietGia.GetValueOrDefault(a.Id);
-                            <tr>
-                                <th scope="row">@a.Service.Name</th>
-                                <td>@(ct != null ? ct.AppliedServicePrice.ToString("N0") + " ₫" : "–")</td>
-                                <td>@(ct != null ? ct.WeightCoatSurcharge.ToString("N0") + " ₫" : "–")</td>
-                                <td>@(ct != null ? ct.CatSurcharge.ToString("N0") + " ₫" : "–")</td>
-                                <td><strong>@a.Price.ToString("N0") ₫</strong></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            }
-
-            @if (holding)
-            {
-                @* F16: áp mã giảm giá; máy chủ kiểm tra mã, giữ lượt và tính lại tổng *@
-                <form method="post" asp-action="ApDungMa" asp-route-id="@Model.Id" class="field">
-                    <label for="voucherCode">Mã giảm giá</label>
-                    <input id="voucherCode" name="voucherCode" maxlength="30" autocomplete="off" placeholder="Nhập mã" />
-                    <button type="submit" class="btn btn-outline">Áp dụng</button>
-                </form>
-            }
-            @if (TempData["MaLoi"] is string maLoi)
-            {
-                <p class="form-error" role="alert">@maLoi</p>
-            }
-            @if (TempData["MaOk"] is string maOk)
-            {
-                <p class="summary-line" role="status">@maOk</p>
-            }
-
-            @if (holding)
-            {
-                <form method="post" asp-action="ChonThanhToan" asp-route-id="@Model.Id" class="pay-choice">
-                    <p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
-                    <label class="check">
-                        <input type="checkbox" name="dongY" value="true" required aria-required="true" />
-                        Tôi xác nhận bé không đang mang thai, không đang điều trị bệnh và không mới phẫu thuật (điều kiện
-                        tiếp nhận của tiệm). <span class="req" aria-hidden="true">*</span>
-                    </label>
-                    <div class="actions">
-                        @if (VnPay.IsConfigured)
-                        {
-                            <button type="submit" name="cach" value="VNPay" class="btn btn-primary">Thanh toán VNPay</button>
-                        }
-                        <button type="submit" name="cach" value="TraTaiTiem" class="btn btn-outline">Trả tại tiệm</button>
-                    </div>
-                    @if (!VnPay.IsConfigured)
-                    {
-                        <p class="text-muted">Thanh toán VNPay tạm thời chưa khả dụng</p>
-                    }
-                </form>
-            }
-            @if (TempData["Loi"] is string loi)
-            {
-                <p class="text-danger">@loi</p>
-            }
-
-            <div class="actions">
-                <a class="btn btn-outline" asp-action="Index">Đặt lịch khác</a>
+<div class="bk bk--held">
+    @* Dải đếm ngược dính ngay dưới header khi cuộn *@
+    <div class="bk-holdbar @(holding ? "" : confirmed ? "is-done" : "is-expired")" id="hold-bar" role="status" data-seconds="@secondsLeft">
+        <div class="container bk-holdbar__inner">
+            <svg class="ti" aria-hidden="true"><use href="#@(confirmed ? "ti-check" : "ti-clock")" /></svg>
+            <span id="hold-text">
                 @if (holding)
                 {
-                    <form method="post" asp-action="CancelHold" asp-route-id="@Model.Id">
-                        <button type="submit" class="btn btn-outline">Bỏ giữ chỗ</button>
-                    </form>
+                    <text>Đang giữ chỗ cho bạn. Còn lại <strong id="hold-left" class="bk-nowrap">--:--</strong></text>
                 }
-            </div>
+                else if (confirmed)
+                {
+                    <text>Lịch hẹn đã được xác nhận. Hẹn gặp bé tại tiệm.</text>
+                }
+                else
+                {
+                    <text>Lịch giữ chỗ đã hết hạn hoặc đã được hủy. Khung giờ đã mở lại cho khách khác.</text>
+                }
+            </span>
         </div>
     </div>
-</section>
+
+    <partial name="_PageHero" model='new PageHero(confirmed ? "Đặt lịch thành công" : "Xác nhận và thanh toán", null, "/images/illust/meo-dong-ho-cat.svg", "Tranh vẽ chú mèo ôm đồng hồ cát", confirmed ? "thành công" : "thanh toán", true)' />
+
+    <div class="container bk-wrap">
+        <ol class="bk-stepper" aria-label="Tiến trình đặt lịch">
+            @for (var i = 1; i <= 4; i++)
+            {
+                var cls = i < step || (confirmed && i == 4) ? "is-done" : i == step ? "is-current" : "";
+                <li class="@cls" aria-current="@(i == step ? "step" : null)"><span class="bk-stepper__num">@i</span><span>@buoc[i - 1]</span></li>
+            }
+        </ol>
+
+        <div class="bk-layout">
+            <div class="bk-main">
+                <section class="bk-card bk-confirm" aria-labelledby="confirm-title">
+                    <div class="bk-card__head">
+                        <h2 class="bk-h2" id="confirm-title">Xác nhận lịch hẹn</h2>
+                        <span class="bk-note">Mã đơn <strong class="bk-nowrap">@Model.Code</strong></span>
+                    </div>
+
+                    @if (first != null)
+                    {
+                        <div class="bk-when">
+                            <span class="bk-when__item"><svg class="ti" aria-hidden="true"><use href="#ti-calendar" /></svg>
+                                <span>@thu[(int)first.StartAt.DayOfWeek], @first.StartAt.ToString("dd/MM/yyyy")</span></span>
+                            <span class="bk-when__item"><svg class="ti" aria-hidden="true"><use href="#ti-clock" /></svg>
+                                <span class="bk-nowrap">@first.StartAt.ToString("HH:mm") – @lastEnd?.ToString("HH:mm")</span></span>
+                            <span class="bk-badge bk-badge--svc">@nhomBe.Count bé · @(Model.CachXep == CachXep.CungLuc ? "Cùng lúc" : "Nối tiếp")</span>
+                        </div>
+
+                        <ul class="bk-confirm__pets">
+                            @foreach (var nhom in nhomBe)
+                            {
+                                var items = nhom.ToList();
+                                var g = items[0].Groomer;
+                                var img = string.IsNullOrEmpty(g?.PhotoUrl) ? "/images/logo/logo-icon.png" : g.PhotoUrl;
+                                <li class="bk-confirm__pet">
+                                    <div class="bk-confirm__pethead">
+                                        <span class="bk-avatar bk-avatar--pet bk-avatar--sm"><svg class="ti" aria-hidden="true"><use href="#@(items[0].PetSpecies == PetSpecies.Meo ? "ti-cat" : "ti-dog")" /></svg></span>
+                                        <span class="bk-confirm__petname bk-nowrap">@nhom.Key.PetName</span>
+                                        <span class="bk-note bk-nowrap">@items[0].StartAt.ToString("HH:mm")–@items[^1].EndAt.ToString("HH:mm")</span>
+                                        <span class="bk-confirm__groomer">
+                                            <img class="bk-avatar32" src="@img" alt="Groomer @g?.Name" loading="lazy" onerror="this.onerror=null;this.src='/images/logo/logo-icon.png'" />
+                                            <span class="bk-nowrap">@g?.Name</span>
+                                        </span>
+                                    </div>
+                                    <ul class="bk-confirm__lines">
+                                        @foreach (var a in items)
+                                        {
+                                            var ct = chiTietGia.GetValueOrDefault(a.Id);
+                                            <li>
+                                                <span>
+                                                    @a.Service.Name
+                                                    @if (ct != null && (ct.WeightCoatSurcharge > 0 || ct.CatSurcharge > 0))
+                                                    {
+                                                        <small class="bk-note">Giá @ct.AppliedServicePrice.ToString("N0") ₫@(ct.WeightCoatSurcharge > 0 ? $" + phụ thu cân nặng/lông {ct.WeightCoatSurcharge:N0} ₫" : "")@(ct.CatSurcharge > 0 ? $" + phụ thu mèo {ct.CatSurcharge:N0} ₫" : "")</small>
+                                                    }
+                                                </span>
+                                                <span class="bk-money">@a.Price.ToString("N0") ₫</span>
+                                            </li>
+                                        }
+                                    </ul>
+                                </li>
+                            }
+                        </ul>
+                    }
+
+                    @if (holding)
+                    {
+                        <form method="post" asp-action="DoiGio" asp-route-id="@Model.Id" class="bk-row bk-row--start">
+                            <button type="submit" class="btn btn-outline" id="doi-gio"><svg class="ti" aria-hidden="true"><use href="#ti-pencil" /></svg>Đổi giờ</button>
+                        </form>
+                    }
+                </section>
+
+                @if (holding)
+                {
+                    <form method="post" asp-action="ChonThanhToan" asp-route-id="@Model.Id" class="bk-card bk-pay" id="pay-form" novalidate>
+                        <fieldset class="bk-paychoice">
+                            <legend class="bk-h3">Cách thanh toán</legend>
+                            <label class="bk-option">
+                                <input type="radio" name="cach" value="TraTaiTiem" checked />
+                                <span class="bk-option__icon"><svg class="ti" aria-hidden="true"><use href="#ti-cash" /></svg></span>
+                                <span class="bk-option__body"><strong>Trả tại tiệm</strong><span class="bk-note">Thanh toán khi đón bé. Lịch được xác nhận ngay.</span></span>
+                            </label>
+                            @if (VnPay.IsConfigured)
+                            {
+                                <label class="bk-option">
+                                    <input type="radio" name="cach" value="VNPay" />
+                                    <span class="bk-option__icon"><svg class="ti" aria-hidden="true"><use href="#ti-credit-card" /></svg></span>
+                                    <span class="bk-option__body"><strong>VNPay</strong><span class="bk-note">Thanh toán trực tuyến bằng thẻ ATM hoặc QR ngân hàng.</span></span>
+                                </label>
+                            }
+                            else
+                            {
+                                <p class="bk-note">Thanh toán VNPay tạm thời chưa khả dụng</p>
+                            }
+                        </fieldset>
+
+                        <div class="bk-policy">
+                            <h3 class="bk-h3">Chính sách lịch hẹn</h3>
+                            <label class="bk-check">
+                                <input type="checkbox" name="dongY" value="true" id="dong-y" aria-describedby="dong-y-err" />
+                                <span>Tôi xác nhận bé không đang mang thai, không đang điều trị bệnh và không mới phẫu thuật; cân nặng và độ dài
+                                    lông đã khai đúng, nếu bé thực tế khác thì tiệm báo lại giá trước khi làm. <span class="req" aria-hidden="true">*</span></span>
+                            </label>
+                            <p class="form-error" id="dong-y-err" role="alert" hidden="@(loiDongY == null)">@(loiDongY ?? "Bạn cần đồng ý chính sách lịch hẹn trước khi xác nhận.")</p>
+                        </div>
+
+                        <div class="bk-total bk-total--lg">
+                            <span>Tổng thanh toán</span>
+                            <strong class="bk-money">@Model.Total.ToString("N0") ₫</strong>
+                        </div>
+                        <button type="submit" class="btn btn-cta bk-block" id="confirm-btn">Xác nhận đặt lịch</button>
+                        @if (TempData["Loi"] is string loi)
+                        {
+                            <p class="form-error" role="alert">@loi</p>
+                        }
+                    </form>
+                }
+                else if (TempData["Loi"] is string loi2)
+                {
+                    <p class="bk-alert bk-alert--error" role="alert">@loi2</p>
+                }
+            </div>
+
+            <aside class="bk-side" aria-label="Tổng tiền">
+                <div class="bk-card bk-card--price bk-card--static">
+                    <h2 class="bk-h3">Tổng tiền</h2>
+                    @* Giữ đúng một khối dl.summary (kịch bản e2e đọc khối này) *@
+                    <dl class="summary bk-sum">
+                        <dt>Tạm tính</dt>
+                        <dd class="bk-money">@Model.Subtotal.ToString("N0") ₫</dd>
+                        <dt>Giảm giá</dt>
+                        <dd>@(Model.Discount > 0 ? "−" : "")@Model.Discount.ToString("N0") ₫@(Model.Voucher != null ? $" (mã {Model.Voucher.Code})" : "")</dd>
+                        <dt>Phí giao hàng</dt>
+                        <dd>0 ₫ (dịch vụ tại tiệm)</dd>
+                        <dt>Tổng cộng</dt>
+                        <dd><strong class="bk-money">@Model.Total.ToString("N0") ₫</strong></dd>
+                    </dl>
+
+                    @if (holding)
+                    {
+                        @* F16: áp mã giảm giá; máy chủ kiểm tra mã, giữ lượt và tính lại tổng *@
+                        <form method="post" asp-action="ApDungMa" asp-route-id="@Model.Id" class="bk-voucher">
+                            <label for="voucherCode">Mã giảm giá</label>
+                            <div class="bk-voucher__row">
+                                <input id="voucherCode" name="voucherCode" maxlength="30" autocomplete="off" placeholder="Nhập mã" />
+                                <button type="submit" class="btn btn-outline">Áp dụng</button>
+                            </div>
+                        </form>
+                    }
+                    @if (TempData["MaLoi"] is string maLoi)
+                    {
+                        <p class="form-error" role="alert">@maLoi</p>
+                    }
+                    @if (TempData["MaOk"] is string maOk)
+                    {
+                        <p class="bk-ok" role="status">@maOk</p>
+                    }
+                </div>
+
+                <div class="bk-card bk-actions">
+                    @if (conBe > 0)
+                    {
+                        if (gioiHan == null)
+                        {
+                            <a class="btn btn-soft bk-block" asp-action="Index" asp-route-datTiep="@Model.Id" id="dat-tiep"><svg class="ti" aria-hidden="true"><use href="#ti-plus" /></svg>Đặt tiếp cho bé còn lại</a>
+                        }
+                        else
+                        {
+                            <p class="bk-note" id="dat-tiep-note">@gioiHan</p>
+                        }
+                    }
+                    @if (confirmed)
+                    {
+                        <a class="btn btn-outline bk-block" asp-controller="Orders" asp-action="Details" asp-route-code="@Model.Code">Xem lịch hẹn</a>
+                    }
+                    else if (!holding)
+                    {
+                        <a class="btn btn-primary bk-block" asp-action="Index">Đặt lịch lại</a>
+                    }
+                    @if (holding)
+                    {
+                        <form method="post" asp-action="CancelHold" asp-route-id="@Model.Id">
+                            <button type="submit" class="btn btn-danger-outline bk-block">Bỏ giữ chỗ</button>
+                        </form>
+                    }
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     <script src="~/js/booking-held.js" asp-append-version="true"></script>
