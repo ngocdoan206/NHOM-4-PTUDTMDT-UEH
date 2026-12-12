@@ -1,0 +1,106 @@
+@using PawCare.Web.Services
+@using PawCare.Web.ViewModels
+@model BangGiaViewModel
+@{
+    ViewData["Title"] = "Câu hỏi thường gặp";
+}
+@* Quy tắc hủy, cọc, lỡ hẹn viết giống trang /ChinhSach/dat-lich-huy-coc; đổi quy tắc thì sửa cả hai nơi *@
+
+<div class="container page nd">
+    <h1>Câu hỏi thường gặp</h1>
+
+    <div class="faq-tim" id="faq-tim-khung" hidden>
+        <label for="faq-tim">Tìm nhanh câu hỏi</label>
+        <span class="faq-tim-o">
+            <svg class="ti" aria-hidden="true"><use href="#ti-search" /></svg>
+            <input type="search" id="faq-tim" placeholder="Ví dụ: cọc, hủy lịch, phí giao" autocomplete="off" />
+        </span>
+    </div>
+    <p id="faq-trong" role="status" hidden>Không có câu nào khớp. Bạn thử từ khóa ngắn hơn nhé.</p>
+
+    <section class="faq-nhom" aria-labelledby="nhom-dat-lich">
+        <h2 id="nhom-dat-lich">Đặt lịch</h2>
+        <details class="faq-item">
+            <summary>Tiệm mở cửa giờ nào và đặt lịch trước bao lâu?</summary>
+            <p>Tiệm mở cửa @(BookingRules.OpenTime.ToString("H:mm"))–@(BookingRules.CloseTime.ToString("H:mm")) và bé cuối cùng phải xong trước giờ đóng cửa. Bạn đặt trước giờ hẹn ít nhất @BookingRules.MinLeadMinutes phút và tối đa @BookingRules.MaxAdvanceDays ngày.</p>
+        </details>
+        <details class="faq-item">
+            <summary>Giữ chỗ trong bao lâu?</summary>
+            <p>Khung giờ được giữ @BookingRules.HoldMinutes phút kể từ lúc bạn bấm đặt. Quá thời gian này mà chưa xác nhận hoặc thanh toán thì giờ đó tự mở lại.</p>
+        </details>
+        <details class="faq-item">
+            <summary>Một lần hẹn đặt được mấy bé?</summary>
+            <p>Một lần hẹn gồm 1–@BookingRules.MaxPetsPerOrder bé. Các bé được xếp làm cùng lúc (khi đủ groomer) hoặc nối tiếp nhau.</p>
+        </details>
+        <details class="faq-item">
+            <summary>Tôi được đặt tối đa bao nhiêu lịch?</summary>
+            <p>Mỗi tài khoản có tối đa @BookingRules.MaxUpcomingOrders lần hẹn sắp tới. Mỗi bé chỉ có một lịch trong một ngày.</p>
+        </details>
+        <details class="faq-item">
+            <summary>Hủy lịch thì được hoàn tiền thế nào?</summary>
+            <p>Hủy trước giờ hẹn từ 24 giờ trở lên được hoàn 100%, từ 2 đến dưới 24 giờ được hoàn 50%. Hủy khi còn dưới 2 giờ hoặc không đến thì không hoàn và tính 1 lần không đến. Nếu tiệm hủy, bạn được hoàn 100%.</p>
+        </details>
+        <details class="faq-item">
+            <summary>Khi nào tôi phải đặt cọc?</summary>
+            <p>Khách từng không đến phải cọc 20% giá trước giảm giá. Không đến 1 lần vẫn được giữ 2 lần hẹn, 2 lần thì còn 1 lần hẹn, từ 3 lần chỉ đặt tại quầy.</p>
+        </details>
+        <details class="faq-item">
+            <summary>Tôi đến muộn hoặc lỡ hẹn thì sao?</summary>
+            <p>Quá 15 phút chưa đến, lịch tự nhả và được tính là không đến. Nếu bạn đến sau đó, bé sẽ vào danh sách chờ tại quầy.</p>
+        </details>
+    </section>
+
+    <section class="faq-nhom" aria-labelledby="nhom-gia">
+        <h2 id="nhom-gia">Giá và thanh toán</h2>
+        <details class="faq-item">
+            <summary>Giá dịch vụ tính thế nào?</summary>
+            <p>Giá gồm giá dịch vụ cộng phụ thu theo cân nặng và độ dài lông của bé. Dịch vụ giá cố định không cộng phụ thu; bạn xem số tiền cụ thể ở trang <a href="~/BaoGia">Báo giá</a>.</p>
+            <partial name="_BangPhuThu" model="Model" />
+        </details>
+        <details class="faq-item">
+            <summary>Mèo có phụ thu riêng không?</summary>
+            <p>Có. Mèo cộng thêm @Model.PhuThuMeo.ToString("N0") ₫ cho mỗi dịch vụ có phụ thu, không nhân hệ số.</p>
+        </details>
+        <details class="faq-item">
+            <summary>Tôi thanh toán bằng cách nào?</summary>
+            <p>Lịch hẹn thanh toán qua VNPay hoặc trả tại tiệm. Đơn sản phẩm thanh toán qua VNPay hoặc COD (chỉ khi giao tận nơi).</p>
+        </details>
+    </section>
+
+    <section class="faq-nhom" aria-labelledby="nhom-mua">
+        <h2 id="nhom-mua">Mua hàng và giao hàng</h2>
+        <details class="faq-item">
+            <summary>Phí giao hàng bao nhiêu?</summary>
+            <p>Phí tính theo khu vực: @string.Join("; ", Model.KhuVuc.Select(z => $"{z.Name} {z.Fee:N0} ₫")). Phí hiện rõ ở trang đặt hàng trước khi bạn xác nhận.</p>
+        </details>
+        <details class="faq-item">
+            <summary>Tôi lấy hàng tại tiệm được không?</summary>
+            <p>Được, lấy tại tiệm miễn phí ở 279 Nguyễn Tri Phương. Tiệm giữ hàng 3 ngày.</p>
+        </details>
+        <details class="faq-item">
+            <summary>Sản phẩm giao sai hoặc bị lỗi thì đổi thế nào?</summary>
+            <p>Bạn được đổi trong 7 ngày nếu giao sai hoặc lỗi nhà sản xuất, sản phẩm còn nguyên tem và bao bì. Thức ăn, pate đã mở không đổi; xem <a href="~/ChinhSach/doi-tra">chính sách đổi trả</a>.</p>
+        </details>
+    </section>
+
+    <section class="faq-nhom" aria-labelledby="nhom-cham-soc">
+        <h2 id="nhom-cham-soc">Chăm sóc bé</h2>
+        <details class="faq-item">
+            <summary>Bé cần điều kiện gì để được tiếp nhận?</summary>
+            <p>Bé cần được tiêm phòng. Tiệm không nhận bé đang mang thai, đang điều trị bệnh hoặc có vết thương hở.</p>
+        </details>
+        <details class="faq-item">
+            <summary>Bé nhát hoặc hung dữ có làm được không?</summary>
+            <p>Được, nhưng tiệm có thể yêu cầu rọ mõm để an toàn cho bé và groomer. Bạn nên báo trước tính cách của bé cho tiệm.</p>
+        </details>
+        <details class="faq-item">
+            <summary>Cân nặng hoặc lông thực tế khác hồ sơ thì sao?</summary>
+            <p>Tiệm sẽ báo giá mới theo tình trạng thực tế. Dịch vụ chỉ được làm khi bạn đồng ý.</p>
+        </details>
+    </section>
+
+    <section class="cta-box" aria-labelledby="faq-cta">
+        <p class="cta-title" id="faq-cta">Chưa thấy câu trả lời? Gọi <a href="tel:0123456789">0123456789</a></p>
+        <a class="btn btn-primary" href="~/Booking">Đặt lịch</a>
+    </section>
+</div>

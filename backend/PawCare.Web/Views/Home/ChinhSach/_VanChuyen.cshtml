@@ -1,0 +1,22 @@
+@using PawCare.Web.ViewModels
+@model BangGiaViewModel
+
+<h2>Phí giao hàng</h2>
+<p>Phí tính theo khu vực nhận hàng. Số tiền hiện ở trang đặt hàng trước khi bạn xác nhận.</p>
+<div class="table-wrap">
+    <table class="price-table nd-bang">
+        <thead><tr><th scope="col">Khu vực</th><th scope="col">Phí giao</th></tr></thead>
+        <tbody>
+            @foreach (var z in Model.KhuVuc)
+            {
+                <tr><th scope="row">@z.Name</th><td>@z.Fee.ToString("N0") ₫</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2>Lấy tại tiệm</h2>
+<p>Lấy tại tiệm được miễn phí, địa chỉ 279 Nguyễn Tri Phương, Phường Diên Hồng. Tiệm giữ hàng 3 ngày.</p>
+
+<h2>Theo dõi đơn</h2>
+<p>Trạng thái giao gồm Chờ lấy hàng, Đang giao, Đã giao và Giao thất bại. Bạn xem tại trang <a href="~/Orders">Đơn hàng</a> sau khi đăng nhập.</p>

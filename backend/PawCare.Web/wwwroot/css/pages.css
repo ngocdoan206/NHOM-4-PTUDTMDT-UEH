@@ -349,3 +349,94 @@
   .video-chapters button { grid-template-columns: 72px 1fr auto; gap: 10px; }
   .video-chapters img { width: 72px; height: 40px; }
 }
+
+
+/* =========================================================
+   BƯỚC 6a – TRANG NỘI DUNG (FAQ, chính sách, groomer) VÀ CHÂN TRANG
+   Khoảng cách theo lưới 8px.
+   ========================================================= */
+
+/* Tiêu đề chia dòng đều; đoạn văn tránh để một chữ lẻ ở dòng cuối */
+.nd h1, .nd h2, .nd summary, .nd .cta-title,
+.gr-the h3, .chan h2 { text-wrap: balance; }
+.nd p, .nd li, .gr-the p, .chan p, .chan li { text-wrap: pretty; }
+
+.nd .ti, .chan .ti { width: 18px; height: 18px; flex: none; }
+
+/* ---------- Câu hỏi thường gặp ---------- */
+.faq-tim { display: flex; flex-direction: column; gap: 8px; max-width: 480px; margin-bottom: 24px; }
+.faq-tim label { font-weight: 600; }
+.faq-tim-o { position: relative; display: block; }
+.faq-tim-o .ti { position: absolute; top: 11px; left: 16px; color: var(--color-muted); pointer-events: none; }
+.faq-tim-o input { width: 100%; height: 40px; padding: 0 16px 0 40px; color: var(--color-text); background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius); }
+.faq-nhom { margin-bottom: 32px; }
+.nd .faq-item { padding: 8px 16px; }
+.nd .faq-item summary { padding: 8px 0; }
+.nd .faq-item p { margin: 8px 0; }
+.nd-bang { margin-bottom: 16px; }
+
+/* ---------- Chính sách: mục lục bên trái, nội dung bên phải ---------- */
+.cs { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; align-items: start; }
+.cs-muc-luc { padding: 16px; background: var(--color-card); border: 1px solid var(--color-header-line); border-radius: var(--radius-card); }
+.cs-muc-luc-ten { margin-bottom: 8px; font-weight: 700; }
+.cs-muc-luc ul { margin: 0; padding: 0; list-style: none; }
+.cs-muc-luc a { display: block; padding: 8px; text-decoration: none; border-radius: var(--radius); }
+.cs-muc-luc a[aria-current] { font-weight: 700; background: var(--color-header-bg); box-shadow: inset 3px 0 0 var(--color-primary); }
+.cs-noi-dung { max-width: 720px; }
+.cs-noi-dung h2 { margin-top: 32px; font-size: 1.25rem; }
+.cs-noi-dung li { margin-bottom: 8px; }
+.cs-ngay { color: var(--color-muted); font-size: 0.875rem; }
+
+/* ---------- Giới thiệu: thẻ groomer ---------- */
+.gr-luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+.gr-the { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--color-card); border: 1px solid var(--color-header-line); border-radius: var(--radius-card); }
+.gr-the h3, .gr-the p { margin: 0; }
+.gr-anh { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; border-radius: var(--radius); }
+.gr-phu { color: var(--color-muted); }
+.gr-nhan { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.gr-nhan li { padding: 0 8px; font-size: 0.875rem; color: var(--color-primary); background: var(--color-header-bg); border-radius: var(--radius-pill); }
+
+/* ---------- Chân trang: nền #E8F5F3 và mép gợn sóng lấy từ .tt-song ---------- */
+.chan-hinh { position: absolute; right: max(16px, calc(50% - 584px)); bottom: calc(100% - 8px); color: var(--color-primary); pointer-events: none; }
+.chan-cot { display: grid; grid-template-columns: 2fr repeat(3, minmax(0, 1fr)); gap: 32px; }
+.chan-logo { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 20px; font-weight: 700; text-decoration: none; }
+.chan .chan-thuong-hieu p { margin-bottom: 16px; color: var(--color-muted); }
+.chan-ds { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chan-thuong-hieu li { display: flex; align-items: flex-start; gap: 8px; overflow-wrap: anywhere; }
+.chan-thuong-hieu .ti { margin-top: 3px; color: var(--color-primary); }
+.chan-muc summary { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; list-style: none; }
+.chan-muc summary::-webkit-details-marker { display: none; }
+.chan-muc h2 { margin: 0; font-size: 16px; line-height: 1.5; }
+.chan-duoi { margin-top: 32px; }
+.chan-chinh-sach { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 16px 0 0; font-size: 14px; list-style: none; border-top: 1px solid var(--color-header-line); }
+.chan .copyright { margin-top: 16px; }
+
+@media (min-width: 768px) {
+  .chan-muc summary { cursor: default; }
+  .chan-muc summary .ti { display: none; }
+}
+
+@media (max-width: 767px) {
+  .cs { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .chan-cot { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .chan-thuong-hieu { margin-bottom: 16px; }
+  .chan-muc { border-top: 1px solid var(--color-header-line); }
+  .chan-muc summary { min-height: 48px; margin: 0; cursor: pointer; }
+  .chan-muc[open] summary .ti { transform: rotate(180deg); }
+  .chan-muc .chan-ds { padding-bottom: 16px; }
+  .chan-hinh { width: 112px; height: 56px; right: 16px; }
+}
+
+/* Nút cao 40px và cùng hàng bằng nhau (header và trang nội dung) */
+.site-header .header-btn, .site-header .cart-box, .site-header .icon-btn,
+.nd .btn { height: 40px; min-height: 40px; padding-top: 0; padding-bottom: 0; }
+.site-header .icon-btn { width: 40px; }
+
+/* Điện thoại hẹp: thu lề header để nút ☰ không tràn ra ngoài màn hình */
+@media (max-width: 399px) {
+  .header-inner.container { padding-right: 8px; padding-left: 8px; }
+}
+
+/* Video và danh sách bước: dưới 1024px xếp một cột (cột hẹp làm mô tả còn một chữ mỗi dòng) */
+.video-chapters .step-desc { text-wrap: balance; }
+@media (max-width: 1023px) { .about-video-grid { grid-template-columns: 1fr; } }

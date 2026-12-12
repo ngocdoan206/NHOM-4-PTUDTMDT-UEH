@@ -7,7 +7,6 @@
     bool isIdentity = string.Equals(area, "Identity", StringComparison.OrdinalIgnoreCase);
     bool isHome = ctrl == "Home" && !isIdentity;
     bool isBooking = ctrl == "Booking";
-    bool isAdmin = User.IsInRole("Admin");
 // Trang chủ, đặt lịch, sản phẩm, phiếu kết quả dùng CSS riêng; các trang còn lại (đăng nhập, hồ sơ bé, giỏ hàng, quản trị...) dùng lớp Bootstrap
     bool useBootstrap = !(isHome || isBooking || ctrl is "Products" or "GroomingReports" or "GroomingHistory");
 
@@ -21,6 +20,7 @@
         {
             "Home" when act == "Index" => "home",
             "Home" when act == "About" => "about",
+            "Home" when act == "Faq" => "faq",
             "Products" => "shop",
             "Care" => "care",
             "Quote" => "quote",
@@ -83,6 +83,7 @@
                         <li><a href="~/Home/About" aria-current="@Menu("about")">Giới thiệu</a></li>
                         <li><a href="~/LoTrinh" aria-current="@Menu("care")">Lộ trình chăm sóc</a></li>
                         <li><a href="~/BaoGia" aria-current="@Menu("quote")">Báo giá</a></li>
+                        <li><a href="~/FAQ" aria-current="@Menu("faq")">Câu hỏi thường gặp</a></li>
                     </ul>
                 </nav>
 
@@ -142,43 +143,7 @@
         @RenderBody()
     </main>
 
-    <footer class="site-footer tt-song">
-        <div class="container">
-            <p class="footer-brand">PawCare</p>
-
-            <div class="footer-cols">
-                <div>
-                    <h2 class="footer-title">Liên kết nhanh</h2>
-                    <ul class="footer-list">
-                        <li><a href="~/">Trang chủ</a></li>
-                        <li><a href="~/Products">Dịch vụ &amp; Sản phẩm</a></li>
-                        <li><a href="~/Home/About">Giới thiệu</a></li>
-                        <li><a href="~/Booking">Đặt lịch</a></li>
-                        @if (isAdmin)
-                        {
-                            <li><a href="~/Admin">Dành cho nhân viên</a></li>
-                        }
-                    </ul>
-                </div>
-
-                <div>
-                    <h2 class="footer-title">Liên hệ</h2>
-                    <ul class="footer-list">
-                        <li>Địa chỉ: 279 Nguyễn Tri Phương, Phường Diên Hồng</li>
-                        <li>Hotline: 0123456789</li>
-                        <li>Email: pawcare@ueh.edu.st.vn</li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h2 class="footer-title">Giờ mở cửa</h2>
-                    <p>8:00–19:00</p>
-                </div>
-            </div>
-
-            <p class="copyright">© @DateTime.Now.Year PawCare.</p>
-        </div>
-    </footer>
+    <partial name="_ChanTrang" />
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     @if (useBootstrap)
