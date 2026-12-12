@@ -1,41 +1,22 @@
-@model PawCare.Web.ViewModels.ProductCardViewModel
-@using PawCare.Web.Services
+@model (int ProductId, bool IsFavorited)
 
-<article class="card product-card">
-    <div class="product-card-fav">
-        <partial name="_FavButton" model="(Model.Id, Model.IsFavorited)" />
-    </div>
-    <a class="product-card-link" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">
-        <div class="card-media">
-            <img class="card-img @(Model.Type == ItemType.SanPham ? "card-img-square" : "")"
-                 src="@(Model.ImageUrl ?? "/images/logo/logo-icon.png")" alt="@Model.Name" width="600" height="450" loading="lazy" />
-        </div>
-        <span class="item-type">@(Model.Type == ItemType.DichVu ? "Dịch vụ" : "Sản phẩm")</span>
-        <h3 class="card-title">@Model.Name</h3>
-    </a>
-    <p class="card-note">@Model.CategoryName</p>
-    <p class="product-rating" aria-label="@(Model.ReviewCount == 0 ? "Chưa có đánh giá" : $"{Model.AverageRating:0.0} trên 5 sao")">
-        <span aria-hidden="true">★</span>
-        @if (Model.ReviewCount > 0)
-        {
-            <span>@Model.AverageRating.ToString("0.0")</span><span class="muted">(@Model.ReviewCount đánh giá)</span>
-        }
-        else
-        {
-            <span class="muted">Chưa có đánh giá</span>
-        }
-    </p>
-    <p class="card-price">
-        @if (Model.DiscountPercent > 0)
-        {
-            <strong>@(Model.IsPriceFrom ? "Từ " : "")@TextHelper.FormatCurrency(Model.CurrentPrice)</strong>
-            <del>@TextHelper.FormatCurrency(Model.Price)</del>
-            <span class="sale-badge">-@Model.DiscountPercent%</span>
-        }
-        else
-        {
-            <strong>@(Model.IsPriceFrom ? "Từ " : "")@TextHelper.FormatCurrency(Model.CurrentPrice)</strong>
-        }
-    </p>
-    <a class="btn btn-outline card-action" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">Xem chi tiết</a>
-</article>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form asp-controller="Favorites" asp-action="Toggle" method="post" class="fav-form d-inline" data-fav-form>
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="productId" value="@Model.ProductId" />
+        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+        <button type="submit"
+                class="btn-fav @(Model.IsFavorited ? "is-favorited" : "")"
+                aria-label="Yêu thích"
+                aria-pressed="@(Model.IsFavorited ? "true" : "false")">
+            @(Model.IsFavorited ? "♥" : "♡")
+        </button>
+    </form>
+}
+else
+{
+    <a asp-area="Identity" asp-page="/Account/Login"
+       asp-route-returnUrl="@Context.Request.Path@Context.Request.QueryString"
+       class="btn-fav" aria-label="Đăng nhập để yêu thích">♡</a>
+}

@@ -2,6 +2,9 @@
 @using PawCare.Web.Services
 
 <article class="card product-card">
+    <div class="product-card-fav">
+        <partial name="_FavButton" model="(Model.Id, Model.IsFavorited)" />
+    </div>
     <a class="product-card-link" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">
         <div class="card-media">
             <img class="card-img @(Model.Type == ItemType.SanPham ? "card-img-square" : "")"
