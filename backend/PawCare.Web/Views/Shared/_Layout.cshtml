@@ -38,6 +38,7 @@
     <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/effects.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/trang-tri.css" asp-append-version="true" />
 </head>
 <body>
@@ -118,7 +119,7 @@
         @RenderBody()
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer tt-song">
         <div class="container">
             <p class="footer-brand">PawCare</p>
 
@@ -162,6 +163,7 @@
         <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     }
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/effects.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

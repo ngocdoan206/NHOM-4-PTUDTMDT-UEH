@@ -1,0 +1,197 @@
+/* ==================================================
+   PawCare - effects.css
+   Chủ file: Hà
+   Issue #112
+   1. Điều khiển carousel
+   2. Scroll Reveal
+   3. Booking Step Progress
+   ================================================== */
+
+/* ---------- HERO CAROUSEL ---------- */
+
+.hero-slider .hero-slider-pause {
+  top: 12px;
+  right: 12px;
+  transform: none;
+  font-size: 18px;
+}
+
+.hero-slider-pause:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slider .hero-slide {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- SCROLL REVEAL ---------- */
+
+.scroll-reveal {
+  opacity: 1;
+  transform: none;
+}
+
+.scroll-reveal.reveal-pending {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.scroll-reveal.reveal-ready {
+  transition:
+    opacity 0.55s ease,
+    transform 0.55s ease;
+}
+
+.scroll-reveal.is-visible,
+.scroll-reveal:focus-within {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 599px) {
+  .scroll-reveal.reveal-pending {
+    transform: translateY(12px);
+  }
+
+  .scroll-reveal.is-visible,
+  .scroll-reveal:focus-within {
+    transform: translateY(0);
+  }
+}
+
+/* ---------- BOOKING STEP PROGRESS ---------- */
+
+.booking-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.booking-stepper li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  counter-increment: step;
+}
+
+/* Vòng tròn đánh số từng bước */
+.booking-stepper li::before {
+  content: counter(step);
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--color-header-line);
+  border-radius: 50%;
+  background-color: var(--color-card);
+  color: var(--color-muted);
+  font-weight: 700;
+}
+
+/* Đường nối giữa các bước */
+.booking-stepper li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  width: 100%;
+  height: 4px;
+  z-index: 1;
+  background-color: var(--color-header-line);
+}
+
+/* Bước đang thực hiện */
+.booking-stepper li.is-current {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.booking-stepper li.is-current::before {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: 0 0 0 4px var(--color-focus-ring);
+  animation: booking-step-in 0.4s ease both;
+}
+
+/* Bước đã hoàn thành */
+.booking-stepper li.is-done {
+  color: var(--color-primary);
+}
+
+.booking-stepper li.is-done::before {
+  content: "\2713";
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.booking-stepper li.is-done::after {
+  background-color: var(--color-primary);
+}
+
+/* Làm nổi bật bước hiện tại khi trang được tải */
+@keyframes booking-step-in {
+  from {
+    transform: scale(0.85);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Responsive mobile */
+@media (max-width: 599px) {
+  .booking-stepper li {
+    font-size: 0.75rem;
+    padding: 8px 2px;
+  }
+
+  .booking-stepper li::before {
+    width: 32px;
+    height: 32px;
+  }
+
+  .booking-stepper li:not(:last-child)::after {
+    top: 22px;
+    height: 3px;
+  }
+}
+
+/* ---------- REDUCED MOTION ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal,
+  .scroll-reveal.reveal-pending,
+  .scroll-reveal.reveal-ready {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .booking-stepper li,
+  .booking-stepper li::before,
+  .booking-stepper li::after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

@@ -14,7 +14,26 @@
     <div class="container">
         <h1>Giữ chỗ lịch hẹn</h1>
 
-        <div class="hold-bar @(Model.Status == OrderStatus.DaXacNhan ? "" : (holding ? "" : "is-expired"))" id="hold-bar" role="status" data-seconds="@secondsLeft">
+        @if (holding || Model.Status == OrderStatus.DaXacNhan)
+        {
+            <ol class="booking-stepper" aria-label="Tiến trình đặt lịch">
+
+                <li class="is-done">Chọn dịch vụ</li>
+
+                <li class="is-done">Groomer và ngày</li>
+
+                <li class="is-done">Chọn giờ</li>
+
+                <li class="@(Model.Status == OrderStatus.DaXacNhan ? "is-done" : "is-current")"
+                    aria-current="@(holding ? "step" : null)">
+                    Xác nhận và thanh toán
+                </li>
+
+            </ol>
+        }
+
+        <div class="hold-bar @(Model.Status == OrderStatus.DaXacNhan ? "" : (holding ? "" : "is-expired"))"
+             id="hold-bar" role="status" data-seconds="@secondsLeft">
             @if (holding)
             {
                 <span>Đang giữ chỗ cho bạn. Còn lại: <strong id="hold-left">--:--</strong></span>
@@ -34,10 +53,14 @@
             @if (first != null)
             {
                 <dl class="summary">
-                    <dt>Groomer</dt><dd>@first.Groomer.Name</dd>
-                    <dt>Ngày</dt><dd>@first.StartAt.ToString("dd/MM/yyyy")</dd>
-                    <dt>Giờ</dt><dd>@first.StartAt.ToString("HH:mm") – @last.EndAt.ToString("HH:mm")</dd>
-                    <dt>Bé</dt><dd>@first.PetName</dd>
+                    <dt>Groomer</dt>
+                    <dd>@first.Groomer.Name</dd>
+                    <dt>Ngày</dt>
+                    <dd>@first.StartAt.ToString("dd/MM/yyyy")</dd>
+                    <dt>Giờ</dt>
+                    <dd>@first.StartAt.ToString("HH:mm") – @last.EndAt.ToString("HH:mm")</dd>
+                    <dt>Bé</dt>
+                    <dd>@first.PetName</dd>
                     <dt>Dịch vụ</dt>
                     <dd>
                         @foreach (var a in Model.Appointments.OrderBy(a => a.StartAt))
@@ -45,11 +68,14 @@
                             <span>@a.StartAt.ToString("HH:mm") – @a.EndAt.ToString("HH:mm"): @a.Service.Name</span><br />
                         }
                     </dd>
-                    <dt>Tạm tính</dt><dd>@Model.Subtotal.ToString("N0") ₫</dd>
+                    <dt>Tạm tính</dt>
+                    <dd>@Model.Subtotal.ToString("N0") ₫</dd>
                     <dt>Giảm giá</dt>
                     <dd>@(Model.Discount > 0 ? "−" : "")@Model.Discount.ToString("N0") ₫@(Model.Voucher != null ? $" (mã {Model.Voucher.Code})" : "")</dd>
-                    <dt>Phí giao hàng</dt><dd>0 ₫ (dịch vụ tại tiệm)</dd>
-                    <dt>Tổng cộng</dt><dd><strong>@Model.Total.ToString("N0") ₫</strong></dd>
+                    <dt>Phí giao hàng</dt>
+                    <dd>0 ₫ (dịch vụ tại tiệm)</dd>
+                    <dt>Tổng cộng</dt>
+                    <dd><strong>@Model.Total.ToString("N0") ₫</strong></dd>
                 </dl>
             }
 
@@ -76,7 +102,8 @@
                 <form method="post" asp-action="ChonThanhToan" asp-route-id="@Model.Id" class="pay-choice">
                     <label class="check">
                         <input type="checkbox" name="dongY" value="true" required />
-                        Tôi xác nhận bé không đang mang thai, không đang điều trị bệnh và không mới phẫu thuật (điều kiện tiếp nhận của tiệm).
+                        Tôi xác nhận bé không đang mang thai, không đang điều trị bệnh và không mới phẫu thuật (điều kiện
+                        tiếp nhận của tiệm).
                     </label>
                     <div class="actions">
                         <button type="submit" name="cach" value="VNPay" class="btn btn-primary">Thanh toán VNPay</button>
