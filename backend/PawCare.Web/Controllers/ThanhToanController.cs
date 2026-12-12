@@ -30,6 +30,20 @@ namespace PawCare.Web.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (don.UserId != userId) return Forbid();
 
+            // Máy chưa cài khóa VNPay: quay về trang trước kèm thông báo, không hiện trang lỗi hệ thống
+            if (!_vnPay.IsConfigured)
+            {
+                const string thongBao = "Thanh toán VNPay tạm thời chưa khả dụng. Vui lòng chọn cách thanh toán khác hoặc thử lại sau.";
+                var laLichHen = await _db.Appointments.AnyAsync(a => a.OrderId == don.Id);
+                if (laLichHen)
+                {
+                    TempData["Loi"] = thongBao;   // trang Giữ chỗ hiển thị TempData["Loi"]
+                    return RedirectToAction("Held", "Booking", new { id = don.Id });
+                }
+                TempData["OrderError"] = thongBao; // trang chi tiết đơn hiển thị TempData["OrderError"]
+                return RedirectToAction("Details", "Orders", new { code = don.Code });
+            }
+
             if (don.PaymentMethod != PaymentMethod.VNPay || don.Status != OrderStatus.ChoThanhToan)
                 return KetQuaLoi(don.Code, "Đơn này không ở trạng thái chờ thanh toán VNPay.");
 

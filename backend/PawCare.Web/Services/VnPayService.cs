@@ -35,13 +35,15 @@ namespace PawCare.Web.Services
     {
         private readonly VnPayOptions _opt;
 
+        // Không ném lỗi khi thiếu khóa: trang vẫn chạy, chỉ ẩn lựa chọn VNPay (xem IsConfigured).
         public VnPayService(IOptions<VnPayOptions> options)
         {
             _opt = options.Value;
-            if (string.IsNullOrWhiteSpace(_opt.TmnCode) || string.IsNullOrWhiteSpace(_opt.HashSecret))
-                throw new InvalidOperationException(
-                    "Thiếu VnPay:TmnCode hoặc VnPay:HashSecret. Đặt bằng dotnet user-secrets.");
         }
+
+        // true khi đã có đủ TmnCode và HashSecret (đặt bằng dotnet user-secrets hoặc appsettings.Production.json)
+        public bool IsConfigured =>
+            !string.IsNullOrWhiteSpace(_opt.TmnCode) && !string.IsNullOrWhiteSpace(_opt.HashSecret);
 
         // ---------- 1. TẠO LINK THANH TOÁN ----------
         // txnRef: mã tham chiếu duy nhất cho MỖI LẦN thanh toán (dùng TaoTxnRef bên dưới).
@@ -50,6 +52,8 @@ namespace PawCare.Web.Services
         public string TaoLinkThanhToan(string txnRef, long soTien, string noiDung,
                                        string ipKhach, string returnUrl)
         {
+            if (!IsConfigured)
+                throw new InvalidOperationException("Chưa cấu hình VNPay. Kiểm tra IsConfigured trước khi gọi.");
             var gioVN = DateTime.UtcNow.AddHours(7);   // Việt Nam UTC+7, không có giờ mùa hè
 
             // SortedDictionary + so sánh Ordinal: VNPay yêu cầu sắp xếp tham số theo tên trước khi ký.

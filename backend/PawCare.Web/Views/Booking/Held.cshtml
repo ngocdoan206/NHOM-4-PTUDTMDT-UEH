@@ -1,5 +1,6 @@
 @model Order
 @using PawCare.Web.Services
+@inject VnPayService VnPay
 @{
     ViewData["Title"] = "Đang giữ chỗ";
     int secondsLeft = ViewBag.SecondsLeft;
@@ -106,9 +107,16 @@
                         tiếp nhận của tiệm).
                     </label>
                     <div class="actions">
-                        <button type="submit" name="cach" value="VNPay" class="btn btn-primary">Thanh toán VNPay</button>
+                        @if (VnPay.IsConfigured)
+                        {
+                            <button type="submit" name="cach" value="VNPay" class="btn btn-primary">Thanh toán VNPay</button>
+                        }
                         <button type="submit" name="cach" value="TraTaiTiem" class="btn btn-outline">Trả tại tiệm</button>
                     </div>
+                    @if (!VnPay.IsConfigured)
+                    {
+                        <p class="text-muted">Thanh toán VNPay tạm thời chưa khả dụng</p>
+                    }
                 </form>
             }
             @if (TempData["Loi"] is string loi)
