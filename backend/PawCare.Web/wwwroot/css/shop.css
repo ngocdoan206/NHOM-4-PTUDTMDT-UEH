@@ -299,3 +299,144 @@
 
 .pc-dialog-foot { margin: 16px 0 0; font-size: 14px; text-align: center; }
 .pc-dialog-foot a { color: var(--shop-primary); font-weight: 700; }
+
+/* ---------- Bộ lọc trang Sản phẩm ---------- */
+.nowrap { white-space: nowrap; }
+
+/* Form lọc bọc cột bộ lọc, không làm hỏng lưới hai cột */
+.catalog-layout > .filter-form { min-width: 0; }
+
+.catalog-layout.is-loading .catalog-results {
+  opacity: .55;
+  transition: opacity .15s ease;
+  pointer-events: none;
+}
+
+.pc-active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.pc-active-label { font-weight: 700; font-size: 14px; }
+
+.pc-chip,
+.pc-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pc-chip {
+  color: var(--shop-type-text);
+  background: var(--shop-type-bg);
+  border: 1px solid #B8DCD7;
+}
+
+.pc-chip:hover { color: var(--shop-type-text); background: #D4ECE8; }
+.pc-clear { color: var(--shop-muted); text-decoration: underline; }
+.pc-clear:hover { color: #212529; }
+
+/* Nút mở ngăn kéo và nút đóng: chỉ hiện khi bộ lọc là ngăn kéo (dưới 992px) */
+.pc-filter-btn,
+.pc-drawer-close,
+.pc-drawer-backdrop { display: none; }
+
+@media (max-width: 991px) {
+  .catalog-layout { grid-template-columns: minmax(0, 1fr); }
+
+  .js .filter-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1500;
+    width: min(320px, 86vw);
+    overflow-y: auto;
+    border-radius: 0 12px 12px 0;
+    transform: translateX(-102%);
+    visibility: hidden;
+    transition: transform .25s ease, visibility 0s linear .25s;
+  }
+
+  .js .drawer-open .filter-sidebar {
+    transform: none;
+    visibility: visible;
+    transition: transform .25s ease;
+  }
+
+  .js .drawer-open .pc-drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1400;
+    background: rgba(33, 37, 41, .55);
+  }
+
+  .js .pc-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--shop-primary);
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 700;
+    color: var(--shop-primary);
+    background: #FFFFFF;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .js .pc-filter-btn:hover { background: var(--shop-type-bg); }
+
+  .js .filter-sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .js .pc-drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: -8px -8px 8px 0;
+    border: 0;
+    border-radius: 8px;
+    font-size: 28px;
+    line-height: 1;
+    color: #212529;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .catalog-toolbar { flex-wrap: wrap; }
+}
+
+html.pc-no-scroll { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .filter-sidebar,
+  .js .drawer-open .filter-sidebar,
+  .catalog-layout.is-loading .catalog-results { transition: none; }
+}
+
+/* ---------- Giỏ hàng ---------- */
+.cart-ship-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--shop-muted);
+  text-wrap: balance;
+}

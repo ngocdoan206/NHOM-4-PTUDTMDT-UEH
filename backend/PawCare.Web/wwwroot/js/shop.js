@@ -211,11 +211,15 @@
     });
   }
 
-  if (document.querySelector('[data-pc-end]')) {
+  // Gọi lại sau khi nội dung trang được thay (bộ lọc tự động): bắt đầu chạy đồng hồ cho các thẻ mới
+  function refresh() {
+    if (!document.querySelector('[data-pc-end]')) return;
     tick();
-    timer = setInterval(tick, 1000);
+    if (!timer) timer = setInterval(tick, 1000);
   }
 
+  refresh();
+
   // Cho các script khác (bộ lọc, giỏ hàng) dùng lại
-  window.PawShop = { showToast: showToast, setCartCount: setCartCount, openLogin: openLogin, tick: tick };
+  window.PawShop = { showToast: showToast, setCartCount: setCartCount, openLogin: openLogin, tick: tick, refresh: refresh };
 })();

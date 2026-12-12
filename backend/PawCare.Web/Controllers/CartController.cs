@@ -37,15 +37,40 @@ public class CartController(CartService cart) : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(int productId, int quantity)
     {
-        Notify(await cart.UpdateAsync(UserId, productId, quantity));
+        var result = await cart.UpdateAsync(UserId, productId, quantity);
+        if (IsFetch) return await CartJsonAsync(result, productId);
+
+        Notify(result);
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Remove(int productId)
     {
-        Notify(await cart.RemoveAsync(UserId, productId));
+        var result = await cart.RemoveAsync(UserId, productId);
+        if (IsFetch) return await CartJsonAsync(result, productId);
+
+        Notify(result);
         return RedirectToAction(nameof(Index));
+    }
+
+    // Kết quả đổi số lượng hoặc xóa dòng cho shop-cart.js: số liệu mới của dòng và của cả giỏ, mọi con số do máy chủ tính
+    private async Task<IActionResult> CartJsonAsync(CartResult result, int productId)
+    {
+        var vm = await cart.GetAsync(UserId);
+        var line = vm.Lines.FirstOrDefault(l => l.ProductId == productId);
+        Response.Headers.CacheControl = "no-store";
+        return Json(new
+        {
+            ok = result.Ok,
+            message = result.Message,
+            quantity = line?.Quantity ?? 0,
+            lineTotal = line?.LineTotal ?? 0m,
+            subtotal = vm.Subtotal,
+            count = vm.Lines.Sum(l => l.Quantity),
+            lines = vm.Lines.Count,
+            hasProblem = vm.HasProblem
+        });
     }
 
     // Đưa kết quả vào TempData để trang giỏ hiện thông báo
