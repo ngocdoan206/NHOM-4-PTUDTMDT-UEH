@@ -37,6 +37,7 @@ public class OrderService(ApplicationDbContext db)
                 FirstAppointmentAt = o.Appointments.Count > 0 ? o.Appointments.Min(a => a.StartAt) : null,
                 Status = o.Status,
                 DeliveryStatus = o.DeliveryStatus,
+                FulfillmentMethod = o.FulfillmentMethod,
                 Total = o.Total
             }).ToList()
         };

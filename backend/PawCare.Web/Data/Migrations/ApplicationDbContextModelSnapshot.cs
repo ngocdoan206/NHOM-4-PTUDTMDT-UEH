@@ -597,6 +597,9 @@ namespace PawCare.Web.Data.Migrations
                         .HasPrecision(18)
                         .HasColumnType("decimal(18,0)");
 
+                    b.Property<int>("FulfillmentMethod")
+                        .HasColumnType("int");
+
                     b.Property<string>("GuestName")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -614,6 +617,9 @@ namespace PawCare.Web.Data.Migrations
 
                     b.Property<int>("PaymentMethod")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("PickupDueAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("ReceiverName")
                         .HasMaxLength(100)

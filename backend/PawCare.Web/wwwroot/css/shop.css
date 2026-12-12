@@ -440,3 +440,96 @@ html.pc-no-scroll { overflow: hidden; }
   color: var(--shop-muted);
   text-wrap: balance;
 }
+
+/* ---------- Thanh toán một trang ---------- */
+.co-page { padding-block: 24px 48px; }
+.co-heading { margin: 0 0 16px; font-size: 1.5rem; text-wrap: balance; }
+.co-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.co-main { display: grid; gap: 16px; min-width: 0; }
+.co-card {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #E3E6EA;
+  border-radius: 12px;
+  background: #fff;
+  min-width: 0;
+}
+.co-card[hidden], .co-option[hidden] { display: none; }
+.co-title { margin: 0 0 16px; padding: 0; font-size: 1.0625rem; font-weight: 700; text-wrap: balance; }
+/* Tiêu đề của fieldset nằm trong khung (không đè lên viền) */
+legend.co-title { float: left; width: 100%; }
+legend.co-title + * { clear: left; }
+.co-field { margin-bottom: 16px; }
+.co-field:last-child { margin-bottom: 0; }
+.co-field .form-control,
+.co-field .form-select { min-height: 40px; }
+
+.co-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 8px;
+  padding: 12px 16px;
+  border: 1px solid #D5D9DE;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.co-option:last-child { margin-bottom: 0; }
+.co-option:has(input:checked) { border-color: var(--shop-primary); background: var(--shop-type-bg); }
+.co-option:has(input:focus-visible) { outline: 2px solid var(--shop-primary); outline-offset: 2px; }
+.co-option input { margin-top: 4px; accent-color: var(--shop-primary); flex: none; }
+.co-option-body { display: grid; gap: 2px; min-width: 0; }
+.co-option-title { font-weight: 600; text-wrap: balance; }
+.co-option-note { font-size: 14px; color: var(--shop-muted); text-wrap: balance; }
+
+.co-pickup { background: var(--shop-type-bg); border-color: #BFE1DC; }
+.co-line { margin: 0 0 8px; text-wrap: balance; }
+.co-line:last-child { margin-bottom: 0; }
+
+.co-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+/* Nút cam đậm duy nhất của trang: Đặt hàng */
+.co-submit {
+  min-height: 40px;
+  padding: 8px 32px;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--shop-danger);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.co-submit:hover { background: var(--shop-danger-hover); }
+.co-submit:focus-visible { outline: 2px solid var(--shop-danger-hover); outline-offset: 2px; }
+
+.co-summary {
+  position: sticky;
+  top: 16px;
+  padding: 16px;
+  border: 1px solid #E3E6EA;
+  border-radius: 12px;
+  background: #fff;
+}
+.co-items { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 8px; }
+.co-item { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.co-item img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; background: #F1F3F5; }
+.co-item-name { font-size: 14px; text-wrap: balance; }
+.co-qty { color: var(--shop-muted); white-space: nowrap; }
+.co-money { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.co-voucher { margin-bottom: 16px; padding-top: 16px; border-top: 1px solid #E3E6EA; }
+/* Ô nhập mã ở trên, nút Áp dụng ở dưới, cùng chiều rộng */
+.co-voucher-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.co-voucher-row .form-control { width: 100%; min-width: 0; min-height: 40px; }
+.co-voucher-row .co-apply { width: 100%; white-space: nowrap; }
+.co-totals { margin: 0; display: grid; gap: 8px; }
+.co-totals > div { display: flex; justify-content: space-between; gap: 8px; }
+.co-totals dt { font-weight: 400; color: var(--shop-muted); }
+.co-totals dd { margin: 0; }
+.co-totals .co-grand { padding-top: 8px; border-top: 1px solid #E3E6EA; font-size: 1.125rem; font-weight: 700; }
+.co-totals .co-grand dt { color: inherit; font-weight: 700; }
+.co-totals .co-grand dd { color: var(--shop-primary); }
+
+@media (max-width: 991px) {
+  .co-layout { grid-template-columns: minmax(0, 1fr); }
+  .co-summary { position: static; order: -1; }
+}
