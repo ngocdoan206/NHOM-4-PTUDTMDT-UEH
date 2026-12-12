@@ -25,6 +25,11 @@ public class AccountController : Controller
     {
         if (User.Identity?.IsAuthenticated == true)
         {
+            // Admin đã đăng nhập thì vào thẳng trang quản trị
+            if (User.IsInRole("Admin"))
+            {
+                return Redirect("/Admin");
+            }
             return RedirectToAction("Index", "Home");
         }
 
@@ -52,13 +57,19 @@ public class AccountController : Controller
 
         if (result.Succeeded)
         {
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            bool isAdmin = user != null && await _userManager.IsInRoleAsync(user, "Admin");
+
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
-                return LocalRedirect(returnUrl);
+                // Admin chỉ quay lại đúng trang quản trị đang mở dở; các địa chỉ khác (trang chủ, Đặt lịch...) đều vào trang quản trị
+                if (!isAdmin || returnUrl.StartsWith("/Admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    return LocalRedirect(returnUrl);
+                }
             }
 
-            var user = await _userManager.FindByEmailAsync(model.Email);
-            if (user != null && await _userManager.IsInRoleAsync(user, "Admin"))
+            if (isAdmin)
             {
                 return Redirect("/Admin");
             }
