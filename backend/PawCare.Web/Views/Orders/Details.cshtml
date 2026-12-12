@@ -1,6 +1,7 @@
 @using PawCare.Web.Models
 @using PawCare.Web.ViewModels
 @model OrderDetailViewModel
+@inject PawCare.Web.Services.VnPayService VnPay
 @{
     var o = Model.Order;
     ViewData["Title"] = "Đơn hàng " + o.Code;
@@ -55,7 +56,14 @@
     <div class="alert alert-warning">
         Đơn được giữ chỗ đến @o.HoldExpiresAt.Value.ToString("HH:mm:ss"). Quá hạn đơn sẽ tự hủy.
         <div class="mt-2">
-            <a class="btn btn-primary" asp-controller="ThanhToan" asp-action="TaoThanhToan" asp-route-orderId="@o.Id">Thanh toán VNPay</a>
+            @if (VnPay.IsConfigured)
+            {
+                <a class="btn btn-primary" asp-controller="ThanhToan" asp-action="TaoThanhToan" asp-route-orderId="@o.Id">Thanh toán VNPay</a>
+            }
+            else
+            {
+                <span>Thanh toán VNPay tạm thời chưa khả dụng</span>
+            }
         </div>
     </div>
 }

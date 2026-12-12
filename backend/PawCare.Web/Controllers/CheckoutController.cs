@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PawCare.Web.Models;
 using PawCare.Web.Services;
 using PawCare.Web.ViewModels;
 
@@ -8,7 +9,7 @@ namespace PawCare.Web.Controllers;
 
 // Đặt hàng sản phẩm (F10): phải đăng nhập
 [Authorize]
-public class CheckoutController(CheckoutService checkout) : Controller
+public class CheckoutController(CheckoutService checkout, VnPayService vnPay) : Controller
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -34,6 +35,10 @@ public class CheckoutController(CheckoutService checkout) : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Place(CheckoutForm form)
     {
+        // Chưa cài khóa VNPay thì không cho tạo đơn VNPay (trang đã ẩn lựa chọn này, đây là chốt chặn phía máy chủ)
+        if (form.PaymentMethod == PaymentMethod.VNPay && !vnPay.IsConfigured)
+            ModelState.AddModelError(string.Empty, "Thanh toán VNPay tạm thời chưa khả dụng. Vui lòng chọn COD.");
+
         if (ModelState.IsValid)
         {
             var r = await checkout.PlaceAsync(UserId, form);

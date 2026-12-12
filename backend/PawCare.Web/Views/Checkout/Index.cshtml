@@ -1,5 +1,6 @@
 @using PawCare.Web.Models
 @model PawCare.Web.ViewModels.CheckoutPageViewModel
+@inject PawCare.Web.Services.VnPayService VnPay
 @{
     ViewData["Title"] = "Đặt hàng";
 }
@@ -52,14 +53,21 @@
             <h2>Phương thức thanh toán</h2>
             <div class="form-check">
                 <input class="form-check-input" type="radio" name="Form.PaymentMethod" id="pm-cod" value="COD"
-                       checked="@(Model.Form.PaymentMethod == PaymentMethod.COD)">
+                       checked="@(Model.Form.PaymentMethod == PaymentMethod.COD || !VnPay.IsConfigured)">
                 <label class="form-check-label" for="pm-cod">Thanh toán khi nhận hàng (COD)</label>
             </div>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="Form.PaymentMethod" id="pm-vnpay" value="VNPay"
-                       checked="@(Model.Form.PaymentMethod == PaymentMethod.VNPay)">
-                <label class="form-check-label" for="pm-vnpay">Thanh toán online qua VNPay (giữ hàng 10 phút)</label>
-            </div>
+            @if (VnPay.IsConfigured)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="Form.PaymentMethod" id="pm-vnpay" value="VNPay"
+                           checked="@(Model.Form.PaymentMethod == PaymentMethod.VNPay)">
+                    <label class="form-check-label" for="pm-vnpay">Thanh toán online qua VNPay (giữ hàng 10 phút)</label>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-2">Thanh toán VNPay tạm thời chưa khả dụng</p>
+            }
             <div class="form-check">
                 <input class="form-check-input" type="radio" id="pm-store" disabled>
                 <label class="form-check-label text-muted" for="pm-store">Trả tại tiệm (chỉ dành cho lịch hẹn dịch vụ)</label>
