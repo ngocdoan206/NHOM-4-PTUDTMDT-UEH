@@ -19,7 +19,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@(ViewData["Title"] is string t && t.Length > 0 ? t + " – PawCare" : "PawCare")</title>
-    <link rel="icon" href="~/favicon.ico" />
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/images/favicon/favicon-32.png" />
+    <link rel="apple-touch-icon" href="~/images/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="~/site.webmanifest" />
+    <meta name="theme-color" content="#007A6E" />
     <script type="importmap"></script>
     @* Đánh dấu trình duyệt có JS ngay từ đầu để menu ☰ không bị nháy mở rồi mới đóng (site.js xử lý phần còn lại) *@
     <script>document.documentElement.classList.add("js");</script>
