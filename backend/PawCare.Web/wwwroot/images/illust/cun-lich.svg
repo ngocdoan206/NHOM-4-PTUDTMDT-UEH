@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#007A6E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Tranh vẽ tay: chú cún ngồi cạnh tờ lịch (trang Đặt lịch). Nét #007A6E, vài tia lấp lánh #FC7060. -->
+  <!-- Tờ lịch -->
+  <path d="M112 52c18-1 44-1 62 1 2 0 3 2 3 4 1 26 1 58-1 86 0 2-2 3-4 3-19 1-42 1-60 0-2 0-3-2-3-4-1-28-1-58 0-86 0-2 1-4 3-4z" fill="#FFFFFF"/>
+  <path d="M110 72c22 1 44 1 66 0"/>
+  <path d="M128 44c0 6 0 11 1 16M160 44c-1 6-1 11 0 16"/>
+  <path d="M124 88h10M146 88h10M124 104h10M146 104h10M124 120h10" stroke-width="2.5"/>
+  <path d="M143 116c3 4 6 7 9 8 5-6 9-11 14-14" stroke-width="3.5"/>
+  <!-- Cún -->
+  <path d="M44 172c-6-22-4-44 6-58 8-12 22-18 34-16 14 2 24 12 26 28 2 16-2 34-8 46" fill="#FFFFFF"/>
+  <path d="M52 84c-2-14 6-28 20-32 14-4 28 4 32 18 4 14-4 28-18 31-15 3-31-3-34-17z" fill="#FFFFFF"/>
+  <path d="M58 60c-10-6-20-2-22 8-2 10 4 20 12 22"/>
+  <path d="M98 58c8-8 18-6 22 2 4 8 0 18-8 22"/>
+  <path d="M70 76v1M88 74v1" stroke-width="5"/>
+  <path d="M76 86c3 2 6 2 9 0"/>
+  <path d="M80 82c-1 2 0 4 1 4s2-2 1-4z" fill="#007A6E"/>
+  <path d="M60 172c0-10 2-18 6-24M92 172c1-10 0-18-3-24"/>
+  <path d="M106 150c10 0 16-6 18-14"/>
+  <path d="M30 174c40 3 100 3 150-1" stroke-width="2.5"/>
+  <!-- Lấp lánh -->
+  <g stroke="#FC7060" stroke-width="3">
+    <path d="M30 40v14M23 47h14"/>
+    <path d="M186 28v10M181 33h10"/>
+    <path d="M100 30v8M96 34h8"/>
+  </g>
+</svg>

@@ -25,17 +25,14 @@
 
     function updateBookLink() {
         if (!bookBtn) return;
-        // Trang Đặt lịch nhận serviceIds và bé: petId (hồ sơ bé) hoặc species, weightKg, coat (nhập tay)
+        // Trang Đặt lịch nhận serviceId, species, weightKg, coat và petId (khi chọn hồ sơ bé)
         const params = new URLSearchParams();
-        params.set('serviceIds', serviceEl.value);
-        if (petSelectEl && petSelectEl.value) {
-            params.set('petId', petSelectEl.value);
-        } else {
-            params.set('species', speciesEl.value);
-            const w = normalizeWeightString(weightEl.value);
-            if (w) params.set('weightKg', w);
-            params.set('coat', coatEl.value);
-        }
+        params.set('serviceId', serviceEl.value);
+        params.set('species', speciesEl.value);
+        const w = normalizeWeightString(weightEl.value);
+        if (w) params.set('weightKg', w);
+        params.set('coat', coatEl.value);
+        if (petSelectEl && petSelectEl.value) params.set('petId', petSelectEl.value);
         bookBtn.href = '/Booking?' + params.toString();
     }
 

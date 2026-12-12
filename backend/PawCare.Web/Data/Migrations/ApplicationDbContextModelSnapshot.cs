@@ -579,6 +579,9 @@ namespace PawCare.Web.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("CachXep")
+                        .HasColumnType("int");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -869,6 +872,9 @@ namespace PawCare.Web.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("SurchargeMultiplier")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ThanhPhan")
                         .HasColumnType("int");
 
                     b.Property<int>("Type")

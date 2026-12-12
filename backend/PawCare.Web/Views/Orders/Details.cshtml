@@ -79,17 +79,18 @@ else if (o.Status == OrderStatus.DaHuy)
 
 @if (o.Appointments.Count > 0)
 {
-    <h2>Lịch hẹn</h2>
+    @* Bước 2: một lần hẹn có thể gồm nhiều bé; các dịch vụ của cùng bé đứng liền nhau *@
+    <h2>Lịch hẹn · @o.Appointments.Select(a => a.PetId?.ToString() ?? a.PetName).Distinct().Count() bé · @(o.CachXep == CachXep.CungLuc ? "Cùng lúc" : "Nối tiếp")</h2>
     <table class="table">
         <thead><tr><th>Dịch vụ</th><th>Bé</th><th>Groomer</th><th>Giờ hẹn</th><th>Trạng thái</th><th class="text-end">Giá</th>@if (reviewServices) { <th>Đánh giá</th> }</tr></thead>
         <tbody>
-        @foreach (var a in o.Appointments.OrderBy(a => a.StartAt))
+        @foreach (var a in o.Appointments.OrderBy(a => a.StartAt).GroupBy(a => a.PetId?.ToString() ?? a.PetName).SelectMany(g => g))
         {
             <tr>
                 <td>@a.Service.Name</td>
                 <td>@a.PetName</td>
                 <td>@a.Groomer.Name</td>
-                <td>@a.StartAt.ToString("HH:mm dd/MM/yyyy")</td>
+                <td>@a.StartAt.ToString("HH:mm")–@a.EndAt.ToString("HH:mm") @a.StartAt.ToString("dd/MM/yyyy")</td>
                 <td>@OrderText.Status(a.Status)</td>
                 <td class="text-end">@Vnd(a.AdjustedPrice ?? a.Price)</td>
                 @if (reviewServices)

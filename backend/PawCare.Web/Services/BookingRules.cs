@@ -11,6 +11,13 @@ public static class BookingRules
     public const int MaxSuggestions = 3;     // Số giờ gợi ý khi giờ khách chọn vừa bị người khác giữ
     public const int DefaultDurationMinutes = 60; // Dịch vụ chưa nhập thời lượng thì tạm tính chừng này
 
+    // Bước 2 – đặt lịch nhiều bé
+    public const int MaxPetsPerOrder = 3;        // Một lần hẹn tối đa 3 bé
+    public const int MaxServicesPerPet = 4;      // Mỗi bé tối đa 4 dịch vụ
+    public const int MaxUpcomingOrders = 2;      // Số lần hẹn chưa diễn ra tối đa của một tài khoản (Bước 3 sẽ đổi theo số lần lỡ hẹn)
+    public static readonly TimeOnly OpenTime = new(8, 0);   // Giờ bắt đầu sớm nhất
+    public static readonly TimeOnly CloseTime = new(19, 0); // Bé cuối cùng phải xong trước hoặc đúng giờ này
+
     private static readonly TimeZoneInfo VietnamZone = FindZone();
 
     // Giờ Việt Nam, không phụ thuộc múi giờ của máy chủ (Somee đặt ở nước ngoài).
