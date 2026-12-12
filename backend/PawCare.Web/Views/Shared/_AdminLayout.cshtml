@@ -1,0 +1,139 @@
+@using System.Text.Encodings.Web
+@{
+    // Mục menu đang mở: view có thể đặt ViewData["AdminNav"], nếu không thì suy ra từ đường dẫn
+    var path = (Context.Request.Path.Value ?? "").TrimEnd('/').ToLowerInvariant();
+    var typeQuery = Context.Request.Query["type"].ToString().ToLowerInvariant();
+    var active = ViewData["AdminNav"] as string;
+    if (string.IsNullOrEmpty(active))
+    {
+        if (path == "" || path == "/admin" || path.StartsWith("/admin/dashboarddata")) active = "tong-quan";
+        else if (path.StartsWith("/admin/orders/schedule") || path.StartsWith("/admin/orders/walkin")) active = "lich-hen";
+        else if (path.StartsWith("/admin/orders")) active = "don-hang";
+        else if (path.StartsWith("/admin/groomingreports")) active = "phieu";
+        else if (path.StartsWith("/admin/products")) active = typeQuery == "sanpham" ? "san-pham" : "dich-vu";
+        else if (path.StartsWith("/admin/groomers")) active = "groomer";
+        else if (path.StartsWith("/admin/vouchers")) active = "voucher";
+        else if (path.StartsWith("/admin/banners")) active = "banner";
+        else active = "tong-quan";
+    }
+
+    // Tiêu đề trang: bỏ hậu tố " – PawCare" khi hiện trong h1 và thẻ title
+    const string suffix = " – PawCare";
+    var rawTitle = ViewData["Title"] as string ?? "Quản trị";
+    var pageTitle = rawTitle.EndsWith(suffix) ? rawTitle[..^suffix.Length] : rawTitle;
+
+    // Dòng nhỏ phía trên tiêu đề: mặc định là tên nhóm menu
+    var crumb = ViewData["Breadcrumb"] as string;
+    if (string.IsNullOrEmpty(crumb))
+    {
+        crumb = active switch
+        {
+            "tong-quan" => "Quản trị",
+            "lich-hen" or "don-hang" or "phieu" => "Vận hành",
+            "dich-vu" or "san-pham" or "groomer" => "Danh mục",
+            _ => "Marketing"
+        };
+    }
+    var crumbHref = ViewData["BreadcrumbHref"] as string;
+
+    // Menu dùng cho cả cột trái và ngăn kéo (điện thoại), chỉ truy vấn 1 lần
+    var menuContent = await Component.InvokeAsync("AdminMenu", new { active });
+    string menuHtml;
+    using (var sw = new StringWriter())
+    {
+        menuContent.WriteTo(sw, HtmlEncoder.Default);
+        menuHtml = sw.ToString();
+    }
+
+    // Thông báo sau khi thao tác (TempData)
+    var okMessage = (TempData["SuccessMessage"] ?? TempData["Success"]) as string;
+    var badMessage = (TempData["ErrorMessage"] ?? TempData["Error"]) as string;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@pageTitle – PawCare Admin</title>
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/images/favicon/favicon-32.png" />
+    <link rel="apple-touch-icon" href="~/images/favicon/apple-touch-icon.png" />
+    <meta name="theme-color" content="#007A6E" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-shell.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="adm-body">
+    <a class="adm-skip" href="#main">Bỏ qua menu, tới nội dung chính</a>
+
+    <div class="adm-app">
+        <aside class="adm-side" aria-label="Quản trị">
+            @Html.Raw(menuHtml)
+        </aside>
+
+        <div class="adm-main">
+            <header class="adm-top">
+                <button type="button" class="adm-menu-btn" data-bs-toggle="offcanvas" data-bs-target="#admMenu" aria-controls="admMenu" aria-label="Mở menu quản trị">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+
+                <div class="adm-top-title">
+                    <span class="adm-crumb">
+                        @if (!string.IsNullOrEmpty(crumbHref))
+                        {
+                            <a href="@crumbHref">@crumb</a>
+                        }
+                        else
+                        {
+                            @crumb
+                        }
+                    </span>
+                    <h1>@pageTitle</h1>
+                </div>
+
+                <div class="adm-search" role="search">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="search" placeholder="Tìm mã đơn, khách, số điện thoại" aria-label="Tìm kiếm" autocomplete="off" />
+                </div>
+
+                <button type="button" class="adm-bell" aria-label="Thông báo">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                </button>
+
+                <div class="adm-top-actions">
+                    @await RenderSectionAsync("PageActions", required: false)
+                </div>
+            </header>
+
+            @if (!string.IsNullOrEmpty(okMessage) || !string.IsNullOrEmpty(badMessage))
+            {
+                <div class="adm-flash">
+                    @if (!string.IsNullOrEmpty(okMessage))
+                    {
+                        <div class="adm-alert adm-alert-ok" role="status">@okMessage</div>
+                    }
+                    @if (!string.IsNullOrEmpty(badMessage))
+                    {
+                        <div class="adm-alert adm-alert-bad" role="alert">@badMessage</div>
+                    }
+                </div>
+            }
+
+            <main id="main" class="adm-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <div class="offcanvas offcanvas-start adm-offcanvas" tabindex="-1" id="admMenu" aria-label="Menu quản trị">
+        <div class="offcanvas-body">
+            @Html.Raw(menuHtml)
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

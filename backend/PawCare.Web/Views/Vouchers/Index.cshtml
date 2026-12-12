@@ -1,144 +1,209 @@
 @model PawCare.Web.ViewModels.VoucherAdminViewModel
 @{
     ViewData["Title"] = "Mã giảm giá";
+
+    // Trạng thái hiển thị của từng mã: khóa dùng để lọc tab, chữ và màu nhãn
+    Func<Voucher, (string Key, string Text, string Css)> state = v =>
+        !v.IsActive ? ("off", "Đã tắt", "b-done")
+        : Model.Now > v.EndAt ? ("expired", "Hết hạn", "b-done")
+        : Model.Now < v.StartAt ? ("soon", "Sắp chạy", "b-ready")
+        : ("running", "Đang chạy", "b-ok");
+
+    int cntAll = Model.Vouchers.Count;
+    int cntRunning = Model.Vouchers.Count(v => state(v).Key == "running");
+    int cntSoon = Model.Vouchers.Count(v => state(v).Key == "soon");
+    int cntClosed = Model.Vouchers.Count(v => state(v).Key == "off" || state(v).Key == "expired");
+
+    var tabs = new (string Key, string Text, int Count)[]
+    {
+        ("all", "Tất cả", cntAll),
+        ("running", "Đang chạy", cntRunning),
+        ("soon", "Sắp chạy", cntSoon),
+        ("closed", "Đã tắt hoặc hết hạn", cntClosed)
+    };
 }
-@functions {
-    static string Vnd(decimal d) => d.ToString("N0") + " ₫";
+
+@section PageActions {
+    <a href="#voucher-form" class="adm-btn adm-btn-primary">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+        Tạo mã giảm giá
+    </a>
 }
 
-<link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
-
-<section class="page">
-    <div class="container">
-        <h1>Mã giảm giá</h1>
-
-        @if (TempData["Error"] is string err)
-        {
-            <p class="form-error" role="alert">@err</p>
-        }
-        @if (TempData["Success"] is string ok)
-        {
-            <p class="summary-line" role="status">@ok</p>
-        }
-
-        <div class="panel">
-            <h2>Danh sách mã</h2>
-            @if (Model.Vouchers.Count == 0)
+<div class="adm-stack">
+    <section class="adm-card">
+        <nav class="adm-tabs" aria-label="Trạng thái mã" id="voucherTabs">
+            @foreach (var tab in tabs)
             {
-                <p class="note">Chưa có mã nào.</p>
+                <button type="button" class="adm-tab @(tab.Key == "all" ? "is-active" : "")" data-filter="@tab.Key">
+                    @tab.Text <small>@tab.Count</small>
+                </button>
             }
-            else
-            {
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Mã</th><th scope="col">Mức giảm</th><th scope="col">Đơn tối thiểu</th>
-                            <th scope="col">Đã dùng</th><th scope="col">Mỗi khách</th><th scope="col">Đối tượng</th>
-                            <th scope="col">Hiệu lực</th><th scope="col">Trạng thái</th><th scope="col"><span class="sr-only">Thao tác</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    @foreach (var v in Model.Vouchers)
+        </nav>
+
+        <div class="adm-table-wrap">
+            <table class="adm-table">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Mức giảm</th>
+                        <th>Điều kiện</th>
+                        <th>Dành cho</th>
+                        <th>Hiệu lực</th>
+                        <th>Đã dùng</th>
+                        <th>Trạng thái</th>
+                        <th class="adm-num">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Vouchers.Count == 0)
                     {
-                        var expired = Model.Now > v.EndAt;
-                        <tr>
-                            <td><strong>@v.Code</strong></td>
-                            <td>
-                                @if (v.DiscountType == DiscountType.PhanTram)
-                                {
-                                    @($"{v.Value:0}%")@(v.MaxDiscount != null ? $", tối đa {Vnd(v.MaxDiscount.Value)}" : "")
-                                }
-                                else
-                                {
-                                    @Vnd(v.Value)
-                                }
-                            </td>
-                            <td>@Vnd(v.MinOrder)</td>
-                            <td>@v.UsedCount / @(v.UsageLimit?.ToString() ?? "∞")</td>
-                            <td>@(v.PerUserLimit?.ToString() ?? "∞")</td>
-                            <td>@(v.Audience == VoucherAudience.KhachMoi ? "Khách mới" : "Tất cả")</td>
-                            <td>@v.StartAt.ToString("dd/MM/yyyy") – @v.EndAt.ToString("dd/MM/yyyy")</td>
-                            <td>@(!v.IsActive ? "Đã tắt" : expired ? "Hết hạn" : "Đang bật")</td>
-                            <td>
-                                <form method="post" asp-action="Toggle" asp-route-id="@v.Id">
-                                    <button type="submit" class="btn btn-outline">@(v.IsActive ? "Tắt" : "Bật")</button>
-                                </form>
-                            </td>
-                        </tr>
+                        <tr><td colspan="8" class="adm-empty">Chưa có mã nào.</td></tr>
                     }
-                    </tbody>
-                </table>
-            }
+                    else
+                    {
+                        foreach (var v in Model.Vouchers)
+                        {
+                            var st = state(v);
+                            var group = st.Key == "off" || st.Key == "expired" ? "closed" : st.Key;
+                            <tr data-state="@group">
+                                <td><span class="adm-mono adm-cell-main">@v.Code</span></td>
+                                <td>
+                                    @if (v.DiscountType == DiscountType.PhanTram)
+                                    {
+                                        <span class="adm-cell-main">@($"{v.Value:0}%")</span>
+                                        if (v.MaxDiscount != null)
+                                        {
+                                            <span class="adm-cell-sub">Tối đa @AdminDisplay.Money(v.MaxDiscount.Value)</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="adm-cell-main">@AdminDisplay.Money(v.Value)</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (v.MinOrder > 0)
+                                    {
+                                        <span>Đơn từ @AdminDisplay.Money(v.MinOrder)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="adm-muted">Không yêu cầu</span>
+                                    }
+                                </td>
+                                <td>
+                                    @(v.Audience == VoucherAudience.KhachMoi ? "Khách mới" : "Mọi tài khoản")
+                                    <span class="adm-cell-sub">Mỗi khách: @(v.PerUserLimit?.ToString() ?? "không giới hạn")</span>
+                                </td>
+                                <td>@v.StartAt.ToString("dd/MM/yyyy") – @v.EndAt.ToString("dd/MM/yyyy")</td>
+                                <td class="adm-num">@v.UsedCount / @(v.UsageLimit?.ToString() ?? "∞")</td>
+                                <td><span class="adm-badge @st.Css">@st.Text</span></td>
+                                <td class="adm-num">
+                                    <form method="post" asp-action="Toggle" asp-route-id="@v.Id" class="m-0">
+                                        <button type="submit" class="adm-btn adm-btn-sm @(v.IsActive ? "adm-btn-danger" : "")">@(v.IsActive ? "Tắt mã" : "Bật mã")</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        <tr id="voucherEmptyRow" hidden><td colspan="8" class="adm-empty">Không có mã nào ở trạng thái này.</td></tr>
+                    }
+                </tbody>
+            </table>
         </div>
+    </section>
 
-        <form method="post" asp-action="Create" class="panel">
-            <h2>Tạo mã mới</h2>
-            <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+    <form method="post" asp-action="Create" class="adm-card adm-card-pad" id="voucher-form">
+        <h2 class="adm-card-title">Tạo mã mới</h2>
+        <div asp-validation-summary="ModelOnly" class="adm-alert adm-alert-bad mt-3"></div>
 
-            <div class="field">
-                <label asp-for="Form.Code">Mã (tự viết hoa)</label>
-                <input asp-for="Form.Code" maxlength="30" placeholder="Ví dụ: TET2027" />
-                <span asp-validation-for="Form.Code" class="form-error"></span>
+        <div class="adm-form-grid mt-3">
+            <div>
+                <label asp-for="Form.Code" class="adm-label">Mã (tự viết hoa)</label>
+                <input asp-for="Form.Code" maxlength="30" class="adm-input" placeholder="Ví dụ: TET2027" />
+                <span asp-validation-for="Form.Code" class="text-danger"></span>
             </div>
-            <div class="field">
-                <label asp-for="Form.DiscountType">Kiểu giảm</label>
-                <select asp-for="Form.DiscountType">
+            <div>
+                <label asp-for="Form.DiscountType" class="adm-label">Kiểu giảm</label>
+                <select asp-for="Form.DiscountType" class="adm-select">
                     <option value="@DiscountType.PhanTram">Theo %</option>
                     <option value="@DiscountType.SoTien">Số tiền cố định</option>
                 </select>
             </div>
-            <div class="field">
-                <label asp-for="Form.Value">Mức giảm (% hoặc ₫)</label>
-                <input asp-for="Form.Value" type="number" min="1" step="1" />
-                <span asp-validation-for="Form.Value" class="form-error"></span>
+            <div>
+                <label asp-for="Form.Value" class="adm-label">Mức giảm (% hoặc ₫)</label>
+                <input asp-for="Form.Value" type="number" min="1" step="1" class="adm-input" />
+                <span asp-validation-for="Form.Value" class="text-danger"></span>
             </div>
-            <div class="field">
-                <label asp-for="Form.MaxDiscount">Giảm tối đa (₫, chỉ dùng khi giảm theo %; để trống = không giới hạn)</label>
-                <input asp-for="Form.MaxDiscount" type="number" min="1" step="1000" />
-                <span asp-validation-for="Form.MaxDiscount" class="form-error"></span>
+            <div>
+                <label asp-for="Form.MaxDiscount" class="adm-label">Giảm tối đa (₫)</label>
+                <input asp-for="Form.MaxDiscount" type="number" min="1" step="1000" class="adm-input" />
+                <div class="adm-hint">Chỉ dùng khi giảm theo %, để trống là không giới hạn.</div>
+                <span asp-validation-for="Form.MaxDiscount" class="text-danger"></span>
             </div>
-            <div class="field">
-                <label asp-for="Form.MinOrder">Đơn tối thiểu (₫, tính trên tiền hàng/dịch vụ, chưa gồm phí giao)</label>
-                <input asp-for="Form.MinOrder" type="number" min="0" step="1000" />
-                <span asp-validation-for="Form.MinOrder" class="form-error"></span>
+            <div>
+                <label asp-for="Form.MinOrder" class="adm-label">Đơn tối thiểu (₫)</label>
+                <input asp-for="Form.MinOrder" type="number" min="0" step="1000" class="adm-input" />
+                <div class="adm-hint">Tính trên tiền hàng hoặc dịch vụ, chưa gồm phí giao.</div>
+                <span asp-validation-for="Form.MinOrder" class="text-danger"></span>
             </div>
-            <div class="field">
-                <label asp-for="Form.UsageLimit">Tổng lượt dùng (để trống = không giới hạn)</label>
-                <input asp-for="Form.UsageLimit" type="number" min="1" />
-                <span asp-validation-for="Form.UsageLimit" class="form-error"></span>
-            </div>
-            <div class="field">
-                <label asp-for="Form.PerUserLimit">Lượt mỗi khách (để trống = không giới hạn)</label>
-                <input asp-for="Form.PerUserLimit" type="number" min="1" />
-                <span asp-validation-for="Form.PerUserLimit" class="form-error"></span>
-            </div>
-            <div class="field">
-                <label asp-for="Form.Audience">Đối tượng</label>
-                <select asp-for="Form.Audience">
+            <div>
+                <label asp-for="Form.Audience" class="adm-label">Đối tượng</label>
+                <select asp-for="Form.Audience" class="adm-select">
                     <option value="@VoucherAudience.TatCa">Tất cả</option>
                     <option value="@VoucherAudience.KhachMoi">Khách mới (chưa có đơn hoàn tất)</option>
                 </select>
             </div>
-            <div class="field-row">
-                <div class="field">
-                    <label asp-for="Form.StartDate">Từ ngày (00:00)</label>
-                    <input asp-for="Form.StartDate" type="date" />
-                    <span asp-validation-for="Form.StartDate" class="form-error"></span>
-                </div>
-                <div class="field">
-                    <label asp-for="Form.EndDate">Đến ngày (23:59:59)</label>
-                    <input asp-for="Form.EndDate" type="date" />
-                    <span asp-validation-for="Form.EndDate" class="form-error"></span>
-                </div>
+            <div>
+                <label asp-for="Form.UsageLimit" class="adm-label">Tổng lượt dùng</label>
+                <input asp-for="Form.UsageLimit" type="number" min="1" class="adm-input" />
+                <div class="adm-hint">Để trống là không giới hạn.</div>
+                <span asp-validation-for="Form.UsageLimit" class="text-danger"></span>
             </div>
+            <div>
+                <label asp-for="Form.PerUserLimit" class="adm-label">Lượt mỗi khách</label>
+                <input asp-for="Form.PerUserLimit" type="number" min="1" class="adm-input" />
+                <div class="adm-hint">Để trống là không giới hạn.</div>
+                <span asp-validation-for="Form.PerUserLimit" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="Form.StartDate" class="adm-label">Từ ngày (00:00)</label>
+                <input asp-for="Form.StartDate" type="date" class="adm-input" />
+                <span asp-validation-for="Form.StartDate" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="Form.EndDate" class="adm-label">Đến ngày (23:59:59)</label>
+                <input asp-for="Form.EndDate" type="date" class="adm-input" />
+                <span asp-validation-for="Form.EndDate" class="text-danger"></span>
+            </div>
+        </div>
 
-            <div class="actions">
-                <button type="submit" class="btn btn-primary">Tạo mã</button>
-            </div>
-        </form>
-    </div>
-</section>
+        <div class="vch-actions">
+            <button type="submit" class="adm-btn adm-btn-primary adm-btn-lg">Tạo mã</button>
+        </div>
+    </form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const tabs = document.querySelectorAll('#voucherTabs [data-filter]');
+            const rows = document.querySelectorAll('tr[data-state]');
+            const emptyRow = document.getElementById('voucherEmptyRow');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const key = tab.dataset.filter;
+                    tabs.forEach(t => t.classList.toggle('is-active', t === tab));
+                    let shown = 0;
+                    rows.forEach(r => {
+                        const show = key === 'all' || r.dataset.state === key;
+                        r.hidden = !show;
+                        if (show) shown++;
+                    });
+                    if (emptyRow) emptyRow.hidden = shown !== 0;
+                });
+            });
+        })();
+    </script>
 }

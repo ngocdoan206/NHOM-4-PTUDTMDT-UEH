@@ -93,6 +93,13 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
         }
 
         int totalItems = await query.CountAsync();
+
+        // Số đơn trên các tab (chỉ đọc)
+        int countAll = await db.Orders.AsNoTracking().CountAsync();
+        int countService = await db.Orders.AsNoTracking().CountAsync(o => o.Appointments.Any());
+        int countProduct = await db.Orders.AsNoTracking().CountAsync(o => o.Items.Any());
+        int countWalkIn = await db.Orders.AsNoTracking().CountAsync(o => o.Appointments.Any(a => a.IsWalkIn));
+
         var orders = await query
             .OrderByDescending(o => o.CreatedAt)
             .Skip((page - 1) * pageSize)
@@ -145,6 +152,10 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             Page = page,
             PageSize = pageSize,
             TotalItems = totalItems,
+            CountAll = countAll,
+            CountService = countService,
+            CountProduct = countProduct,
+            CountWalkIn = countWalkIn,
             Items = rows
         };
     }

@@ -1,170 +1,149 @@
 @model PawCare.Web.ViewModels.AdminOrderListViewModel
 @using PawCare.Web.Models
-@using PawCare.Web.Services
 @{
-    ViewData["Title"] = "Quản lý Đơn hàng & Lịch hẹn";
+    ViewData["Title"] = "Đơn hàng";
+    var fromText = Model.FromDate?.ToString("yyyy-MM-dd");
+    var toText = Model.ToDate?.ToString("yyyy-MM-dd");
+    bool hasFilter = Model.Status.HasValue || Model.FromDate.HasValue || Model.ToDate.HasValue || !string.IsNullOrWhiteSpace(Model.Keyword);
+
+    int firstShown = Model.TotalItems == 0 ? 0 : (Model.Page - 1) * Model.PageSize + 1;
+    int lastShown = Math.Min(Model.Page * Model.PageSize, Model.TotalItems);
+
+    // Các số trang cần hiện: đầu, cuối, trang hiện tại và 1 trang mỗi bên (khoảng trống hiện dấu …)
+    var pageNumbers = new List<int>();
+    for (int p = 1; p <= Model.TotalPages; p++)
+    {
+        if (p == 1 || p == Model.TotalPages || Math.Abs(p - Model.Page) <= 1) pageNumbers.Add(p);
+    }
+
+    var tabs = new (string Key, string Text, int Count)[]
+    {
+        ("all", "Tất cả", Model.CountAll),
+        ("service", "Đặt lịch", Model.CountService),
+        ("product", "Mua hàng", Model.CountProduct),
+        ("walkin", "Tại quầy", Model.CountWalkIn)
+    };
 }
 
-<div class="container page">
-    <partial name="_AdminNav" />
+<div class="adm-card">
+    <nav class="adm-tabs" aria-label="Loại đơn">
+        @foreach (var tab in tabs)
+        {
+            <a class="adm-tab" asp-action="Index"
+               asp-route-orderType="@tab.Key"
+               asp-route-status="@Model.Status"
+               asp-route-fromDate="@fromText"
+               asp-route-toDate="@toText"
+               asp-route-keyword="@Model.Keyword"
+               aria-current="@(Model.OrderType == tab.Key ? "page" : null)">
+                @tab.Text <small>@tab.Count</small>
+            </a>
+        }
+    </nav>
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <div>
-            <h1 class="fw-bold mb-1">Quản lý Đơn hàng &amp; Lịch hẹn</h1>
-            <p class="text-muted small mb-0">Tìm thấy <strong>@Model.TotalItems</strong> đơn hàng / lịch hẹn phù hợp.</p>
+    <form method="get" asp-action="Index" class="adm-filter-row" role="search">
+        <input type="hidden" name="orderType" value="@Model.OrderType" />
+        <div class="adm-search-field">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" name="keyword" value="@Model.Keyword" class="adm-input" placeholder="Mã đơn, tên khách, SĐT, email" aria-label="Từ khóa" />
         </div>
-        <div class="d-flex gap-2">
-            <a asp-action="Schedule" class="btn btn-outline-primary">Xem lịch ngày/tuần</a>
-            <a asp-action="WalkIn" class="btn btn-primary">+ Tạo lịch tại quầy</a>
-        </div>
-    </div>
-
-    <form method="get" asp-action="Index" class="card border-0 shadow-sm mb-4">
-        <div class="card-body">
-            <div class="row g-3 align-items-end">
-                <div class="col-md-3">
-                    <label class="form-label small fw-semibold">Từ khóa</label>
-                    <input type="text" name="keyword" value="@Model.Keyword" class="form-control"
-                           placeholder="Mã đơn, tên, SĐT, email..." />
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label small fw-semibold">Loại đơn</label>
-                    <select name="orderType" class="form-select">
-                        <option value="all" selected="@(Model.OrderType == "all")">Tất cả</option>
-                        <option value="service" selected="@(Model.OrderType == "service")">Lịch hẹn dịch vụ</option>
-                        <option value="product" selected="@(Model.OrderType == "product")">Đơn sản phẩm</option>
-                        <option value="walkin" selected="@(Model.OrderType == "walkin")">Lịch tại quầy</option>
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label small fw-semibold">Trạng thái</label>
-                    <select name="status" class="form-select">
-                        <option value="">Tất cả trạng thái</option>
-                        @foreach (OrderStatus st in Enum.GetValues<OrderStatus>())
-                        {
-                            <option value="@st" selected="@(Model.Status == st)">@AdminOrderService.GetOrderStatusLabel(st)</option>
-                        }
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label small fw-semibold">Từ ngày</label>
-                    <input type="date" name="fromDate" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" class="form-control" />
-                </div>
-                <div class="col-md-3 d-flex gap-2">
-                    <div class="flex-grow-1">
-                        <label class="form-label small fw-semibold">Đến ngày</label>
-                        <input type="date" name="toDate" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" class="form-control" />
-                    </div>
-                </div>
-                <div class="col-12 d-flex justify-content-end gap-2">
-                    <button type="submit" class="btn btn-primary py-2 px-4 text-nowrap">Lọc đơn</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary py-2 px-3 text-nowrap">Xóa lọc</a>
-                </div>
-            </div>
-        </div>
+        <select name="status" class="adm-select" aria-label="Trạng thái" onchange="this.form.submit()">
+            <option value="">Mọi trạng thái</option>
+            @foreach (OrderStatus st in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@st" selected="@(Model.Status == st)">@AdminDisplay.Status(st).Text</option>
+            }
+        </select>
+        <input type="date" name="fromDate" value="@fromText" class="adm-input" aria-label="Từ ngày" onchange="this.form.submit()" />
+        <span class="adm-muted" aria-hidden="true">–</span>
+        <input type="date" name="toDate" value="@toText" class="adm-input" aria-label="Đến ngày" onchange="this.form.submit()" />
+        <button type="submit" class="visually-hidden">Lọc</button>
+        <a class="adm-btn @(hasFilter ? "" : "disabled")" asp-action="Index" asp-route-orderType="@Model.OrderType">Xóa lọc</a>
     </form>
 
-    <div class="card border-0 shadow-sm">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Mã đơn</th>
-                        <th>Khách hàng</th>
-                        <th>Loại &amp; Nội dung</th>
-                        <th>Ngày đặt / Giờ hẹn</th>
-                        <th class="text-end">Tổng tiền</th>
-                        <th>Trạng thái</th>
-                        <th class="text-end">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.Items.Any())
+    <div class="adm-table-wrap">
+        <table class="adm-table">
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Nội dung</th>
+                    <th>Lịch hẹn</th>
+                    <th>Thanh toán</th>
+                    <th class="adm-num">Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Giao hàng</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Items.Any())
+                {
+                    <tr><td colspan="8" class="adm-empty">Không có đơn hàng hoặc lịch hẹn nào khớp với bộ lọc.</td></tr>
+                }
+                else
+                {
+                    foreach (var item in Model.Items)
                     {
                         <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">
-                                Không có đơn hàng hoặc lịch hẹn nào khớp với bộ lọc.
+                            <td>
+                                <a class="adm-link-strong adm-mono" asp-action="Details" asp-route-id="@item.Id">@item.Code</a>
+                                <span class="adm-cell-sub">@item.CreatedAt.ToString("dd/MM HH:mm")@(item.IsWalkIn ? " · Tại quầy" : "")</span>
                             </td>
+                            <td>
+                                <span class="adm-cell-main">@item.CustomerName</span>
+                                <span class="adm-cell-sub">@item.CustomerPhone</span>
+                            </td>
+                            <td>@item.SummaryText</td>
+                            <td>
+                                @if (item.FirstAppointmentAt.HasValue)
+                                {
+                                    @item.FirstAppointmentAt.Value.ToString("dd/MM HH:mm")
+                                }
+                                else
+                                {
+                                    <span class="adm-muted">—</span>
+                                }
+                            </td>
+                            <td>@AdminDisplay.Payment(item.PaymentMethod)</td>
+                            <td class="adm-num"><strong>@AdminDisplay.Money(item.Total)</strong></td>
+                            <td>@AdminDisplay.StatusBadge(item.Status)</td>
+                            <td>@AdminDisplay.DeliveryBadge(item.DeliveryStatus)</td>
                         </tr>
                     }
-                    else
-                    {
-                        foreach (var item in Model.Items)
-                        {
-                            <tr>
-                                <td>
-                                    <div class="font-monospace fw-bold">@item.Code</div>
-                                    @if (item.IsWalkIn)
-                                    {
-                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Tại quầy</span>
-                                    }
-                                </td>
-                                <td>
-                                    <div class="fw-semibold">@item.CustomerName</div>
-                                    <div class="small text-muted">@item.CustomerPhone</div>
-                                    @if (!string.IsNullOrEmpty(item.CustomerEmail))
-                                    {
-                                        <div class="small text-muted">@item.CustomerEmail</div>
-                                    }
-                                </td>
-                                <td>
-                                    <div class="d-flex gap-1 mb-1">
-                                        @if (item.HasAppointments)
-                                        {
-                                            <span class="badge bg-info-subtle text-info-emphasis border">Dịch vụ</span>
-                                        }
-                                        @if (item.HasProducts)
-                                        {
-                                            <span class="badge bg-primary-subtle text-primary border">Sản phẩm</span>
-                                        }
-                                    </div>
-                                    <div class="small text-muted">@item.SummaryText</div>
-                                </td>
-                                <td class="small">
-                                    <div>Đặt: @item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
-                                    @if (item.FirstAppointmentAt.HasValue)
-                                    {
-                                        <div class="text-primary fw-semibold">Hẹn: @item.FirstAppointmentAt.Value.ToString("dd/MM/yyyy HH:mm")</div>
-                                    }
-                                </td>
-                                <td class="text-end fw-bold">@item.Total.ToString("N0") đ</td>
-                                <td>
-                                    <span class="badge bg-light text-dark border">@AdminOrderService.GetOrderStatusLabel(item.Status)</span>
-                                    @if (item.DeliveryStatus.HasValue)
-                                    {
-                                        <div class="small text-muted mt-1">Giao: @AdminOrderService.GetDeliveryStatusLabel(item.DeliveryStatus.Value)</div>
-                                    }
-                                </td>
-                                <td class="text-end">
-                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary text-nowrap">
-                                        Chi tiết
-                                    </a>
-                                </td>
-                            </tr>
-                        }
-                    }
-                </tbody>
-            </table>
-        </div>
+                }
+            </tbody>
+        </table>
+    </div>
 
+    <div class="adm-pager">
+        <span class="adm-pager-info">Hiển thị @firstShown–@lastShown trong @Model.TotalItems đơn</span>
         @if (Model.TotalPages > 1)
         {
-            <div class="card-footer bg-white d-flex justify-content-between align-items-center">
-                <span class="small text-muted">Trang @Model.Page / @Model.TotalPages</span>
-                <div class="btn-group btn-group-sm">
-                    @for (int p = 1; p <= Model.TotalPages; p++)
+            <ul class="adm-pages" aria-label="Phân trang">
+                <li>
+                    <a class="adm-page @(Model.Page <= 1 ? "is-disabled" : "")" aria-label="Trang trước" asp-action="Index"
+                       asp-route-page="@(Model.Page - 1)" asp-route-status="@Model.Status" asp-route-orderType="@Model.OrderType"
+                       asp-route-fromDate="@fromText" asp-route-toDate="@toText" asp-route-keyword="@Model.Keyword">‹</a>
+                </li>
+                @for (int i = 0; i < pageNumbers.Count; i++)
+                {
+                    var p = pageNumbers[i];
+                    if (i > 0 && p - pageNumbers[i - 1] > 1)
                     {
-                        <a asp-action="Index"
-                           asp-route-page="@p"
-                           asp-route-status="@Model.Status"
-                           asp-route-orderType="@Model.OrderType"
-                           asp-route-fromDate="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
-                           asp-route-toDate="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
-                           asp-route-keyword="@Model.Keyword"
-                           class="btn @(p == Model.Page ? "btn-primary" : "btn-outline-secondary")">@p</a>
+                        <li><span class="adm-page-gap" aria-hidden="true">…</span></li>
                     }
-                </div>
-            </div>
+                    <li>
+                        <a class="adm-page" asp-action="Index" asp-route-page="@p" asp-route-status="@Model.Status"
+                           asp-route-orderType="@Model.OrderType" asp-route-fromDate="@fromText" asp-route-toDate="@toText"
+                           asp-route-keyword="@Model.Keyword" aria-current="@(p == Model.Page ? "page" : null)">@p</a>
+                    </li>
+                }
+                <li>
+                    <a class="adm-page @(Model.Page >= Model.TotalPages ? "is-disabled" : "")" aria-label="Trang sau" asp-action="Index"
+                       asp-route-page="@(Model.Page + 1)" asp-route-status="@Model.Status" asp-route-orderType="@Model.OrderType"
+                       asp-route-fromDate="@fromText" asp-route-toDate="@toText" asp-route-keyword="@Model.Keyword">›</a>
+                </li>
+            </ul>
         }
     </div>
 </div>

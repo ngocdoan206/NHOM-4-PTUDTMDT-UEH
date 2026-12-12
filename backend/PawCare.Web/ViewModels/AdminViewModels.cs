@@ -21,6 +21,12 @@ public class AdminProductListViewModel
     public int LowStockCount { get; set; }
 
 
+    // Số đếm cho các tab, tính theo loại đang xem (không phụ thuộc từ khóa)
+    public int ScopeActiveCount { get; set; }
+    public int ScopeHiddenCount { get; set; }
+    public int ScopeLowStockCount { get; set; }
+
+
     public List<AdminProductRowViewModel> Items { get; set; } = new();
 }
 
@@ -328,6 +334,12 @@ public class AdminOrderListViewModel
     public int TotalItems { get; set; }
     public int TotalPages => (int)Math.Ceiling((double)TotalItems / PageSize);
 
+    // Số đơn hiện trên các tab (tính trên toàn bộ đơn, không phụ thuộc bộ lọc)
+    public int CountAll { get; set; }
+    public int CountService { get; set; }
+    public int CountProduct { get; set; }
+    public int CountWalkIn { get; set; }
+
     public List<AdminOrderRowViewModel> Items { get; set; } = new();
 }
 
@@ -584,12 +596,19 @@ public class AdminDashboardViewModel
     // 7. Dữ liệu biểu đồ cột doanh thu Chart.js + Xem dạng bảng
     public List<RevenueChartPointDto> RevenueSeries { get; set; } = new();
     public bool HasRevenueData => RevenueSeries.Any(x => x.Revenue > 0);
+
+    // Dải "Cần xử lý" (chỉ đếm, không phụ thuộc bộ lọc kỳ)
+    public int PendingPaymentCount { get; set; }      // Đơn chờ thanh toán còn hạn giữ chỗ
+    public int AwaitingPickupOrderCount { get; set; } // Đơn sản phẩm chờ lấy hàng
+    public int PriceToConfirmCount { get; set; }      // Lịch có giá điều chỉnh, khách chưa xác nhận
+    public int LowStockCount => LowStockProducts.Count;
 }
 
 public class TopProductRowDto
 {
     public int Rank { get; set; }
     public int ProductId { get; set; }
+    public string Sku { get; set; } = string.Empty;
     public string ProductName { get; set; } = string.Empty;
     public int QuantitySold { get; set; }
     public decimal Revenue { get; set; }
@@ -610,4 +629,14 @@ public class RevenueChartPointDto
     public string FullLabel { get; set; } = string.Empty;
     public decimal Revenue { get; set; }
     public int OrderCount { get; set; }
+}
+
+// Các số đếm hiện trên menu trái và dải "Cần xử lý" của trang quản trị (chỉ đọc)
+public class AdminAttentionCounts
+{
+    public int PendingPayment { get; set; }
+    public int AwaitingPickupOrders { get; set; }
+    public int PriceToConfirm { get; set; }
+    public int LowStock { get; set; }
+    public int TodayAppointments { get; set; }
 }

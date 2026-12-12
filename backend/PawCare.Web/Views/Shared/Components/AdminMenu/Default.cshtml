@@ -1,0 +1,100 @@
+@using Microsoft.AspNetCore.Identity
+@using PawCare.Web.Models
+@inject UserManager<ApplicationUser> UserManager
+@model PawCare.Web.ViewComponents.AdminMenuModel
+@{
+    var user = await UserManager.GetUserAsync(User);
+    var fullName = !string.IsNullOrWhiteSpace(user?.FullName) ? user.FullName : (User.Identity?.Name ?? "Quản trị viên");
+    var email = user?.Email ?? "";
+    // Chữ cái đầu của tối đa 2 từ đầu trong họ tên
+    var initials = string.Concat(fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2).Select(w => char.ToUpperInvariant(w[0])));
+    var c = Model.Counts;
+    int ordersBadge = c.PendingPayment + c.AwaitingPickupOrders;
+
+    // Biểu tượng nét (stroke) dùng chung cho các mục menu
+    string Icon(string key) => key switch
+    {
+        "dashboard" => "<rect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"1\"/><rect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1\"/>",
+        "calendar" => "<rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>",
+        "orders" => "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>",
+        "report" => "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6M8 13h8M8 17h8\"/>",
+        "scissors" => "<circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12\"/>",
+        "package" => "<path d=\"m7.5 4.27 9 5.15\"/><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5M12 22V12\"/>",
+        "user" => "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>",
+        "ticket" => "<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\"/><path d=\"M13 5v2M13 17v2M13 11v2\"/>",
+        "image" => "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21\"/>",
+        _ => ""
+    };
+
+    // Nhóm menu: (nhãn nhóm, [(khóa, nhãn, đường dẫn, biểu tượng, số đếm)])
+    var groups = new (string Label, (string Key, string Text, string Href, string Icon, int Count)[] Items)[]
+    {
+        ("Tổng quan", new[] { ("tong-quan", "Tổng quan", "/Admin", "dashboard", 0) }),
+        ("Vận hành", new[]
+        {
+            ("lich-hen", "Lịch hẹn", "/Admin/Orders/Schedule", "calendar", c.TodayAppointments),
+            ("don-hang", "Đơn hàng", "/Admin/Orders", "orders", ordersBadge),
+            ("phieu", "Phiếu kết quả", "/Admin/GroomingReports", "report", 0)
+        }),
+        ("Danh mục", new[]
+        {
+            ("dich-vu", "Dịch vụ", "/Admin/Products?type=DichVu", "scissors", 0),
+            ("san-pham", "Sản phẩm", "/Admin/Products?type=SanPham", "package", c.LowStock),
+            ("groomer", "Groomer và ca làm", "/Admin/Groomers", "user", 0)
+        }),
+        ("Marketing", new[]
+        {
+            ("voucher", "Mã giảm giá", "/Admin/Vouchers", "ticket", 0),
+            ("banner", "Banner", "/Admin/Banners", "image", 0)
+        })
+    };
+}
+<a class="adm-brand" href="/Admin" aria-label="PawCare quản trị cửa hàng">
+    <img class="adm-brand-mark" src="~/images/logo/logo-icon.png" alt="" width="34" height="34" />
+    <span>
+        <span class="adm-brand-name">PawCare</span>
+        <span class="adm-brand-sub">Quản trị cửa hàng</span>
+    </span>
+</a>
+
+<nav class="adm-menu" aria-label="Menu quản trị">
+    @foreach (var g in groups)
+    {
+        <p class="adm-group">@g.Label</p>
+        <ul>
+            @foreach (var it in g.Items)
+            {
+                <li>
+                    <a class="adm-link" href="@it.Href" aria-current="@(Model.Active == it.Key ? "page" : null)">
+                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">@Html.Raw(Icon(it.Icon))</svg>
+                        <span>@it.Text</span>
+                        @if (it.Count > 0)
+                        {
+                            <span class="adm-count">@it.Count<span class="visually-hidden"> mục cần chú ý</span></span>
+                        }
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</nav>
+
+<div class="adm-side-foot">
+    <a class="adm-link" href="/" target="_blank" rel="noopener">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        <span>Xem trang khách</span>
+    </a>
+    <div class="adm-user">
+        <span class="adm-avatar" aria-hidden="true">@initials</span>
+        <span class="adm-user-info">
+            <span class="adm-user-name">@fullName</span>
+            <span class="adm-user-mail">@email</span>
+        </span>
+        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit" class="adm-logout" aria-label="Đăng xuất" title="Đăng xuất">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            </button>
+        </form>
+    </div>
+</div>

@@ -1,219 +1,269 @@
 @model PawCare.Web.ViewModels.AdminOrderDetailViewModel
 @using PawCare.Web.Models
-@using PawCare.Web.Services
 @{
-    ViewData["Title"] = $"Chi tiết đơn {Model.Code}";
+    ViewData["Title"] = $"Đơn {Model.Code}";
+    ViewData["Breadcrumb"] = "Đơn hàng ›";
+    ViewData["BreadcrumbHref"] = "/Admin/Orders";
+
+    // Thanh tiến trình 6 bước của đơn đặt lịch
+    var steps = new (OrderStatus Status, string Text)[]
+    {
+        (OrderStatus.ChoThanhToan, "Chờ thanh toán"),
+        (OrderStatus.DaXacNhan, "Đã xác nhận"),
+        (OrderStatus.DaCheckIn, "Đã đến"),
+        (OrderStatus.DangThucHien, "Đang làm"),
+        (OrderStatus.SanSangDon, "Chờ đón"),
+        (OrderStatus.HoanTat, "Hoàn tất")
+    };
+    int currentStep = Array.FindIndex(steps, s => s.Status == Model.Status);
+    bool allDone = Model.Status == OrderStatus.HoanTat;
+    bool isClosed = Model.Status is OrderStatus.DaHuy or OrderStatus.KhongDen;
+    bool hasAppointments = Model.Appointments.Any();
+    bool hasAction = Model.CanCheckIn || Model.CanStartWork || Model.CanMarkReady || Model.CanComplete || Model.CanMarkNoShow || Model.CanCancel;
+    var pickupAt = hasAppointments ? Model.Appointments.Max(a => a.EndAt) : (DateTime?)null;
 }
 
-<div class="container page">
-    <partial name="_AdminNav" />
+@section PageActions {
+    <button type="button" class="adm-btn" onclick="window.print()">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        In phiếu
+    </button>
+}
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <div>
-            <div class="d-flex align-items-center gap-2">
-                <h1 class="fw-bold mb-0">Đơn hàng <span class="font-monospace">@Model.Code</span></h1>
-                <span class="badge bg-primary">@AdminOrderService.GetOrderStatusLabel(Model.Status)</span>
-                @if (Model.IsWalkIn)
+<div class="adm-stack">
+    <!-- Hàng đầu: trạng thái, thời điểm tạo và các nút thao tác -->
+    <div class="ord-head">
+        <div class="ord-head-info">
+            @AdminDisplay.StatusBadge(Model.Status)
+            @if (Model.IsWalkIn)
+            {
+                <span class="adm-badge no-dot b-wait">Đơn tại quầy</span>
+            }
+            <span class="adm-muted">Tạo lúc @Model.CreatedAt.ToString("HH:mm, dd/MM/yyyy") · @(Model.IsWalkIn ? "Đặt tại quầy" : "Đặt online")</span>
+        </div>
+
+        @if (hasAction)
+        {
+            <div class="ord-head-actions">
+                @if (Model.CanCancel)
                 {
-                    <span class="badge bg-warning text-dark">Đơn tại quầy</span>
+                    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
+                          onsubmit="return confirm('Xác nhận hủy đơn @Model.Code? Hệ thống sẽ mở lại giờ hẹn và hoàn lại tồn kho/voucher.');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="expectedStatus" value="@Model.Status" />
+                        <button type="submit" class="adm-btn adm-btn-danger">Hủy đơn</button>
+                    </form>
+                }
+                @if (Model.CanMarkNoShow)
+                {
+                    <form asp-action="AdvanceStatus" asp-route-id="@Model.Id" method="post"
+                          onsubmit="return confirm('Đánh dấu khách Không đến cho đơn @Model.Code?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="expectedStatus" value="@Model.Status" />
+                        <input type="hidden" name="targetStatus" value="@OrderStatus.KhongDen" />
+                        <button type="submit" class="adm-btn">Không đến</button>
+                    </form>
+                }
+                @if (Model.CanCheckIn)
+                {
+                    <form asp-action="AdvanceStatus" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="expectedStatus" value="@Model.Status" />
+                        <input type="hidden" name="targetStatus" value="@OrderStatus.DaCheckIn" />
+                        <button type="submit" class="adm-btn adm-btn-primary">Check-in khách</button>
+                    </form>
+                }
+                @if (Model.CanStartWork)
+                {
+                    <form asp-action="AdvanceStatus" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="expectedStatus" value="@Model.Status" />
+                        <input type="hidden" name="targetStatus" value="@OrderStatus.DangThucHien" />
+                        <button type="submit" class="adm-btn adm-btn-primary">Bắt đầu thực hiện</button>
+                    </form>
+                }
+                @if (Model.CanMarkReady)
+                {
+                    <form asp-action="AdvanceStatus" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="expectedStatus" value="@Model.Status" />
+                        <input type="hidden" name="targetStatus" value="@OrderStatus.SanSangDon" />
+                        <button type="submit" class="adm-btn adm-btn-primary">Báo sẵn sàng đón</button>
+                    </form>
+                }
+                @if (Model.CanComplete)
+                {
+                    <form asp-action="AdvanceStatus" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="expectedStatus" value="@Model.Status" />
+                        <input type="hidden" name="targetStatus" value="@OrderStatus.HoanTat" />
+                        <button type="submit" class="adm-btn adm-btn-primary">Hoàn tất đơn</button>
+                    </form>
                 }
             </div>
-            <p class="text-muted small mb-0 mt-1">Tạo lúc @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm") · Thanh toán: @Model.PaymentMethod</p>
-        </div>
-        <a asp-action="Index" class="btn btn-outline-secondary">← Danh sách đơn</a>
+        }
     </div>
 
-    @if (TempData["SuccessMessage"] != null)
+    @if (!string.IsNullOrEmpty(Model.BlockedReason))
     {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-        </div>
+        <div class="adm-alert adm-alert-warn" role="status">@Model.BlockedReason</div>
     }
-    @if (TempData["ErrorMessage"] != null)
+
+    <!-- Thanh tiến trình (đơn đặt lịch) hoặc nhãn đơn đã đóng -->
+    @if (hasAppointments)
     {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            @TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        <div class="adm-card adm-card-pad">
+            @if (isClosed)
+            {
+                <div class="ord-closed">
+                    <span class="adm-badge @(AdminDisplay.Status(Model.Status).Css)">@AdminDisplay.Status(Model.Status).Text</span>
+                    <span class="adm-muted">Đơn này đã kết thúc, không còn bước tiếp theo.</span>
+                </div>
+            }
+            else
+            {
+                <ol class="ord-steps" aria-label="Tiến trình đơn">
+                    @for (int i = 0; i < steps.Length; i++)
+                    {
+                        var state = (allDone || i < currentStep) ? "is-done" : (i == currentStep ? "is-current" : "");
+                        <li class="ord-step @state" aria-current="@(i == currentStep && !allDone ? "step" : null)">
+                            <span class="ord-step-dot">
+                                @if (state == "is-done")
+                                {
+                                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>
+                                }
+                                else
+                                {
+                                    @(i + 1)
+                                }
+                            </span>
+                            <span class="ord-step-text">@steps[i].Text</span>
+                        </li>
+                    }
+                </ol>
+            }
         </div>
     }
 
-    <div class="row g-4">
-        <div class="col-lg-8">
-            <!-- Khối Lịch hẹn dịch vụ -->
-            @if (Model.Appointments.Any())
+    <div class="ord-grid">
+        <div class="adm-stack">
+            <!-- Lịch hẹn: mỗi bé một khối -->
+            @if (hasAppointments)
             {
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                        <h2 class="h6 fw-bold mb-0">Lịch hẹn dịch vụ (@Model.Appointments.Count)</h2>
+                <section class="adm-card">
+                    <div class="adm-card-head">
+                        <h2 class="adm-card-title">Lịch hẹn · @Model.Appointments.Count bé</h2>
+                        @if (pickupAt.HasValue)
+                        {
+                            <span class="adm-card-sub ms-auto">Dự kiến xong @pickupAt.Value.ToString("HH:mm")</span>
+                        }
                     </div>
-                    <div class="card-body">
+                    <div class="ord-pets">
                         @foreach (var appt in Model.Appointments)
                         {
-                            <div class="border rounded p-3 mb-3">
-                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-                                    <div>
-                                        <div class="fw-bold fs-6">@appt.ServiceName</div>
-                                        <div class="small text-muted">
-                                            Thời gian: <strong>@appt.StartAt.ToString("dd/MM/yyyy HH:mm") – @appt.EndAt.ToString("HH:mm")</strong> (@appt.DurationMinutes phút)
-                                            · Groomer: <strong>@appt.GroomerName</strong>
-                                        </div>
-                                        <div class="small text-muted">
-                                            Bé: <strong>@appt.PetName</strong> (@(appt.PetSpecies == PetSpecies.Cho ? "Chó" : "Mèo"), @appt.WeightKg.ToString("0.#") kg, lông @(appt.Coat == CoatLength.Dai ? "dài" : "ngắn"))
-                                        </div>
+                            <article class="ord-pet">
+                                <div class="ord-pet-main">
+                                    <div class="ord-pet-name">
+                                        <strong>@appt.PetName</strong>
+                                        <span class="adm-muted">@AdminDisplay.Species(appt.PetSpecies) · @appt.WeightKg.ToString("0.#") kg · @AdminDisplay.Coat(appt.Coat)</span>
                                     </div>
-                                    <div class="text-end">
-                                        @if (appt.AdjustedPrice.HasValue)
-                                        {
-                                            <div class="small text-muted text-decoration-line-through">@appt.Price.ToString("N0") đ</div>
-                                            <div class="fw-bold text-danger">@appt.AdjustedPrice.Value.ToString("N0") đ</div>
-                                            <span class="badge @(appt.IsAdjustmentConfirmed ? "bg-success" : "bg-warning text-dark")">
-                                                @(appt.IsAdjustmentConfirmed ? "Khách đã đồng ý giá" : "Chờ khách xác nhận giá")
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <div class="fw-bold">@appt.Price.ToString("N0") đ</div>
-                                        }
-                                        <div class="mt-1">
-                                            <span class="badge @(appt.HasReport ? "bg-success-subtle text-success border" : "bg-light text-muted border")">
-                                                @(appt.HasReport ? "Đã có phiếu kết quả (F21)" : "Chưa lập phiếu kết quả")
-                                            </span>
-                                        </div>
+                                    <div class="adm-muted">
+                                        @appt.ServiceName · Groomer @appt.GroomerName ·
+                                        @appt.StartAt.ToString("dd/MM, HH:mm")–@appt.EndAt.ToString("HH:mm") (@appt.DurationMinutes phút)
                                     </div>
+                                    <div class="ord-pet-tags">
+                                        <span class="adm-badge no-dot @(appt.HasReport ? "b-ok" : "b-done")">
+                                            @(appt.HasReport ? "Đã có phiếu kết quả" : "Chưa lập phiếu kết quả")
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="ord-pet-price">
+                                    @if (appt.AdjustedPrice.HasValue)
+                                    {
+                                        <span class="adm-cell-sub text-decoration-line-through">@AdminDisplay.Money(appt.Price)</span>
+                                        <strong>@AdminDisplay.Money(appt.AdjustedPrice.Value)</strong>
+                                        <span class="adm-badge no-dot @(appt.IsAdjustmentConfirmed ? "b-ok" : "b-wait")">
+                                            @(appt.IsAdjustmentConfirmed ? "Khách đã đồng ý giá" : "Chờ khách xác nhận giá")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <strong>@AdminDisplay.Money(appt.Price)</strong>
+                                    }
                                 </div>
 
                                 @if (!string.IsNullOrEmpty(appt.AdjustmentNote))
                                 {
-                                    <div class="small bg-light p-2 rounded border mb-2">
-                                        <strong>Ghi chú điều chỉnh giá:</strong> @appt.AdjustmentNote
-                                    </div>
+                                    <p class="ord-note"><strong>Ghi chú điều chỉnh giá:</strong> @appt.AdjustmentNote</p>
                                 }
 
-                                <!-- Form điều chỉnh giá: chỉ mở khi đơn đang ở trạng thái Đã check-in -->
+                                <!-- Form điều chỉnh giá: chỉ mở khi đơn đang ở trạng thái Đã đến (check-in) -->
                                 @if (Model.Status == OrderStatus.DaCheckIn)
                                 {
-                                    <form asp-action="AdjustPrice" asp-route-id="@Model.Id" method="post" class="bg-light p-3 rounded border mt-2">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="appointmentId" value="@appt.Id" />
-                                        <div class="fw-semibold small mb-2">Điều chỉnh giá thực tế tại tiệm</div>
-                                        <div class="row g-2 align-items-end">
-                                            <div class="col-md-4">
-                                                <label class="form-label small mb-1">Giá mới (VNĐ)</label>
-                                                <input type="number" step="1000" min="0" name="newPrice"
-                                                       value="@(appt.AdjustedPrice ?? appt.Price)" class="form-control form-control-sm" required />
-                                            </div>
-                                            <div class="col-md-5">
-                                                <label class="form-label small mb-1">Lý do điều chỉnh</label>
-                                                <input type="text" name="adjustmentNote" value="@appt.AdjustmentNote"
-                                                       placeholder="VD: Lông rối nhiều, cân nặng thực tế..." class="form-control form-control-sm" required />
-                                            </div>
-                                            <div class="col-md-3">
-                                                <div class="form-check small mb-1">
-                                                    <input class="form-check-input" type="checkbox" name="confirmedAtCounter" value="true" id="confirmCounter_@appt.Id" />
-                                                    <label class="form-check-label" for="confirmCounter_@appt.Id">Khách ký tại quầy</label>
+                                    <details class="ord-adjust">
+                                        <summary class="adm-btn adm-btn-sm">Điều chỉnh giá</summary>
+                                        <form asp-action="AdjustPrice" asp-route-id="@Model.Id" method="post" class="ord-adjust-form">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="appointmentId" value="@appt.Id" />
+                                            <div class="adm-form-grid">
+                                                <div>
+                                                    <label class="adm-label" for="newPrice_@appt.Id">Giá mới (VNĐ)</label>
+                                                    <input type="number" step="1000" min="0" name="newPrice" id="newPrice_@appt.Id"
+                                                           value="@(appt.AdjustedPrice ?? appt.Price)" class="adm-input" required />
                                                 </div>
-                                                <button type="submit" class="btn btn-sm btn-warning w-100">Lưu giá mới</button>
+                                                <div>
+                                                    <label class="adm-label" for="adjNote_@appt.Id">Lý do điều chỉnh</label>
+                                                    <input type="text" name="adjustmentNote" id="adjNote_@appt.Id" value="@appt.AdjustmentNote"
+                                                           placeholder="VD: Lông rối nhiều, cân nặng thực tế..." class="adm-input" required />
+                                                </div>
+                                                <div class="span-2 ord-adjust-foot">
+                                                    <label class="ord-check" for="confirmCounter_@appt.Id">
+                                                        <input type="checkbox" name="confirmedAtCounter" value="true" id="confirmCounter_@appt.Id" />
+                                                        Khách ký tại quầy
+                                                    </label>
+                                                    <button type="submit" class="adm-btn adm-btn-primary">Lưu giá mới</button>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </form>
+                                        </form>
+                                    </details>
                                 }
-                            </div>
+                            </article>
                         }
-
-                        <!-- Thanh thao tác chuyển trạng thái lịch hẹn -->
-                        <div class="border-top pt-3 mt-2">
-                            @if (!string.IsNullOrEmpty(Model.BlockedReason))
-                            {
-                                <div class="alert alert-warning py-2 small mb-3">@Model.BlockedReason</div>
-                            }
-
-                            <div class="d-flex flex-wrap gap-2">
-                                @if (Model.CanCheckIn)
-                                {
-                                    <form asp-action="AdvanceStatus" asp-route-id="@Model.Id" method="post">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="expectedStatus" value="@Model.Status" />
-                                        <input type="hidden" name="targetStatus" value="@OrderStatus.DaCheckIn" />
-                                        <button type="submit" class="btn btn-primary">Xác nhận Check-in</button>
-                                    </form>
-                                }
-                                @if (Model.CanStartWork)
-                                {
-                                    <form asp-action="AdvanceStatus" asp-route-id="@Model.Id" method="post">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="expectedStatus" value="@Model.Status" />
-                                        <input type="hidden" name="targetStatus" value="@OrderStatus.DangThucHien" />
-                                        <button type="submit" class="btn btn-primary">Bắt đầu thực hiện</button>
-                                    </form>
-                                }
-                                @if (Model.CanMarkReady)
-                                {
-                                    <form asp-action="AdvanceStatus" asp-route-id="@Model.Id" method="post">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="expectedStatus" value="@Model.Status" />
-                                        <input type="hidden" name="targetStatus" value="@OrderStatus.SanSangDon" />
-                                        <button type="submit" class="btn btn-primary">Báo Sẵn sàng đón</button>
-                                    </form>
-                                }
-                                @if (Model.CanComplete)
-                                {
-                                    <form asp-action="AdvanceStatus" asp-route-id="@Model.Id" method="post">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="expectedStatus" value="@Model.Status" />
-                                        <input type="hidden" name="targetStatus" value="@OrderStatus.HoanTat" />
-                                        <button type="submit" class="btn btn-success">Hoàn tất đơn</button>
-                                    </form>
-                                }
-                                @if (Model.CanMarkNoShow)
-                                {
-                                    <form asp-action="AdvanceStatus" asp-route-id="@Model.Id" method="post"
-                                          onsubmit="return confirm('Đánh dấu khách Không đến cho đơn @Model.Code?');">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="expectedStatus" value="@Model.Status" />
-                                        <input type="hidden" name="targetStatus" value="@OrderStatus.KhongDen" />
-                                        <button type="submit" class="btn btn-outline-danger">Khách không đến</button>
-                                    </form>
-                                }
-                            </div>
-                        </div>
                     </div>
-                </div>
+                </section>
             }
 
-            <!-- Khối Sản phẩm & Giao hàng -->
+            <!-- Sản phẩm và giao hàng -->
             @if (Model.Products.Any())
             {
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                        <h2 class="h6 fw-bold mb-0">Sản phẩm đặt mua &amp; Giao hàng</h2>
+                <section class="adm-card">
+                    <div class="adm-card-head">
+                        <h2 class="adm-card-title">Sản phẩm đặt mua</h2>
                         @if (Model.DeliveryStatus.HasValue)
                         {
-                            <span class="badge bg-info-subtle text-info-emphasis border">
-                                @AdminOrderService.GetDeliveryStatusLabel(Model.DeliveryStatus.Value)
-                            </span>
+                            <span class="ms-auto">@AdminDisplay.DeliveryBadge(Model.DeliveryStatus)</span>
                         }
                     </div>
-                    <div class="table-responsive">
-                        <table class="table align-middle mb-0">
-                            <thead class="table-light">
+                    <div class="adm-table-wrap mt-3">
+                        <table class="adm-table">
+                            <thead>
                                 <tr>
                                     <th>SKU</th>
                                     <th>Sản phẩm</th>
-                                    <th class="text-center">SL</th>
-                                    <th class="text-end">Đơn giá</th>
-                                    <th class="text-end">Thành tiền</th>
+                                    <th class="adm-num">SL</th>
+                                    <th class="adm-num">Đơn giá</th>
+                                    <th class="adm-num">Thành tiền</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach (var p in Model.Products)
                                 {
                                     <tr>
-                                        <td class="font-monospace small">@p.Sku</td>
+                                        <td class="adm-mono">@p.Sku</td>
                                         <td>@p.ProductName</td>
-                                        <td class="text-center">@p.Quantity</td>
-                                        <td class="text-end">@p.UnitPrice.ToString("N0") đ</td>
-                                        <td class="text-end fw-semibold">@p.LineTotal.ToString("N0") đ</td>
+                                        <td class="adm-num">@p.Quantity</td>
+                                        <td class="adm-num">@AdminDisplay.Money(p.UnitPrice)</td>
+                                        <td class="adm-num"><strong>@AdminDisplay.Money(p.LineTotal)</strong></td>
                                     </tr>
                                 }
                             </tbody>
@@ -223,21 +273,21 @@
                     @if (Model.Status is not (OrderStatus.ChoThanhToan or OrderStatus.DaHuy or OrderStatus.HoanTat))
                     {
                         var curDel = Model.DeliveryStatus ?? DeliveryStatus.ChoLayHang;
-                        <div class="card-footer bg-white d-flex flex-wrap gap-2 justify-content-between align-items-center">
-                            <div class="small text-muted">
+                        <div class="ord-delivery">
+                            <div class="adm-muted">
                                 @if (Model.DeliveredAt.HasValue)
                                 {
                                     <span>Đã giao lúc: @Model.DeliveredAt.Value.ToString("dd/MM/yyyy HH:mm")</span>
                                 }
                             </div>
-                            <div class="d-flex gap-2">
+                            <div class="ord-head-actions">
                                 @if (curDel == DeliveryStatus.ChoLayHang)
                                 {
                                     <form asp-action="AdvanceDelivery" asp-route-id="@Model.Id" method="post">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="expectedDelivery" value="@curDel" />
                                         <input type="hidden" name="targetDelivery" value="@DeliveryStatus.DangGiao" />
-                                        <button type="submit" class="btn btn-sm btn-primary">Chuyển Đang giao</button>
+                                        <button type="submit" class="adm-btn adm-btn-primary adm-btn-sm">Chuyển Đang giao</button>
                                     </form>
                                 }
                                 else if (curDel == DeliveryStatus.DangGiao)
@@ -245,14 +295,14 @@
                                     <form asp-action="AdvanceDelivery" asp-route-id="@Model.Id" method="post">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="expectedDelivery" value="@curDel" />
-                                        <input type="hidden" name="targetDelivery" value="@DeliveryStatus.DaGiao" />
-                                        <button type="submit" class="btn btn-sm btn-success">Xác nhận Đã giao</button>
+                                        <input type="hidden" name="targetDelivery" value="@DeliveryStatus.GiaoThatBai" />
+                                        <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">Giao thất bại</button>
                                     </form>
                                     <form asp-action="AdvanceDelivery" asp-route-id="@Model.Id" method="post">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="expectedDelivery" value="@curDel" />
-                                        <input type="hidden" name="targetDelivery" value="@DeliveryStatus.GiaoThatBai" />
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Giao thất bại</button>
+                                        <input type="hidden" name="targetDelivery" value="@DeliveryStatus.DaGiao" />
+                                        <button type="submit" class="adm-btn adm-btn-primary adm-btn-sm">Xác nhận Đã giao</button>
                                     </form>
                                 }
                                 else if (curDel == DeliveryStatus.GiaoThatBai)
@@ -261,83 +311,64 @@
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="expectedDelivery" value="@curDel" />
                                         <input type="hidden" name="targetDelivery" value="@DeliveryStatus.DangGiao" />
-                                        <button type="submit" class="btn btn-sm btn-warning">Đang giao lại</button>
+                                        <button type="submit" class="adm-btn adm-btn-primary adm-btn-sm">Đang giao lại</button>
                                     </form>
                                 }
                             </div>
                         </div>
                     }
-                </div>
+                </section>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.Note))
+            {
+                <section class="adm-card adm-card-pad">
+                    <h2 class="adm-card-title">Ghi chú của khách</h2>
+                    <p class="ord-note-text">@Model.Note</p>
+                </section>
             }
         </div>
 
-        <!-- Cột phải: Thông tin khách, thanh toán & nút Hủy đơn -->
-        <div class="col-lg-4">
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white py-3">
-                    <h2 class="h6 fw-bold mb-0">Thông tin khách hàng</h2>
-                </div>
-                <div class="card-body small">
-                    <div class="mb-2"><strong>Họ tên:</strong> @Model.CustomerName</div>
-                    <div class="mb-2"><strong>Điện thoại:</strong> @Model.CustomerPhone</div>
+        <!-- Cột phải: khách hàng và thanh toán -->
+        <div class="adm-stack">
+            <section class="adm-card adm-card-pad">
+                <h2 class="adm-card-title">Khách hàng</h2>
+                <div class="ord-cust">
+                    <strong>@Model.CustomerName</strong>
+                    @if (!string.IsNullOrEmpty(Model.CustomerPhone))
+                    {
+                        <a class="adm-link-strong" href="tel:@Model.CustomerPhone">@Model.CustomerPhone</a>
+                    }
                     @if (!string.IsNullOrEmpty(Model.CustomerEmail))
                     {
-                        <div class="mb-2"><strong>Email:</strong> @Model.CustomerEmail</div>
-                    }
-                    @if (!string.IsNullOrEmpty(Model.ShippingAddress))
-                    {
-                        <hr />
-                        <div class="mb-1"><strong>Người nhận:</strong> @Model.ReceiverName (@Model.ReceiverPhone)</div>
-                        <div><strong>Địa chỉ:</strong> @Model.ShippingAddress (@Model.ShippingZoneName)</div>
-                    }
-                    @if (!string.IsNullOrEmpty(Model.Note))
-                    {
-                        <hr />
-                        <div><strong>Ghi chú:</strong> @Model.Note</div>
+                        <span class="adm-muted">@Model.CustomerEmail</span>
                     }
                 </div>
-            </div>
-
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white py-3">
-                    <h2 class="h6 fw-bold mb-0">Tổng kết thanh toán</h2>
-                </div>
-                <div class="card-body small">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Tạm tính:</span>
-                        <span>@Model.Subtotal.ToString("N0") đ</span>
+                @if (!string.IsNullOrEmpty(Model.ShippingAddress))
+                {
+                    <div class="ord-ship">
+                        <div><span class="adm-muted">Người nhận:</span> @Model.ReceiverName (@Model.ReceiverPhone)</div>
+                        <div><span class="adm-muted">Địa chỉ:</span> @Model.ShippingAddress (@Model.ShippingZoneName)</div>
                     </div>
-                    @if (Model.Discount > 0)
-                    {
-                        <div class="d-flex justify-content-between mb-2 text-success">
-                            <span>Giảm giá @(string.IsNullOrEmpty(Model.VoucherCode) ? "" : $"({Model.VoucherCode})"):</span>
-                            <span>-@Model.Discount.ToString("N0") đ</span>
-                        </div>
-                    }
+                }
+            </section>
+
+            <section class="adm-card adm-card-pad">
+                <h2 class="adm-card-title">Thanh toán</h2>
+                <dl class="ord-pay">
+                    <div><dt>Tạm tính</dt><dd>@AdminDisplay.Money(Model.Subtotal)</dd></div>
+                    <div>
+                        <dt>Giảm giá @(string.IsNullOrEmpty(Model.VoucherCode) ? "" : $"({Model.VoucherCode})")</dt>
+                        <dd>@(Model.Discount > 0 ? "-" : "")@AdminDisplay.Money(Model.Discount)</dd>
+                    </div>
                     @if (Model.ShippingFee > 0)
                     {
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Phí giao hàng:</span>
-                            <span>@Model.ShippingFee.ToString("N0") đ</span>
-                        </div>
+                        <div><dt>Phí giao hàng</dt><dd>@AdminDisplay.Money(Model.ShippingFee)</dd></div>
                     }
-                    <hr />
-                    <div class="d-flex justify-content-between fw-bold fs-6">
-                        <span>Tổng cộng:</span>
-                        <span class="text-primary">@Model.Total.ToString("N0") đ</span>
-                    </div>
-                </div>
-            </div>
-
-            @if (Model.CanCancel)
-            {
-                <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
-                      onsubmit="return confirm('Xác nhận hủy đơn @Model.Code? Hệ thống sẽ mở lại giờ hẹn và hoàn lại tồn kho/voucher.');">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="expectedStatus" value="@Model.Status" />
-                    <button type="submit" class="btn btn-outline-danger w-100">Hủy đơn hàng</button>
-                </form>
-            }
+                    <div class="ord-pay-total"><dt>Tổng cộng</dt><dd>@AdminDisplay.Money(Model.Total)</dd></div>
+                    <div><dt>Cách thanh toán</dt><dd>@AdminDisplay.Payment(Model.PaymentMethod)</dd></div>
+                </dl>
+            </section>
         </div>
     </div>
 </div>

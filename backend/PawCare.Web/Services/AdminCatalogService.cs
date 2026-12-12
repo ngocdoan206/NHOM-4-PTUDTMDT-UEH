@@ -95,6 +95,9 @@ public class AdminCatalogService(ApplicationDbContext db, IWebHostEnvironment en
             ServiceCount = allItems.Count(p => p.Type == ItemType.DichVu),
             ProductCount = allItems.Count(p => p.Type == ItemType.SanPham),
             LowStockCount = allItems.Count(p => p.IsLowStock),
+            ScopeActiveCount = allItems.Count(p => (!type.HasValue || p.Type == type.Value) && p.IsActive),
+            ScopeHiddenCount = allItems.Count(p => (!type.HasValue || p.Type == type.Value) && !p.IsActive),
+            ScopeLowStockCount = allItems.Count(p => (!type.HasValue || p.Type == type.Value) && (p.IsLowStock || (p.Type == ItemType.SanPham && (p.Stock ?? 0) == 0))),
             Items = rows
         };
     }

@@ -9,6 +9,7 @@ namespace PawCare.Web.Services;
 public interface IDashboardService
 {
     Task<AdminDashboardViewModel> GetDashboardAsync(string period, DateOnly anchorDate);
+    Task<AdminAttentionCounts> GetAttentionCountsAsync();
 }
 
 public class DashboardService(ApplicationDbContext db) : IDashboardService
@@ -96,10 +97,11 @@ public class DashboardService(ApplicationDbContext db) : IDashboardService
             .Where(oi => oi.Product != null && oi.Product.Type == ItemType.SanPham)
             .Where(oi => oi.Order.CreatedAt >= startDt && oi.Order.CreatedAt < endDt)
             .Where(oi => RevenueStatuses.Contains(oi.Order.Status))
-            .GroupBy(oi => new { oi.ProductId, oi.Product.Name })
+            .GroupBy(oi => new { oi.ProductId, oi.Product.Name, oi.Product.Sku })
             .Select(g => new
             {
                 g.Key.ProductId,
+                g.Key.Sku,
                 ProductName = g.Key.Name,
                 QuantitySold = g.Sum(x => x.Quantity),
                 Revenue = g.Sum(x => x.Quantity * x.UnitPrice)
@@ -114,6 +116,7 @@ public class DashboardService(ApplicationDbContext db) : IDashboardService
             {
                 Rank = idx + 1,
                 ProductId = p.ProductId,
+                Sku = p.Sku,
                 ProductName = p.ProductName,
                 QuantitySold = p.QuantitySold,
                 Revenue = p.Revenue
@@ -192,6 +195,8 @@ public class DashboardService(ApplicationDbContext db) : IDashboardService
             })
             .ToListAsync();
 
+        var attention = await GetAttentionCountsAsync();
+
         return new AdminDashboardViewModel
         {
             Period = period,
@@ -210,7 +215,61 @@ public class DashboardService(ApplicationDbContext db) : IDashboardService
             ActiveCustomersCount = activeCustomersCount,
             NewCustomersCount = newCustomersCount,
             LowStockProducts = lowStockProducts,
-            RevenueSeries = series
+            RevenueSeries = series,
+            PendingPaymentCount = attention.PendingPayment,
+            AwaitingPickupOrderCount = attention.AwaitingPickupOrders,
+            PriceToConfirmCount = attention.PriceToConfirm
+        };
+    }
+
+    // Các số đếm "Cần xử lý" và số trên menu trái (chỉ đọc)
+    public async Task<AdminAttentionCounts> GetAttentionCountsAsync()
+    {
+        var now = BookingRules.Now();
+        var todayStart = now.Date;
+        var todayEnd = todayStart.AddDays(1);
+
+        // Đơn chờ thanh toán còn hạn giữ chỗ
+        int pendingPayment = await db.Orders
+            .AsNoTracking()
+            .Where(o => o.Status == OrderStatus.ChoThanhToan && o.HoldExpiresAt != null && o.HoldExpiresAt > now)
+            .CountAsync();
+
+        // Đơn có sản phẩm chờ lấy hàng (cùng điều kiện với thẻ "Chờ lấy hàng" của Dashboard)
+        int awaitingPickupOrders = await db.Orders
+            .AsNoTracking()
+            .Where(o => !o.Appointments.Any())
+            .Where(o => o.Items.Any(i => i.Product != null && i.Product.Type == ItemType.SanPham))
+            .Where(o => o.Status != OrderStatus.HoanTat && o.Status != OrderStatus.DaHuy
+                        && o.Status != OrderStatus.ChoThanhToan && o.Status != OrderStatus.KhongDen)
+            .Where(o => o.DeliveryStatus == null || o.DeliveryStatus == DeliveryStatus.ChoLayHang)
+            .CountAsync();
+
+        // Lịch đã điều chỉnh giá nhưng khách chưa xác nhận
+        int priceToConfirm = await db.Appointments
+            .AsNoTracking()
+            .Where(a => a.AdjustedPrice != null && !a.IsAdjustmentConfirmed)
+            .CountAsync();
+
+        int lowStock = await db.Products
+            .AsNoTracking()
+            .Where(p => p.Type == ItemType.SanPham && p.IsActive)
+            .Where(p => p.Stock.HasValue && p.Stock.Value <= p.LowStockThreshold)
+            .CountAsync();
+
+        int todayAppointments = await db.Appointments
+            .AsNoTracking()
+            .Where(a => a.StartAt >= todayStart && a.StartAt < todayEnd)
+            .Where(a => a.Status != OrderStatus.DaHuy && a.Status != OrderStatus.KhongDen)
+            .CountAsync();
+
+        return new AdminAttentionCounts
+        {
+            PendingPayment = pendingPayment,
+            AwaitingPickupOrders = awaitingPickupOrders,
+            PriceToConfirm = priceToConfirm,
+            LowStock = lowStock,
+            TodayAppointments = todayAppointments
         };
     }
 

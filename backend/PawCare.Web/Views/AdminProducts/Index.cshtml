@@ -1,223 +1,203 @@
 @model PawCare.Web.ViewModels.AdminProductListViewModel
 @using PawCare.Web.Models
 @{
-    ViewData["Title"] = "Quản lý Dịch vụ & Sản phẩm";
+    bool isProduct = Model.Type == ItemType.SanPham;
+    bool isService = Model.Type == ItemType.DichVu;
+    ViewData["Title"] = isProduct ? "Sản phẩm" : isService ? "Dịch vụ" : "Dịch vụ và sản phẩm";
+    ViewData["AdminNav"] = isProduct ? "san-pham" : "dich-vu";
+    bool hasFilter = !string.IsNullOrWhiteSpace(Model.Keyword);
+    string noun = isProduct ? "sản phẩm" : isService ? "dịch vụ" : "mặt hàng";
+
+    var tabs = new List<(string Key, string Text, int Count)>
+    {
+        ("all", "Tất cả", Model.ScopeActiveCount + Model.ScopeHiddenCount),
+        ("active", "Đang bán", Model.ScopeActiveCount),
+        ("hidden", "Đã ẩn", Model.ScopeHiddenCount)
+    };
+    if (!isService)
+    {
+        tabs.Add(("lowstock", "Sắp hết hàng", Model.ScopeLowStockCount));
+    }
 }
 
-<div class="container page">
-    <partial name="_AdminNav" />
-
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <div>
-            <h1 class="mb-1 fw-bold">Quản lý Dịch vụ &amp; Sản phẩm</h1>
-            <p class="text-muted mb-0 small">
-                Tổng: <strong>@Model.TotalCount</strong> mặt hàng (@Model.ServiceCount dịch vụ · @Model.ProductCount sản phẩm
-                @if (Model.LowStockCount > 0)
-                {
-                    <span>· <span class="text-danger fw-semibold">@Model.LowStockCount sản phẩm sắp hết</span></span>
-                })
-            </p>
-        </div>
-        <div class="d-flex gap-2">
-            <a asp-action="Create" asp-route-type="@ItemType.DichVu" class="btn btn-outline-primary">
-                + Thêm dịch vụ
-            </a>
-            <a asp-action="Create" asp-route-type="@ItemType.SanPham" class="btn btn-primary">
-                + Thêm sản phẩm
-            </a>
-        </div>
-    </div>
-
-    @if (TempData["SuccessMessage"] != null)
+@section PageActions {
+    @if (isService || !Model.Type.HasValue)
     {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-        </div>
+        <a asp-action="Create" asp-route-type="@ItemType.DichVu" class="adm-btn @(Model.Type.HasValue ? "adm-btn-primary" : "")">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+            Thêm dịch vụ
+        </a>
     }
-    @if (TempData["ErrorMessage"] != null)
+    @if (isProduct || !Model.Type.HasValue)
     {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            @TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-        </div>
+        <a asp-action="Create" asp-route-type="@ItemType.SanPham" class="adm-btn adm-btn-primary">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+            Thêm sản phẩm
+        </a>
     }
+}
 
-    <!-- Bộ lọc tìm kiếm -->
-    <form method="get" asp-action="Index" class="card border-0 shadow-sm mb-4">
-        <div class="card-body">
-            <div class="row g-2 align-items-end">
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Tìm theo tên hoặc SKU</label>
-                    <input type="text" name="keyword" value="@Model.Keyword" class="form-control"
-                           placeholder="Nhập tên dịch vụ, sản phẩm hoặc mã SKU..." />
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-semibold">Loại mặt hàng</label>
-                    <select name="type" class="form-select">
-                        <option value="">Tất cả loại</option>
-                        <option value="@ItemType.DichVu" selected="@(Model.Type == ItemType.DichVu)">Dịch vụ spa &amp; grooming</option>
-                        <option value="@ItemType.SanPham" selected="@(Model.Type == ItemType.SanPham)">Sản phẩm cửa hàng</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-semibold">Trạng thái</label>
-                    <select name="status" class="form-select">
-                        <option value="all" selected="@(Model.Status == "all")">Tất cả trạng thái</option>
-                        <option value="active" selected="@(Model.Status == "active")">Đang hiển thị</option>
-                        <option value="hidden" selected="@(Model.Status == "hidden")">Đã ẩn</option>
-                        <option value="lowstock" selected="@(Model.Status == "lowstock")">Sắp hết hàng / Hết hàng</option>
-                    </select>
-                </div>
-                <div class="col-md-2 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary w-100">Lọc</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
-                </div>
-            </div>
+<div class="adm-card">
+    <nav class="adm-tabs" aria-label="Trạng thái hiển thị">
+        @foreach (var tab in tabs)
+        {
+            <a class="adm-tab" asp-action="Index"
+               asp-route-type="@Model.Type"
+               asp-route-status="@tab.Key"
+               asp-route-keyword="@Model.Keyword"
+               aria-current="@(Model.Status == tab.Key ? "page" : null)">
+                @tab.Text <small>@tab.Count</small>
+            </a>
+        }
+    </nav>
+
+    <form method="get" asp-action="Index" class="adm-filter-row" role="search">
+        <input type="hidden" name="status" value="@Model.Status" />
+        <div class="adm-search-field">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" name="keyword" value="@Model.Keyword" class="adm-input"
+                   placeholder="Tìm theo tên hoặc mã SKU" aria-label="Tìm theo tên hoặc mã SKU" />
         </div>
+        @if (Model.Type.HasValue)
+        {
+            <input type="hidden" name="type" value="@Model.Type" />
+        }
+        else
+        {
+            <select name="type" class="adm-select" aria-label="Loại mặt hàng" onchange="this.form.submit()">
+                <option value="">Tất cả loại</option>
+                <option value="@ItemType.DichVu">Dịch vụ</option>
+                <option value="@ItemType.SanPham">Sản phẩm</option>
+            </select>
+        }
+        <button type="submit" class="visually-hidden">Lọc</button>
+        <a class="adm-btn @(hasFilter ? "" : "disabled")" asp-action="Index" asp-route-type="@Model.Type" asp-route-status="@Model.Status">Xóa lọc</a>
     </form>
 
-    <!-- Bảng danh sách -->
-    <div class="card border-0 shadow-sm">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th style="width: 72px;">Ảnh</th>
-                        <th>SKU</th>
-                        <th>Tên mặt hàng</th>
-                        <th>Loại &amp; Danh mục</th>
-                        <th class="text-end">Giá bán</th>
-                        <th>Thông tin riêng</th>
-                        <th>Trạng thái</th>
-                        <th class="text-end" style="width: 220px;">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.Items.Any())
+    <div class="adm-table-wrap">
+        <table class="adm-table prd-table">
+            <thead>
+                <tr>
+                    <th>Tên @noun</th>
+                    @if (isService)
                     {
-                        <tr>
-                            <td colspan="8" class="text-center py-5 text-muted">
-                                Không tìm thấy dịch vụ hoặc sản phẩm nào phù hợp với bộ lọc.
-                            </td>
-                        </tr>
+                        <th>Thời lượng</th>
+                    }
+                    else if (isProduct)
+                    {
+                        <th>Tồn kho</th>
                     }
                     else
                     {
-                        foreach (var item in Model.Items)
-                        {
-                            <tr class="@(!item.IsActive ? "table-secondary opacity-75" : "")">
-                                <td>
-                                    <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/logo/logo-icon.png" : item.ImageUrl)"
-                                         alt="@item.Name"
-                                         class="admin-product-thumb rounded border" />
-                                </td>
-                                <td>
-                                    <span class="badge bg-light text-dark border font-monospace">@item.Sku</span>
-                                </td>
-                                <td>
-                                    <div class="fw-semibold">@item.Name</div>
-                                    <div class="small text-muted">
-                                        @(item.Species switch
-                                        {
-                                            PetSpecies.Cho => "Dành cho Chó",
-                                            PetSpecies.Meo => "Dành cho Mèo",
-                                            _ => "Chó & Mèo"
-                                        })
-                                    </div>
-                                </td>
-                                <td>
-                                    @if (item.Type == ItemType.DichVu)
-                                    {
-                                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Dịch vụ</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Sản phẩm</span>
-                                    }
-                                    <div class="small text-muted mt-1">@item.CategoryName</div>
-                                </td>
-                                <td class="text-end">
-                                    @if (item.IsOnSale)
-                                    {
-                                        <div class="fw-bold text-danger">@item.CurrentPrice.ToString("N0") đ</div>
-                                        <div class="small text-muted text-decoration-line-through">@item.Price.ToString("N0") đ</div>
-                                        <span class="badge bg-danger">-@item.DiscountPercent%</span>
-                                    }
-                                    else
-                                    {
-                                        <div class="fw-semibold">
-                                            @(item.IsPriceFrom ? "Từ " : "")@item.Price.ToString("N0") đ
-                                        </div>
-                                    }
-                                </td>
-                                <td>
-                                    @if (item.Type == ItemType.DichVu)
-                                    {
-                                        <div class="small">Thời lượng: <strong>@item.DurationMinutes phút</strong></div>
-                                        <div class="small text-muted">
-                                            @(item.SurchargeMultiplier switch
-                                            {
-                                                0 => "Giá cố định",
-                                                1 => "+ Phụ thu lông/kg ×1",
-                                                2 => "Combo phụ thu ×2",
-                                                _ => $"Hệ số ×{item.SurchargeMultiplier}"
-                                            })
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <div class="small">
-                                            Tồn kho: <strong>@(item.Stock ?? 0)</strong>
-                                            @if ((item.Stock ?? 0) == 0)
-                                            {
-                                                <span class="badge bg-danger ms-1">Hết hàng</span>
-                                            }
-                                            else if (item.IsLowStock)
-                                            {
-                                                <span class="badge bg-warning text-dark ms-1">Sắp hết</span>
-                                            }
-                                        </div>
-                                        <div class="small text-muted">Ngưỡng báo: @item.LowStockThreshold</div>
-                                    }
-                                </td>
-                                <td>
-                                    @if (item.IsActive)
-                                    {
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Đang hiển thị</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary">Đã ẩn</span>
-                                    }
-                                </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
-                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
-                                            Sửa
-                                        </a>
-                                        <form asp-action="ToggleActive" asp-route-id="@item.Id" method="post" class="d-inline"
-                                              onsubmit="return confirm('@(item.IsActive ? $"Ẩn mặt hàng {item.Name}? Khách sẽ không thấy trên website nhưng lịch sử đơn vẫn giữ nguyên." : $"Hiển thị lại mặt hàng {item.Name}?")');">
-                                            @Html.AntiForgeryToken()
-                                            <button type="submit" class="btn btn-sm @(item.IsActive ? "btn-outline-secondary" : "btn-outline-success")">
-                                                @(item.IsActive ? "Ẩn" : "Hiện")
-                                            </button>
-                                        </form>
-                                        @if (!item.HasHistory)
-                                        {
-                                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
-                                                  onsubmit="return confirm('Xóa vĩnh viễn mặt hàng @item.Name (@item.Sku)? Thao tác này không thể hoàn tác.');">
-                                                @Html.AntiForgeryToken()
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
-                                            </form>
-                                        }
-                                    </div>
-                                </td>
-                            </tr>
-                        }
+                        <th>Thời lượng / Tồn kho</th>
                     }
-                </tbody>
-            </table>
-        </div>
+                    <th class="adm-num">Giá gốc</th>
+                    @if (!isProduct)
+                    {
+                        <th>Phụ thu</th>
+                    }
+                    <th>Trạng thái</th>
+                    <th class="adm-num">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Items.Any())
+                {
+                    <tr>
+                        <td colspan="@(isProduct ? 5 : 6)" class="adm-empty">Không có @noun nào phù hợp với bộ lọc.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model.Items)
+                    {
+                        bool soldOut = item.Type == ItemType.SanPham && (item.Stock ?? 0) == 0;
+                        <tr class="@(item.IsActive ? "" : "prd-row-off")">
+                            <td>
+                                <div class="prd-name">
+                                    <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/logo/logo-icon.png" : item.ImageUrl)"
+                                         alt="" class="prd-thumb" loading="lazy" />
+                                    <div>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="adm-cell-main prd-title">@item.Name</a>
+                                        <span class="adm-cell-sub"><span class="adm-mono">@item.Sku</span> · @item.CategoryName</span>
+                                    </div>
+                                </div>
+                            </td>
+                            @if (item.Type == ItemType.DichVu)
+                            {
+                                <td>@item.DurationMinutes phút</td>
+                            }
+                            else
+                            {
+                                <td>
+                                    <span class="@(item.IsLowStock || soldOut ? "prd-stock-low" : "")">@(item.Stock ?? 0)</span>
+                                    @if (soldOut)
+                                    {
+                                        <span class="adm-badge b-bad no-dot">Hết hàng</span>
+                                    }
+                                    else if (item.IsLowStock)
+                                    {
+                                        <span class="adm-badge b-wait no-dot">Sắp hết</span>
+                                    }
+                                </td>
+                            }
+                            <td class="adm-num">
+                                <span class="adm-cell-main">@(item.IsPriceFrom ? "Từ " : "")@AdminDisplay.Money(item.Price)</span>
+                                @if (item.IsOnSale)
+                                {
+                                    <span class="adm-cell-sub prd-sale">Khuyến mãi @AdminDisplay.Money(item.CurrentPrice) (-@item.DiscountPercent%)</span>
+                                }
+                            </td>
+                            @if (!isProduct)
+                            {
+                                <td>
+                                    @if (item.Type == ItemType.DichVu)
+                                    {
+                                        <span>@(item.SurchargeMultiplier switch
+                                        {
+                                            0 => "Cố định",
+                                            1 => "Theo cân nặng",
+                                            2 => "Theo cân nặng ×2",
+                                            _ => $"Hệ số ×{item.SurchargeMultiplier}"
+                                        })</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="adm-muted">—</span>
+                                    }
+                                </td>
+                            }
+                            <td>
+                                <form asp-action="ToggleActive" asp-route-id="@item.Id" method="post" class="prd-toggle"
+                                      onsubmit="return confirm('@(item.IsActive ? $"Ẩn mặt hàng {item.Name}? Khách sẽ không thấy trên website nhưng lịch sử đơn vẫn giữ nguyên." : $"Hiển thị lại mặt hàng {item.Name}?")');">
+                                    <button type="submit" class="adm-switch adm-switch-btn @(item.IsActive ? "is-on" : "")" role="switch"
+                                            aria-checked="@(item.IsActive ? "true" : "false")"
+                                            aria-label="@(item.IsActive ? "Đang bán, bấm để ẩn " : "Đang ẩn, bấm để hiển thị ")@item.Name">
+                                        <span></span>
+                                    </button>
+                                    <span class="prd-toggle-text">@(item.IsActive ? "Đang bán" : "Đã ẩn")</span>
+                                </form>
+                            </td>
+                            <td class="adm-num">
+                                <div class="prd-actions">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="adm-btn adm-btn-sm">Sửa</a>
+                                    @if (!item.HasHistory)
+                                    {
+                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post"
+                                              onsubmit="return confirm('Xóa vĩnh viễn mặt hàng @item.Name (@item.Sku)? Thao tác này không thể hoàn tác.');">
+                                            <button type="submit" class="adm-btn adm-btn-sm adm-btn-danger">Xóa</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="adm-pager">
+        <span class="adm-pager-info">Hiển thị @Model.Items.Count @noun</span>
     </div>
 </div>
