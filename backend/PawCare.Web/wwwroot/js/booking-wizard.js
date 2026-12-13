@@ -680,6 +680,7 @@
   if (pf.ngay) {
     S.date = pf.ngay;
     while (S.date > addDays(S.weekStart, 6)) S.weekStart = addDays(S.weekStart, 7);
+    if (pf.gio) S.pendingStart = pf.ngay + 'T' + pf.gio; // chọn sẵn mốc khi tải xong giờ trống
   }
   // Khách chỉ có một bé và đến từ trang có dịch vụ chọn sẵn: chọn luôn bé đó
   if (S.pets.length === 0 && D.pets.length === 1 && S.dichVuCho.length > 0 && !pf.themNhanh) {

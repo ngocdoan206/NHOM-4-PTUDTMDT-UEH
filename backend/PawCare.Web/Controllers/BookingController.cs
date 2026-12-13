@@ -25,7 +25,8 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
     //  - datTiep: mã đơn vừa đặt, chọn sẵn các bé còn lại cho cùng ngày
     public async Task<IActionResult> Index(int? serviceId, List<int> serviceIds, int? petId = null, PetSpecies? species = null,
                                            decimal? weightKg = null, CoatLength? coat = null, List<string> chon = null,
-                                           CachXep? cach = null, int groomerId = 0, string ngay = null, int? datTiep = null)
+                                           CachXep? cach = null, int groomerId = 0, string ngay = null, int? datTiep = null,
+                                           string gio = null)
     {
         var now = BookingRules.Now();
         var vm = await BuildPageAsync(now);
@@ -34,6 +35,9 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
             .Distinct().Where(id => vm.Services.Any(s => s.Id == id)).Take(BookingRules.MaxServicesPerPet).ToList();
 
         if (DocNgay(ngay) is { } d && d >= vm.MinDate && d <= vm.MaxDate) p.Ngay = d.ToString("yyyy-MM-dd");
+        // Trợ lý gửi kèm giờ để chọn sẵn mốc; trang vẫn kiểm tra mốc đó còn trống không
+        if (p.Ngay != null && TimeOnly.TryParseExact(gio, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var t))
+            p.Gio = t.ToString("HH:mm", CultureInfo.InvariantCulture);
 
         var daChon = DocChon(chon);
         if (daChon != null && daChon.Count > 0)

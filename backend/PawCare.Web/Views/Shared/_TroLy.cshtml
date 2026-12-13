@@ -1,0 +1,68 @@
+@using System.Security.Claims
+@using System.Security.Cryptography
+@using System.Text
+@using PawCare.Web.Services
+@{
+    // Trợ lý (B7): theo kịch bản, gọi TroLyController. Ẩn ở trang đặt hàng, thanh toán và giữ chỗ để không che nút chính.
+    var trangCtrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var trangAct = ViewContext.RouteData.Values["action"]?.ToString();
+    if (trangCtrl is "Checkout" or "ThanhToan" || (trangCtrl == "Booking" && trangAct == "Held")) { return; }
+
+    // Mã băm của tài khoản: đổi tài khoản thì trình duyệt bỏ lịch sử trò chuyện cũ
+    var uid = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var ai = uid == null ? "" : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(uid)))[..12];
+}
+<link rel="stylesheet" href="~/css/tro-ly.css" asp-append-version="true" />
+
+<details class="tl" id="tro-ly" data-ai="@ai" data-goc="@Url.Content("~/")">
+    <summary class="tl-nut" aria-label="Trợ lý PawCare">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.7 8.7 0 0 1-3.8-.9L3 21l1.9-5.2a8.4 8.4 0 1 1 16.1-4.3z" />
+        </svg>
+        <span class="tl-nhan">Trợ lý</span>
+    </summary>
+
+    <div class="tl-khung" role="group" aria-labelledby="tl-tieu-de">
+        <div class="tl-dau">
+            <p class="tl-tieu-de" id="tl-tieu-de">Trợ lý PawCare</p>
+            <p class="tl-phu">Trả lời theo giá và lịch thật</p>
+        </div>
+
+        <div class="tl-nhat-ky" role="log" aria-live="polite" aria-label="Tin nhắn" tabindex="0"></div>
+
+        <div class="tl-chan">
+            <div class="tl-goi-y">
+                <button type="button" data-tl="baogia">Báo giá cho bé</button>
+                <button type="button" data-tl="giotrong">Giờ trống gần nhất</button>
+                <button type="button" data-tl="chinhsach">Chính sách hủy, cọc</button>
+                <button type="button" data-tl="donhang">Đơn của tôi</button>
+            </div>
+            <p class="tl-lien-ket">
+                <a href="~/Products?Types=SanPham">Mua sản phẩm</a>
+                <button type="button" data-tl="giomocua">Giờ mở cửa và liên hệ</button>
+                <a href="~/FAQ">Câu hỏi thường gặp</a>
+            </p>
+            <form class="tl-go" novalidate>
+                <label class="tl-an" for="tl-cau">Gõ câu hỏi của bạn</label>
+                <input id="tl-cau" type="text" maxlength="200" autocomplete="off" placeholder="Ví dụ: giá tắm cho mèo" />
+                <button type="submit">Gửi</button>
+            </form>
+            <noscript><p>Trợ lý cần bật JavaScript. Bạn có thể xem <a href="~/BaoGia">Báo giá</a> hoặc gọi 0123456789.</p></noscript>
+        </div>
+
+        @* Nội dung có sẵn, tro-ly.js chép vào khung tin nhắn khi cần *@
+        <template data-mau="chinhsach">
+            @* Dùng lại đúng nội dung trang chính sách, sửa quy tắc ở một chỗ là trợ lý đổi theo *@
+            <partial name="~/Views/Home/ChinhSach/_DatLich.cshtml" />
+            <p>Hệ thống không tự động hoàn tiền. Khoản hoàn (nếu có) do nhân viên xử lý thủ công sau khi kiểm tra đơn.</p>
+            <p><a href="~/ChinhSach/dat-lich-huy-coc">Xem trang chính sách</a></p>
+        </template>
+        <template data-mau="giomocua">
+            <p>Tiệm mở cửa @(BookingRules.OpenTime.ToString("H:mm"))–@(BookingRules.CloseTime.ToString("H:mm")).</p>
+            <p>279 Nguyễn Tri Phương, Phường Diên Hồng.</p>
+            <p><a href="tel:0123456789">Gọi 0123456789</a></p>
+        </template>
+        @Html.AntiForgeryToken()
+    </div>
+</details>
+<script src="~/js/tro-ly.js" asp-append-version="true"></script>
