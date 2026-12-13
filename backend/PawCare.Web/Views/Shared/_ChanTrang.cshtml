@@ -1,0 +1,86 @@
+@using PawCare.Web.Services
+@using PawCare.Web.ViewModels
+@{
+    // Trang Đặt lịch đã tự nạp bộ biểu tượng nên chân trang không nạp lần nữa (tránh trùng id)
+    var daCoBieuTuong = ViewContext.RouteData.Values["controller"]?.ToString() == "Booking";
+}
+@if (!daCoBieuTuong)
+{
+    <partial name="_Icon" />
+}
+
+<footer class="site-footer tt-song chan">
+    @* Hình cún và mèo tự vẽ, một nét màu chính, ngồi trên mép chân trang *@
+    <svg class="chan-hinh" viewBox="0 0 160 80" width="160" height="80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <!-- Cún: đầu, hai tai cụp, mắt, mũi, thân ngồi, chân, đuôi -->
+        <path d="M26 24c4-9 24-9 28 0 3 7 3 16-2 21-6 6-18 6-24 0-5-5-5-14-2-21z" />
+        <path d="M27 23c-7-4-15 4-13 16 1 6 8 6 10-1M53 23c7-4 15 4 13 16-1 6-8 6-10-1" />
+        <path d="M33 31v1M47 31v1M36 38h8l-4 4zM40 42v3" />
+        <path d="M29 47c-7 7-10 18-8 30h38c2-12-1-23-8-30M34 77V63M46 77V63M59 72c9 1 14-5 13-13" />
+        <!-- Mèo: đầu tai nhọn, mắt, mũi, ria, thân ngồi, chân, đuôi -->
+        <path d="M103 41V22l10 8c4-2 10-2 14 0l10-8v19c0 9-8 14-17 14s-17-5-17-14z" />
+        <path d="M113 40v1M127 40v1M118 46l2 2 2-2M101 46l-9-2M101 50l-8 3M139 46l9-2M139 50l8 3" />
+        <path d="M108 53c-5 6-7 15-6 24h36c1-9-1-18-6-24M114 77V66M126 77V66M138 75c12 2 17-9 11-18" />
+    </svg>
+
+    <div class="container">
+        <div class="chan-cot">
+            <div class="chan-thuong-hieu">
+                <a class="chan-logo" href="~/">
+                    <img src="~/images/logo/logo-icon.png" alt="" width="40" height="40" />PawCare
+                </a>
+                <p>Spa, grooming và cửa hàng thú cưng tại TP.HCM.</p>
+                <ul class="chan-ds">
+                    <li><svg class="ti" aria-hidden="true"><use href="#ti-map-pin" /></svg><span>279 Nguyễn Tri Phương, Phường Diên Hồng</span></li>
+                    <li><svg class="ti" aria-hidden="true"><use href="#ti-phone" /></svg><a href="tel:0123456789">0123456789</a></li>
+                    <li><svg class="ti" aria-hidden="true"><use href="#ti-mail" /></svg><a href="mailto:pawcare@@ueh.edu.st.vn">pawcare@@ueh.edu.st.vn</a></li>
+                    <li><svg class="ti" aria-hidden="true"><use href="#ti-clock" /></svg><span>Mở cửa @(BookingRules.OpenTime.ToString("H:mm"))–@(BookingRules.CloseTime.ToString("H:mm"))</span></li>
+                </ul>
+            </div>
+
+            <details class="chan-muc" open>
+                <summary><h2>Dịch vụ</h2><svg class="ti" aria-hidden="true"><use href="#ti-chevron-down" /></svg></summary>
+                <ul class="chan-ds">
+                    <li><a href="~/Products?Types=DichVu">Bảng dịch vụ</a></li>
+                    <li><a href="~/Booking">Đặt lịch</a></li>
+                    <li><a href="~/BaoGia">Báo giá</a></li>
+                    <li><a href="~/LoTrinh">Lộ trình chăm sóc</a></li>
+                </ul>
+            </details>
+
+            <details class="chan-muc" open>
+                <summary><h2>Mua sắm</h2><svg class="ti" aria-hidden="true"><use href="#ti-chevron-down" /></svg></summary>
+                <ul class="chan-ds">
+                    <li><a href="~/Products?Types=SanPham">Sản phẩm</a></li>
+                    <li><a href="~/Cart">Giỏ hàng</a></li>
+                    <li><a href="~/Orders">Đơn hàng của tôi</a></li>
+                    <li><a href="~/Favorites">Yêu thích</a></li>
+                </ul>
+            </details>
+
+            <details class="chan-muc" open>
+                <summary><h2>Hỗ trợ</h2><svg class="ti" aria-hidden="true"><use href="#ti-chevron-down" /></svg></summary>
+                <ul class="chan-ds">
+                    <li><a href="~/FAQ">Câu hỏi thường gặp</a></li>
+                    <li><a href="~/ChinhSach/dat-lich-huy-coc">Chính sách</a></li>
+                    <li><a href="~/Home/About">Giới thiệu</a></li>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li><a href="~/Admin">Dành cho nhân viên</a></li>
+                    }
+                </ul>
+            </details>
+        </div>
+
+        <div class="chan-duoi">
+            <ul class="chan-chinh-sach" aria-label="Chính sách">
+                @foreach (var t in TrangChinhSach.DanhSach)
+                {
+                    <li><a href="~/ChinhSach/@t.Slug">@t.TieuDe</a></li>
+                }
+            </ul>
+            <p class="copyright">© 2026 PawCare – website đồ án học phần</p>
+        </div>
+    </div>
+</footer>
+<script src="~/js/noi-dung.js" asp-append-version="true"></script>

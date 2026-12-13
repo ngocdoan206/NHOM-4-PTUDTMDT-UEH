@@ -1,7 +1,10 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using PawCare.Web.Data;
 using PawCare.Web.Models;
 using PawCare.Web.Services;
+using PawCare.Web.ViewModels;
 
 namespace PawCare.Web.Controllers;
 
@@ -13,9 +16,42 @@ public class HomeController(ICatalogService catalog) : Controller
         return View(await catalog.GetHomeAsync(cancellationToken));
     }
 
-    public IActionResult About()
+    // Trang Giới thiệu: chỉ đọc danh sách groomer đang nhận lịch để hiện thẻ ảnh
+    public async Task<IActionResult> About([FromServices] ApplicationDbContext db, CancellationToken cancellationToken)
     {
-        return View();
+        var groomers = await db.Groomers.AsNoTracking()
+            .Where(g => g.IsActive)
+            .OrderBy(g => g.Id)
+            .ToListAsync(cancellationToken);
+        return View(groomers);
+    }
+
+    // Câu hỏi thường gặp: bảng phụ thu và phí giao hàng đọc từ CSDL
+    [HttpGet("/FAQ")]
+    public async Task<IActionResult> Faq([FromServices] ApplicationDbContext db, CancellationToken cancellationToken)
+    {
+        return View(await DocBangGiaAsync(db, cancellationToken));
+    }
+
+    // Trang chính sách /ChinhSach/<slug>; không ghi slug thì mở chính sách đầu tiên, slug lạ thì 404
+    [HttpGet("/ChinhSach/{slug?}")]
+    public async Task<IActionResult> ChinhSach(string slug,
+        [FromServices] ApplicationDbContext db, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(slug)) return Redirect("~/ChinhSach/" + TrangChinhSach.DanhSach[0].Slug);
+
+        var trang = TrangChinhSach.Tim(slug);
+        if (trang == null) return NotFound();
+
+        var bangGia = await DocBangGiaAsync(db, cancellationToken);
+        return View(new ChinhSachViewModel(trang, bangGia));
+    }
+
+    private static async Task<BangGiaViewModel> DocBangGiaAsync(ApplicationDbContext db, CancellationToken cancellationToken)
+    {
+        var phuThu = await db.SurchargeRules.AsNoTracking().ToListAsync(cancellationToken);
+        var khuVuc = await db.ShippingZones.AsNoTracking().OrderBy(z => z.Fee).ToListAsync(cancellationToken);
+        return new BangGiaViewModel(phuThu, khuVuc);
     }
 
     public IActionResult Privacy()

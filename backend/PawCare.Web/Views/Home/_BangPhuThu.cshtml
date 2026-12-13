@@ -1,0 +1,31 @@
+@using PawCare.Web.ViewModels
+@model BangGiaViewModel
+@{
+    // Mỗi dòng là một mức cân nặng; hai cột là lông ngắn và lông dài (quy tắc Coat trống áp dụng cho cả hai)
+    var theoCan = Model.PhuThu.Where(r => !r.Species.HasValue).ToList();
+    var muc = theoCan.Select(r => new { r.MinKg, r.MaxKg }).Distinct().OrderBy(m => m.MinKg ?? 0).ToList();
+    string Tien(decimal? min, decimal? max, CoatLength long_)
+    {
+        var rule = theoCan.Where(r => r.MinKg == min && r.MaxKg == max && (!r.Coat.HasValue || r.Coat == long_))
+                          .OrderByDescending(r => r.Coat.HasValue).FirstOrDefault();
+        return rule == null ? "–" : rule.Amount.ToString("N0") + " ₫";
+    }
+}
+<div class="table-wrap">
+    <table class="price-table nd-bang">
+        <caption>Phụ thu theo cân nặng và độ dài lông (dịch vụ combo có thể nhân hệ số)</caption>
+        <thead>
+            <tr><th scope="col">Cân nặng</th><th scope="col">Lông ngắn</th><th scope="col">Lông dài</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var m in muc)
+            {
+                <tr>
+                    <th scope="row">@(m.MaxKg.HasValue ? $"{m.MinKg ?? 0:0.#} đến dưới {m.MaxKg:0.#} kg" : $"Từ {m.MinKg ?? 0:0.#} kg")</th>
+                    <td>@Tien(m.MinKg, m.MaxKg, CoatLength.Ngan)</td>
+                    <td>@Tien(m.MinKg, m.MaxKg, CoatLength.Dai)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
