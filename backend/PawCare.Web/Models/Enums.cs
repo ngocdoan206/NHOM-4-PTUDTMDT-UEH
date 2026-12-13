@@ -28,6 +28,9 @@ public enum PaymentMethod { VNPay = 1, TraTaiTiem = 2, COD = 3 }
 // Kết quả một lần thanh toán qua cổng VNPay
 public enum PaymentStatus { ChoXuLy = 1, ThanhCong = 2, ThatBai = 3 }
 
+// Cách nhận hàng của đơn có sản phẩm: giao tận nơi hoặc khách tự đến lấy tại tiệm
+public enum FulfillmentMethod { GiaoTanNoi = 1, LayTaiTiem = 2 }
+
 // Trạng thái giao hàng của đơn có sản phẩm cần giao (Quy định V2 mục 6: thông tin/trạng thái giao)
 public enum DeliveryStatus { ChoLayHang = 1, DangGiao = 2, DaGiao = 3, GiaoThatBai = 4 }
 
@@ -55,3 +58,6 @@ public enum ThanhPhanDichVu
 
 // Cách xếp nhiều bé trong một lần hẹn (Order.CachXep). Đơn cũ mặc định Nối tiếp.
 public enum CachXep { CungLuc = 1, NoiTiep = 2 }
+
+// Trạng thái hoàn tiền cọc/thanh toán của lịch hẹn (Bước 3). Chỉ ghi nhận, tiền được hoàn thủ công ngoài hệ thống.
+public enum TrangThaiHoan { KhongHoan = 0, ChoHoan = 1, DaHoan = 2 }

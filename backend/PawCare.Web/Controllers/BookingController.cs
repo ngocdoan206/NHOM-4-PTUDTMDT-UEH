@@ -169,7 +169,7 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
             totalMinutes = req.SpanMinutes,
             message = thongBao,
             chuyenNoiTiep,
-            gioiHan = loi != null && loi.StartsWith("Bạn đang có"),
+            gioiHan = loi != null && !loi.Contains("đã có lịch ngày"),
             slots = slots.Select(s => SlotJson(s, req)),
             suggestions = goiY.Select(s => SlotJson(s, req))
         });
@@ -249,8 +249,10 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
             return Loi("Không đủ groomer làm cùng lúc cho các bé đã chọn. Vui lòng chuyển sang Nối tiếp.");
 
         var subtotal = req.Pets.Sum(x => x.Prices.Sum());
+        var hanMuc = await booking.LayHanMucAsync(UserId);
         var order = new Order
         {
+            DepositAmount = hanMuc.PhaiCoc ? BookingRules.TinhCoc(subtotal) : 0,   // Bước 3: cọc 20% tổng trước giảm giá
             Code = await NewOrderCodeAsync(now),
             UserId = UserId,
             Status = OrderStatus.ChoThanhToan,
@@ -359,6 +361,12 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
 
         if (cach == "TraTaiTiem")
         {
+            // Bước 3: tài khoản từng lỡ hẹn phải cọc qua VNPay, không được chọn trả tại tiệm toàn bộ
+            if (order.DepositAmount > 0)
+            {
+                TempData["Loi"] = "Lịch hẹn của bạn cần đặt cọc qua VNPay. Vui lòng chọn Thanh toán cọc.";
+                return RedirectToAction(nameof(Held), new { id });
+            }
             // Trả tại tiệm: đơn "Đã xác nhận" ngay, bỏ giữ chỗ (tiêu chí F10)
             order.PaymentMethod = PaymentMethod.TraTaiTiem;
             order.Status = OrderStatus.DaXacNhan;
@@ -400,6 +408,8 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
             .ToList();
 
         vm.GioiHanLoi = await booking.KiemTraTaiKhoanAsync(UserId, Array.Empty<int>(), null, now);
+        vm.HanMuc = await booking.LayHanMucAsync(UserId);
+        vm.LanHenSapToi = await booking.DemLanHenSapToiAsync(UserId, now);
         return vm;
     }
 

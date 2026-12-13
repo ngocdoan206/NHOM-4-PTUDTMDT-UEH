@@ -19,6 +19,10 @@
     string[] buoc = { "Bé và dịch vụ", "Groomer và giờ", "Xác nhận", "Hoàn tất" };
     var step = confirmed ? 4 : 3;
     var loiDongY = TempData["LoiDongY"] as string;
+    // Bước 3: tài khoản từng lỡ hẹn phải cọc; phần còn lại trả tại tiệm
+    var phaiCoc = Model.DepositAmount > 0;
+    var tienCoc = Model.TienThanhToanOnline;
+    var tienTaiTiem = Model.TienTraTaiTiem;
 }
 
 <link rel="stylesheet" href="~/css/booking-flow.css" asp-append-version="true" />
@@ -126,22 +130,32 @@
                     <form method="post" asp-action="ChonThanhToan" asp-route-id="@Model.Id" class="bk-card bk-pay" id="pay-form" novalidate>
                         <fieldset class="bk-paychoice">
                             <legend class="bk-h3">Cách thanh toán</legend>
+                            @if (!phaiCoc)
+                            {
                             <label class="bk-option">
                                 <input type="radio" name="cach" value="TraTaiTiem" checked />
                                 <span class="bk-option__icon"><svg class="ti" aria-hidden="true"><use href="#ti-cash" /></svg></span>
                                 <span class="bk-option__body"><strong>Trả tại tiệm</strong><span class="bk-note">Thanh toán khi đón bé. Lịch được xác nhận ngay.</span></span>
                             </label>
+                            }
                             @if (VnPay.IsConfigured)
                             {
                                 <label class="bk-option">
-                                    <input type="radio" name="cach" value="VNPay" />
+                                    <input type="radio" name="cach" value="VNPay" checked="@phaiCoc" />
                                     <span class="bk-option__icon"><svg class="ti" aria-hidden="true"><use href="#ti-credit-card" /></svg></span>
-                                    <span class="bk-option__body"><strong>VNPay</strong><span class="bk-note">Thanh toán trực tuyến bằng thẻ ATM hoặc QR ngân hàng.</span></span>
+                                    @if (phaiCoc)
+                                    {
+                                        <span class="bk-option__body"><strong>Thanh toán cọc qua VNPay</strong><span class="bk-note" id="coc-note">Cọc @tienCoc.ToString("N0") ₫ · Trả tại tiệm @tienTaiTiem.ToString("N0") ₫</span></span>
+                                    }
+                                    else
+                                    {
+                                        <span class="bk-option__body"><strong>VNPay</strong><span class="bk-note">Thanh toán trực tuyến bằng thẻ ATM hoặc QR ngân hàng.</span></span>
+                                    }
                                 </label>
                             }
                             else
                             {
-                                <p class="bk-note">Thanh toán VNPay tạm thời chưa khả dụng</p>
+                                <p class="bk-note">@(phaiCoc ? $"Thanh toán VNPay tạm thời chưa khả dụng nên chưa đặt cọc được. Vui lòng gọi {BookingRules.ShopPhone}." : "Thanh toán VNPay tạm thời chưa khả dụng")</p>
                             }
                         </fieldset>
 
@@ -152,14 +166,29 @@
                                 <span>Tôi xác nhận bé không đang mang thai, không đang điều trị bệnh và không mới phẫu thuật; cân nặng và độ dài
                                     lông đã khai đúng, nếu bé thực tế khác thì tiệm báo lại giá trước khi làm. <span class="req" aria-hidden="true">*</span></span>
                             </label>
+                            <ul class="bk-policy__list" id="chinh-sach-huy">
+                                <li>Hủy từ 24 giờ trở lên trước giờ hẹn: hoàn 100% số đã thanh toán. Hủy từ 2 đến dưới 24 giờ: hoàn 50%.</li>
+                                <li>Hủy dưới 2 giờ trước giờ hẹn: không hoàn tiền và tính 1 lần không đến.</li>
+                                <li>Quá giờ hẹn 15 phút mà bé chưa được check-in: lịch của bé đó tự động chuyển Không đến và khung giờ được nhả cho khách khác. Chỉ khi không bé nào đến, cả lần hẹn mới bị tính 1 lần không đến.</li>
+                                <li>Đặt cọc @BookingRules.DepositPercent% tổng giá trước giảm giá áp dụng cho tài khoản đã từng không đến. Từ 3 lần không đến, tài khoản cần đặt lịch trực tiếp tại quầy.</li>
+                                <li>Tiệm hủy lịch: hoàn 100% và không tính lỗi cho bạn. Tiền hoàn do tiệm chuyển thủ công, bạn sẽ thấy trạng thái Chờ hoàn / Đã hoàn ở Đơn của tôi.</li>
+                            </ul>
                             <p class="form-error" id="dong-y-err" role="alert" hidden="@(loiDongY == null)">@(loiDongY ?? "Bạn cần đồng ý chính sách lịch hẹn trước khi xác nhận.")</p>
                         </div>
 
+                        @if (phaiCoc)
+                        {
+                            <div class="bk-total" id="tong-coc"><span>Cọc thanh toán qua VNPay</span><strong class="bk-money">@tienCoc.ToString("N0") ₫</strong></div>
+                            <div class="bk-total" id="tong-tai-tiem"><span>Trả tại tiệm</span><strong class="bk-money">@tienTaiTiem.ToString("N0") ₫</strong></div>
+                        }
+                        else
+                        {
                         <div class="bk-total bk-total--lg">
                             <span>Tổng thanh toán</span>
                             <strong class="bk-money">@Model.Total.ToString("N0") ₫</strong>
                         </div>
-                        <button type="submit" class="btn btn-cta bk-block" id="confirm-btn">Xác nhận đặt lịch</button>
+                        }
+                        <button type="submit" class="btn btn-cta bk-block" id="confirm-btn" disabled="@(phaiCoc && !VnPay.IsConfigured)">@(phaiCoc ? "Thanh toán cọc " + tienCoc.ToString("N0") + " ₫" : "Xác nhận đặt lịch")</button>
                         @if (TempData["Loi"] is string loi)
                         {
                             <p class="form-error" role="alert">@loi</p>
@@ -169,6 +198,22 @@
                 else if (TempData["Loi"] is string loi2)
                 {
                     <p class="bk-alert bk-alert--error" role="alert">@loi2</p>
+                }
+
+                @if (holding || confirmed)
+                {
+                    <section class="bk-card bk-before" aria-labelledby="before-title" id="luu-y-truoc-khi-den">
+                        <h2 class="bk-h3" id="before-title">Lưu ý trước khi đến</h2>
+                        <ul class="bk-policy__list">
+                            <li>Vui lòng đến đúng giờ hẹn. Quá giờ hẹn 15 phút mà bé chưa được check-in, lịch của bé đó sẽ tự động chuyển Không đến và tiệm nhả khung giờ cho khách khác. Chỉ khi không bé nào đến, cả lần hẹn mới bị tính 1 lần không đến.</li>
+                            <li>Cần hủy hoặc đổi lịch, hãy báo sớm: hủy từ 24 giờ trở lên được hoàn 100%, từ 2 đến dưới 24 giờ hoàn 50%, dưới 2 giờ không hoàn và tính 1 lần không đến.</li>
+                            @if (phaiCoc)
+                            {
+                                <li>Lịch này cần cọc @tienCoc.ToString("N0") ₫ qua VNPay; phần còn lại @tienTaiTiem.ToString("N0") ₫ trả tại tiệm khi đón bé.</li>
+                            }
+                            <li>Mang theo sổ tiêm chủng nếu có, và cho tiệm biết nếu bé đang mang thai, đang điều trị bệnh hoặc mới phẫu thuật.</li>
+                        </ul>
+                    </section>
                 }
             </div>
 
@@ -185,6 +230,13 @@
                         <dd>0 ₫ (dịch vụ tại tiệm)</dd>
                         <dt>Tổng cộng</dt>
                         <dd><strong class="bk-money">@Model.Total.ToString("N0") ₫</strong></dd>
+                        @if (phaiCoc)
+                        {
+                            <dt>Cọc @BookingRules.DepositPercent%@(Model.PaidAmount > 0 ? " (đã thanh toán)" : "")</dt>
+                            <dd id="sum-coc">@tienCoc.ToString("N0") ₫</dd>
+                            <dt>Trả tại tiệm</dt>
+                            <dd id="sum-tai-tiem">@tienTaiTiem.ToString("N0") ₫</dd>
+                        }
                     </dl>
 
                     @if (holding)

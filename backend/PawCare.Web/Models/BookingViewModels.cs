@@ -14,6 +14,9 @@ public class BookingPageViewModel
     public DateOnly MaxDate { get; set; }
     public string Error { get; set; }                                  // Lỗi khi giữ chỗ không dùng JS
     public string GioiHanLoi { get; set; }                             // Đã đủ số lần hẹn chưa diễn ra
+    public HanMuc HanMuc { get; set; } = BookingRules.TinhHanMuc(0);   // Bước 3: hạn mức theo số lần không đến
+    public int LanHenSapToi { get; set; }
+    public int LanHenConLai => Math.Max(0, HanMuc.ToiDaLanHen - LanHenSapToi);
 }
 
 public record BookingPetItem(int Id, string Name, PetSpecies Species, decimal WeightKg, CoatLength Coat);

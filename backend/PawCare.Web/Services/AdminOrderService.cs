@@ -31,6 +31,9 @@ public interface IAdminOrderService
 
     Task<AdminWalkInViewModel> BuildWalkInFormAsync(AdminWalkInViewModel input = null);
 
+    // Dịch vụ đang bán (id, tên) cho form thêm khách chờ
+    Task<List<GroomerFilterOption>> ListServiceOptionsAsync();
+
     Task<(bool Success, string ErrorField, string Message, int? CreatedOrderId)> CreateWalkInAsync(
         AdminWalkInViewModel model);
 }
@@ -138,6 +141,8 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
                 Total = o.Total,
                 Status = o.Status,
                 DeliveryStatus = o.DeliveryStatus,
+                FulfillmentMethod = o.FulfillmentMethod,
+                PickupDueAt = o.PickupDueAt,
                 PaymentMethod = o.PaymentMethod
             };
         }).ToList();
@@ -214,6 +219,8 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             Status = order.Status,
             DeliveryStatus = order.DeliveryStatus,
             DeliveredAt = order.DeliveredAt,
+            FulfillmentMethod = order.FulfillmentMethod,
+            PickupDueAt = order.PickupDueAt,
             PaymentMethod = order.PaymentMethod,
 
             Subtotal = order.Subtotal,
@@ -264,7 +271,17 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
                             && firstAppt != null
                             && now > firstAppt.StartAt,
             CanCancel = order.Status is OrderStatus.ChoThanhToan or OrderStatus.DaXacNhan,
-            BlockedReason = blockedReason
+            BlockedReason = blockedReason,
+            DepositAmount = order.DepositAmount,
+            PaidAmount = order.PaidAmount,
+            RefundAmount = order.RefundAmount,
+            RefundStatus = order.RefundStatus,
+            CoTinhLoi = order.CoTinhLoi,
+            CanCheckInPets = order.Status is OrderStatus.DaXacNhan or OrderStatus.DaCheckIn,
+            CanUndoNoShow = orderedAppts.Any(a => a.Status == OrderStatus.KhongDen && a.NoShowAt != null
+                                                  && now - a.NoShowAt.Value <= TimeSpan.FromHours(BookingRules.UndoNoShowHours)),
+            AdminCancelRefund = order.PaidAmount,   // Tiệm hủy: hoàn 100% số đã thanh toán
+            UserNoShowCount = order.UserId == null ? 0 : await db.Orders.CountAsync(o => o.UserId == order.UserId && o.CoTinhLoi)
         };
     }
 
@@ -313,7 +330,8 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
                 if (DateOnly.FromDateTime(now) < DateOnly.FromDateTime(firstAppt.StartAt))
                     return (false, $"Không thể check-in trước ngày hẹn ({firstAppt.StartAt:dd/MM/yyyy}).");
 
-                foreach (var a in order.Appointments)
+                // Chỉ các bé còn "Đã xác nhận"; bé đã Không đến (tự động) giữ nguyên
+                foreach (var a in order.Appointments.Where(a => a.Status == OrderStatus.DaXacNhan))
                 {
                     a.Status = OrderStatus.DaCheckIn;
                     a.CheckedInAt = now;
@@ -324,15 +342,18 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
                 if (now <= firstAppt.StartAt)
                     return (false, $"Chỉ được đánh dấu 'Không đến' sau giờ hẹn ({firstAppt.StartAt:HH:mm dd/MM/yyyy}).");
 
-                foreach (var a in order.Appointments)
+                foreach (var a in order.Appointments.Where(a => a.Status == OrderStatus.DaXacNhan))
+                {
                     a.Status = OrderStatus.KhongDen;
+                    a.NoShowAt = now;
+                }
             }
             else if (targetStatus == OrderStatus.DangThucHien)
             {
                 if (order.Appointments.Any(a => a.AdjustedPrice.HasValue && !a.IsAdjustmentConfirmed))
                     return (false, "Không thể bắt đầu thực hiện vì khách hàng chưa đồng ý đề nghị điều chỉnh giá.");
 
-                foreach (var a in order.Appointments)
+                foreach (var a in order.Appointments.Where(a => a.Status == OrderStatus.DaCheckIn))
                     a.Status = OrderStatus.DangThucHien;
             }
             else if (targetStatus == OrderStatus.SanSangDon)
@@ -340,12 +361,12 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
                 if (!order.Appointments.Any(a => a.Report != null))
                     return (false, "Vui lòng lập phiếu kết quả cho buổi này trước khi chuyển Sẵn sàng đón.");
 
-                foreach (var a in order.Appointments)
+                foreach (var a in order.Appointments.Where(a => a.Status == OrderStatus.DangThucHien))
                     a.Status = OrderStatus.SanSangDon;
             }
             else if (targetStatus == OrderStatus.HoanTat)
             {
-                foreach (var a in order.Appointments)
+                foreach (var a in order.Appointments.Where(a => a.Status == OrderStatus.SanSangDon))
                 {
                     a.Status = OrderStatus.HoanTat;
                     a.CompletedAt = now;
@@ -354,6 +375,7 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
 
             order.Status = targetStatus;
             order.UpdatedAt = now;
+            if (targetStatus == OrderStatus.KhongDen) QuyTacHuy.CapNhatKhiHetBeKhongDen(order, now);   // Bước 3: mất cọc, tính 1 lần lỡ hẹn
 
             await db.SaveChangesAsync();
             await tx.CommitAsync();
@@ -412,6 +434,10 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
                 order.Voucher.UsedCount -= 1;
             }
 
+            // Bước 3: tiệm hủy lịch hẹn thì hoàn 100% số đã thanh toán, không tính lỗi khách. Tính trước khi đổi trạng thái.
+            if (order.Appointments.Any())
+                QuyTacHuy.Ghi(order, QuyTacHuy.Tinh(order, PawCare.Web.Services.BookingRules.Now(), tiemHuy: true));
+
             // Cập nhật trạng thái đơn & mở lại giờ hẹn
             order.Status = OrderStatus.DaHuy;
             order.HoldExpiresAt = null;
@@ -425,7 +451,7 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             await db.SaveChangesAsync();
             await tx.CommitAsync();
 
-            return (true, $"Đã hủy đơn {order.Code}, mở lại khung giờ hẹn và hoàn tác tồn kho/voucher (nếu có).");
+            return (true, $"Đã hủy đơn {order.Code}, mở lại khung giờ hẹn và hoàn tác tồn kho/voucher (nếu có)." + (order.RefundAmount > 0 ? $" Chờ hoàn {order.RefundAmount:N0} đ cho khách." : ""));
         }
         catch
         {
@@ -573,9 +599,14 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             if (expectedDelivery.HasValue && currentDelivery != expectedDelivery.Value)
                 return (false, "Trạng thái giao hàng vừa thay đổi. Vui lòng tải lại trang.");
 
-            bool validStep = (currentDelivery, targetDelivery) switch
+            // Đơn lấy tại tiệm không qua bước giao: Chờ lấy chuyển thẳng sang Đã lấy
+            bool pickupDone = order.FulfillmentMethod == FulfillmentMethod.LayTaiTiem
+                              && currentDelivery == DeliveryStatus.ChoLayHang
+                              && targetDelivery == DeliveryStatus.DaGiao;
+
+            bool validStep = pickupDone || (currentDelivery, targetDelivery) switch
             {
-                (DeliveryStatus.ChoLayHang, DeliveryStatus.DangGiao) => true,
+                (DeliveryStatus.ChoLayHang, DeliveryStatus.DangGiao) when order.FulfillmentMethod != FulfillmentMethod.LayTaiTiem => true,
                 (DeliveryStatus.DangGiao, DeliveryStatus.DaGiao) => true,
                 (DeliveryStatus.DangGiao, DeliveryStatus.GiaoThatBai) => true,
                 (DeliveryStatus.GiaoThatBai, DeliveryStatus.DangGiao) => true, // Đang giao lại
@@ -718,6 +749,10 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
 
         return vm;
     }
+
+    public async Task<List<GroomerFilterOption>> ListServiceOptionsAsync() =>
+        await db.Products.AsNoTracking().Where(p => p.Type == ItemType.DichVu && p.IsActive).OrderBy(p => p.Sku)
+            .Select(p => new GroomerFilterOption { Id = p.Id, Name = p.Name }).ToListAsync();
 
     // 9. Chuẩn bị form Tạo lịch tại quầy (/Admin/Orders/WalkIn)
     public async Task<AdminWalkInViewModel> BuildWalkInFormAsync(AdminWalkInViewModel input = null)

@@ -16,6 +16,7 @@ public static class TroLyHieuCau
     // Các câu về hủy, cọc, đến muộn không nằm ở đây vì đã có mục Chính sách.
     private static readonly (string CauHoi, string[] TuKhoa)[] Faq =
     {
+        ("Vì sao phải nhập mã xác thực email?", new[] { "otp", "xac thuc", "ma xac nhan" }),
         ("Tiệm mở cửa giờ nào và đặt lịch trước bao lâu?", new[] { "truoc bao lau", "dat truoc may ngay" }),
         ("Giữ chỗ trong bao lâu?", new[] { "giu cho" }),
         ("Một lần hẹn đặt được mấy bé?", new[] { "may be", "bao nhieu be" }),

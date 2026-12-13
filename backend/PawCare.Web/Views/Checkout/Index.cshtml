@@ -2,132 +2,165 @@
 @model PawCare.Web.ViewModels.CheckoutPageViewModel
 @inject PawCare.Web.Services.VnPayService VnPay
 @{
-    ViewData["Title"] = "Đặt hàng";
+    ViewData["Title"] = "Thanh toán";
+
+    var pickup = Model.Form.FulfillmentMethod == FulfillmentMethod.LayTaiTiem;
+
+    // Cách thanh toán đang chọn phải hợp lệ với cách nhận hàng: giao tận nơi dùng COD/VNPay, lấy tại tiệm dùng Trả khi lấy hàng/VNPay
+    var pay = Model.Form.PaymentMethod;
+    if (pay == PaymentMethod.VNPay && !VnPay.IsConfigured) pay = pickup ? PaymentMethod.TraTaiTiem : PaymentMethod.COD;
+    if (pickup && pay == PaymentMethod.COD) pay = PaymentMethod.TraTaiTiem;
+    if (!pickup && pay == PaymentMethod.TraTaiTiem) pay = PaymentMethod.COD;
+
+    string Img(string u) => string.IsNullOrEmpty(u) ? "" : Url.Content("~/" + u.TrimStart('~', '/'));
 }
 @functions {
     static string Vnd(decimal d) => d.ToString("N0") + " ₫";
 }
 
-@* Khung trang chung: cùng độ rộng, lề và khoảng trên/dưới với các trang khác *@
-<div class="container page">
-<h1>Đặt hàng</h1>
+@* Thanh toán một trang: bên trái là các bước, bên phải là tóm tắt đơn cố định khi cuộn. Giao diện trong wwwroot/css/shop.css (lớp co-*) *@
+<div class="container page co-page">
+    <h1 class="co-heading">Thanh toán</h1>
 
-<form asp-controller="Checkout" asp-action="Place" method="post">
-    <p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
-    <div asp-validation-summary="All" class="text-danger"></div>
+    <form id="co-form" class="co-layout" asp-controller="Checkout" asp-action="Place" method="post" data-fee-url="@Url.Action("Fee", "Checkout")">
+        <div class="co-main">
+            <p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
-    <div class="row g-4">
-        <div class="col-md-7">
-            <h2>Thông tin giao hàng</h2>
-
-            <div class="mb-3">
-                <label asp-for="Form.ReceiverName" class="form-label">Họ tên người nhận <span class="req" aria-hidden="true">*</span></label>
-                <input asp-for="Form.ReceiverName" class="form-control" autocomplete="name" required aria-required="true" />
-                <span asp-validation-for="Form.ReceiverName" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Form.ReceiverPhone" class="form-label">Số điện thoại <span class="req" aria-hidden="true">*</span></label>
-                <input asp-for="Form.ReceiverPhone" type="tel" class="form-control" autocomplete="tel" placeholder="0912 345 678 hoặc +84 912 345 678" required aria-required="true" />
-                <span asp-validation-for="Form.ReceiverPhone" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Form.ShippingAddress" class="form-label">Địa chỉ giao hàng <span class="req" aria-hidden="true">*</span></label>
-                <input asp-for="Form.ShippingAddress" class="form-control" autocomplete="street-address" required aria-required="true" />
-                <span asp-validation-for="Form.ShippingAddress" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Form.ShippingZoneId" class="form-label">Khu vực <span class="req" aria-hidden="true">*</span></label>
-                <select asp-for="Form.ShippingZoneId" id="zone" class="form-select" required aria-required="true">
-                    <option value="0">-- Chọn khu vực --</option>
-                    @foreach (var z in Model.Zones)
-                    {
-                        <option value="@z.Id" selected="@(z.Id == Model.Form.ShippingZoneId)">@z.Name (@Vnd(z.Fee))</option>
-                    }
-                </select>
-                <span asp-validation-for="Form.ShippingZoneId" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Form.Note" class="form-label">Ghi chú (không bắt buộc)</label>
-                <textarea asp-for="Form.Note" class="form-control" rows="2"></textarea>
-            </div>
-
-            <h2>Phương thức thanh toán <span class="req" aria-hidden="true">*</span></h2>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="Form.PaymentMethod" id="pm-cod" value="COD"
-                       checked="@(Model.Form.PaymentMethod == PaymentMethod.COD || !VnPay.IsConfigured)">
-                <label class="form-check-label" for="pm-cod">Thanh toán khi nhận hàng (COD)</label>
-            </div>
-            @if (VnPay.IsConfigured)
-            {
-                <div class="form-check">
-                    <input class="form-check-input" type="radio" name="Form.PaymentMethod" id="pm-vnpay" value="VNPay"
-                           checked="@(Model.Form.PaymentMethod == PaymentMethod.VNPay)">
-                    <label class="form-check-label" for="pm-vnpay">Thanh toán online qua VNPay (giữ hàng 10 phút)</label>
+            <section class="co-card" aria-labelledby="co-contact-title">
+                <h2 id="co-contact-title" class="co-title">Liên hệ</h2>
+                <div class="co-field">
+                    <label asp-for="Form.ReceiverName" class="form-label">Họ tên người nhận <span class="req" aria-hidden="true">*</span></label>
+                    <input asp-for="Form.ReceiverName" class="form-control" autocomplete="name" required aria-required="true" />
+                    <span asp-validation-for="Form.ReceiverName" class="text-danger"></span>
                 </div>
-            }
-            else
-            {
-                <p class="text-muted mb-2">Thanh toán VNPay tạm thời chưa khả dụng</p>
-            }
-            <div class="form-check">
-                <input class="form-check-input" type="radio" id="pm-store" disabled>
-                <label class="form-check-label text-muted" for="pm-store">Trả tại tiệm (chỉ dành cho lịch hẹn dịch vụ)</label>
+                <div class="co-field">
+                    <label asp-for="Form.ReceiverPhone" class="form-label">Số điện thoại <span class="req" aria-hidden="true">*</span></label>
+                    <input asp-for="Form.ReceiverPhone" type="tel" class="form-control" autocomplete="tel" placeholder="0912 345 678 hoặc +84 912 345 678" required aria-required="true" />
+                    <span asp-validation-for="Form.ReceiverPhone" class="text-danger"></span>
+                </div>
+                <div class="co-field">
+                    <label asp-for="Form.Note" class="form-label">Ghi chú (không bắt buộc)</label>
+                    <textarea asp-for="Form.Note" class="form-control" rows="2"></textarea>
+                </div>
+            </section>
+
+            <fieldset class="co-card" aria-labelledby="co-method-title">
+                <legend id="co-method-title" class="co-title">Cách nhận hàng <span class="req" aria-hidden="true">*</span></legend>
+                <label class="co-option">
+                    <input type="radio" name="Form.FulfillmentMethod" value="GiaoTanNoi" checked="@(!pickup)" />
+                    <span class="co-option-body">
+                        <span class="co-option-title">Giao tận nơi</span>
+                        <span class="co-option-note">Phí giao tính theo khu vực</span>
+                    </span>
+                </label>
+                <label class="co-option">
+                    <input type="radio" name="Form.FulfillmentMethod" value="LayTaiTiem" checked="@pickup" />
+                    <span class="co-option-body">
+                        <span class="co-option-title">Lấy tại tiệm</span>
+                        <span class="co-option-note">Miễn phí giao</span>
+                    </span>
+                </label>
+            </fieldset>
+
+            <section id="co-delivery" class="co-card" aria-labelledby="co-address-title" hidden="@pickup">
+                <h2 id="co-address-title" class="co-title">Địa chỉ và khu vực giao</h2>
+                <div class="co-field">
+                    <label asp-for="Form.ShippingAddress" class="form-label">Địa chỉ giao hàng <span class="req" aria-hidden="true">*</span></label>
+                    <input asp-for="Form.ShippingAddress" class="form-control" autocomplete="street-address" required aria-required="true" />
+                    <span asp-validation-for="Form.ShippingAddress" class="text-danger"></span>
+                </div>
+                <div class="co-field">
+                    <label asp-for="Form.ShippingZoneId" class="form-label">Khu vực <span class="req" aria-hidden="true">*</span></label>
+                    <select asp-for="Form.ShippingZoneId" id="zone" class="form-select" required aria-required="true">
+                        <option value="0">-- Chọn khu vực --</option>
+                        @foreach (var z in Model.Zones)
+                        {
+                            <option value="@z.Id" selected="@(z.Id == Model.Form.ShippingZoneId)">@z.Name (@Vnd(z.Fee))</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Form.ShippingZoneId" class="text-danger"></span>
+                </div>
+            </section>
+
+            <section id="co-pickup" class="co-card co-pickup" aria-labelledby="co-pickup-title" hidden="@(!pickup)">
+                <h2 id="co-pickup-title" class="co-title">Nhận hàng tại tiệm</h2>
+                <p class="co-line"><strong>Địa chỉ:</strong> 279 Nguyễn Tri Phương, Phường Diên Hồng</p>
+                <p class="co-line"><strong>Hotline:</strong> 0123456789</p>
+                <p class="co-line">Tiệm giữ hàng 3 ngày kể từ khi đặt.</p>
+            </section>
+
+            <fieldset class="co-card" aria-labelledby="co-pay-title">
+                <legend id="co-pay-title" class="co-title">Thanh toán <span class="req" aria-hidden="true">*</span></legend>
+
+                <label class="co-option" data-methods="GiaoTanNoi" hidden="@pickup">
+                    <input type="radio" name="Form.PaymentMethod" value="COD" checked="@(pay == PaymentMethod.COD)" />
+                    <span class="co-option-body">
+                        <span class="co-option-title">Thanh toán khi nhận hàng (COD)</span>
+                    </span>
+                </label>
+                <label class="co-option" data-methods="LayTaiTiem" hidden="@(!pickup)">
+                    <input type="radio" name="Form.PaymentMethod" value="TraTaiTiem" checked="@(pay == PaymentMethod.TraTaiTiem)" disabled="@(!pickup)" />
+                    <span class="co-option-body">
+                        <span class="co-option-title">Trả khi lấy hàng</span>
+                        <span class="co-option-note">Thanh toán tại tiệm lúc bạn đến lấy</span>
+                    </span>
+                </label>
+                @if (VnPay.IsConfigured)
+                {
+                    <label class="co-option" data-methods="GiaoTanNoi LayTaiTiem">
+                        <input type="radio" name="Form.PaymentMethod" value="VNPay" checked="@(pay == PaymentMethod.VNPay)" />
+                        <span class="co-option-body">
+                            <span class="co-option-title">Thanh toán online qua VNPay</span>
+                            <span class="co-option-note">Giữ hàng 10 phút để thanh toán</span>
+                        </span>
+                    </label>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Thanh toán VNPay tạm thời chưa khả dụng</p>
+                }
+            </fieldset>
+
+            <div class="co-actions">
+                <button type="submit" class="co-submit">Đặt hàng</button>
+                <a asp-controller="Cart" asp-action="Index">← Quay lại giỏ hàng</a>
             </div>
         </div>
 
-        <div class="col-md-5">
-            <h2>Đơn hàng của bạn</h2>
-            <ul class="list-group mb-3">
+        <aside class="co-summary" aria-labelledby="co-sum-title">
+            <h2 id="co-sum-title" class="co-title">Đơn hàng của bạn</h2>
+            <ul class="co-items">
                 @foreach (var l in Model.Cart.Lines)
                 {
-                    <li class="list-group-item d-flex justify-content-between">
-                        <span>@l.Name × @l.Quantity</span>
-                        <span>@Vnd(l.LineTotal)</span>
+                    <li class="co-item">
+                        <img src="@Img(l.ImageUrl)" alt="" width="48" height="48" loading="lazy" />
+                        <span class="co-item-name">@l.Name <span class="co-qty">× @l.Quantity</span></span>
+                        <span class="co-money">@Vnd(l.LineTotal)</span>
                     </li>
                 }
             </ul>
-            <div class="mb-3">
+
+            <div class="co-voucher">
                 <label asp-for="Form.VoucherCode" class="form-label">Mã giảm giá</label>
-                <div class="input-group">
+                <div class="co-voucher-row">
                     <input asp-for="Form.VoucherCode" id="voucher" class="form-control" maxlength="30" autocomplete="off" placeholder="Nhập mã" />
-                    <button type="button" id="apply-voucher" class="btn btn-outline-secondary">Áp dụng</button>
+                    <button type="button" id="apply-voucher" class="pc-btn co-apply">Áp dụng</button>
                 </div>
                 <div id="voucher-msg" class="small mt-1 @(Model.VoucherOk ? "text-success" : "text-danger")" role="status">@Model.VoucherMessage</div>
             </div>
-            <p class="d-flex justify-content-between mb-1">Tạm tính <span>@Vnd(Model.Cart.Subtotal)</span></p>
-            <p class="d-flex justify-content-between mb-1">Giảm giá <span id="discount">@(Model.Discount > 0 ? "−" : "")@Vnd(Model.Discount)</span></p>
-            <p class="d-flex justify-content-between mb-1">Phí giao hàng <span id="fee">@Vnd(Model.ShippingFee)</span></p>
-            <p class="d-flex justify-content-between fw-bold fs-5">Tổng cộng <span id="total">@Vnd(Model.Total)</span></p>
-            <button type="submit" class="btn btn-primary w-100">Đặt hàng</button>
-            <p class="mt-2"><a asp-controller="Cart" asp-action="Index">← Quay lại giỏ hàng</a></p>
-        </div>
-    </div>
-</form>
+
+            <dl class="co-totals">
+                <div><dt>Tạm tính</dt><dd class="co-money">@Vnd(Model.Cart.Subtotal)</dd></div>
+                <div><dt>Giảm giá</dt><dd id="discount" class="co-money">@(Model.Discount > 0 ? "−" : "")@Vnd(Model.Discount)</dd></div>
+                <div><dt>Phí giao</dt><dd id="fee" class="co-money">@(pickup ? "Miễn phí" : Vnd(Model.ShippingFee))</dd></div>
+                <div class="co-grand"><dt>Tổng cộng</dt><dd id="total" class="co-money">@Vnd(Model.Total)</dd></div>
+            </dl>
+        </aside>
+    </form>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        // Khách chọn khu vực hoặc áp mã: hỏi máy chủ phí giao, giảm giá và tổng tiền rồi hiển thị (trang không tự tính giá)
-        const zone = document.getElementById('zone');
-        const voucher = document.getElementById('voucher');
-        const msg = document.getElementById('voucher-msg');
-        const money = n => Number(n).toLocaleString('vi-VN') + ' ₫';
-        async function refresh() {
-            const url = '/Checkout/Fee?zoneId=' + encodeURIComponent(zone.value)
-                      + '&voucherCode=' + encodeURIComponent(voucher.value.trim());
-            const res = await fetch(url);
-            if (!res.ok) return;
-            const q = await res.json();
-            document.getElementById('fee').textContent = money(q.fee);
-            document.getElementById('discount').textContent = (q.discount > 0 ? '−' : '') + money(q.discount);
-            document.getElementById('total').textContent = money(q.total);
-            msg.textContent = q.voucherMessage || '';
-            msg.className = 'small mt-1 ' + (q.voucherOk ? 'text-success' : 'text-danger');
-        }
-        zone.addEventListener('change', refresh);
-        document.getElementById('apply-voucher').addEventListener('click', refresh);
-        // Nhấn Enter trong ô mã thì áp mã chứ không gửi form đặt hàng
-        voucher.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); refresh(); } });
-    </script>
+    <script src="~/js/shop-checkout.js" asp-append-version="true"></script>
 }
