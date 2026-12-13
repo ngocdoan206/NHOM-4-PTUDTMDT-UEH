@@ -36,6 +36,15 @@ public class OrdersController(OrderService orders, ReviewService reviews) : Cont
         return RedirectToAction(nameof(Details), new { code });
     }
 
+    // Đổi đơn sản phẩm đang chờ VNPay sang trả sau; cách trả sau do máy chủ chọn theo hình thức nhận hàng
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DoiCachThanhToan(string code)
+    {
+        var r = await orders.DoiSangTraSauAsync(UserId, code);
+        TempData[r.Ok ? "OrderMessage" : "OrderError"] = r.Message;
+        return RedirectToAction(nameof(Details), new { code });
+    }
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Cancel(string code)
     {

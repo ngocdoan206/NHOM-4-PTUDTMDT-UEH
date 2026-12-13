@@ -125,9 +125,32 @@
                     }
                 </section>
 
+                @* Vừa quay về từ VNPay mà chưa thanh toán được: thử lại hoặc đổi cách thanh toán *@
+                @if (holding && TempData["VnPayLoi"] is string vnPayLoi)
+                {
+                    <section class="bk-card bk-vnpay" id="vnpay-loi" role="alert" aria-labelledby="vnpay-loi-title">
+                        <h2 class="bk-h3" id="vnpay-loi-title">@vnPayLoi</h2>
+                        @if (phaiCoc)
+                        {
+                            <p>Tài khoản của bạn từng không đến theo lịch hẹn nên cần đặt cọc qua VNPay để giữ lịch này. Chỗ vẫn được giữ đến hết thời gian đếm ngược.</p>
+                        }
+                        else
+                        {
+                            <p>Chỗ vẫn được giữ đến hết thời gian đếm ngược. Bạn có thể thanh toán lại hoặc đổi sang cách khác.</p>
+                        }
+                        <div class="pc-nut-doi">
+                            <a class="btn btn-primary" asp-controller="ThanhToan" asp-action="TaoThanhToan" asp-route-orderId="@Model.Id" data-mot-lan>Thanh toán lại qua VNPay</a>
+                            @if (!phaiCoc)
+                            {
+                                <a class="btn btn-outline" href="#pay-form" id="doi-cach">Đổi cách thanh toán</a>
+                            }
+                        </div>
+                    </section>
+                }
+
                 @if (holding)
                 {
-                    <form method="post" asp-action="ChonThanhToan" asp-route-id="@Model.Id" class="bk-card bk-pay" id="pay-form" novalidate>
+                    <form method="post" asp-action="ChonThanhToan" asp-route-id="@Model.Id" class="bk-card bk-pay" id="pay-form" data-mot-lan novalidate>
                         <fieldset class="bk-paychoice">
                             <legend class="bk-h3">Cách thanh toán</legend>
                             @if (!phaiCoc)

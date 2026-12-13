@@ -125,3 +125,27 @@ document.addEventListener("submit", async function (e) {
         btn.disabled = false;
     }
 });
+
+// Chống bấm hai lần (data-mot-lan): form khóa nút sau khi gửi, liên kết bỏ qua lần bấm thứ hai
+document.addEventListener("submit", function (e) {
+    const form = e.target.closest("form[data-mot-lan]");
+    if (!form || e.defaultPrevented) return;
+    if (form.dataset.dangGui) { e.preventDefault(); return; }
+    form.dataset.dangGui = "1";
+    setTimeout(function () { form.querySelectorAll("button[type=submit]").forEach(function (b) { b.disabled = true; }); }, 0);
+});
+document.addEventListener("click", function (e) {
+    const a = e.target.closest("a[data-mot-lan]");
+    if (!a) return;
+    if (a.getAttribute("aria-disabled") === "true") { e.preventDefault(); return; }
+    a.setAttribute("aria-disabled", "true");
+});
+// Quay lại bằng nút Back (trang lấy từ bộ nhớ đệm) thì mở khóa lại
+window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    document.querySelectorAll("form[data-dang-gui]").forEach(function (f) {
+        delete f.dataset.dangGui;
+        f.querySelectorAll("button[type=submit]").forEach(function (b) { b.disabled = false; });
+    });
+    document.querySelectorAll("a[data-mot-lan]").forEach(function (a) { a.removeAttribute("aria-disabled"); });
+});

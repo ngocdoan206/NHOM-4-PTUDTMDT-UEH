@@ -181,10 +181,15 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             .Include(o => o.Appointments).ThenInclude(a => a.Service)
             .Include(o => o.Appointments).ThenInclude(a => a.Groomer)
             .Include(o => o.Appointments).ThenInclude(a => a.Report)
+            .Include(o => o.Payments)
             .AsNoTracking()
             .FirstOrDefaultAsync(o => o.Id == orderId);
 
         if (order == null) return null;
+
+        // Giao dịch VNPay về muộn (nếu có) để gắn nhãn cho Admin
+        var denMuon = order.Payments.Where(p => p.Status == PaymentStatus.ThanhCong
+            && (p.Provider == Payment.DenSauDoiCach || p.Provider == Payment.DenSauHuy)).ToList();
 
         var now = PawCare.Web.Services.BookingRules.Now();
         var today = DateOnly.FromDateTime(now);
@@ -227,6 +232,11 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             FulfillmentMethod = order.FulfillmentMethod,
             PickupDueAt = order.PickupDueAt,
             PaymentMethod = order.PaymentMethod,
+            VnPayDenMuon = denMuon.Sum(p => p.Amount),
+            VnPayDenMuonNhan = denMuon.Count == 0 ? null
+                : denMuon.Any(p => p.Provider == Payment.DenSauDoiCach)
+                    ? "Thanh toán VNPay đến sau khi đổi cách trả"
+                    : "Thanh toán VNPay đến sau khi đơn đã hủy",
 
             Subtotal = order.Subtotal,
             Discount = order.Discount,
@@ -675,7 +685,8 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             .Include(a => a.Service)
             .AsNoTracking()
             .Where(a => a.StartAt < rangeEnd && a.EndAt > rangeStart
-                        && a.Status != OrderStatus.DaHuy);
+                        && a.Status != OrderStatus.DaHuy
+                        && !a.Order.Code.StartsWith(SeedData.DemoOrderPrefix));   // lịch hẹn mẫu không lên lịch làm việc
 
         if (statusFilter.HasValue)
             apptQuery = apptQuery.Where(a => a.Status == statusFilter.Value);

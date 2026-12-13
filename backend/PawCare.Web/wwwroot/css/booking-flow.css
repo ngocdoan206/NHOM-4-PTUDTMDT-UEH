@@ -196,7 +196,7 @@
 .bk-main { display: grid; gap: 16px; min-width: 0; }
 .bk-screen { display: grid; gap: 16px; }
 .bk-screen[hidden] { display: none; }
-.bk-side { display: grid; gap: 16px; align-self: stretch; align-content: start; }
+.bk-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-self: stretch; align-content: start; }
 
 .bk-card {
   display: grid; gap: 16px; padding: 24px;

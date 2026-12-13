@@ -265,18 +265,36 @@
 .home-bao-gia .quick-quote-form { padding: 0; }
 
 /* C2. Đánh giá chạy ngang */
-.dg { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; grid-template-areas: "truoc dai sau"; align-items: center; gap: 8px; }
+.dg { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; grid-template-areas: "truoc dai sau" ". cham ."; align-items: center; gap: 8px; }
 .dg-dai { grid-area: dai; display: flex; gap: 24px; margin: 0; padding: 4px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; list-style: none; scrollbar-width: thin; }
 .dg-dai:focus-visible { outline: 3px solid var(--color-primary-hover); outline-offset: 2px; border-radius: 12px; }
 .dg-muc { flex: 0 0 calc((100% - 48px) / 3); scroll-snap-align: start; display: flex; min-width: 0; }
-.dg-muc > .card { flex: 1; margin: 0; }
+.dg-dau { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 24px; }
+.home-band .dg-dau h2 { margin: 0; }
+.dg-tb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.dg-sao { color: #E8A317; letter-spacing: 2px; white-space: nowrap; }
+.dg-sao__trong { color: #E3E8EC; }
+.dg-the { position: relative; display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; margin: 0; padding: 16px; background: #FFFFFF; border: 1px solid #B8DCD7; border-radius: 12px; }
+.dg-the .dg-sao { margin: 0; font-size: 1.125rem; }
+.dg-ngoac { position: absolute; top: 4px; right: 16px; font: 700 64px/1 Georgia, serif; color: #007A6E; opacity: .14; }
+.dg-chip { max-width: 100%; padding: 4px 12px; font-size: 0.875rem; color: #00665C; background: #E8F5F3; border-radius: 999px; text-decoration: none; }
+.dg-chip:hover, .dg-chip:focus-visible { color: #00665C; text-decoration: underline; }
+.dg-the blockquote { flex: 1; margin: 0; overflow-wrap: anywhere; }
+.dg-the figcaption { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dg-the figcaption > span:last-child { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.dg-anh { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; color: #007A6E; background: #E8F5F3; border-radius: 50%; }
+.dg-phu { font-size: 0.875rem; color: #5C6570; }
+.dg-cham { grid-area: cham; display: flex; flex-wrap: wrap; justify-content: center; min-height: 24px; }
+.dg-cham button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; background: none; border: 0; cursor: pointer; }
+.dg-cham button::before { content: ""; width: 8px; height: 8px; background: #B8DCD7; border-radius: 50%; }
+.dg-cham button[aria-current="true"]::before { width: 12px; height: 12px; background: #007A6E; }
 .dg-nut { width: 40px; height: 40px; border: 1px solid #007A6E; border-radius: 50%; font-size: 24px; line-height: 1; color: #007A6E; background: #FFFFFF; cursor: pointer; }
 .dg-nut:hover { color: #FFFFFF; background: #00665C; }
 .dg-nut--truoc { grid-area: truoc; }
 .dg-nut--sau { grid-area: sau; }
 @media (max-width: 1023px) { .dg-muc { flex-basis: calc((100% - 24px) / 2); } }
 @media (max-width: 599px) {
-  .dg { grid-template-columns: 1fr 1fr; grid-template-areas: "dai dai" "truoc sau"; }
+  .dg { grid-template-columns: 1fr 1fr; grid-template-areas: "dai dai" "cham cham" "truoc sau"; }
   .dg-muc { flex-basis: 100%; }
   .dg-nut--truoc { justify-self: end; }
 }
@@ -285,5 +303,7 @@
 .home-ve { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
 .home-ve__anh { width: 100%; height: 100%; min-height: 240px; object-fit: cover; border-radius: 12px; }
 .home-ve__chu p { margin-bottom: 8px; }
-.home-ve__map { width: 100%; height: 100%; min-height: 280px; border: 0; border-radius: 12px; background: #FFFFFF; }
+.home-ve__ban-do { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.home-ve__map { flex: 1; width: 100%; min-height: 280px; border: 0; border-radius: 12px; background: #FFFFFF; }
+.home-ve__xem { align-self: flex-start; }
 @media (max-width: 1023px) { .home-ve { grid-template-columns: minmax(0, 1fr); } .home-ve__anh { height: auto; min-height: 0; aspect-ratio: 16 / 9; } }

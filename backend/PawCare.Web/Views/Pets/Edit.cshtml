@@ -3,6 +3,7 @@
     ViewData["Title"] = "Cập nhật hồ sơ bé";
 }
 
+<link rel="stylesheet" href="~/css/care.css" asp-append-version="true" />
 <div class="container page" style="max-width: 680px;">
     <h2 class="mb-3">Cập nhật hồ sơ bé: @Model.Name</h2>
     <div class="card shadow-sm">
@@ -20,3 +21,7 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/care.js" asp-append-version="true"></script>
+}

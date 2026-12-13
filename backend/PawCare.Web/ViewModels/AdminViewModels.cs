@@ -385,6 +385,8 @@ public class AdminOrderDetailViewModel
     public FulfillmentMethod FulfillmentMethod { get; set; }
     public DateTime? PickupDueAt { get; set; }   // Hạn lấy hàng của đơn lấy tại tiệm
     public PaymentMethod PaymentMethod { get; set; }
+    public string VnPayDenMuonNhan { get; set; }  // Nhãn khi tiền VNPay về muộn; trống nếu không có
+    public decimal VnPayDenMuon { get; set; }
 
     public decimal Subtotal { get; set; }
     public decimal Discount { get; set; }
