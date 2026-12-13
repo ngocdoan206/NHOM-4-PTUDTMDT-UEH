@@ -1,113 +1,233 @@
-using System.Net;
-using System.Net.Mail;
 using System.Text;
-using Microsoft.Extensions.Options;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Time.Testing;
+using PawCare.Web.Data;
+using PawCare.Web.Models;
+using PawCare.Web.Services;
 
-namespace PawCare.Web.Services;
+namespace PawCare.Tests;
 
-// Cấu hình gửi email (mục Smtp trong cấu hình).
-// Smtp:User và Smtp:Password đặt bằng dotnet user-secrets (máy phát triển)
-// hoặc appsettings.Production.json (đã có trong .gitignore), KHÔNG ghi vào file được git theo dõi.
-public class SmtpOptions
+// Kiểm thử dịch vụ OTP xác thực email (Bước 4) trên SQL Server LocalDB.
+// Mỗi ca dùng một CSDL tạm riêng, xóa sau khi chạy xong. Thời gian giả lập bằng FakeTimeProvider, không chờ thật.
+public class EmailOtpServiceTests : IDisposable
 {
-    public string Host { get; set; } = "smtp.gmail.com";
-    public int Port { get; set; } = 587;
-    public string User { get; set; } = "";
-    public string Password { get; set; } = "";
-    public string FromName { get; set; } = "PawCare";
-}
+    // Máy kiểm thử: mặc định LocalDB; có thể đổi bằng biến môi trường PAWCARE_TEST_CHUOI_KET_NOI
+    // (ví dụ: Server=.\SQLEXPRESS;Trusted_Connection=True;TrustServerCertificate=True)
+    private static string ChuoiKetNoiGoc =>
+        Environment.GetEnvironmentVariable("PAWCARE_TEST_CHUOI_KET_NOI")
+        ?? "Server=(localdb)\\mssqllocaldb;Trusted_Connection=True;TrustServerCertificate=True";
 
-// Dịch vụ gửi mã OTP. Tách interface để kiểm thử có thể thay bằng bản giả.
-public interface IEmailSender
-{
-    // Gửi mã xác thực; trả về true nếu coi như đã gửi được.
-    Task<bool> GuiMaXacThucAsync(string email, string maXacThuc);
-}
+    private readonly string _tenCsdl = "PawCare_Test_" + Guid.NewGuid().ToString("N");
+    private readonly ApplicationDbContext _db;
+    private readonly FakeEmailSender _sender = new FakeEmailSender();
+    private readonly FakeTimeProvider _time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero));
+    private readonly EmailOtpService _service;
+    private readonly ApplicationUser _user;
 
-// Gửi email qua Gmail SMTP (STARTTLS, cổng 587) bằng System.Net.Mail.
-// Thiếu cấu hình: ở Development thì in mã ra console để vẫn test được; ở Production thì trả về false.
-public class EmailSender : IEmailSender
-{
-    private readonly SmtpOptions _opt;
-    private readonly Microsoft.Extensions.Hosting.IHostEnvironment _env;
-    private readonly ILogger<EmailSender> _logger;
-
-    public EmailSender(
-        IOptions<SmtpOptions> options,
-        Microsoft.Extensions.Hosting.IHostEnvironment env,
-        ILogger<EmailSender> logger)
+    public EmailOtpServiceTests()
     {
-        _opt = options.Value;
-        _env = env;
-        _logger = logger;
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseSqlServer($"{ChuoiKetNoiGoc};Database={_tenCsdl}")
+            .Options;
+        _db = new ApplicationDbContext(options);
+        _db.Database.EnsureCreated();
+
+        _user = new ApplicationUser
+        {
+            Id = Guid.NewGuid().ToString(),
+            UserName = "khach@test.vn",
+            NormalizedUserName = "KHACH@TEST.VN",
+            Email = "khach@test.vn",
+            NormalizedEmail = "KHACH@TEST.VN",
+            FullName = "Khách thử",
+            EmailConfirmed = false
+        };
+        _db.Users.Add(_user);
+        _db.SaveChanges();
+
+        _service = new EmailOtpService(_db, _sender, _time);
     }
 
-    // true khi đã có đủ máy chủ, tài khoản và mật khẩu ứng dụng (App Password)
-    public bool IsConfigured =>
-        !string.IsNullOrWhiteSpace(_opt.Host)
-        && !string.IsNullOrWhiteSpace(_opt.User)
-        && !string.IsNullOrWhiteSpace(_opt.Password);
-
-    public async Task<bool> GuiMaXacThucAsync(string email, string maXacThuc)
+    public void Dispose()
     {
-        if (!IsConfigured)
-        {
-            if (_env.IsDevelopment())
-            {
-                // Chỉ dùng khi phát triển: mã nằm trên console, không gửi đi đâu
-                Console.WriteLine();
-                Console.WriteLine("[CẢNH BÁO] Chưa cấu hình Smtp. Mã xác thực email (chỉ dùng để test): " + maXacThuc);
-                Console.WriteLine();
-                return true;
-            }
-
-            _logger.LogError("Chưa cấu hình Smtp:User / Smtp:Password nên không gửi được email xác thực.");
-            return false;
-        }
-
-        try
-        {
-            using var smtp = new SmtpClient(_opt.Host, _opt.Port)
-            {
-                EnableSsl = true,
-                Credentials = new NetworkCredential(_opt.User, _opt.Password),
-                Timeout = 15000
-            };
-
-            using var mail = new MailMessage
-            {
-                From = new MailAddress(_opt.User, _opt.FromName, Encoding.UTF8),
-                Subject = "Mã xác thực email PawCare",
-                SubjectEncoding = Encoding.UTF8,
-                Body = DungNoiDungHtml(maXacThuc),
-                BodyEncoding = Encoding.UTF8,
-                IsBodyHtml = true
-            };
-            mail.To.Add(email);
-
-            await smtp.SendMailAsync(mail);
-            return true;
-        }
-        catch (Exception ex) when (ex is SmtpException or InvalidOperationException or ArgumentException)
-        {
-            // Chỉ ghi loại lỗi, không ghi thông điệp từ máy chủ SMTP hay mật khẩu
-            _logger.LogError("Gửi email xác thực thất bại: {LoaiLoi}", ex.GetType().Name);
-            return false;
-        }
+        _db.Database.EnsureDeleted();
+        _db.Dispose();
     }
 
-    // Nội dung HTML đơn giản: logo chữ PawCare, mã 6 số cỡ lớn, hạn 10 phút, lời nhắc bỏ qua
-    public static string DungNoiDungHtml(string maXacThuc)
+    // Một mã sai bất kỳ, khác mã thật
+    private string MaSai() => _sender.MaCuoi == "000000" ? "111111" : "000000";
+
+    [Fact]
+    public async Task GuiRoiNhapDung_ThanhCong()
     {
-        return $"""
-            <div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1F2933;">
-              <div style="font-size:28px;font-weight:700;color:#007A6E;">PawCare</div>
-              <p style="font-size:16px;line-height:1.5;">Xin chào,</p>
-              <p style="font-size:16px;line-height:1.5;">Mã xác thực email của bạn là:</p>
-              <div style="font-size:36px;font-weight:700;letter-spacing:8px;margin:16px 0;color:#1F2933;">{WebUtility.HtmlEncode(maXacThuc)}</div>
-              <p style="font-size:16px;line-height:1.5;">Mã có hiệu lực trong 10 phút.</p>
-              <p style="font-size:13px;line-height:1.5;color:#5C6570;">Nếu bạn không đăng ký, hãy bỏ qua email này.</p>
-            </div>
-            """;
+        var gui = await _service.GuiMaMoiAsync(_user);
+        Assert.True(gui.ThanhCong);
+
+        var kq = await _service.XacNhanAsync(_user, _sender.MaCuoi);
+        Assert.True(kq.ThanhCong);
+    }
+
+    [Fact]
+    public async Task NhapSai5Lan_MaMatHieuLuc_PhaiGuiLai()
+    {
+        await _service.GuiMaMoiAsync(_user);
+        var maThat = _sender.MaCuoi;
+
+        for (int lan = 1; lan <= 4; lan++)
+        {
+            var kq = await _service.XacNhanAsync(_user, MaSai());
+            Assert.False(kq.ThanhCong);
+            Assert.Contains($"Bạn còn {5 - lan} lần nhập", kq.ThongBao);
+        }
+
+        // Lần sai thứ 5: mã bị vô hiệu
+        var lanCuoi = await _service.XacNhanAsync(_user, MaSai());
+        Assert.False(lanCuoi.ThanhCong);
+        Assert.Contains("sai 5 lần", lanCuoi.ThongBao);
+
+        // Ngay cả mã đúng cũng không còn dùng được
+        var sauDo = await _service.XacNhanAsync(_user, maThat);
+        Assert.False(sauDo.ThanhCong);
+        Assert.Contains("gửi lại mã", sauDo.ThongBao);
+    }
+
+    [Fact]
+    public async Task MaHetHanSau10Phut()
+    {
+        await _service.GuiMaMoiAsync(_user);
+        var ma = _sender.MaCuoi;
+
+        _time.Advance(TimeSpan.FromMinutes(10));
+
+        var kq = await _service.XacNhanAsync(_user, ma);
+        Assert.False(kq.ThanhCong);
+        Assert.Contains("hết hạn", kq.ThongBao);
+    }
+
+    [Fact]
+    public async Task MaVanDungTruoc10Phut()
+    {
+        await _service.GuiMaMoiAsync(_user);
+        var ma = _sender.MaCuoi;
+
+        _time.Advance(TimeSpan.FromMinutes(9) + TimeSpan.FromSeconds(59));
+
+        var kq = await _service.XacNhanAsync(_user, ma);
+        Assert.True(kq.ThanhCong);
+    }
+
+    [Fact]
+    public async Task GuiLaiTrongVong60Giay_BiChan_SauDoChoPhep()
+    {
+        await _service.GuiMaMoiAsync(_user);
+
+        _time.Advance(TimeSpan.FromSeconds(30));
+        var chan = await _service.GuiMaMoiAsync(_user);
+        Assert.False(chan.ThanhCong);
+        Assert.InRange(chan.ConLaiGiay, 29, 30);
+
+        _time.Advance(TimeSpan.FromSeconds(31));
+        var duocGui = await _service.GuiMaMoiAsync(_user);
+        Assert.True(duocGui.ThanhCong);
+    }
+
+    [Fact]
+    public async Task GuiLanThu6TrongMotGio_BiChan()
+    {
+        // 5 lần gửi, mỗi lần cách nhau 61 giây (đủ cooldown)
+        for (int lan = 1; lan <= 5; lan++)
+        {
+            var kq = await _service.GuiMaMoiAsync(_user);
+            Assert.True(kq.ThanhCong, $"Lần {lan} phải gửi được");
+            _time.Advance(TimeSpan.FromSeconds(61));
+        }
+
+        var lanThu6 = await _service.GuiMaMoiAsync(_user);
+        Assert.False(lanThu6.ThanhCong);
+        Assert.Equal(EmailOtpService.ThongBaoGioiHan, lanThu6.ThongBao);
+    }
+
+    [Fact]
+    public async Task GioiHanLaCuaSoTruot_SauMotGioCoTheGuiLai()
+    {
+        // Gửi 5 lần: lần đầu lúc t0, các lần sau cách nhau 61 giây
+        for (int lan = 1; lan <= 5; lan++)
+        {
+            await _service.GuiMaMoiAsync(_user);
+            _time.Advance(TimeSpan.FromSeconds(61));
+        }
+
+        // Lần đầu (t0) đã quá một giờ, nên được tính lại một lượt
+        _time.Advance(TimeSpan.FromHours(1) - TimeSpan.FromSeconds(5 * 61) + TimeSpan.FromSeconds(1));
+
+        var kq = await _service.GuiMaMoiAsync(_user);
+        Assert.True(kq.ThanhCong);
+    }
+
+    [Fact]
+    public async Task MaCuKhongDungDuoc_SauKhiGuiMaMoi()
+    {
+        await _service.GuiMaMoiAsync(_user);
+        var maCu = _sender.MaCuoi;
+
+        _time.Advance(TimeSpan.FromSeconds(61));
+        await _service.GuiMaMoiAsync(_user);
+        var maMoi = _sender.MaCuoi;
+
+        Assert.False((await _service.XacNhanAsync(_user, maCu)).ThanhCong);
+        Assert.True((await _service.XacNhanAsync(_user, maMoi)).ThanhCong);
+    }
+
+    [Fact]
+    public async Task CSDL_KhongLuuMaGoc_ChiLuuBamCoMuoi()
+    {
+        await _service.GuiMaMoiAsync(_user);
+        var ma = _sender.MaCuoi;
+
+        var dong = await _db.EmailOtps.SingleAsync();
+        Assert.Equal(32, dong.MaBam.Length);
+        Assert.Equal(EmailOtpService.BamMa(ma, dong.MuoiNgauNhien), dong.MaBam);
+        Assert.NotEqual(Encoding.UTF8.GetBytes(ma), dong.MaBam);
+    }
+
+    [Fact]
+    public async Task GuiThatBai_KhongLuuMa_KhongVoHieuMaCu()
+    {
+        await _service.GuiMaMoiAsync(_user);
+        var maCu = _sender.MaCuoi;
+
+        _time.Advance(TimeSpan.FromSeconds(61));
+        _sender.GuiDuoc = false;
+        var kq = await _service.GuiMaMoiAsync(_user);
+
+        Assert.False(kq.ThanhCong);
+        Assert.Equal(EmailOtpService.ThongBaoGuiLoi, kq.ThongBao);
+        // Mã cũ vẫn còn hiệu lực vì mã mới không gửi được
+        Assert.True((await _service.XacNhanAsync(_user, maCu)).ThanhCong);
+    }
+
+    [Fact]
+    public async Task VoHieuHoaMaHienCo_MaCuKhongDungDuoc()
+    {
+        await _service.GuiMaMoiAsync(_user);
+        var ma = _sender.MaCuoi;
+
+        await _service.VoHieuHoaMaHienCoAsync(_user.Id);
+
+        var kq = await _service.XacNhanAsync(_user, ma);
+        Assert.False(kq.ThanhCong);
+    }
+
+    // Bản giả: ghi lại mã đã gửi thay vì gửi email thật
+    private class FakeEmailSender : IEmailSender
+    {
+        public string MaCuoi { get; private set; } = "";
+        public bool GuiDuoc { get; set; } = true;
+
+        public Task<bool> GuiMaXacThucAsync(string email, string maXacThuc)
+        {
+            if (GuiDuoc) MaCuoi = maXacThuc;
+            return Task.FromResult(GuiDuoc);
+        }
     }
 }
