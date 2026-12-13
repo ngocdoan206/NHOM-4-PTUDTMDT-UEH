@@ -1,4 +1,3 @@
-@using PawCare.Web.Models
 @model PawCare.Web.ViewModels.CheckoutPageViewModel
 @inject PawCare.Web.Services.VnPayService VnPay
 @{
@@ -146,9 +145,10 @@
                 <label asp-for="Form.VoucherCode" class="form-label">Mã giảm giá</label>
                 <div class="co-voucher-row">
                     <input asp-for="Form.VoucherCode" id="voucher" class="form-control" maxlength="30" autocomplete="off" placeholder="Nhập mã" />
-                    <button type="button" id="apply-voucher" class="pc-btn co-apply">Áp dụng</button>
+                    <button type="button" id="apply-voucher" class="btn btn-soft co-apply">Áp dụng</button>
                 </div>
                 <div id="voucher-msg" class="small mt-1 @(Model.VoucherOk ? "text-success" : "text-danger")" role="status">@Model.VoucherMessage</div>
+                <button type="button" class="btn btn-outline pc-chon-ma" data-mo-chon-ma>Chọn mã</button>
             </div>
 
             <dl class="co-totals">
@@ -159,6 +159,8 @@
             </dl>
         </aside>
     </form>
+    @* Hộp chọn mã đặt ngoài form đặt hàng; "Chọn mã" ở cột tóm tắt mở hộp này *@
+    <partial name="_ChonMa" model="Model.VoucherOptions" />
 </div>
 
 @section Scripts {

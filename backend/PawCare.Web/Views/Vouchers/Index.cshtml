@@ -6,13 +6,14 @@
     Func<Voucher, (string Key, string Text, string Css)> state = v =>
         !v.IsActive ? ("off", "Đã tắt", "b-done")
         : Model.Now > v.EndAt ? ("expired", "Hết hạn", "b-done")
+        : v.UsageLimit != null && v.UsedCount >= v.UsageLimit ? ("used", "Hết lượt", "b-done")
         : Model.Now < v.StartAt ? ("soon", "Sắp chạy", "b-ready")
         : ("running", "Đang chạy", "b-ok");
 
     int cntAll = Model.Vouchers.Count;
     int cntRunning = Model.Vouchers.Count(v => state(v).Key == "running");
     int cntSoon = Model.Vouchers.Count(v => state(v).Key == "soon");
-    int cntClosed = Model.Vouchers.Count(v => state(v).Key == "off" || state(v).Key == "expired");
+    int cntClosed = Model.Vouchers.Count(v => state(v).Key is "off" or "expired" or "used");
 
     var tabs = new (string Key, string Text, int Count)[]
     {
@@ -65,7 +66,7 @@
                         foreach (var v in Model.Vouchers)
                         {
                             var st = state(v);
-                            var group = st.Key == "off" || st.Key == "expired" ? "closed" : st.Key;
+                            var group = st.Key is "off" or "expired" or "used" ? "closed" : st.Key;
                             <tr data-state="@group">
                                 <td><span class="adm-mono adm-cell-main">@v.Code</span></td>
                                 <td>
