@@ -29,7 +29,8 @@
                             <div class="otp-group" data-otp-group>
                                 @for (var i = 0; i < 6; i++)
                                 {
-                                    <input type="text" class="form-control otp-box" inputmode="numeric" maxlength="1"
+                                    @* Ô đầu cho phép 6 ký tự để trình duyệt/điện thoại tự điền cả mã; JS chia ra 6 ô *@
+                                    <input type="text" class="form-control otp-box" inputmode="numeric" maxlength="@(i == 0 ? 6 : 1)"
                                            autocomplete="@(i == 0 ? "one-time-code" : "off")"
                                            aria-label="Chữ số thứ @(i + 1) của mã xác thực"
                                            required aria-required="true" />
