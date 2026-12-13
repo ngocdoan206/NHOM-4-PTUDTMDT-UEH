@@ -65,14 +65,15 @@ builder.Services.AddControllersWithViews(o =>
 });
 builder.Services.AddSession();
 
-// Nén HTML và file chữ (Brotli, Gzip) vì băng thông Somee thấp. CSS/JS đã nén sẵn khi publish thì được giữ nguyên.
+// Nén file chữ (Brotli, Gzip) vì băng thông Somee thấp. CSS/JS đã nén sẵn khi publish thì được giữ nguyên.
+// KHÔNG nén text/html: Somee chèn quảng cáo vào trang HTML, HTML đã nén thì không chèn được.
 builder.Services.AddResponseCompression(o =>
 {
     o.EnableForHttps = true;
     o.Providers.Add<BrotliCompressionProvider>();
     o.Providers.Add<GzipCompressionProvider>();
     // text/javascript là kiểu ASP.NET Core gắn cho file .js
-    o.MimeTypes = new[] { "text/html", "text/css", "application/javascript", "text/javascript", "application/json", "image/svg+xml" };
+    o.MimeTypes = new[] { "text/css", "application/javascript", "text/javascript", "application/json", "image/svg+xml" };
 });
 builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = System.IO.Compression.CompressionLevel.Optimal);
 builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = System.IO.Compression.CompressionLevel.Optimal);
