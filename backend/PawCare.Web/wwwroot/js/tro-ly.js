@@ -301,10 +301,11 @@
     if (tl.open && !e.composedPath().includes(tl)) tl.open = false;
   });
 
-  // Trang Đặt lịch có thanh giá cố định ở đáy (màn hình hẹp): đo chiều cao thật để nút không che nút đặt lịch.
-  // Thanh đang ẩn thì chiều cao bằng 0.
+  // Trang Đặt lịch có thanh giá cố định ở đáy (màn hình hẹp): đo mép trên thật của thanh (chiều cao + khoảng cách đáy)
+  // để nút không che nút đặt lịch. Thanh đang ẩn thì bằng 0.
   const thanh = document.querySelector('.bk-bottombar');
   if (thanh) {
-    new ResizeObserver(function () { tl.style.setProperty('--tl-day', thanh.offsetHeight + 'px'); }).observe(thanh);
+    new ResizeObserver(function () { const cao = thanh.offsetHeight;
+      tl.style.setProperty('--tl-day', (cao ? cao + parseFloat(getComputedStyle(thanh).bottom) : 0) + 'px'); }).observe(thanh);
   }
 })();

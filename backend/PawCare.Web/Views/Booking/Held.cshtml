@@ -92,7 +92,7 @@
                                         <span class="bk-confirm__petname bk-nowrap">@nhom.Key.PetName</span>
                                         <span class="bk-note bk-nowrap">@items[0].StartAt.ToString("HH:mm")–@items[^1].EndAt.ToString("HH:mm")</span>
                                         <span class="bk-confirm__groomer">
-                                            <img class="bk-avatar32" src="@img" alt="Groomer @g?.Name" loading="lazy" onerror="this.onerror=null;this.src='/images/logo/logo-icon.png'" />
+                                            <img class="bk-avatar32" src="@img" alt="Groomer @g?.Name" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/images/logo/logo-icon.png'" />
                                             <span class="bk-nowrap">@g?.Name</span>
                                         </span>
                                     </div>
@@ -318,5 +318,5 @@
 </div>
 
 @section Scripts {
-    <script src="~/js/booking-held.js" asp-append-version="true"></script>
+    <script src="~/js/booking-held.js" asp-append-version="true" defer></script>
 }

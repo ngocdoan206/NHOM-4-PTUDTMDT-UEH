@@ -39,7 +39,7 @@
               @if (hasLink)
               {
                 <a class="hero-slide-link" href="@b.LinkUrl" tabindex="@(i == 0 ? "0" : "-1")">
-                  <img src="@b.ImageUrl" alt="@b.Title" width="1366" height="500" loading="@(i == 0 ? "eager" : "lazy")">
+                  <img src="@b.ImageUrl" alt="@b.Title" width="1366" height="500" loading="@(i == 0 ? "eager" : "lazy")" decoding="@(i == 0 ? "auto" : "async")">
                   <span class="hero-slide-caption"><strong>@b.Title</strong>@if (!string.IsNullOrWhiteSpace(b.Subtitle))
                     {
                       <span>@b.Subtitle</span>
@@ -49,7 +49,7 @@
               }
               else
               {
-                <img src="@b.ImageUrl" alt="@b.Title" width="1366" height="500" loading="@(i == 0 ? "eager" : "lazy")">
+                <img src="@b.ImageUrl" alt="@b.Title" width="1366" height="500" loading="@(i == 0 ? "eager" : "lazy")" decoding="@(i == 0 ? "auto" : "async")">
                 <span class="hero-slide-caption"><strong>@b.Title</strong>@if (!string.IsNullOrWhiteSpace(b.Subtitle))
                   {
                     <span>@b.Subtitle</span>
@@ -218,7 +218,7 @@
   <div class="container">
     <h2 id="about-title">Về PawCare</h2>
     <div class="home-ve">
-      <img class="home-ve__anh" src="~/images/pages/gioithieu-cuahang.jpg" alt="Ảnh minh họa cửa hàng PawCare" width="600" height="400" loading="lazy">
+      <img class="home-ve__anh" src="~/images/pages/gioithieu-cuahang.jpg" alt="Ảnh minh họa cửa hàng PawCare" width="600" height="400" loading="lazy" decoding="async">
       <div class="home-ve__chu">
         <p>Tiệm spa, grooming chó mèo ở TP.HCM, dành cho người mới nuôi.</p>
         <p>Xem giá và thời lượng trước, rồi chọn groomer và giờ còn trống.</p>
@@ -247,5 +247,5 @@
 </section>
 
 @section Scripts {
-  <script src="~/js/home.js" asp-append-version="true"></script>
+  <script src="~/js/home.js" asp-append-version="true" defer></script>
 }

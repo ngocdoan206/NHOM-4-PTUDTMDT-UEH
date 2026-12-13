@@ -35,7 +35,7 @@ else
             {
                 <article class="cart-item-row" data-line="@line.ProductId" data-stock="@line.Stock">
                     <div class="cart-item-media">
-                        <a asp-controller="Products" asp-action="Details" asp-route-id="@line.ProductId" tabindex="-1" aria-hidden="true"><img src="@Img(line.ImageUrl)" alt="@line.Name" width="80" height="80" loading="lazy"></a>
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@line.ProductId" tabindex="-1" aria-hidden="true"><img src="@Img(line.ImageUrl)" alt="@line.Name" width="80" height="80" loading="lazy" decoding="async"></a>
                     </div>
 
                     <div class="cart-item-info">
@@ -116,7 +116,7 @@ else
             {
                 <div class="col">
                     <div class="card h-100">
-                        <a asp-controller="Products" asp-action="Details" asp-route-id="@s.ProductId" tabindex="-1" aria-hidden="true"><img src="@Img(s.ImageUrl)" class="card-img-top" alt="@s.Name" loading="lazy"></a>
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@s.ProductId" tabindex="-1" aria-hidden="true"><img src="@Img(s.ImageUrl)" class="card-img-top" alt="@s.Name" loading="lazy" decoding="async"></a>
                         <div class="card-body d-flex flex-column">
                             <h3 class="h6 card-title"><a class="pc-ten-sp" asp-controller="Products" asp-action="Details" asp-route-id="@s.ProductId">@s.Name</a></h3>
                             <p class="card-text pc-money">
@@ -143,5 +143,5 @@ else
 </div>
 
 @section Scripts {
-    <script src="~/js/shop-cart.js" asp-append-version="true"></script>
+    <script src="~/js/shop-cart.js" asp-append-version="true" defer></script>
 }

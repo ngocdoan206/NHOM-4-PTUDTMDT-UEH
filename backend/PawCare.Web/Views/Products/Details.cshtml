@@ -16,7 +16,7 @@
                 <div class="thumbs">
                     @foreach (var image in Model.Images.Skip(1))
                     {
-                        <img src="@image" alt="@Model.Card.Name – hình minh họa" width="120" height="90" loading="lazy" />
+                        <img src="@image" alt="@Model.Card.Name – hình minh họa" width="120" height="90" loading="lazy" decoding="async" />
                     }
                 </div>
             }

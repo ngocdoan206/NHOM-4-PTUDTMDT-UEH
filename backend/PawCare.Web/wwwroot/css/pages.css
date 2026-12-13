@@ -318,6 +318,7 @@
 .about-video-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 24px; align-items: center; margin-top: 16px; }
 .about-video-frame { position: relative; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,122,110,.18); background: #000; }
 .about-video-frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.about-video-frame img, .about-video-frame iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; object-fit: cover; }
 .about-video-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 104px; height: 104px; border: 0; border-radius: 50%; background: var(--color-primary); color: #fff; font-size: 34px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 0 0 0 rgba(0,122,110,.6); animation: playPulse 2s infinite; }
 .about-video-play small { font-size: 12px; font-weight: 600; margin-top: 2px; }
 .about-video-play.is-hidden { display: none; }
