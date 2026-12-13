@@ -55,3 +55,6 @@ public enum ThanhPhanDichVu
 
 // Cách xếp nhiều bé trong một lần hẹn (Order.CachXep). Đơn cũ mặc định Nối tiếp.
 public enum CachXep { CungLuc = 1, NoiTiep = 2 }
+
+// Trạng thái hoàn tiền cọc/thanh toán của lịch hẹn (Bước 3). Chỉ ghi nhận, tiền được hoàn thủ công ngoài hệ thống.
+public enum TrangThaiHoan { KhongHoan = 0, ChoHoan = 1, DaHoan = 2 }

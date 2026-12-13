@@ -37,6 +37,10 @@ public class Order
     [Precision(18, 0)] public decimal ShippingFee { get; set; }
     [Precision(18, 0)] public decimal Total { get; set; }
 
+    // Số tiền phải thanh toán qua VNPay: số cọc nếu đơn phải cọc (không vượt tổng đơn sau giảm), ngược lại là cả đơn
+    public decimal TienThanhToanOnline => DepositAmount > 0 ? Math.Min(DepositAmount, Total) : Total;
+    public decimal TienTraTaiTiem => Math.Max(0, Total - (DepositAmount > 0 ? TienThanhToanOnline : 0));
+
     public int? VoucherId { get; set; }
     public Voucher Voucher { get; set; }
 
@@ -46,6 +50,13 @@ public class Order
     public CachXep CachXep { get; set; } = CachXep.NoiTiep;
 
     [StringLength(500)] public string Note { get; set; }
+
+    // Bước 3 – cọc và hoàn tiền của lịch hẹn. Đơn sản phẩm để mặc định (0 / Không hoàn).
+    [Precision(18, 0)] public decimal DepositAmount { get; set; }   // Số cọc phải trả qua VNPay (0 = không phải cọc)
+    [Precision(18, 0)] public decimal PaidAmount { get; set; }      // Số đã thanh toán qua VNPay cho đơn này
+    [Precision(18, 0)] public decimal RefundAmount { get; set; }    // Số tiền được hoàn khi hủy / không đến
+    public TrangThaiHoan RefundStatus { get; set; } = TrangThaiHoan.KhongHoan;
+    public bool CoTinhLoi { get; set; }                             // Đơn này được tính 1 lần không đến của khách (lỡ hẹn hoặc hủy dưới 2 giờ)
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public DateTime? UpdatedAt { get; set; }
@@ -104,8 +115,27 @@ public class Appointment
     public bool IsWalkIn { get; set; }        // Tạo tại quầy (F15)
     public DateTime? CheckedInAt { get; set; }
     public DateTime? CompletedAt { get; set; }
+    public DateTime? NoShowAt { get; set; }   // Lúc chuyển Không đến (tự động hoặc Admin); cho phép hoàn tác trong 24 giờ
+    public DateTime? NoShowUndoneAt { get; set; } // Lúc Admin hoàn tác Không đến; tính lại 15 phút chờ từ mốc này
 
     public GroomingReport Report { get; set; } // Phiếu kết quả (F21)
+}
+
+// Khách chờ tại quầy (Bước 3): Admin ghi lại, gợi ý khung trống gần nhất rồi xếp vào lịch
+public class WaitlistEntry
+{
+    public int Id { get; set; }
+    [Required, StringLength(100)] public string GuestName { get; set; }
+    [Required, StringLength(20)] public string GuestPhone { get; set; }
+    public int? PetId { get; set; }            // Chọn từ hồ sơ bé của tài khoản (nếu có)
+    [Required, StringLength(50)] public string PetName { get; set; }
+    public PetSpecies PetSpecies { get; set; } = PetSpecies.Cho;
+    [Precision(5, 2)] public decimal WeightKg { get; set; } = 5;
+    public CoatLength Coat { get; set; } = CoatLength.Ngan;
+    public int ServiceId { get; set; }
+    public Product Service { get; set; }
+    [StringLength(300)] public string Note { get; set; }
+    public DateTime ArrivedAt { get; set; }    // Giờ khách đến quầy, dùng để sắp thứ tự chờ
 }
 
 // Giỏ hàng lưu trên server, chỉ chứa sản phẩm (F09 theo quyết định của nhóm)

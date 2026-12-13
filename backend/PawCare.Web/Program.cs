@@ -83,6 +83,10 @@ builder.Services.AddHostedService<HoldCleanupService>();
 builder.Services.AddScoped<PawCare.Web.Services.IAdminCatalogService, PawCare.Web.Services.AdminCatalogService>();
 builder.Services.AddScoped<PawCare.Web.Services.IGroomerAdminService, PawCare.Web.Services.GroomerAdminService>();
 builder.Services.AddScoped<PawCare.Web.Services.IAdminOrderService, PawCare.Web.Services.AdminOrderService>();
+builder.Services.AddScoped<PawCare.Web.Services.LichKeoThaService>();   // Bước 3: kéo thả lịch Admin
+builder.Services.AddScoped<PawCare.Web.Services.HuyLichService>();      // Bước 3: hủy lịch, lỡ hẹn, hoàn tiền
+builder.Services.AddScoped<PawCare.Web.Services.WaitlistService>();     // Bước 3: danh sách chờ tại quầy
+builder.Services.AddHostedService<PawCare.Web.Services.NoShowService>(); // Bước 3: tự nhả lịch sau 15 phút
 builder.Services.AddScoped<PawCare.Web.Services.IDashboardService, PawCare.Web.Services.DashboardService>();
 builder.Services.AddScoped<PawCare.Web.Services.IPetService, PawCare.Web.Services.PetService>();
 builder.Services.AddScoped<PawCare.Web.Services.IPricingService, PawCare.Web.Services.PricingService>();

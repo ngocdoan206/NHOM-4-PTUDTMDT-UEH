@@ -56,7 +56,7 @@ namespace PawCare.Web.Controllers
             {
                 OrderId = don.Id,
                 TxnRef = txnRef,
-                Amount = don.Total,
+                Amount = don.TienThanhToanOnline,
                 Status = PaymentStatus.ChoXuLy
             });
             await _db.SaveChangesAsync();
@@ -65,7 +65,7 @@ namespace PawCare.Web.Controllers
             var returnUrl = Url.Action(nameof(VnPayReturn), "ThanhToan", null, Request.Scheme);
             var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
 
-            var link = _vnPay.TaoLinkThanhToan(txnRef, (long)don.Total,
+            var link = _vnPay.TaoLinkThanhToan(txnRef, (long)don.TienThanhToanOnline,
                                                $"Thanh toan don {don.Code}", ip, returnUrl);
             return Redirect(link);
         }
@@ -138,6 +138,7 @@ namespace PawCare.Web.Controllers
                 {
                     don.Status = OrderStatus.DaXacNhan;
                     don.HoldExpiresAt = null;     // đã thanh toán, không còn giữ chỗ
+                    don.PaidAmount += payment.Amount;   // Bước 3: ghi số đã thanh toán (cọc hoặc cả đơn) để tính hoàn khi hủy
                     don.UpdatedAt = BookingRules.Now();
                     foreach (var lh in don.Appointments.Where(a => a.Status == OrderStatus.ChoThanhToan))
                         lh.Status = OrderStatus.DaXacNhan;
