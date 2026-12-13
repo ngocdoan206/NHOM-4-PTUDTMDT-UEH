@@ -58,6 +58,12 @@
     </a>
 }
 
+<form id="sch-csrf" method="post" hidden>@Html.AntiForgeryToken()</form>
+<div class="sch-toast" id="sch-toast" role="status" aria-live="polite" hidden>
+    <span id="sch-toast-text"></span>
+    <button type="button" class="adm-btn adm-btn-sm" id="sch-toast-undo" hidden>Hoàn tác</button>
+</div>
+
 <div class="sch-layout">
     <!-- Cột trái: lịch tháng, tạo lịch tại quầy, số liệu -->
     <aside class="sch-side">
@@ -95,6 +101,87 @@
             <svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
             Tạo lịch tại quầy
         </a>
+
+        <section class="adm-card adm-card-pad" aria-label="Danh sách chờ tại quầy" id="waitlist">
+            <h2 class="adm-card-title">Khách chờ tại quầy <span class="adm-muted">(@Model.Waitlist.Count)</span></h2>
+            @if (Model.Waitlist.Count == 0)
+            {
+                <p class="adm-muted" id="wait-empty">Chưa có khách chờ.</p>
+            }
+            <ol class="wl-list">
+                @foreach (var w in Model.Waitlist)
+                {
+                    <li class="wl-item" data-wait-id="@w.Entry.Id">
+                        <div class="wl-head">
+                            <strong>@w.Entry.GuestName</strong>
+                            <span class="adm-muted">đến @w.Entry.ArrivedAt.ToString("HH:mm")</span>
+                        </div>
+                        <div class="wl-sub">@w.Entry.GuestPhone · @w.Entry.PetName · @w.ServiceName</div>
+                        @if (!string.IsNullOrEmpty(w.Entry.Note)) { <div class="wl-sub">@w.Entry.Note</div> }
+                        @if (w.GoiY.Count == 0)
+                        {
+                            <div class="wl-sub">Hôm nay không còn khung trống.</div>
+                        }
+                        else
+                        {
+                            <div class="wl-slots" role="group" aria-label="Khung trống gần nhất">
+                                @foreach (var g in w.GoiY)
+                                {
+                                    <form asp-action="WaitlistPlace" asp-route-id="@w.Entry.Id" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="start" value="@g.Start.ToString("yyyy-MM-ddTHH:mm")" />
+                                        <input type="hidden" name="groomerId" value="@g.GroomerId" />
+                                        <button type="submit" class="adm-btn adm-btn-sm wl-slot" data-wait-slot title="Xếp vào lịch lúc @g.Start.ToString("HH:mm")–@g.End.ToString("HH:mm") với @g.GroomerName">
+                                            @(DateOnly.FromDateTime(g.Start) == today ? g.Start.ToString("HH:mm") : g.Start.ToString("dd/MM HH:mm")) · @g.GroomerName
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        }
+                        <form asp-action="WaitlistRemove" asp-route-id="@w.Entry.Id" asp-route-date="@dateText(Model.SelectedDate)" method="post" class="wl-remove">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="adm-btn adm-btn-sm">Xóa khỏi danh sách</button>
+                        </form>
+                    </li>
+                }
+            </ol>
+            <details class="wl-add" id="wl-add">
+                <summary class="adm-btn adm-btn-sm">Thêm khách chờ</summary>
+                <form asp-action="WaitlistAdd" asp-route-date="@dateText(Model.SelectedDate)" method="post" class="wl-form">
+                    @Html.AntiForgeryToken()
+                    <label class="adm-label" for="wl-name">Tên khách</label>
+                    <input class="adm-input" id="wl-name" name="GuestName" maxlength="100" required />
+                    <label class="adm-label" for="wl-phone">Số điện thoại</label>
+                    <input class="adm-input" id="wl-phone" name="GuestPhone" maxlength="20" inputmode="tel" required />
+                    <label class="adm-label" for="wl-pet">Bé</label>
+                    <select class="adm-select" id="wl-pet" name="PetId">
+                        <option value="">Nhập nhanh bé mới</option>
+                    </select>
+                    <div id="wl-quick" class="wl-quick">
+                        <input class="adm-input" id="wl-petname" name="PetName" maxlength="50" placeholder="Tên bé" aria-label="Tên bé" />
+                        <select class="adm-select" name="PetSpecies" aria-label="Loài">
+                            <option value="@((int)PetSpecies.Cho)">Chó</option>
+                            <option value="@((int)PetSpecies.Meo)">Mèo</option>
+                        </select>
+                        <input class="adm-input" name="WeightKg" type="number" min="1" max="70" step="0.1" value="5" aria-label="Cân nặng (kg)" />
+                        <select class="adm-select" name="Coat" aria-label="Độ dài lông">
+                            <option value="@((int)CoatLength.Ngan)">Lông ngắn</option>
+                            <option value="@((int)CoatLength.Dai)">Lông dài</option>
+                        </select>
+                    </div>
+                    <label class="adm-label" for="wl-service">Dịch vụ</label>
+                    <select class="adm-select" id="wl-service" name="ServiceId" required>
+                        @foreach (var sv in Model.WaitServices)
+                        {
+                            <option value="@sv.Id">@sv.Name</option>
+                        }
+                    </select>
+                    <label class="adm-label" for="wl-note">Ghi chú</label>
+                    <input class="adm-input" id="wl-note" name="Note" maxlength="300" />
+                    <button type="submit" class="adm-btn adm-btn-primary" id="wl-submit">Thêm vào danh sách chờ</button>
+                </form>
+            </details>
+        </section>
 
         @if (isDay)
         {
@@ -174,7 +261,8 @@
         {
             int colCount = Math.Max(1, Model.DayColumns.Count);
             <div class="adm-card sch-scroll">
-                <div class="sch-grid" style="--cols: @colCount;">
+                <div class="sch-grid" id="sch-grid" style="--cols: @colCount;" data-grid-start-min="@gridStartMin" data-grid-end-min="@gridEndMin"
+                     data-px-per-min="1.2" data-step="15" data-open-min="480" data-close-min="1140">
                     <div class="sch-corner"></div>
                     @for (int ci = 0; ci < Model.DayColumns.Count; ci++)
                     {
@@ -206,7 +294,8 @@
                     <!-- Các cột groomer -->
                     @foreach (var col in Model.DayColumns)
                     {
-                        <div class="sch-col" style="height: @(gridHeight)px; --hour: 72px;">
+                        <div class="sch-col" style="height: @(gridHeight)px; --hour: 72px;" data-groomer-id="@col.GroomerId" data-groomer-name="@col.GroomerName"
+                             data-date="@dateText(Model.SelectedDate)" data-off="@((col.IsDayOff || !col.ShiftStart.HasValue) ? "1" : "0")">
                             @if (col.IsDayOff || !col.ShiftStart.HasValue || !col.ShiftEnd.HasValue)
                             {
                                 <div class="sch-off" style="top: 0; height: @(gridHeight)px;" title="@(col.IsDayOff ? col.DayOffReason : "Không có ca làm")">
@@ -242,9 +331,13 @@
                                 int topPx = Px(startMin);
                                 int heightPx = Math.Max(36, Px(endMin) - topPx);
                                 bool late = b.Status == OrderStatus.DaXacNhan && b.StartAt < now;
+                                var keoDuoc = b.Status == OrderStatus.DaXacNhan;
                                 <a asp-action="Details" asp-route-id="@b.OrderId"
-                                   class="sch-block @(late ? "b-bad" : blockClass(b.Status))"
+                                   class="sch-block @(late ? "b-bad" : blockClass(b.Status)) @(keoDuoc ? "is-movable" : "")"
                                    style="top: @(topPx)px; height: @(heightPx)px;"
+                                   data-appt-id="@b.AppointmentId" data-movable="@(keoDuoc ? "1" : "0")"
+                                   data-start="@b.StartAt.ToString("yyyy-MM-ddTHH:mm")" data-minutes="@((int)(b.EndAt - b.StartAt).TotalMinutes)"
+                                   draggable="false" aria-keyshortcuts="@(keoDuoc ? "ArrowUp ArrowDown Enter Escape" : null)"
                                    title="@b.OrderCode · @b.PetName · @b.ServiceName (@b.StartAt.ToString("HH:mm")–@b.EndAt.ToString("HH:mm"))">
                                     <span class="sch-block-tag">@(late ? "Quá giờ" : PawCare.Web.AdminDisplay.Status(b.Status).Text)</span>
                                     <strong>@b.PetName · @b.ServiceName</strong>
@@ -314,3 +407,7 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/admin-schedule.js" asp-append-version="true"></script>
+}

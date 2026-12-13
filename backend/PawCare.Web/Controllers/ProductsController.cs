@@ -31,6 +31,16 @@ public class ProductsController(ICatalogService catalogService, ReviewService re
             }
         }
 
+        // Cùng một địa chỉ trả hai dạng (trang đầy đủ hoặc phần lọc + danh sách), nên báo cho bộ nhớ đệm phân biệt theo tiêu đề này
+        Response.Headers.Vary = "X-Requested-With";
+
+        // Bộ lọc tự động (shop-catalog.js) chỉ cần phần lọc và danh sách
+        if (Request.Headers["X-Requested-With"] == "fetch")
+        {
+            Response.Headers.CacheControl = "no-store";
+            return PartialView("_CatalogLayout", model);
+        }
+
         return View(model);
     }
 

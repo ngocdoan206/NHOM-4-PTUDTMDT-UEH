@@ -2,11 +2,11 @@
 @* Cọc, hoàn tiền, lỡ hẹn: theo đề bài Bước 6a mục 3.1; phần xử lý trong hệ thống thuộc Bước 3 *@
 
 <h2>Giới hạn đặt lịch</h2>
-<p>Mỗi tài khoản có tối đa @BookingRules.MaxUpcomingOrders lần hẹn sắp tới, mỗi lần hẹn gồm 1–@BookingRules.MaxPetsPerOrder bé. Mỗi bé chỉ có một lịch trong một ngày.</p>
+<p>Tài khoản thường có tối đa @BookingRules.TinhHanMuc(0).ToiDaLanHen lần hẹn sắp tới (xem bảng bên dưới nếu từng không đến), mỗi lần hẹn gồm 1–@BookingRules.MaxPetsPerOrder bé. Mỗi bé chỉ có một lịch trong một ngày.</p>
 <p>Khung giờ được giữ @BookingRules.HoldMinutes phút kể từ lúc bạn bấm đặt. Quá thời gian này mà chưa xác nhận hoặc thanh toán thì giờ đó tự mở lại.</p>
 
 <h2>Đặt cọc khi từng không đến</h2>
-<p>Khách từng không đến phải cọc 20% giá trước giảm giá khi đặt lịch mới. Số lần hẹn được giữ phụ thuộc số lần không đến.</p>
+<p>Khách từng không đến phải cọc 20% giá trước giảm giá qua VNPay khi đặt lịch mới. Số lần hẹn được giữ phụ thuộc số lần không đến.</p>
 <div class="table-wrap">
     <table class="price-table nd-bang">
         <thead><tr><th scope="col">Số lần không đến</th><th scope="col">Cách đặt</th><th scope="col">Lần hẹn sắp tới</th></tr></thead>
@@ -20,6 +20,7 @@
 </div>
 
 <h2>Hủy lịch và hoàn tiền</h2>
+<p>Mức hoàn tính trên số đã thanh toán, theo giờ còn lại đến giờ hẹn sớm nhất của lần hẹn.</p>
 <ul>
     <li>Hủy trước giờ hẹn từ 24 giờ trở lên: hoàn 100%.</li>
     <li>Hủy trước giờ hẹn từ 2 đến dưới 24 giờ: hoàn 50%.</li>
@@ -28,4 +29,4 @@
 </ul>
 
 <h2>Đến muộn</h2>
-<p>Quá 15 phút chưa đến, lịch tự nhả và được tính là không đến. Nếu bạn đến sau đó, bé sẽ vào danh sách chờ tại quầy.</p>
+<p>Quá giờ hẹn 15 phút mà bé chưa được check-in thì lịch của bé chuyển Không đến và khung giờ được nhả. Cả lần hẹn không bé nào đến thì bạn không được hoàn tiền và bị tính 1 lần không đến. Đến muộn, bạn hỏi tại quầy để được ghi vào danh sách chờ.</p>

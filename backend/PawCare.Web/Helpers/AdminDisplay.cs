@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PawCare.Web.Models;
+using PawCare.Web.Services;
 
 namespace PawCare.Web;
 
@@ -61,6 +62,20 @@ public static class AdminDisplay
         var (text, css) = Delivery(status.Value);
         return Badge(text, css);
     }
+
+    // Nhãn nhận hàng của đơn lấy tại tiệm: Chờ lấy / Đã lấy; quá hạn lấy mà chưa lấy thì hiện Quá hạn lấy (chỉ để Admin nhận ra và hủy đơn)
+    public static IHtmlContent PickupBadge(DeliveryStatus? status, DateTime? dueAt, OrderStatus orderStatus)
+    {
+        if (status == null) return new HtmlString("<span class=\"adm-muted\">—</span>");
+        if (status == DeliveryStatus.DaGiao) return Badge("Đã lấy", "b-done");
+        if (orderStatus == OrderStatus.DaHuy) return Badge("Đã hủy", "b-done");
+        if (IsPickupOverdue(status, dueAt, orderStatus)) return Badge("Quá hạn lấy", "b-bad");
+        return Badge("Chờ lấy", "b-wait");
+    }
+
+    public static bool IsPickupOverdue(DeliveryStatus? status, DateTime? dueAt, OrderStatus orderStatus) =>
+        status == DeliveryStatus.ChoLayHang && orderStatus != OrderStatus.DaHuy
+        && dueAt.HasValue && dueAt.Value < BookingRules.Now();
 
     // Nhãn tùy ý: lớp màu là một trong b-wait, b-ok, b-in, b-ready, b-done, b-bad
     public static IHtmlContent Badge(string text, string css)

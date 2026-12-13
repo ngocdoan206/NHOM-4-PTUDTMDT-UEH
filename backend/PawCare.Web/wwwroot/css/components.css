@@ -351,3 +351,7 @@ select, .form-select, .field select { padding-right: 2.25rem; }
 .pw-rules li { display: flex; align-items: center; gap: 6px; }
 .pw-rules li.is-ok { color: #00665C; font-weight: 600; }
 .pw-rule-mark { display: inline-block; width: 1em; text-align: center; }
+
+/* Trang xác thực email (Bước 4): 6 ô nhập mã, ô cao 48px, cách nhau 8px; thu nhỏ theo màn hình (375px) */
+.otp-group { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-width: 328px; margin: 0 auto; }
+.otp-box { height: 48px; padding: 0; text-align: center; font-size: 1.25rem; font-weight: 600; }

@@ -107,7 +107,7 @@
                             <td>@AdminDisplay.Payment(item.PaymentMethod)</td>
                             <td class="adm-num"><strong>@AdminDisplay.Money(item.Total)</strong></td>
                             <td>@AdminDisplay.StatusBadge(item.Status)</td>
-                            <td>@AdminDisplay.DeliveryBadge(item.DeliveryStatus)</td>
+                            <td>@if (item.FulfillmentMethod == FulfillmentMethod.LayTaiTiem) { @AdminDisplay.PickupBadge(item.DeliveryStatus, item.PickupDueAt, item.Status) } else { @AdminDisplay.DeliveryBadge(item.DeliveryStatus) }</td>
                         </tr>
                     }
                 }

@@ -16,6 +16,15 @@ public class ProductCardViewModel
     public double AverageRating { get; init; }
     public int ReviewCount { get; init; }
     public bool IsFavorited { get; set; }
+
+    // Tồn kho và flash sale cho thẻ sản phẩm (chỉ sản phẩm mới có tồn kho; dịch vụ để trống)
+    public int? Stock { get; init; }
+    public int LowStockThreshold { get; init; }
+    public bool IsLowStock { get; init; }       // Còn hàng nhưng đã xuống mức cảnh báo (dùng Product.IsLowStock)
+    public bool IsFlashSale { get; init; }      // Đang khuyến mãi và có ngày kết thúc
+    public DateTime? SaleEndAt { get; init; }   // Thời điểm kết thúc flash sale, dùng để đếm ngược
+    public bool IsBestSeller { get; set; }      // Đặt ở trang chủ cho các thẻ trong nhóm bán chạy
+    public bool IsOutOfStock => Type == ItemType.SanPham && (Stock ?? 0) <= 0;
 }
 
 public class CatalogFilterViewModel

@@ -22,7 +22,7 @@
         <h2 id="nhom-dat-lich">Đặt lịch</h2>
         <details class="faq-item">
             <summary>Tiệm mở cửa giờ nào và đặt lịch trước bao lâu?</summary>
-            <p>Tiệm mở cửa @(BookingRules.OpenTime.ToString("H:mm"))–@(BookingRules.CloseTime.ToString("H:mm")) và bé cuối cùng phải xong trước giờ đóng cửa. Bạn đặt trước giờ hẹn ít nhất @BookingRules.MinLeadMinutes phút và tối đa @BookingRules.MaxAdvanceDays ngày.</p>
+            <p>Tiệm mở cửa @(BookingRules.OpenTime.ToString("H:mm"))–@(BookingRules.CloseTime.ToString("H:mm")) và bé cuối cùng phải xong chậm nhất lúc đóng cửa. Bạn đặt trước giờ hẹn ít nhất @BookingRules.MinLeadMinutes phút và tối đa @BookingRules.MaxAdvanceDays ngày.</p>
         </details>
         <details class="faq-item">
             <summary>Giữ chỗ trong bao lâu?</summary>
@@ -34,19 +34,19 @@
         </details>
         <details class="faq-item">
             <summary>Tôi được đặt tối đa bao nhiêu lịch?</summary>
-            <p>Mỗi tài khoản có tối đa @BookingRules.MaxUpcomingOrders lần hẹn sắp tới. Mỗi bé chỉ có một lịch trong một ngày.</p>
+            <p>Tài khoản thường có tối đa @BookingRules.TinhHanMuc(0).ToiDaLanHen lần hẹn sắp tới, số này giảm nếu bạn từng không đến nhiều lần. Mỗi bé chỉ có một lịch trong một ngày.</p>
         </details>
         <details class="faq-item">
             <summary>Hủy lịch thì được hoàn tiền thế nào?</summary>
-            <p>Hủy trước giờ hẹn từ 24 giờ trở lên được hoàn 100%, từ 2 đến dưới 24 giờ được hoàn 50%. Hủy khi còn dưới 2 giờ hoặc không đến thì không hoàn và tính 1 lần không đến. Nếu tiệm hủy, bạn được hoàn 100%.</p>
+            <p>Hủy trước giờ hẹn từ 24 giờ trở lên được hoàn 100% số đã thanh toán, từ 2 đến dưới 24 giờ được hoàn 50%. Hủy khi còn dưới 2 giờ hoặc không đến thì không hoàn và tính 1 lần không đến. Nếu tiệm hủy, bạn được hoàn 100%.</p>
         </details>
         <details class="faq-item">
             <summary>Khi nào tôi phải đặt cọc?</summary>
-            <p>Khách từng không đến phải cọc 20% giá trước giảm giá. Không đến 1 lần vẫn được giữ 2 lần hẹn, 2 lần thì còn 1 lần hẹn, từ 3 lần chỉ đặt tại quầy.</p>
+            <p>Khách từng không đến phải cọc 20% giá trước giảm giá qua VNPay. Không đến 1 lần vẫn được giữ 2 lần hẹn, 2 lần thì còn 1 lần hẹn, từ 3 lần chỉ đặt tại quầy.</p>
         </details>
         <details class="faq-item">
             <summary>Tôi đến muộn hoặc lỡ hẹn thì sao?</summary>
-            <p>Quá 15 phút chưa đến, lịch tự nhả và được tính là không đến. Nếu bạn đến sau đó, bé sẽ vào danh sách chờ tại quầy.</p>
+            <p>Quá giờ hẹn 15 phút mà bé chưa được check-in thì lịch của bé chuyển Không đến và khung giờ được nhả. Cả lần hẹn không bé nào đến thì bạn không được hoàn tiền và bị tính 1 lần không đến. Đến muộn, bạn hỏi tại quầy để được ghi vào danh sách chờ.</p>
         </details>
     </section>
 
@@ -59,11 +59,11 @@
         </details>
         <details class="faq-item">
             <summary>Mèo có phụ thu riêng không?</summary>
-            <p>Có. Mèo cộng thêm @Model.PhuThuMeo.ToString("N0") ₫ cho mỗi dịch vụ có phụ thu, không nhân hệ số.</p>
+            <p>Có. Mèo cộng thêm @Model.PhuThuMeo.ToString("N0") ₫ cho mỗi dịch vụ dùng chung cho chó và mèo có phụ thu, không nhân hệ số.</p>
         </details>
         <details class="faq-item">
             <summary>Tôi thanh toán bằng cách nào?</summary>
-            <p>Lịch hẹn thanh toán qua VNPay hoặc trả tại tiệm. Đơn sản phẩm thanh toán qua VNPay hoặc COD (chỉ khi giao tận nơi).</p>
+            <p>Lịch hẹn trả qua VNPay hoặc tại tiệm, nếu phải cọc thì cọc qua VNPay rồi trả phần còn lại tại tiệm. Đơn giao tận nơi dùng VNPay hoặc COD, đơn lấy tại tiệm dùng VNPay hoặc trả khi lấy hàng.</p>
         </details>
     </section>
 
@@ -75,7 +75,7 @@
         </details>
         <details class="faq-item">
             <summary>Tôi lấy hàng tại tiệm được không?</summary>
-            <p>Được, lấy tại tiệm miễn phí ở 279 Nguyễn Tri Phương. Tiệm giữ hàng 3 ngày.</p>
+            <p>Được, lấy tại tiệm miễn phí ở 279 Nguyễn Tri Phương. Tiệm giữ hàng 3 ngày kể từ khi đặt.</p>
         </details>
         <details class="faq-item">
             <summary>Sản phẩm giao sai hoặc bị lỗi thì đổi thế nào?</summary>
@@ -87,7 +87,7 @@
         <h2 id="nhom-cham-soc">Chăm sóc bé</h2>
         <details class="faq-item">
             <summary>Bé cần điều kiện gì để được tiếp nhận?</summary>
-            <p>Bé cần được tiêm phòng. Tiệm không nhận bé đang mang thai, đang điều trị bệnh hoặc có vết thương hở.</p>
+            <p>Bé cần được tiêm phòng. Tiệm không nhận bé đang mang thai, đang điều trị bệnh, mới phẫu thuật hoặc có vết thương hở.</p>
         </details>
         <details class="faq-item">
             <summary>Bé nhát hoặc hung dữ có làm được không?</summary>
@@ -95,7 +95,7 @@
         </details>
         <details class="faq-item">
             <summary>Cân nặng hoặc lông thực tế khác hồ sơ thì sao?</summary>
-            <p>Tiệm sẽ báo giá mới theo tình trạng thực tế. Dịch vụ chỉ được làm khi bạn đồng ý.</p>
+            <p>Tiệm gửi đề nghị giá mới để bạn đồng ý hoặc từ chối, và chưa bắt đầu làm khi bạn chưa trả lời. Nếu bạn từ chối, đơn giữ giá cũ.</p>
         </details>
     </section>
 

@@ -30,6 +30,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Banner> Banners => Set<Banner>();
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
     public DbSet<ProductView> ProductViews => Set<ProductView>();
+    public DbSet<EmailOtp> EmailOtps => Set<EmailOtp>();
+    public DbSet<WaitlistEntry> WaitlistEntries => Set<WaitlistEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -76,5 +78,17 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         {
             fk.DeleteBehavior = DeleteBehavior.Restrict;
         }
+
+        // Mã OTP xác thực email (F01): gắn với tài khoản, xóa tài khoản thì xóa luôn mã.
+        // Khai báo sau vòng lặp trên vì bảng này cũng nằm trong namespace Models.
+        builder.Entity<EmailOtp>(e =>
+        {
+            e.Property(o => o.MaBam).HasMaxLength(32);
+            e.Property(o => o.MuoiNgauNhien).HasMaxLength(16);
+            e.HasIndex(o => new { o.UserId, o.ThoiDiemGui });
+            e.HasOne(o => o.User).WithMany()
+                .HasForeignKey(o => o.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
     }
 }

@@ -21,9 +21,9 @@ public class CheckoutController(CheckoutService checkout, VnPayService vnPay) : 
 
     // Máy chủ tính phí giao, giảm giá (F16) và tổng tiền theo khu vực và mã khách chọn; trang không gửi giá lên
     [HttpGet]
-    public async Task<IActionResult> Fee(int zoneId, string voucherCode)
+    public async Task<IActionResult> Fee(int zoneId, string voucherCode, FulfillmentMethod method = FulfillmentMethod.GiaoTanNoi)
     {
-        var q = await checkout.QuoteAsync(UserId, zoneId, voucherCode);
+        var q = await checkout.QuoteAsync(UserId, zoneId, voucherCode, method);
         Response.Headers.CacheControl = "no-store";
         return Json(new
         {
@@ -38,6 +38,18 @@ public class CheckoutController(CheckoutService checkout, VnPayService vnPay) : 
         // Chưa cài khóa VNPay thì không cho tạo đơn VNPay (trang đã ẩn lựa chọn này, đây là chốt chặn phía máy chủ)
         if (form.PaymentMethod == PaymentMethod.VNPay && !vnPay.IsConfigured)
             ModelState.AddModelError(string.Empty, "Thanh toán VNPay tạm thời chưa khả dụng. Vui lòng chọn COD.");
+
+        // Lấy tại tiệm: không cần địa chỉ và khu vực nên bỏ lỗi của hai ô này (khóa ModelState có thể kèm tiền tố "form.")
+        if (form.FulfillmentMethod == FulfillmentMethod.LayTaiTiem)
+        {
+            foreach (var key in ModelState.Keys
+                         .Where(k => k.EndsWith(nameof(CheckoutForm.ShippingAddress), StringComparison.OrdinalIgnoreCase)
+                                  || k.EndsWith(nameof(CheckoutForm.ShippingZoneId), StringComparison.OrdinalIgnoreCase))
+                         .ToList())
+            {
+                ModelState.Remove(key);
+            }
+        }
 
         if (ModelState.IsValid)
         {

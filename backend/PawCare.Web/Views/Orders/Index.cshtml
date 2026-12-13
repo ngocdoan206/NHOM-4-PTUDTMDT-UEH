@@ -46,7 +46,7 @@ else
                         @OrderText.Status(r.Status)
                         @if (r.DeliveryStatus != null)
                         {
-                            <br /><small class="text-muted">Giao: @OrderText.Delivery(r.DeliveryStatus)</small>
+                            <br /><small class="text-muted">@(r.FulfillmentMethod == FulfillmentMethod.LayTaiTiem ? "Nhận hàng" : "Giao"): @OrderText.Delivery(r.DeliveryStatus, r.FulfillmentMethod)</small>
                         }
                     </td>
                     <td class="text-end">@Vnd(r.Total)</td>
