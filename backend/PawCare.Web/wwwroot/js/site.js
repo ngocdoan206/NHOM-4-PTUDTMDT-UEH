@@ -83,9 +83,9 @@ document.addEventListener("change", function (event) {
     accountMenus.forEach((menu) => closeAccount(menu, true));
   });
 
-  // Ô tìm kiếm nằm trong bảng ☰ (dưới 1200px) và là bảng riêng của 🔍 (từ 1200px).
+  // Ô tìm kiếm nằm trong bảng ☰ (dưới 1280px) và là bảng riêng của 🔍 (từ 1280px).
   // Đổi khổ màn hình thì đóng hết để không còn trạng thái lệch.
-  window.matchMedia("(min-width: 1200px)").addEventListener("change", () => closeAll(null));
+  window.matchMedia("(min-width: 1280px)").addEventListener("change", () => closeAll(null));
 })();
 
 // F23: Xử lý bấm nút yêu thích (trái tim)
