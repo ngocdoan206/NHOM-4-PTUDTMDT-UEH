@@ -68,7 +68,23 @@
     </div>
 }
 
-@if (o.Status == OrderStatus.DaHuy && Model.PaidOnline)
+@if (o.Status == OrderStatus.DaHuy && o.Appointments.Count > 0 && o.RefundStatus == TrangThaiHoan.ChoHoan)
+{
+    <div class="alert alert-info" id="hoan-cho">Đơn đã hủy. Chờ hoàn <strong>@Vnd(o.RefundAmount)</strong>: tiệm sẽ chuyển khoản thủ công cho bạn.</div>
+}
+else if (o.Status == OrderStatus.DaHuy && o.Appointments.Count > 0 && o.RefundStatus == TrangThaiHoan.DaHoan)
+{
+    <div class="alert alert-success" id="hoan-xong">Đơn đã hủy. Tiệm đã hoàn <strong>@Vnd(o.RefundAmount)</strong> cho bạn.</div>
+}
+else if (o.Status == OrderStatus.DaHuy && Model.PaidOnline && o.Appointments.Count > 0)
+{
+    <div class="alert alert-secondary" id="hoan-khong">Đơn đã hủy. Khoản đã thanh toán (@Vnd(o.PaidAmount)) không được hoàn theo chính sách hủy lịch.</div>
+}
+else if (o.Status == OrderStatus.KhongDen)
+{
+    <div class="alert alert-warning" id="khong-den">Bạn đã không đến theo lịch hẹn nên lịch được chuyển sang Không đến@(o.PaidAmount > 0 ? $"; khoản cọc {Vnd(o.PaidAmount)} không được hoàn" : "").</div>
+}
+else if (o.Status == OrderStatus.DaHuy && Model.PaidOnline)
 {
     <div class="alert alert-info">Đơn đã thanh toán qua VNPay. Tiệm sẽ liên hệ để hoàn tiền cho bạn.</div>
 }
@@ -79,17 +95,19 @@ else if (o.Status == OrderStatus.DaHuy)
 
 @if (o.Appointments.Count > 0)
 {
-    <h2>Lịch hẹn</h2>
+    @* Bước 2: một lần hẹn có thể gồm nhiều bé; các dịch vụ của cùng bé đứng liền nhau *@
+    <h2>Lịch hẹn · @o.Appointments.Select(a => a.PetId?.ToString() ?? a.PetName).Distinct().Count() bé · @(o.CachXep == CachXep.CungLuc ? "Cùng lúc" : "Nối tiếp")</h2>
+    <div class="table-responsive">
     <table class="table">
         <thead><tr><th>Dịch vụ</th><th>Bé</th><th>Groomer</th><th>Giờ hẹn</th><th>Trạng thái</th><th class="text-end">Giá</th>@if (reviewServices) { <th>Đánh giá</th> }</tr></thead>
         <tbody>
-        @foreach (var a in o.Appointments.OrderBy(a => a.StartAt))
+        @foreach (var a in o.Appointments.OrderBy(a => a.StartAt).GroupBy(a => a.PetId?.ToString() ?? a.PetName).SelectMany(g => g))
         {
             <tr>
                 <td>@a.Service.Name</td>
                 <td>@a.PetName</td>
                 <td>@a.Groomer.Name</td>
-                <td>@a.StartAt.ToString("HH:mm dd/MM/yyyy")</td>
+                <td>@a.StartAt.ToString("HH:mm")–@a.EndAt.ToString("HH:mm") @a.StartAt.ToString("dd/MM/yyyy")</td>
                 <td>@OrderText.Status(a.Status)</td>
                 <td class="text-end">@Vnd(a.AdjustedPrice ?? a.Price)</td>
                 @if (reviewServices)
@@ -100,6 +118,7 @@ else if (o.Status == OrderStatus.DaHuy)
         }
         </tbody>
     </table>
+    </div>
 }
 
 @if (o.Items.Count > 0)
@@ -107,6 +126,7 @@ else if (o.Status == OrderStatus.DaHuy)
     <h2>Sản phẩm</h2>
     <p class="mb-1">Giao tới: @o.ReceiverName · @o.ReceiverPhone</p>
     <p>@o.ShippingAddress (@o.ShippingZone?.Name)</p>
+    <div class="table-responsive">
     <table class="table">
         <thead><tr><th>Sản phẩm</th><th class="text-end">Đơn giá</th><th class="text-end">SL</th><th class="text-end">Thành tiền</th>@if (reviewProducts) { <th>Đánh giá</th> }</tr></thead>
         <tbody>
@@ -125,6 +145,7 @@ else if (o.Status == OrderStatus.DaHuy)
         }
         </tbody>
     </table>
+    </div>
 }
 
 <p class="text-end mb-1">Tạm tính: @Vnd(o.Subtotal)</p>
@@ -132,13 +153,77 @@ else if (o.Status == OrderStatus.DaHuy)
 <p class="text-end mb-1">Phí giao hàng: @Vnd(o.ShippingFee)</p>
 <p class="text-end fw-bold fs-5">Tổng cộng: @Vnd(o.Total)</p>
 
+@if (o.Appointments.Count > 0 && (o.DepositAmount > 0 || o.PaidAmount > 0 || o.RefundStatus != TrangThaiHoan.KhongHoan))
+{
+    <dl class="order-deposit text-end" id="coc-hoan">
+        @if (o.DepositAmount > 0)
+        {
+            <p class="mb-1" id="o-coc">Số cọc: <strong>@Vnd(o.TienThanhToanOnline)</strong> · Trả tại tiệm: <strong>@Vnd(o.TienTraTaiTiem)</strong></p>
+        }
+        <p class="mb-1" id="o-da-tra">Đã thanh toán: <strong>@Vnd(o.PaidAmount)</strong></p>
+        @if (o.RefundStatus != TrangThaiHoan.KhongHoan || o.Status is OrderStatus.DaHuy or OrderStatus.KhongDen)
+        {
+            <p class="mb-1" id="o-hoan">Số được hoàn: <strong>@Vnd(o.RefundAmount)</strong> · Trạng thái hoàn:
+                <strong>@(o.RefundStatus switch { TrangThaiHoan.ChoHoan => "Chờ hoàn", TrangThaiHoan.DaHoan => "Đã hoàn", _ => "Không hoàn" })</strong></p>
+        }
+    </dl>
+}
+
 @if (Model.Cancel.CanCancel)
 {
-    <form asp-controller="Orders" asp-action="Cancel" method="post"
-          onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn này?');">
-        <input type="hidden" name="code" value="@o.Code" />
-        <button type="submit" class="btn btn-outline-danger">Hủy đơn</button>
-    </form>
+    var pv = Model.Cancel.Preview;
+    <link rel="stylesheet" href="~/css/decor.css" asp-append-version="true" />
+    <div class="bk d-inline-block">
+        <button type="button" class="btn btn-danger-outline" id="mo-huy" data-dialog-open="huy-dialog">Hủy đơn</button>
+    </div>
+
+    <dialog class="pc-dialog bk" id="huy-dialog" aria-labelledby="huy-title">
+        <form method="post" asp-controller="Orders" asp-action="Cancel" class="pc-dialog__body">
+            <h2 class="pc-dialog__title" id="huy-title">Hủy đơn @o.Code?</h2>
+            @if (pv != null)
+            {
+                <p class="pc-dialog__line">Giờ hẹn sớm nhất: <strong>@pv.GioHenSomNhat.ToString("HH:mm dd/MM/yyyy")</strong></p>
+                if (pv.DaThanhToan <= 0)
+                {
+                    <p class="pc-dialog__line">Bạn chưa thanh toán trước nên không có khoản hoàn. Số tiền được hoàn: <strong id="huy-so-hoan">0 ₫</strong></p>
+                }
+                else if (pv.PhanTram >= 100)
+                {
+                    <p class="pc-dialog__line">Hủy từ 24 giờ trở lên trước giờ hẹn: hoàn 100% số đã trả (@Vnd(pv.DaThanhToan)). Số tiền được hoàn: <strong id="huy-so-hoan">@Vnd(pv.SoTienHoan)</strong></p>
+                }
+                else if (pv.PhanTram > 0)
+                {
+                    <p class="pc-dialog__line">Hủy từ 2 đến dưới 24 giờ trước giờ hẹn: hoàn 50% số đã trả (@Vnd(pv.DaThanhToan)). Số tiền được hoàn: <strong id="huy-so-hoan">@Vnd(pv.SoTienHoan)</strong></p>
+                }
+                else
+                {
+                    <p class="pc-dialog__line">Hủy dưới 2 giờ trước giờ hẹn: không hoàn khoản đã trả (@Vnd(pv.DaThanhToan)). Số tiền được hoàn: <strong id="huy-so-hoan">0 ₫</strong></p>
+                }
+                if (pv.TinhLoi)
+                {
+                    <p class="pc-dialog__line pc-dialog__warn" id="huy-tinh-loi">Lần hủy này được tính là 1 lần không đến của tài khoản.</p>
+                }
+                <p class="pc-dialog__note">Tiền hoàn do tiệm chuyển thủ công; số tiền chính thức tính theo thời điểm bạn bấm xác nhận.</p>
+            }
+            else
+            {
+                <p class="pc-dialog__line">Bạn chắc chắn muốn hủy đơn này?</p>
+            }
+            <input type="hidden" name="code" value="@o.Code" />
+            <div class="pc-dialog__actions">
+                <button type="button" class="btn btn-outline" data-dialog-close>Giữ lịch</button>
+                <button type="submit" class="btn btn-danger-outline" id="xac-nhan-huy">Xác nhận hủy</button>
+            </div>
+        </form>
+    </dialog>
+    <script>
+        (function () {
+            var dlg = document.getElementById('huy-dialog');
+            document.querySelector('[data-dialog-open="huy-dialog"]').addEventListener('click', function () { dlg.showModal(); });
+            dlg.querySelector('[data-dialog-close]').addEventListener('click', function () { dlg.close(); });
+            dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+        })();
+    </script>
 }
 else if (o.Status is OrderStatus.ChoThanhToan or OrderStatus.DaXacNhan)
 {

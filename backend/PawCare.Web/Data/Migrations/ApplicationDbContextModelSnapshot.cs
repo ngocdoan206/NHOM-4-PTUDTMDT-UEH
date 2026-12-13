@@ -268,6 +268,12 @@ namespace PawCare.Web.Data.Migrations
                     b.Property<bool>("IsWalkIn")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("NoShowAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("NoShowUndoneAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
@@ -617,6 +623,12 @@ namespace PawCare.Web.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("CachXep")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("CoTinhLoi")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -630,6 +642,10 @@ namespace PawCare.Web.Data.Migrations
 
                     b.Property<int?>("DeliveryStatus")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("DepositAmount")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
 
                     b.Property<decimal>("Discount")
                         .HasPrecision(18)
@@ -650,6 +666,10 @@ namespace PawCare.Web.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<decimal>("PaidAmount")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
                     b.Property<int>("PaymentMethod")
                         .HasColumnType("int");
 
@@ -660,6 +680,13 @@ namespace PawCare.Web.Data.Migrations
                     b.Property<string>("ReceiverPhone")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("RefundAmount")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
+                    b.Property<int>("RefundStatus")
+                        .HasColumnType("int");
 
                     b.Property<string>("ShippingAddress")
                         .HasMaxLength(300)
@@ -909,6 +936,9 @@ namespace PawCare.Web.Data.Migrations
                     b.Property<int>("SurchargeMultiplier")
                         .HasColumnType("int");
 
+                    b.Property<int>("ThanhPhan")
+                        .HasColumnType("int");
+
                     b.Property<int>("Type")
                         .HasColumnType("int");
 
@@ -1124,6 +1154,59 @@ namespace PawCare.Web.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Vouchers");
+                });
+
+            modelBuilder.Entity("PawCare.Web.Models.WaitlistEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ArrivedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Coat")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GuestName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("GuestPhone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int?>("PetId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PetName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("PetSpecies")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("WeightKg")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceId");
+
+                    b.ToTable("WaitlistEntries");
                 });
 
             modelBuilder.Entity("PawCare.Web.Models.WishlistItem", b =>
@@ -1483,6 +1566,17 @@ namespace PawCare.Web.Data.Migrations
                     b.Navigation("Product");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PawCare.Web.Models.WaitlistEntry", b =>
+                {
+                    b.HasOne("PawCare.Web.Models.Product", "Service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Service");
                 });
 
             modelBuilder.Entity("PawCare.Web.Models.WishlistItem", b =>

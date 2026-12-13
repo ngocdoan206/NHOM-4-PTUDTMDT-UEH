@@ -40,3 +40,21 @@ public enum VoucherAudience
 
 // Kiểu giảm giá của voucher (F16)
 public enum DiscountType { PhanTram = 1, SoTien = 2 }
+
+// Thành phần của một dịch vụ spa (Bước 2): dùng để chặn chọn trùng trong cùng một bé.
+// Lưu dạng cờ bit trong Products.ThanhPhan; 0 = không khai báo, không chặn trùng.
+[Flags]
+public enum ThanhPhanDichVu
+{
+    KhongCo = 0,
+    Tam = 1,
+    CatTia = 2,
+    Tai = 4,
+    Mong = 8
+}
+
+// Cách xếp nhiều bé trong một lần hẹn (Order.CachXep). Đơn cũ mặc định Nối tiếp.
+public enum CachXep { CungLuc = 1, NoiTiep = 2 }
+
+// Trạng thái hoàn tiền cọc/thanh toán của lịch hẹn (Bước 3). Chỉ ghi nhận, tiền được hoàn thủ công ngoài hệ thống.
+public enum TrangThaiHoan { KhongHoan = 0, ChoHoan = 1, DaHoan = 2 }

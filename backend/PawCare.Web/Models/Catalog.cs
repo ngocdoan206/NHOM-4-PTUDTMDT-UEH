@@ -44,6 +44,7 @@ public class Product
 
     public bool IsPriceFrom { get; set; }    // true: hiển thị "Từ ... đ"
     public int SurchargeMultiplier { get; set; } // 0: giá cố định; 1: cộng phụ thu một lần; 2: combo cộng hai lần (F07)
+    public ThanhPhanDichVu ThanhPhan { get; set; } // Chỉ dịch vụ: gồm Tắm, Cắt tỉa, Tai, Móng nào (Bước 2, chặn chọn trùng)
 
     // Giá khuyến mãi (Quy định V2 mục 7: card có giá, giá giảm và % giảm; flash sale)
     [Precision(18, 0)]

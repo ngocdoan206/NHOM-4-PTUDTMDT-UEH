@@ -19,7 +19,8 @@
     bool allDone = Model.Status == OrderStatus.HoanTat;
     bool isClosed = Model.Status is OrderStatus.DaHuy or OrderStatus.KhongDen;
     bool hasAppointments = Model.Appointments.Any();
-    bool hasAction = Model.CanCheckIn || Model.CanStartWork || Model.CanMarkReady || Model.CanComplete || Model.CanMarkNoShow || Model.CanCancel;
+    bool hasAction = Model.CanCheckIn || Model.CanStartWork || Model.CanMarkReady || Model.CanComplete || Model.CanMarkNoShow || Model.CanCancel || Model.CanUndoNoShow;
+    bool coThanhToanOnline = Model.PaidAmount > 0 || Model.DepositAmount > 0;
     var pickupAt = hasAppointments ? Model.Appointments.Max(a => a.EndAt) : (DateTime?)null;
 }
 
@@ -47,11 +48,18 @@
             <div class="ord-head-actions">
                 @if (Model.CanCancel)
                 {
-                    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
-                          onsubmit="return confirm('Xác nhận hủy đơn @Model.Code? Hệ thống sẽ mở lại giờ hẹn và hoàn lại tồn kho/voucher.');">
+                    <button type="button" class="adm-btn adm-btn-danger" id="mo-huy" data-dialog-open="huy-dialog">Hủy đơn</button>
+                }
+                @if (Model.CanUndoNoShow)
+                {
+                    <form asp-action="UndoNoShow" asp-route-id="@Model.Id" method="post" class="ord-undo">
                         @Html.AntiForgeryToken()
-                        <input type="hidden" name="expectedStatus" value="@Model.Status" />
-                        <button type="submit" class="adm-btn adm-btn-danger">Hủy đơn</button>
+                        @if (TempData["CanGioMoi"] != null)
+                        {
+                            <label class="adm-muted" for="gioMoi">Giờ mới</label>
+                            <input type="datetime-local" step="900" name="gioMoi" id="gioMoi" class="adm-input" />
+                        }
+                        <button type="submit" class="adm-btn" id="hoan-tac-khong-den">Hoàn tác không đến</button>
                     </form>
                 }
                 @if (Model.CanMarkNoShow)
@@ -152,14 +160,16 @@
             {
                 <section class="adm-card">
                     <div class="adm-card-head">
-                        <h2 class="adm-card-title">Lịch hẹn · @Model.Appointments.Count bé</h2>
+                        @* Bước 2: một đơn có thể gồm nhiều bé, mỗi bé nhiều dịch vụ (mỗi cặp bé–dịch vụ là một dòng) *@
+                        <h2 class="adm-card-title">Lịch hẹn · @Model.Appointments.Select(a => a.PetName).Distinct().Count() bé · @Model.Appointments.Count() dịch vụ</h2>
                         @if (pickupAt.HasValue)
                         {
                             <span class="adm-card-sub ms-auto">Dự kiến xong @pickupAt.Value.ToString("HH:mm")</span>
                         }
                     </div>
                     <div class="ord-pets">
-                        @foreach (var appt in Model.Appointments)
+                        @* Các dịch vụ của cùng một bé đứng liền nhau, theo giờ bắt đầu *@
+                        @foreach (var appt in Model.Appointments.OrderBy(a => a.StartAt).GroupBy(a => a.PetName).SelectMany(g => g))
                         {
                             <article class="ord-pet">
                                 <div class="ord-pet-main">
@@ -172,10 +182,20 @@
                                         @appt.StartAt.ToString("dd/MM, HH:mm")–@appt.EndAt.ToString("HH:mm") (@appt.DurationMinutes phút)
                                     </div>
                                     <div class="ord-pet-tags">
+                                        @AdminDisplay.StatusBadge(appt.Status)
                                         <span class="adm-badge no-dot @(appt.HasReport ? "b-ok" : "b-done")">
                                             @(appt.HasReport ? "Đã có phiếu kết quả" : "Chưa lập phiếu kết quả")
                                         </span>
                                     </div>
+                                    @if (Model.CanCheckInPets && appt.Status == OrderStatus.DaXacNhan
+                                         && Model.Appointments.OrderBy(x => x.StartAt).First(x => x.PetName == appt.PetName).Id == appt.Id)
+                                    {
+                                        <form asp-action="CheckInPet" asp-route-id="@Model.Id" method="post" class="ord-pet-checkin">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="appointmentId" value="@appt.Id" />
+                                            <button type="submit" class="adm-btn adm-btn-sm adm-btn-primary" data-checkin-pet>Khách đã đến</button>
+                                        </form>
+                                    }
                                 </div>
                                 <div class="ord-pet-price">
                                     @if (appt.AdjustedPrice.HasValue)
@@ -367,8 +387,63 @@
                     }
                     <div class="ord-pay-total"><dt>Tổng cộng</dt><dd>@AdminDisplay.Money(Model.Total)</dd></div>
                     <div><dt>Cách thanh toán</dt><dd>@AdminDisplay.Payment(Model.PaymentMethod)</dd></div>
+                    @if (hasAppointments && coThanhToanOnline)
+                    {
+                        <div id="ad-coc"><dt>Cọc yêu cầu</dt><dd>@AdminDisplay.Money(Model.DepositAmount)</dd></div>
+                        <div id="ad-da-tra"><dt>Đã thanh toán</dt><dd>@AdminDisplay.Money(Model.PaidAmount)</dd></div>
+                    }
+                    @if (hasAppointments && (Model.RefundStatus != TrangThaiHoan.KhongHoan || Model.Status is OrderStatus.DaHuy or OrderStatus.KhongDen))
+                    {
+                        <div id="ad-hoan"><dt>Số được hoàn</dt><dd>@AdminDisplay.Money(Model.RefundAmount)</dd></div>
+                        <div id="ad-trang-thai-hoan"><dt>Trạng thái hoàn</dt><dd>@(Model.RefundStatus switch { TrangThaiHoan.ChoHoan => "Chờ hoàn", TrangThaiHoan.DaHoan => "Đã hoàn", _ => "Không hoàn" })</dd></div>
+                    }
+                    @if (hasAppointments && Model.UserId != null)
+                    {
+                        <div><dt>Số lần không đến của tài khoản</dt><dd id="ad-so-lan">@Model.UserNoShowCount@(Model.CoTinhLoi ? " (đơn này được tính)" : "")</dd></div>
+                    }
                 </dl>
+                @if (Model.RefundStatus == TrangThaiHoan.ChoHoan)
+                {
+                    <form asp-action="MarkRefunded" asp-route-id="@Model.Id" method="post" class="mt-2">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="adm-btn adm-btn-primary" id="da-hoan-tien">Đã hoàn tiền</button>
+                    </form>
+                }
             </section>
         </div>
     </div>
 </div>
+
+@if (Model.CanCancel)
+{
+    <dialog class="adm-dialog" id="huy-dialog" aria-labelledby="huy-title">
+        <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="adm-dialog__body">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="expectedStatus" value="@Model.Status" />
+            <h2 class="adm-card-title" id="huy-title">Hủy đơn @Model.Code?</h2>
+            <p>Tiệm hủy lịch: khung giờ được mở lại, hoàn lại tồn kho và lượt voucher (nếu có), không tính lỗi cho khách.</p>
+            @if (hasAppointments)
+            {
+                <p>Số tiền hoàn cho khách (100% số đã trả @AdminDisplay.Money(Model.PaidAmount)): <strong id="huy-so-hoan">@AdminDisplay.Money(Model.AdminCancelRefund)</strong></p>
+                @if (Model.AdminCancelRefund > 0)
+                {
+                    <p class="adm-muted">Đơn sẽ ở trạng thái Chờ hoàn; sau khi hoàn tiền thủ công, bấm "Đã hoàn tiền".</p>
+                }
+            }
+            <div class="adm-dialog__actions">
+                <button type="button" class="adm-btn" data-dialog-close>Không hủy</button>
+                <button type="submit" class="adm-btn adm-btn-danger" id="xac-nhan-huy">Xác nhận hủy</button>
+            </div>
+        </form>
+    </dialog>
+    <script>
+        (function () {
+            var dlg = document.getElementById('huy-dialog');
+            var open = document.querySelector('[data-dialog-open="huy-dialog"]');
+            if (!dlg || !open) return;
+            open.addEventListener('click', function () { dlg.showModal(); });
+            dlg.querySelector('[data-dialog-close]').addEventListener('click', function () { dlg.close(); });
+            dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+        })();
+    </script>
+}

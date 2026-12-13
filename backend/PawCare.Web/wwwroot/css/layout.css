@@ -776,3 +776,8 @@ a.cart-box[aria-current] {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+/* Bước 3: điện thoại hẹp (≤ 400px): nút "Đặt lịch" ở header thu bớt lề ngang để cả hàng không tràn ra ngoài màn hình (trước đây tràn 8px khi đã đăng nhập) */
+@media (max-width: 400px) {
+  .header-inner .header-btn { padding-left: 10px; padding-right: 10px; }
+}

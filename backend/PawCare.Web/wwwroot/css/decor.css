@@ -1,0 +1,140 @@
+/* =========================================================
+   PawCare – decor.css (Bước 2)
+   Trang trí và nút dùng cho trang Đặt lịch và Giữ chỗ:
+     1. Dải tiêu đề có tranh (.page-hero, _PageHero.cshtml)
+     2. Gạch chân nét cọ (.u-brush)
+     3. Biểu tượng Tabler (.ti, _Icon.cshtml)
+     4. Nút (.btn-cta, .btn-primary, .btn-soft, .btn-outline, .btn-ghost, .btn-danger-outline)
+        Chỉ áp trong khung .bk để không đổi màu nút ở các trang khác.
+     5. Nhãn (.bk-badge)
+     6. Chữ: tiêu đề cân dòng, đoạn văn ngắt đẹp, số tiền/nhãn/tên bé không xuống dòng
+   Lưới 8px; nút cao 40px (48px ở thanh dưới cùng trên điện thoại), bo 8px.
+   ========================================================= */
+
+/* ---------- 1. Dải tiêu đề ---------- */
+.page-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 24px 0 48px;            /* 24px dưới chừa cho đường sóng */
+  background-color: #E8F5F3;
+}
+/* Hoa văn dấu chân, độ đậm 7% */
+.page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%23007A6E'%3E%3Cellipse cx='20' cy='26' rx='7' ry='6'/%3E%3Ccircle cx='12' cy='17' r='3'/%3E%3Ccircle cx='18' cy='12' r='3'/%3E%3Ccircle cx='24' cy='12' r='3'/%3E%3Ccircle cx='29' cy='17' r='3'/%3E%3Cellipse cx='48' cy='54' rx='6' ry='5'/%3E%3Ccircle cx='41' cy='46' r='2.5'/%3E%3Ccircle cx='46' cy='42' r='2.5'/%3E%3Ccircle cx='51' cy='42' r='2.5'/%3E%3Ccircle cx='55' cy='46' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+  pointer-events: none;
+}
+/* Mép sóng 24px, cùng màu nền trang */
+.page-hero::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 24px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 C150 0 300 0 450 12 S750 24 900 12 S1100 0 1200 10 V24 H0 Z' fill='%23F8F9FA'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+.page-hero__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.page-hero__title { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.25; color: var(--color-text); }
+.page-hero__desc { margin: 8px 0 0; max-width: 56ch; color: var(--color-muted); }
+.page-hero__art { flex: none; width: 160px; height: 160px; }
+
+.page-hero--compact { padding: 8px 0 32px; max-height: 160px; }
+.page-hero--compact .page-hero__art { width: 96px; height: 96px; }
+.page-hero--compact .page-hero__title { font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem); }
+
+@media (max-width: 599px) {
+  .page-hero { padding: 16px 0 40px; }
+  .page-hero__art { width: 96px; height: 96px; }
+  .page-hero--compact .page-hero__art { width: 72px; height: 72px; }
+  .page-hero__desc { font-size: 0.9375rem; }
+}
+
+/* ---------- 2. Gạch chân nét cọ ---------- */
+.u-brush {
+  padding: 0 2px 2px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M3 10 C40 4 90 5 130 6 S185 9 197 6 L196 12 C160 14 110 11 70 12 S20 15 4 14 Z' fill='%23FC7060' fill-opacity='0.55'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 100% 0.45em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---------- 3. Biểu tượng ---------- */
+.ti { width: 18px; height: 18px; flex: none; vertical-align: -3px; }
+.ti-32 { width: 32px; height: 32px; }
+
+/* ---------- 4. Nút (trong khung .bk) ---------- */
+.bk .btn { gap: 8px; min-height: 40px; border-radius: 8px; padding: 8px 16px; }
+.bk .btn[disabled] { cursor: not-allowed; }
+
+/* Nút hành động chính, mỗi màn một nút: "Giữ chỗ 10 phút", "Xác nhận đặt lịch" */
+.bk .btn-cta { color: #FFFFFF; background-color: #C93F2A; border-color: #C93F2A; }
+.bk .btn-cta:hover { color: #FFFFFF; background-color: #B23624; border-color: #B23624; }
+
+.bk .btn-primary { color: #FFFFFF; background-color: #007A6E; border-color: #007A6E; }
+.bk .btn-primary:hover { color: #FFFFFF; background-color: #00665C; border-color: #00665C; }
+
+.bk .btn-soft { color: #00665C; background-color: #E8F5F3; border-color: #E8F5F3; }
+.bk .btn-soft:hover { color: #00665C; background-color: #D3ECE8; border-color: #D3ECE8; }
+
+.bk .btn-outline { color: #007A6E; background-color: #FFFFFF; border-color: #007A6E; }
+.bk .btn-outline:hover { color: #FFFFFF; background-color: #00665C; border-color: #00665C; }
+
+.bk .btn-ghost { color: #007A6E; background-color: transparent; border-color: transparent; }
+.bk .btn-ghost:hover { color: #00665C; background-color: #E8F5F3; box-shadow: none; }
+
+.bk .btn-danger-outline { color: #B3261E; background-color: #FFFFFF; border-color: #B3261E; }
+.bk .btn-danger-outline:hover { color: #FFFFFF; background-color: #B3261E; border-color: #B3261E; }
+
+.bk .btn:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+
+/* Hàng nút: các nút cùng hàng rộng bằng nhau; điện thoại xếp dọc, rộng 100% */
+.bk-row { display: flex; gap: 8px; }
+.bk-row > .btn { flex: 1 1 0; }
+.bk-row--start > .btn { flex: 0 0 auto; }
+.bk-block { width: 100%; }
+@media (max-width: 599px) {
+  .bk-row { flex-direction: column; }
+  .bk-row > .btn, .bk-row--start > .btn { flex: none; width: 100%; }
+}
+
+/* ---------- 5. Nhãn ---------- */
+.bk-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 0 8px; min-height: 24px;
+  font-size: 0.75rem; font-weight: 700; line-height: 1;
+  border-radius: 999px; white-space: nowrap; vertical-align: middle;
+}
+.bk-badge--flash { color: #FFFFFF; background-color: #C93F2A; }     /* Flash sale */
+.bk-badge--hot { color: #8A4100; background-color: #FFF1E3; }       /* Bán chạy / Sắp hết */
+.bk-badge--svc { color: #00665C; background-color: #E8F5F3; }       /* Dịch vụ */
+.bk-badge--combo { color: #A3341F; background-color: #FFF0ED; }     /* Combo */
+
+/* ---------- 6. Chữ ---------- */
+.bk h1, .bk h2, .bk h3, .bk legend { text-wrap: balance; }
+.bk p, .bk li { text-wrap: pretty; }
+.bk-money, .bk-badge, .bk-nowrap { white-space: nowrap; }
+
+/* ---------- 7. Hộp thoại xác nhận của trang (Bước 3): thay cho alert/confirm của trình duyệt ---------- */
+.pc-dialog { width: min(480px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 12px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.24); }
+.pc-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+.pc-dialog__body { display: grid; gap: 12px; padding: 24px; margin: 0; }
+.pc-dialog__title { margin: 0; font-size: 1.25rem; line-height: 1.3; }
+.pc-dialog__line { margin: 0; }
+.pc-dialog__note { margin: 0; font-size: 0.875rem; color: #5F6B6A; }
+.pc-dialog__warn { color: #8C1D18; font-weight: 600; }
+.pc-dialog__actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+.pc-dialog__actions .btn { flex: 0 0 auto; min-height: 40px; }

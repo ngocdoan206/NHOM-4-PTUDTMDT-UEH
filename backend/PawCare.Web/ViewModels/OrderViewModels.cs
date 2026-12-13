@@ -35,7 +35,7 @@ public static class OrderText
 }
 
 // Đơn có hủy được không; không hủy được thì kèm lý do hiện cho khách
-public record CancelInfo(bool CanCancel, string Reason);
+public record CancelInfo(bool CanCancel, string Reason, PawCare.Web.Services.KetQuaHuyTinh Preview = null);
 
 // Một dòng trong danh sách "Đơn của tôi"
 public class OrderRowViewModel

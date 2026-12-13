@@ -1,42 +1,70 @@
-using System.ComponentModel.DataAnnotations;
 using PawCare.Web.Services;
-using PawCare.Web.ViewModels;
 
 namespace PawCare.Web.Models;
 
-// Dữ liệu cho trang chọn giờ (F08)
+// Trang Đặt lịch (Bước 2 – đặt nhiều bé). Trang là một wizard: màn 1 chọn bé + dịch vụ, màn 2 cách xếp + groomer + giờ.
+// Dữ liệu tĩnh (bé, dịch vụ, groomer) được nhúng vào trang dưới dạng JSON để booking-wizard.js vẽ lại không cần tải trang.
 public class BookingPageViewModel
 {
-    public List<Product> AllServices { get; set; } = new();     // Bước 1: danh sách dịch vụ để chọn
-    public List<Product> Selected { get; set; } = new();        // Các dịch vụ đã chọn, đúng thứ tự
-    public List<Groomer> Groomers { get; set; } = new();        // Groomer làm được toàn bộ dịch vụ đã chọn
-    public List<Pet> Pets { get; set; } = new();                // Hồ sơ bé của khách đang đăng nhập (F03)
-    public int TotalMinutes { get; set; }
-    public decimal EstimatedPrice { get; set; }                 // Giá tạm tính: theo bé nếu đã biết bé, không thì giá gốc
-    // Giá từng dịch vụ theo thông tin bé (cùng cách tính với trang Báo giá F07). Rỗng khi chưa biết bé.
-    public List<QuoteBreakdownResult> PriceLines { get; set; } = new();
-    public string PriceError { get; set; }                      // Lỗi tính giá (ví dụ cân nặng ngoài 1–70 kg)
+    public List<BookingPetItem> Pets { get; set; } = new();            // Hồ sơ bé của khách (F03)
+    public List<BookingServiceItem> Services { get; set; } = new();    // Dịch vụ đang bán
+    public List<BookingGroomerItem> Groomers { get; set; } = new();    // Groomer đang làm việc
+    public BookingPrefill Prefill { get; set; } = new();               // Lựa chọn điền sẵn (từ Báo giá, Đổi giờ, Đặt tiếp)
     public DateOnly MinDate { get; set; }
     public DateOnly MaxDate { get; set; }
-
-    // Giữ lại lựa chọn khi giữ chỗ thất bại
-    public DateOnly? SelectedDate { get; set; }
-    public int GroomerId { get; set; }
-    public string Error { get; set; }
-    public List<SlotOption> Suggestions { get; set; } = new();
-    public HoldForm Form { get; set; } = new();
+    public string Error { get; set; }                                  // Lỗi khi giữ chỗ không dùng JS
+    public string GioiHanLoi { get; set; }                             // Đã đủ số lần hẹn chưa diễn ra
+    public HanMuc HanMuc { get; set; } = BookingRules.TinhHanMuc(0);   // Bước 3: hạn mức theo số lần không đến
+    public int LanHenSapToi { get; set; }
+    public int LanHenConLai => Math.Max(0, HanMuc.ToiDaLanHen - LanHenSapToi);
 }
 
-// Dữ liệu khách gửi lên khi bấm giữ chỗ. Chỉ nhận lựa chọn, giá do máy chủ tự lấy từ CSDL.
+public record BookingPetItem(int Id, string Name, PetSpecies Species, decimal WeightKg, CoatLength Coat);
+
+// ThanhPhan: các phần Tắm / Cắt tỉa / Tai / Móng (cờ bit) để trang làm mờ dịch vụ trùng phần
+public record BookingServiceItem(int Id, string Name, int Minutes, int ThanhPhan, decimal Price, bool IsPriceFrom, bool IsCombo);
+
+public record BookingGroomerItem(int Id, string Name, string Title, string PhotoUrl, List<string> Specialties, string BioShort,
+                                 List<int> ServiceIds);
+
+public class BookingPrefill
+{
+    public List<BeChon> Chon { get; set; } = new();
+    public int CachXep { get; set; } = (int)Models.CachXep.NoiTiep;
+    public int GroomerId { get; set; }
+    public string Ngay { get; set; }                     // yyyy-MM-dd
+    public QuickAddPrefill ThemNhanh { get; set; }       // Mở sẵn ô "Thêm nhanh bé" (từ trang Báo giá, chưa có hồ sơ bé)
+    public List<int> DichVuCho { get; set; } = new();    // Dịch vụ chọn sẵn cho bé thêm nhanh
+    public bool ManHai { get; set; }                     // Mở thẳng màn 2 (Đổi giờ)
+}
+
+public class BeChon
+{
+    public int PetId { get; set; }
+    public List<int> ServiceIds { get; set; } = new();
+    public int GroomerId { get; set; }
+}
+
+public record QuickAddPrefill(int Species, decimal? WeightKg, int Coat);
+
+// Dữ liệu khách gửi khi bấm "Giữ chỗ 10 phút". Chỉ nhận lựa chọn; giá, thời lượng và groomer do máy chủ quyết định.
+// Chon: mỗi bé một chuỗi "petId-dv1.dv2-groomerId" (groomerId chỉ dùng khi Cùng lúc, 0 = bất kỳ)
 public class HoldForm
 {
-    public List<int> ServiceIds { get; set; } = new();
-    public int GroomerId { get; set; }                          // 0 = "Bất kỳ"
-    public string StartAt { get; set; }                         // yyyy-MM-ddTHH:mm
-
-    public int? PetId { get; set; }                             // Chọn từ hồ sơ bé...
-    [StringLength(50, ErrorMessage = "{0} tối đa {1} ký tự.")] public string PetName { get; set; }      // ...hoặc nhập tay
-    public PetSpecies? PetSpecies { get; set; }
-    [Range(1, 70, ErrorMessage = "Cân nặng phải nằm trong khoảng từ 1 đến 70 kg.")] public decimal? WeightKg { get; set; }
-    public CoatLength? Coat { get; set; }
+    public List<string> Chon { get; set; } = new();
+    public CachXep CachXep { get; set; } = CachXep.NoiTiep;
+    public int GroomerId { get; set; }                   // Nối tiếp: 0 = bất kỳ
+    public string StartAt { get; set; }                  // yyyy-MM-ddTHH:mm
 }
+
+// Ô "Thêm nhanh bé" trên trang Đặt lịch
+public class QuickPetForm
+{
+    public string Name { get; set; }
+    public PetSpecies Species { get; set; }
+    public decimal WeightKg { get; set; }
+    public CoatLength Coat { get; set; }
+}
+
+// Dải tiêu đề có tranh minh họa (_PageHero). Highlight: cụm chữ trong tiêu đề được gạch chân kiểu nét cọ (.u-brush).
+public record PageHero(string Title, string Description, string Image, string ImageAlt, string Highlight = null, bool Compact = false);

@@ -31,6 +31,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
     public DbSet<ProductView> ProductViews => Set<ProductView>();
     public DbSet<EmailOtp> EmailOtps => Set<EmailOtp>();
+    public DbSet<WaitlistEntry> WaitlistEntries => Set<WaitlistEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
