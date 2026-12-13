@@ -171,24 +171,36 @@
 
 @if (Model.Reviews.Count > 0)
 {
-  <!-- ===== KHÁCH HÀNG NÓI GÌ: chạy ngang, điều khiển trong home.js ===== -->
+  <!-- ===== KHÁCH HÀNG NÓI GÌ: lưới thẻ cuộn ngang, điều khiển trong home.js ===== -->
   <section class="@Nen()" aria-labelledby="feedback-title">
     <div class="container">
-      <div class="section-head scroll-reveal">
+      <div class="dg-dau scroll-reveal">
         <h2 id="feedback-title">Khách hàng nói gì</h2>
+        @{ var saoTb = (int)Math.Round(Model.ReviewAverage, MidpointRounding.AwayFromZero); }
+        <p class="dg-tb">
+          <span class="dg-sao" aria-hidden="true">@(new string('★', saoTb))<span class="dg-sao__trong">@(new string('★', 5 - saoTb))</span></span>
+          <span><strong class="nowrap">@Model.ReviewAverage.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') / 5</strong> · từ @Model.ReviewTotal đánh giá trên PawCare</span>
+        </p>
       </div>
 
       <div class="dg" data-dg role="group" aria-roledescription="carousel" aria-label="Đánh giá của khách">
         <ul class="dg-dai" data-dg-dai tabindex="0" aria-label="Danh sách đánh giá, dùng phím mũi tên trái phải để xem thêm">
           @foreach (var r in Model.Reviews)
           {
+            var bieuTuong = r.PetSpecies == PetSpecies.Meo ? "ti-cat" : r.PetSpecies == PetSpecies.Cho ? "ti-dog" : "ti-paw";
+            var thang = r.CreatedAt.ToString("MM/yyyy", System.Globalization.CultureInfo.InvariantCulture);
             <li class="dg-muc">
-              <figure class="card feedback-card">
-                <p class="feedback-stars" aria-label="@r.Rating trên 5 sao"><span aria-hidden="true">@(new string('★', r.Rating))@(new string('☆', 5 - r.Rating))</span></p>
-                <blockquote class="feedback-comment">@r.Comment</blockquote>
-                <figcaption class="feedback-meta">
-                  <strong>@r.CustomerName</strong>
-                  <span>đã dùng <a asp-controller="Products" asp-action="Details" asp-route-id="@r.ProductId">@r.ProductName</a></span>
+              <figure class="dg-the">
+                <span class="dg-ngoac" aria-hidden="true">”</span>
+                <p class="dg-sao" role="img" aria-label="@r.Rating trên 5 sao">@(new string('★', r.Rating))<span class="dg-sao__trong">@(new string('★', 5 - r.Rating))</span></p>
+                <a class="dg-chip" asp-controller="Products" asp-action="Details" asp-route-id="@r.ProductId">@r.ProductName</a>
+                <blockquote>@r.Comment</blockquote>
+                <figcaption>
+                  <span class="dg-anh" aria-hidden="true"><svg class="ti"><use href="#@bieuTuong" /></svg></span>
+                  <span>
+                    <strong>@(string.IsNullOrWhiteSpace(r.PetName) ? "Khách PawCare" : "Chủ bé " + r.PetName)</strong>
+                    <span class="dg-phu">@(string.IsNullOrWhiteSpace(r.Breed) ? thang : r.Breed + " · " + thang)</span>
+                  </span>
                 </figcaption>
               </figure>
             </li>
@@ -196,6 +208,7 @@
         </ul>
         <button type="button" class="dg-nut dg-nut--truoc" data-dg-truoc aria-label="Đánh giá trước">‹</button>
         <button type="button" class="dg-nut dg-nut--sau" data-dg-sau aria-label="Đánh giá sau">›</button>
+        <div class="dg-cham" data-dg-cham></div>
       </div>
     </div>
   </section>
@@ -215,8 +228,11 @@
         <p><strong>Giờ mở cửa:</strong> <span class="nowrap">@(PawCare.Web.Services.BookingRules.OpenTime.ToString("H:mm"))–@(PawCare.Web.Services.BookingRules.CloseTime.ToString("H:mm"))</span></p>
         <p><a href="~/Home/About">Tìm hiểu thêm về PawCare</a></p>
       </div>
+      <div class="home-ve__ban-do">
       <iframe class="home-ve__map" title="Bản đồ đường đến PawCare" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
               src="https://www.google.com/maps?q=279+Nguy%E1%BB%85n+Tri+Ph%C6%B0%C6%A1ng%2C+Ph%C6%B0%E1%BB%9Dng+Di%C3%AAn+H%E1%BB%93ng%2C+TP.HCM&amp;output=embed"></iframe>
+        <a class="home-ve__xem" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=@Uri.EscapeDataString("279 Nguyễn Tri Phương, Phường Diên Hồng, TP.HCM")">Xem bản đồ lớn</a>
+      </div>
     </div>
   </div>
 </section>

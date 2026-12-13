@@ -50,7 +50,8 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
 
         // Dịch vụ hot: nhiều lượt đặt nhất (không tính lịch đã hủy, không đến, đang giữ chỗ)
         var hotServiceIds = await db.Appointments.AsNoTracking()
-            .Where(a => !NotCountedStatuses.Contains(a.Status) && a.Service.IsActive && a.Service.Type == ItemType.DichVu)
+            .Where(a => !NotCountedStatuses.Contains(a.Status) && a.Service.IsActive && a.Service.Type == ItemType.DichVu
+                        && !a.Order.Code.StartsWith(SeedData.DemoOrderPrefix))   // lịch hẹn mẫu không tính lượt đặt
             .GroupBy(a => a.ServiceId)
             .OrderByDescending(g => g.Count()).ThenBy(g => g.Key)
             .Select(g => g.Key)
@@ -86,8 +87,18 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
             .Where(r => r.Rating >= 4 && r.Comment != null && r.Comment.Trim() != "")
             .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
             .Take(HomeReviewLimit)
-            .Select(r => new { r.Rating, r.Comment, r.ProductId, ProductName = r.Product.Name, r.User.FullName })
+            .Select(r => new
+            {
+                r.Rating, r.Comment, r.ProductId, r.CreatedAt, ProductName = r.Product.Name, ProductSpecies = r.Product.Species,
+                // Bé của đánh giá: lịch hẹn cùng dịch vụ trong đơn làm căn cứ (đánh giá sản phẩm thì không có)
+                Be = r.Order.Appointments.Where(a => a.ServiceId == r.ProductId).OrderBy(a => a.StartAt)
+                    .Select(a => new { a.PetName, a.PetSpecies, a.Pet.Breed }).FirstOrDefault()
+            })
             .ToListAsync(cancellationToken);
+        // Điểm trung bình và số lượng tính trên mọi đánh giá, không chỉ các thẻ đang hiện
+        var diem = await db.Reviews.AsNoTracking().GroupBy(_ => 1)
+            .Select(g => new { TrungBinh = g.Average(r => (double)r.Rating), SoLuong = g.Count() })
+            .FirstOrDefaultAsync(cancellationToken);
 
         var quoteServices = await db.Products.AsNoTracking()
             .Where(p => p.IsActive && p.Type == ItemType.DichVu)
@@ -103,13 +114,18 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
             BestSellers = CardsFor(bestSellerIds).Select(c => { c.IsBestSeller = true; return c; }).ToList(),
             Reviews = reviews.Select(r => new HomeReviewViewModel
             {
-                CustomerName = TextHelper.ShortenName(r.FullName),
+                PetName = r.Be?.PetName,
+                PetSpecies = r.Be?.PetSpecies ?? r.ProductSpecies,
+                Breed = r.Be?.Breed,
+                CreatedAt = r.CreatedAt,
                 Rating = r.Rating,
                 Comment = r.Comment.Trim(),
                 ProductId = r.ProductId,
                 ProductName = r.ProductName
             }).ToList(),
-            QuoteServices = quoteServices
+            QuoteServices = quoteServices,
+            ReviewAverage = diem?.TrungBinh ?? 0,
+            ReviewTotal = diem?.SoLuong ?? 0
         };
     }
 
@@ -161,8 +177,10 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
             _ => cards.OrderBy(p => p.Name).ToList()
         };
 
+        // Danh mục cha không có mặt hàng gắn trực tiếp thì tick vào sẽ ra 0 kết quả, nên không đưa vào bộ lọc
         var categories = await db.Categories.AsNoTracking()
-            .Where(c => filter.Types.Count == 0 || filter.Types.Contains(c.Type))
+            .Where(c => db.Products.Any(p => p.CategoryId == c.Id && p.IsActive
+                                             && (filter.Types.Count == 0 || filter.Types.Contains(p.Type))))
             .OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToListAsync(cancellationToken);
 
         return new CatalogIndexViewModel { Filter = filter, Products = cards, Categories = categories };

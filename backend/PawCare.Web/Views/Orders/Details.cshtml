@@ -53,26 +53,38 @@
 @if (o.Status == OrderStatus.ChoThanhToan && o.PaymentMethod == PaymentMethod.VNPay
      && o.HoldExpiresAt.HasValue && o.HoldExpiresAt.Value > PawCare.Web.Services.BookingRules.Now())
 {
-    <div class="alert alert-warning">
+    var vnPayLoi = TempData["VnPayLoi"] as string;
+    <div class="alert alert-warning" id="cho-thanh-toan">
+        @if (vnPayLoi != null)
+        {
+            <p class="mb-1" role="alert"><strong>@vnPayLoi</strong></p>
+        }
         Đơn được giữ chỗ đến @o.HoldExpiresAt.Value.ToString("HH:mm:ss"). Quá hạn đơn sẽ tự hủy.
-        <div class="mt-2">
+        <div class="pc-nut-doi mt-2">
             @if (VnPay.IsConfigured)
             {
-                <a class="btn btn-primary" asp-controller="ThanhToan" asp-action="TaoThanhToan" asp-route-orderId="@o.Id">Thanh toán VNPay</a>
+                <a class="btn btn-primary" asp-controller="ThanhToan" asp-action="TaoThanhToan" asp-route-orderId="@o.Id" data-mot-lan>@(vnPayLoi != null ? "Thanh toán lại qua VNPay" : "Thanh toán VNPay")</a>
             }
             else
             {
                 <span>Thanh toán VNPay tạm thời chưa khả dụng</span>
             }
+            @if (o.Appointments.Count == 0)
+            {
+                <form method="post" asp-controller="Orders" asp-action="DoiCachThanhToan" data-mot-lan>
+                    <input type="hidden" name="code" value="@o.Code" />
+                    <button type="submit" class="btn btn-outline w-100" id="doi-tra-sau">@(o.FulfillmentMethod == FulfillmentMethod.LayTaiTiem ? "Trả khi lấy hàng" : "Đổi sang COD")</button>
+                </form>
+            }
         </div>
     </div>
 }
 
-@if (o.Status == OrderStatus.DaHuy && o.Appointments.Count > 0 && o.RefundStatus == TrangThaiHoan.ChoHoan)
+@if (o.Status == OrderStatus.DaHuy && o.RefundStatus == TrangThaiHoan.ChoHoan)
 {
     <div class="alert alert-info" id="hoan-cho">Đơn đã hủy. Chờ hoàn <strong>@Vnd(o.RefundAmount)</strong>: tiệm sẽ chuyển khoản thủ công cho bạn.</div>
 }
-else if (o.Status == OrderStatus.DaHuy && o.Appointments.Count > 0 && o.RefundStatus == TrangThaiHoan.DaHoan)
+else if (o.Status == OrderStatus.DaHuy && o.RefundStatus == TrangThaiHoan.DaHoan)
 {
     <div class="alert alert-success" id="hoan-xong">Đơn đã hủy. Tiệm đã hoàn <strong>@Vnd(o.RefundAmount)</strong> cho bạn.</div>
 }

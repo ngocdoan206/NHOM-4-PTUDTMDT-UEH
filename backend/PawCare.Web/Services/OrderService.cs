@@ -134,6 +134,24 @@ public class OrderService(ApplicationDbContext db)
         return new(true, msg);
     }
 
+    // Đơn sản phẩm đang chờ VNPay: đổi sang trả sau (COD khi giao tận nơi, trả khi lấy hàng khi lấy tại tiệm).
+    // Cập nhật có điều kiện trên đúng đơn cũ nên bấm hai lần không tạo đơn mới, tổng tiền giữ nguyên.
+    public async Task<CartResult> DoiSangTraSauAsync(string userId, string code)
+    {
+        var now = BookingRules.Now();
+        var rows = await db.Orders
+            .Where(o => o.Code == code && o.UserId == userId && o.Status == OrderStatus.ChoThanhToan
+                        && o.PaymentMethod == PaymentMethod.VNPay && o.HoldExpiresAt > now && !o.Appointments.Any())
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(o => o.PaymentMethod, o => o.FulfillmentMethod == FulfillmentMethod.LayTaiTiem ? PaymentMethod.TraTaiTiem : PaymentMethod.COD)
+                .SetProperty(o => o.Status, OrderStatus.DaXacNhan)
+                .SetProperty(o => o.HoldExpiresAt, (DateTime?)null)
+                .SetProperty(o => o.UpdatedAt, (DateTime?)now));
+        return rows == 1
+            ? new(true, "Đã đổi cách thanh toán. Đơn hàng đã được xác nhận.")
+            : new(false, "Đơn không còn chờ thanh toán nên không đổi được.");
+    }
+
     // Lọc theo cả Code và UserId nên không xem hay hủy được đơn của người khác
     private Task<Order> LoadAsync(string userId, string code, bool forDetail)
     {

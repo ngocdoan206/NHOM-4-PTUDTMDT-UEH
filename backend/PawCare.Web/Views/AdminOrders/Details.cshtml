@@ -42,6 +42,10 @@
             {
                 <span class="adm-badge no-dot b-wait">Đơn tại quầy</span>
             }
+            @if (Model.VnPayDenMuonNhan != null)
+            {
+                <span class="adm-badge no-dot b-wait" id="ad-vnpay-muon">@Model.VnPayDenMuonNhan</span>
+            }
             <span class="adm-muted">Tạo lúc @Model.CreatedAt.ToString("HH:mm, dd/MM/yyyy") · @(Model.IsWalkIn ? "Đặt tại quầy" : "Đặt online")</span>
         </div>
 
@@ -412,12 +416,17 @@
                     }
                     <div class="ord-pay-total"><dt>Tổng cộng</dt><dd>@AdminDisplay.Money(Model.Total)</dd></div>
                     <div><dt>Cách thanh toán</dt><dd>@AdminDisplay.Payment(Model.PaymentMethod)</dd></div>
+                    @if (!hasAppointments && Model.VnPayDenMuonNhan != null)
+                    {
+                        <div id="ad-da-tra"><dt>Đã thanh toán</dt><dd>@AdminDisplay.Money(Model.PaidAmount)</dd></div>
+                    }
                     @if (hasAppointments && coThanhToanOnline)
                     {
                         <div id="ad-coc"><dt>Cọc yêu cầu</dt><dd>@AdminDisplay.Money(Model.DepositAmount)</dd></div>
                         <div id="ad-da-tra"><dt>Đã thanh toán</dt><dd>@AdminDisplay.Money(Model.PaidAmount)</dd></div>
                     }
-                    @if (hasAppointments && (Model.RefundStatus != TrangThaiHoan.KhongHoan || Model.Status is OrderStatus.DaHuy or OrderStatus.KhongDen))
+                    @if ((hasAppointments && (Model.RefundStatus != TrangThaiHoan.KhongHoan || Model.Status is OrderStatus.DaHuy or OrderStatus.KhongDen))
+                         || (!hasAppointments && Model.RefundStatus != TrangThaiHoan.KhongHoan))
                     {
                         <div id="ad-hoan"><dt>Số được hoàn</dt><dd>@AdminDisplay.Money(Model.RefundAmount)</dd></div>
                         <div id="ad-trang-thai-hoan"><dt>Trạng thái hoàn</dt><dd>@(Model.RefundStatus switch { TrangThaiHoan.ChoHoan => "Chờ hoàn", TrangThaiHoan.DaHoan => "Đã hoàn", _ => "Không hoàn" })</dd></div>
@@ -427,6 +436,20 @@
                         <div><dt>Số lần không đến của tài khoản</dt><dd id="ad-so-lan">@Model.UserNoShowCount@(Model.CoTinhLoi ? " (đơn này được tính)" : "")</dd></div>
                     }
                 </dl>
+                @if (Model.VnPayDenMuonNhan != null)
+                {
+                    <p class="adm-muted mt-2" id="ad-vnpay-muon-ghi-chu">
+                        VNPay báo đã nhận @AdminDisplay.Money(Model.VnPayDenMuon).
+                        @if (Model.PaidAmount < Model.VnPayDenMuon)
+                        {
+                            <text>Số này chưa ghi vào đơn vì đơn đã qua bước thu tiền hoặc đang phục vụ; không thu trùng, nếu đã thu tại quầy thì hoàn lại cho khách.</text>
+                        }
+                        else if (Model.RefundStatus == TrangThaiHoan.KhongHoan)
+                        {
+                            <text>Không thu lại khoản này tại quầy hay khi giao hàng.</text>
+                        }
+                    </p>
+                }
                 @if (Model.RefundStatus == TrangThaiHoan.ChoHoan)
                 {
                     <form asp-action="MarkRefunded" asp-route-id="@Model.Id" method="post" class="mt-2">

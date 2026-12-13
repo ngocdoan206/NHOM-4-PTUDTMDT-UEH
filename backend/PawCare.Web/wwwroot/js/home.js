@@ -197,17 +197,33 @@
   var giam = window.matchMedia('(prefers-reduced-motion: reduce)');
   var dungChuot = false, dungFocus = false, daCham = false;
 
-  // Đi một thẻ; hết dải thì vòng lại đầu bên kia
-  function di(huong) {
-    var muc = dai.querySelector('li');
-    if (!muc) return;
-    var buoc = muc.getBoundingClientRect().width + parseFloat(getComputedStyle(dai).columnGap || 0);
-    var toiDa = dai.scrollWidth - dai.clientWidth;
-    var dich = dai.scrollLeft + huong * buoc;
-    if (huong > 0 && dai.scrollLeft >= toiDa - 2) dich = 0;
-    if (huong < 0 && dai.scrollLeft <= 2) dich = toiDa;
-    dai.scrollTo({ left: dich, behavior: giam.matches ? 'auto' : 'smooth' });
+  var cham = khung.querySelector('[data-dg-cham]');
+
+  // Một "trang" = số thẻ đang thấy trọn trong dải
+  function doTrang() {
+    var muc = dai.querySelectorAll('li');
+    var buoc = muc.length ? muc[0].getBoundingClientRect().width + parseFloat(getComputedStyle(dai).columnGap || 0) : 1;
+    var moiTrang = Math.max(1, Math.round(dai.clientWidth / buoc));
+    return { rong: buoc * moiTrang, so: Math.ceil(muc.length / moiTrang), toiDa: dai.scrollWidth - dai.clientWidth };
   }
+  function trangHienTai(t) {
+    if (dai.scrollLeft >= t.toiDa - 2) return t.so - 1;
+    return Math.min(t.so - 1, Math.round(dai.scrollLeft / t.rong));
+  }
+  function toiTrang(i) {
+    var t = doTrang();
+    dai.scrollTo({ left: Math.min(t.toiDa, i * t.rong), behavior: giam.matches ? 'auto' : 'smooth' });
+  }
+  // Đi một trang; hết dải thì vòng lại đầu bên kia
+  function di(huong) {
+    var t = doTrang();
+    toiTrang((trangHienTai(t) + huong + t.so) % t.so);
+  }
+  function toCham() {
+    var t = doTrang(), i = trangHienTai(t);
+    Array.prototype.forEach.call(cham.children, function (b, j) { b.setAttribute('aria-current', String(j === i)); });
+  }
+  dai.addEventListener('scroll', toCham, { passive: true });
 
   khung.querySelector('[data-dg-truoc]').addEventListener('click', function () { di(-1); });
   khung.querySelector('[data-dg-sau]').addEventListener('click', function () { di(1); });
@@ -226,6 +242,18 @@
   function xemCoCuon() {
     var can = dai.scrollWidth > dai.clientWidth + 2;
     khung.querySelectorAll('.dg-nut').forEach(function (n) { n.hidden = !can; });
+    var so = can ? doTrang().so : 0;
+    if (cham.children.length !== so) {
+      cham.textContent = '';
+      for (var i = 0; i < so; i++) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Trang đánh giá ' + (i + 1) + ' / ' + so);
+        b.addEventListener('click', toiTrang.bind(null, i));
+        cham.appendChild(b);
+      }
+    }
+    toCham();
   }
   window.addEventListener('resize', xemCoCuon);
   xemCoCuon();

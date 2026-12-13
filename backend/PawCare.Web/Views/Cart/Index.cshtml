@@ -35,11 +35,11 @@ else
             {
                 <article class="cart-item-row" data-line="@line.ProductId" data-stock="@line.Stock">
                     <div class="cart-item-media">
-                        <img src="@Img(line.ImageUrl)" alt="@line.Name" width="80" height="80" loading="lazy">
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@line.ProductId" tabindex="-1" aria-hidden="true"><img src="@Img(line.ImageUrl)" alt="@line.Name" width="80" height="80" loading="lazy"></a>
                     </div>
 
                     <div class="cart-item-info">
-                        <h3 class="cart-item-title">@line.Name</h3>
+                        <h3 class="cart-item-title"><a class="pc-ten-sp" asp-controller="Products" asp-action="Details" asp-route-id="@line.ProductId">@line.Name</a></h3>
                         <p class="cart-item-unit-price">
                             Đơn giá:
                             @if (line.OriginalPrice.HasValue)
@@ -116,9 +116,9 @@ else
             {
                 <div class="col">
                     <div class="card h-100">
-                        <img src="@Img(s.ImageUrl)" class="card-img-top" alt="@s.Name" loading="lazy">
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@s.ProductId" tabindex="-1" aria-hidden="true"><img src="@Img(s.ImageUrl)" class="card-img-top" alt="@s.Name" loading="lazy"></a>
                         <div class="card-body d-flex flex-column">
-                            <h3 class="h6 card-title">@s.Name</h3>
+                            <h3 class="h6 card-title"><a class="pc-ten-sp" asp-controller="Products" asp-action="Details" asp-route-id="@s.ProductId">@s.Name</a></h3>
                             <p class="card-text pc-money">
                                 @if (s.OriginalPrice.HasValue)
                                 {

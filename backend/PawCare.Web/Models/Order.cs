@@ -173,6 +173,10 @@ public class Payment
     [Required, StringLength(20)]
     public string Provider { get; set; } = "VNPay";
 
+    // Đánh dấu giao dịch thành công về muộn, khi đơn không còn chờ thanh toán (dùng cột Provider nên không cần thêm cột)
+    public const string DenSauDoiCach = "VNPay-DoiCach";   // khách đã đổi sang trả tại tiệm / COD
+    public const string DenSauHuy = "VNPay-SauHuy";        // đơn đã hủy mà khách chưa hề đổi cách trả
+
     [Required, StringLength(50)]
     public string TxnRef { get; set; }        // Mã giao dịch gửi sang VNPay (vnp_TxnRef)
 

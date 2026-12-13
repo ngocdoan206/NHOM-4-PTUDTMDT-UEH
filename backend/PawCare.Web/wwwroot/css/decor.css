@@ -196,6 +196,19 @@
 .pc-khach .pc-gia-moi__nut .btn-outline:hover { background-color: #00665C; }
 @media (max-width: 399px) { .pc-nut-doi, .pc-gia-moi__nut { grid-template-columns: minmax(0, 1fr); } }
 
+/* Tên sản phẩm bấm được: giữ màu chữ, gạch chân khi rê chuột hoặc focus */
+.pc-khach .pc-ten-sp { color: inherit; text-decoration: none; }
+.pc-khach .pc-ten-sp:hover, .pc-khach .pc-ten-sp:focus-visible { color: #007A6E; text-decoration: underline; }
+.bk-vnpay h2 { margin-bottom: 8px; }
+.bk-vnpay .pc-nut-doi { max-width: 520px; }
+@media (max-width: 359px) {
+  .bk--held .bk-side .bk-card { grid-template-columns: minmax(0, 1fr); }
+  .bk--held .summary { grid-template-columns: minmax(0, 1fr) auto; }
+  .bk--held .summary dd { white-space: normal; text-align: right; overflow-wrap: anywhere; }
+  .bk--held .bk-voucher { grid-template-columns: minmax(0, 1fr); }
+  .bk--held .bk-voucher__row input { width: 100%; }
+}
+
 /* C6. Thẻ hồ sơ bé */
 .pc-be { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 16px; background: #FFFFFF; border: 1px solid #B8DCD7; border-radius: 12px; }
 .pc-be__dau { display: flex; align-items: center; gap: 16px; }

@@ -52,14 +52,23 @@ namespace PawCare.Web.Controllers
 
             // Mỗi lần bấm thanh toán = 1 dòng Payment với mã tham chiếu mới
             var txnRef = VnPayService.TaoTxnRef(don.Code);
-            _db.Payments.Add(new Payment
+            if (!await _db.Payments.AnyAsync(p => p.TxnRef == txnRef))
             {
-                OrderId = don.Id,
-                TxnRef = txnRef,
-                Amount = don.TienThanhToanOnline,
-                Status = PaymentStatus.ChoXuLy
-            });
-            await _db.SaveChangesAsync();
+                _db.Payments.Add(new Payment
+                {
+                    OrderId = don.Id,
+                    TxnRef = txnRef,
+                    Amount = don.TienThanhToanOnline,
+                    Status = PaymentStatus.ChoXuLy
+                });
+                try { await _db.SaveChangesAsync(); }
+                catch (DbUpdateException)
+                {
+                    // Lần bấm song song vừa lưu đúng mã này thì đi tiếp; lỗi khác thì báo như cũ
+                    _db.ChangeTracker.Clear();
+                    if (!await _db.Payments.AnyAsync(p => p.TxnRef == txnRef)) throw;
+                }
+            }
 
             // Địa chỉ trả về tự ghép theo nơi web đang chạy (localhost hoặc Somee)
             var returnUrl = Url.Action(nameof(VnPayReturn), "ThanhToan", null, Request.Scheme);
@@ -84,6 +93,20 @@ namespace PawCare.Web.Controllers
                                                 .FirstOrDefaultAsync(p => p.TxnRef == kq.TxnRef);
                 ViewBag.MaDon = payment?.Order?.Code;
                 ViewBag.OrderId = payment?.OrderId;
+                var don = payment?.Order;
+                var conGiuCho = don != null && don.Status == OrderStatus.ChoThanhToan
+                                && don.HoldExpiresAt > BookingRules.Now();
+                ViewBag.ConGiuCho = conGiuCho;
+                ViewBag.DonDaHuy = don?.Status == OrderStatus.DaHuy;
+
+                // Thất bại hoặc khách hủy mà đơn còn giữ chỗ: chủ đơn được về trang chọn lại cách thanh toán
+                if (!kq.ThanhCong && conGiuCho && don.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier))
+                {
+                    TempData["VnPayLoi"] = kq.MaPhanHoi == "24" ? "Bạn đã hủy thanh toán" : "Thanh toán chưa thành công";
+                    return await _db.Appointments.AnyAsync(a => a.OrderId == don.Id)
+                        ? RedirectToAction("Held", "Booking", new { id = don.Id })
+                        : RedirectToAction("Details", "Orders", new { code = don.Code });
+                }
             }
             return View("KetQua", kq);
         }
@@ -117,11 +140,18 @@ namespace PawCare.Web.Controllers
         // Dùng chung cho Return và IPN. Gọi 2 lần vẫn chỉ cập nhật 1 lần.
         private async Task<string> CapNhatKetQua(VnPayKetQua kq)
         {
+            var orderId = await _db.Payments.Where(p => p.TxnRef == kq.TxnRef)
+                .Select(p => (int?)p.OrderId).FirstOrDefaultAsync();
+            if (orderId == null) return "01";                       // không có giao dịch này
+
+            // Khóa dòng đơn để Return, IPN và thao tác đổi cách trả không ghi đè nhau (không cộng tiền 2 lần)
+            await using var tx = await _db.Database.BeginTransactionAsync();
+            await _db.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM Orders WITH (UPDLOCK, ROWLOCK) WHERE Id = {orderId.Value}");
+
             var payment = await _db.Payments
                 .Include(p => p.Order).ThenInclude(o => o.Appointments)
-                .FirstOrDefaultAsync(p => p.TxnRef == kq.TxnRef);
+                .FirstAsync(p => p.TxnRef == kq.TxnRef);
 
-            if (payment == null) return "01";                       // không có giao dịch này
             if (kq.SoTien != (long)payment.Amount) return "04";     // số tiền không khớp
             if (payment.Status != PaymentStatus.ChoXuLy) return "02"; // đã xử lý rồi
 
@@ -148,6 +178,10 @@ namespace PawCare.Web.Controllers
                         .ToListAsync();
                     foreach (var p in lanThuCu) p.Status = PaymentStatus.ThatBai;
                 }
+                else
+                {
+                    GhiTienDenMuon(don, payment);
+                }
             }
             else
             {
@@ -155,7 +189,31 @@ namespace PawCare.Web.Controllers
             }
 
             await _db.SaveChangesAsync();
+            await tx.CommitAsync();
             return "00";
+        }
+
+        // Tiền VNPay về khi đơn không còn chờ thanh toán (khách đã đổi cách trả, hoặc đơn đã hủy)
+        private static void GhiTienDenMuon(Order don, Payment payment)
+        {
+            if (don.Status == OrderStatus.DaHuy)
+            {
+                // Đơn đã hủy: ghi số đã trả và chờ tiệm hoàn tay
+                payment.Provider = don.PaymentMethod == PaymentMethod.VNPay ? Payment.DenSauHuy : Payment.DenSauDoiCach;
+                don.PaidAmount += payment.Amount;
+                don.RefundAmount += payment.Amount;
+                don.RefundStatus = TrangThaiHoan.ChoHoan;
+            }
+            else if (don.PaymentMethod != PaymentMethod.VNPay)
+            {
+                payment.Provider = Payment.DenSauDoiCach;
+                // Chỉ ghi vào đơn khi tiệm chưa thu: chưa check-in, chưa giao. Trường hợp còn lại chỉ gắn nhãn cho Admin kiểm tra.
+                if (don.Status != OrderStatus.DaXacNhan || don.DeliveryStatus == DeliveryStatus.DaGiao) return;
+                don.PaidAmount += payment.Amount;
+                don.PaymentMethod = PaymentMethod.VNPay;          // trạng thái xử lý giữ nguyên
+            }
+            else return;
+            don.UpdatedAt = BookingRules.Now();
         }
 
         private IActionResult KetQuaLoi(string maDon, string thongBao)
