@@ -73,24 +73,38 @@
       }
     </div>
   </section>
-  @if (Model.FlashSales.Count > 0)
+  @* Bước 5: gộp "Flash sale" và "Sản phẩm bán chạy" thành một khối; sản phẩm flash sale đứng trước, thẻ bán chạy trùng thì bỏ *@
+  @{
+    var flashCards = Model.FlashSales.Select(f => f.Card).ToList();
+    var flashIds = flashCards.Select(c => c.Id).ToHashSet();
+    var hotCards = Model.BestSellers.Where(p => !flashIds.Contains(p.Id)).ToList();
+    DateTime? earliestEnd = Model.FlashSales.Count > 0 ? Model.FlashSales.Min(f => f.SaleEndAt) : null;
+  }
+  @if (flashCards.Count > 0 || hotCards.Count > 0)
   {
-    <!-- ===== FLASH SALE ===== -->
-    <section class="section flash-sale" id="flash-sale" data-flash-section aria-labelledby="flash-title">
+    <!-- ===== FLASH SALE VÀ SẢN PHẨM BÁN CHẠY ===== -->
+    <section class="section flash-sale" id="flash-sale" aria-labelledby="deal-title">
       <div class="container">
-        <div class="section-head scroll-reveal">
-          <h2 id="flash-title">Flash sale</h2>
+        <div class="section-head pc-block-head scroll-reveal">
+          <h2 id="deal-title">@(flashCards.Count > 0 ? "Flash sale và sản phẩm bán chạy" : "Sản phẩm bán chạy")</h2>
+          @if (earliestEnd.HasValue)
+          {
+            <p class="pc-block-timer" role="timer" data-pc-end="@earliestEnd.Value.ToString("yyyy-MM-ddTHH:mm:ss")+07:00">Đợt sale kết thúc sau <strong data-pc-clock>--:--:--</strong></p>
+          }
         </div>
 
         <div class="grid grid-4 scroll-reveal">
-          @foreach (var f in Model.FlashSales)
+          @foreach (var card in flashCards)
           {
-            <div class="flash-item" data-flash-item data-end="@f.SaleEndAt.ToString("yyyy-MM-ddTHH:mm:ss")+07:00">
-              <p class="flash-countdown" role="timer">Kết thúc sau <strong data-countdown>--:--:--</strong></p>
-              <partial name="_ProductCard" model="f.Card" />
-            </div>
+            <partial name="_ProductCard" model="card" />
+          }
+          @foreach (var card in hotCards)
+          {
+            <partial name="_ProductCard" model="card" />
           }
         </div>
+
+        <p class="more-link"><a href="~/Products?Types=SanPham">Xem tất cả sản phẩm</a></p>
       </div>
     </section>
   }
@@ -157,23 +171,6 @@
       </section>
     }
 
-    <!-- ===== SẢN PHẨM BÁN CHẠY ===== -->
-    <section class="section" aria-labelledby="products-title">
-      <div class="container">
-        <div class="section-head scroll-reveal">
-          <h2 id="products-title">Sản phẩm bán chạy</h2>
-        </div>
-
-        <div class="grid grid-4 scroll-reveal">
-          @foreach (var p in Model.BestSellers)
-          {
-            <partial name="_ProductCard" model="p" />
-          }
-        </div>
-
-        <p class="more-link"><a href="~/Products?Types=SanPham">Xem tất cả sản phẩm</a></p>
-      </div>
-    </section>
     @if (Model.Reviews.Count > 0)
     {
       <!-- ===== FEEDBACK ===== -->

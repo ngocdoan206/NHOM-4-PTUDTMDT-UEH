@@ -16,6 +16,7 @@ public record CheckoutQuote(decimal Fee, decimal Subtotal, decimal Discount, dec
 public class CheckoutService(ApplicationDbContext db, CartService carts, VoucherService vouchers)
 {
     public const int HoldMinutes = 10;
+    public const int PickupHoldDays = 3;   // Tiệm giữ hàng 3 ngày kể từ khi đặt
 
     // Dựng dữ liệu trang Đặt hàng; chưa có form thì điền sẵn họ tên, số điện thoại của tài khoản
     public async Task<CheckoutPageViewModel> BuildPageAsync(string userId, CheckoutForm form = null)
@@ -32,7 +33,10 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
             form = new CheckoutForm { ReceiverName = user?.FullName, ReceiverPhone = user?.PhoneNumber };
         }
         vm.Form = form;
-        vm.ShippingFee = vm.Zones.FirstOrDefault(z => z.Id == form.ShippingZoneId)?.Fee ?? 0;
+        // Lấy tại tiệm thì miễn phí giao
+        vm.ShippingFee = form.FulfillmentMethod == FulfillmentMethod.LayTaiTiem
+            ? 0
+            : vm.Zones.FirstOrDefault(z => z.Id == form.ShippingZoneId)?.Fee ?? 0;
 
         // Khách đã nhập mã: xem trước mức giảm trên tạm tính (chưa gồm phí giao)
         if (!string.IsNullOrWhiteSpace(form.VoucherCode))
@@ -47,9 +51,10 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
 
     // Phí giao theo khu vực và giảm giá theo mã, dùng để cập nhật trang ngay khi khách chọn khu vực hoặc áp mã.
     // Chưa chọn khu vực thì phí giao 0 ₫.
-    public async Task<CheckoutQuote> QuoteAsync(string userId, int zoneId, string voucherCode)
+    public async Task<CheckoutQuote> QuoteAsync(string userId, int zoneId, string voucherCode,
+        FulfillmentMethod method = FulfillmentMethod.GiaoTanNoi)
     {
-        var zone = await db.ShippingZones.FindAsync(zoneId);
+        var zone = method == FulfillmentMethod.LayTaiTiem ? null : await db.ShippingZones.FindAsync(zoneId);
         var fee = zone?.Fee ?? 0;
         var cart = await carts.GetAsync(userId);
 
@@ -68,12 +73,25 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
 
     public async Task<PlaceResult> PlaceAsync(string userId, CheckoutForm form)
     {
-        // "Trả tại tiệm" chỉ dành cho lịch hẹn, đơn sản phẩm chỉ có COD hoặc VNPay
-        if (form.PaymentMethod != PaymentMethod.COD && form.PaymentMethod != PaymentMethod.VNPay)
-            return Fail("Đơn sản phẩm chỉ thanh toán bằng COD hoặc VNPay.");
+        var pickup = form.FulfillmentMethod == FulfillmentMethod.LayTaiTiem;
 
-        var zone = await db.ShippingZones.FindAsync(form.ShippingZoneId);
-        if (zone == null) return Fail("Khu vực giao hàng không hợp lệ.");
+        // Giao tận nơi: COD hoặc VNPay. Lấy tại tiệm: trả khi lấy hàng hoặc VNPay (COD chỉ dùng cho giao tận nơi)
+        if (pickup)
+        {
+            if (form.PaymentMethod != PaymentMethod.TraTaiTiem && form.PaymentMethod != PaymentMethod.VNPay)
+                return Fail("Đơn lấy tại tiệm chỉ thanh toán khi lấy hàng hoặc bằng VNPay.");
+        }
+        else if (form.PaymentMethod != PaymentMethod.COD && form.PaymentMethod != PaymentMethod.VNPay)
+        {
+            return Fail("Đơn giao tận nơi chỉ thanh toán bằng COD hoặc VNPay.");
+        }
+
+        ShippingZone zone = null;
+        if (!pickup)
+        {
+            zone = await db.ShippingZones.FindAsync(form.ShippingZoneId);
+            if (zone == null) return Fail("Khu vực giao hàng không hợp lệ.");
+        }
 
         var now = BookingRules.Now();
         await using var tx = await db.Database.BeginTransactionAsync();
@@ -88,12 +106,14 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
             UserId = userId,
             ReceiverName = form.ReceiverName.Trim(),
             ReceiverPhone = PhoneHelper.Normalize(form.ReceiverPhone), // Lưu dạng 0xxxxxxxxx
-            ShippingAddress = form.ShippingAddress.Trim(),
-            ShippingZoneId = zone.Id,
+            ShippingAddress = pickup ? null : form.ShippingAddress.Trim(),
+            ShippingZoneId = zone?.Id,
+            FulfillmentMethod = form.FulfillmentMethod,
+            PickupDueAt = pickup ? now.AddDays(PickupHoldDays) : null,
             PaymentMethod = form.PaymentMethod,
             Note = form.Note?.Trim(),
-            ShippingFee = zone.Fee,
-            DeliveryStatus = DeliveryStatus.ChoLayHang,
+            ShippingFee = zone?.Fee ?? 0,
+            DeliveryStatus = DeliveryStatus.ChoLayHang,   // Lấy tại tiệm: hiển thị là "Chờ lấy"
             CreatedAt = now
         };
 
@@ -130,9 +150,9 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
 
         order.Total = order.Subtotal - order.Discount + order.ShippingFee;
 
-        if (order.PaymentMethod == PaymentMethod.COD)
+        if (order.PaymentMethod is PaymentMethod.COD or PaymentMethod.TraTaiTiem)
         {
-            order.Status = OrderStatus.DaXacNhan;       // COD: xác nhận ngay
+            order.Status = OrderStatus.DaXacNhan;       // COD hoặc trả khi lấy hàng: xác nhận ngay
         }
         else
         {

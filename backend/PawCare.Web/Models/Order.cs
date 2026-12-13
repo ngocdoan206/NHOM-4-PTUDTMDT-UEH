@@ -27,7 +27,14 @@ public class Order
     public OrderStatus Status { get; set; } = OrderStatus.ChoThanhToan;
     public PaymentMethod PaymentMethod { get; set; }
 
-    // Chỉ có giá trị khi đơn có sản phẩm cần giao; đơn chỉ có dịch vụ thì để trống (F17)
+    // Cách nhận hàng: đơn cũ và đơn chỉ có dịch vụ mặc định là giao tận nơi. Lấy tại tiệm thì không cần địa chỉ, khu vực, phí giao = 0
+    public FulfillmentMethod FulfillmentMethod { get; set; } = FulfillmentMethod.GiaoTanNoi;
+
+    // Hạn lấy hàng của đơn lấy tại tiệm = thời điểm đặt + 3 ngày; quá hạn chưa lấy thì Admin có thể hủy và trả hàng về kho
+    public DateTime? PickupDueAt { get; set; }
+
+    // Chỉ có giá trị khi đơn có sản phẩm cần giao; đơn chỉ có dịch vụ thì để trống (F17).
+    // Đơn lấy tại tiệm dùng chung: ChoLayHang = "Chờ lấy", DaGiao = "Đã lấy"
     public DeliveryStatus? DeliveryStatus { get; set; }
     public DateTime? DeliveredAt { get; set; }
 

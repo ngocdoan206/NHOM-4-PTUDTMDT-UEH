@@ -359,6 +359,8 @@ public class AdminOrderRowViewModel
     public decimal Total { get; set; }
     public OrderStatus Status { get; set; }
     public DeliveryStatus? DeliveryStatus { get; set; }
+    public FulfillmentMethod FulfillmentMethod { get; set; }
+    public DateTime? PickupDueAt { get; set; }
     public PaymentMethod PaymentMethod { get; set; }
 }
 
@@ -380,6 +382,8 @@ public class AdminOrderDetailViewModel
     public OrderStatus Status { get; set; }
     public DeliveryStatus? DeliveryStatus { get; set; }
     public DateTime? DeliveredAt { get; set; }
+    public FulfillmentMethod FulfillmentMethod { get; set; }
+    public DateTime? PickupDueAt { get; set; }   // Hạn lấy hàng của đơn lấy tại tiệm
     public PaymentMethod PaymentMethod { get; set; }
 
     public decimal Subtotal { get; set; }

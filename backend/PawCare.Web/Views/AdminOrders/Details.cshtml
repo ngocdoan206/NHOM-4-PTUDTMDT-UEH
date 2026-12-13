@@ -22,6 +22,8 @@
     bool hasAction = Model.CanCheckIn || Model.CanStartWork || Model.CanMarkReady || Model.CanComplete || Model.CanMarkNoShow || Model.CanCancel || Model.CanUndoNoShow;
     bool coThanhToanOnline = Model.PaidAmount > 0 || Model.DepositAmount > 0;
     var pickupAt = hasAppointments ? Model.Appointments.Max(a => a.EndAt) : (DateTime?)null;
+    bool isPickupOrder = Model.FulfillmentMethod == FulfillmentMethod.LayTaiTiem;
+    bool pickupOverdue = isPickupOrder && AdminDisplay.IsPickupOverdue(Model.DeliveryStatus, Model.PickupDueAt, Model.Status);
 }
 
 @section PageActions {
@@ -261,7 +263,10 @@
                         <h2 class="adm-card-title">Sản phẩm đặt mua</h2>
                         @if (Model.DeliveryStatus.HasValue)
                         {
-                            <span class="ms-auto">@AdminDisplay.DeliveryBadge(Model.DeliveryStatus)</span>
+                            <span class="ms-auto">
+                                @if (isPickupOrder) { @AdminDisplay.PickupBadge(Model.DeliveryStatus, Model.PickupDueAt, Model.Status) }
+                                else { @AdminDisplay.DeliveryBadge(Model.DeliveryStatus) }
+                            </span>
                         }
                     </div>
                     <div class="adm-table-wrap mt-3">
@@ -297,11 +302,24 @@
                             <div class="adm-muted">
                                 @if (Model.DeliveredAt.HasValue)
                                 {
-                                    <span>Đã giao lúc: @Model.DeliveredAt.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                                    <span>@(isPickupOrder ? "Đã lấy lúc" : "Đã giao lúc"): @Model.DeliveredAt.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                                }
+                                else if (isPickupOrder && Model.PickupDueAt.HasValue)
+                                {
+                                    <span>Hạn lấy hàng: @Model.PickupDueAt.Value.ToString("dd/MM/yyyy HH:mm")@(pickupOverdue ? " · đã quá hạn, bạn có thể hủy đơn để trả hàng về kho" : "")</span>
                                 }
                             </div>
                             <div class="ord-head-actions">
-                                @if (curDel == DeliveryStatus.ChoLayHang)
+                                @if (isPickupOrder && curDel == DeliveryStatus.ChoLayHang)
+                                {
+                                    <form asp-action="AdvanceDelivery" asp-route-id="@Model.Id" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="expectedDelivery" value="@curDel" />
+                                        <input type="hidden" name="targetDelivery" value="@DeliveryStatus.DaGiao" />
+                                        <button type="submit" class="adm-btn adm-btn-primary adm-btn-sm">Đã lấy hàng</button>
+                                    </form>
+                                }
+                                else if (curDel == DeliveryStatus.ChoLayHang)
                                 {
                                     <form asp-action="AdvanceDelivery" asp-route-id="@Model.Id" method="post">
                                         @Html.AntiForgeryToken()
@@ -364,7 +382,14 @@
                         <span class="adm-muted">@Model.CustomerEmail</span>
                     }
                 </div>
-                @if (!string.IsNullOrEmpty(Model.ShippingAddress))
+                @if (isPickupOrder)
+                {
+                    <div class="ord-ship">
+                        <div><span class="adm-muted">Người nhận:</span> @Model.ReceiverName (@Model.ReceiverPhone)</div>
+                        <div><span class="adm-muted">Nhận hàng:</span> Lấy tại tiệm</div>
+                    </div>
+                }
+                else if (!string.IsNullOrEmpty(Model.ShippingAddress))
                 {
                     <div class="ord-ship">
                         <div><span class="adm-muted">Người nhận:</span> @Model.ReceiverName (@Model.ReceiverPhone)</div>

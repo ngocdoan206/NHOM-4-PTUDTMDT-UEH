@@ -141,6 +141,8 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
                 Total = o.Total,
                 Status = o.Status,
                 DeliveryStatus = o.DeliveryStatus,
+                FulfillmentMethod = o.FulfillmentMethod,
+                PickupDueAt = o.PickupDueAt,
                 PaymentMethod = o.PaymentMethod
             };
         }).ToList();
@@ -217,6 +219,8 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             Status = order.Status,
             DeliveryStatus = order.DeliveryStatus,
             DeliveredAt = order.DeliveredAt,
+            FulfillmentMethod = order.FulfillmentMethod,
+            PickupDueAt = order.PickupDueAt,
             PaymentMethod = order.PaymentMethod,
 
             Subtotal = order.Subtotal,
@@ -595,9 +599,14 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             if (expectedDelivery.HasValue && currentDelivery != expectedDelivery.Value)
                 return (false, "Trạng thái giao hàng vừa thay đổi. Vui lòng tải lại trang.");
 
-            bool validStep = (currentDelivery, targetDelivery) switch
+            // Đơn lấy tại tiệm không qua bước giao: Chờ lấy chuyển thẳng sang Đã lấy
+            bool pickupDone = order.FulfillmentMethod == FulfillmentMethod.LayTaiTiem
+                              && currentDelivery == DeliveryStatus.ChoLayHang
+                              && targetDelivery == DeliveryStatus.DaGiao;
+
+            bool validStep = pickupDone || (currentDelivery, targetDelivery) switch
             {
-                (DeliveryStatus.ChoLayHang, DeliveryStatus.DangGiao) => true,
+                (DeliveryStatus.ChoLayHang, DeliveryStatus.DangGiao) when order.FulfillmentMethod != FulfillmentMethod.LayTaiTiem => true,
                 (DeliveryStatus.DangGiao, DeliveryStatus.DaGiao) => true,
                 (DeliveryStatus.DangGiao, DeliveryStatus.GiaoThatBai) => true,
                 (DeliveryStatus.GiaoThatBai, DeliveryStatus.DangGiao) => true, // Đang giao lại

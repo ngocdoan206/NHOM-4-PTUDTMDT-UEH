@@ -46,7 +46,7 @@
 
 <p>
     Trạng thái: <strong>@OrderText.Status(o.Status)</strong>
-    @if (o.DeliveryStatus != null) { <text> · Giao hàng: @OrderText.Delivery(o.DeliveryStatus)</text> }
+    @if (o.DeliveryStatus != null) { <text> · @(o.FulfillmentMethod == FulfillmentMethod.LayTaiTiem ? "Nhận hàng" : "Giao hàng"): @OrderText.Delivery(o.DeliveryStatus, o.FulfillmentMethod)</text> }
     · Thanh toán: @OrderText.Pay(o.PaymentMethod)
 </p>
 
@@ -124,8 +124,20 @@ else if (o.Status == OrderStatus.DaHuy)
 @if (o.Items.Count > 0)
 {
     <h2>Sản phẩm</h2>
-    <p class="mb-1">Giao tới: @o.ReceiverName · @o.ReceiverPhone</p>
-    <p>@o.ShippingAddress (@o.ShippingZone?.Name)</p>
+    @if (o.FulfillmentMethod == FulfillmentMethod.LayTaiTiem)
+    {
+        <p class="mb-1">Người nhận: @o.ReceiverName · @o.ReceiverPhone</p>
+        <p class="mb-1"><strong>Lấy tại tiệm:</strong> 279 Nguyễn Tri Phương, Phường Diên Hồng · Hotline 0123456789</p>
+        @if (o.PickupDueAt.HasValue)
+        {
+            <p>Tiệm giữ hàng đến hết ngày @o.PickupDueAt.Value.ToString("dd/MM/yyyy").</p>
+        }
+    }
+    else
+    {
+        <p class="mb-1">Giao tới: @o.ReceiverName · @o.ReceiverPhone</p>
+        <p>@o.ShippingAddress@(o.ShippingZone != null ? " (" + o.ShippingZone.Name + ")" : "")</p>
+    }
     <div class="table-responsive">
     <table class="table">
         <thead><tr><th>Sản phẩm</th><th class="text-end">Đơn giá</th><th class="text-end">SL</th><th class="text-end">Thành tiền</th>@if (reviewProducts) { <th>Đánh giá</th> }</tr></thead>

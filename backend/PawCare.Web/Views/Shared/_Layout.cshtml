@@ -1,5 +1,6 @@
 @using Microsoft.AspNetCore.Identity
 @inject SignInManager<ApplicationUser> SignInManager
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @{
     // Trang hiện tại, dùng để đánh dấu aria-current trên menu
     var area = ViewContext.RouteData.Values["area"]?.ToString();
@@ -43,6 +44,11 @@
     <link rel="apple-touch-icon" href="~/images/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="~/site.webmanifest" />
     <meta name="theme-color" content="#007A6E" />
+    @* Địa chỉ và mã chống giả mạo form cho shop.js (thêm giỏ không tải lại trang, đăng nhập nổi) *@
+    <meta name="pc-add-url" content="@Url.Action("Add", "Cart")" />
+    <meta name="pc-cart-url" content="@Url.Action("Index", "Cart")" />
+    <meta name="pc-login-page" content="@Url.Action("Login", "Account")" />
+    <meta name="pc-csrf" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
     <script type="importmap"></script>
     @* Đánh dấu trình duyệt có JS ngay từ đầu để menu ☰ không bị nháy mở rồi mới đóng (site.js xử lý phần còn lại) *@
     <script>document.documentElement.classList.add("js");</script>
@@ -60,6 +66,7 @@
     <link rel="stylesheet" href="~/css/products.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/shop.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
     <link rel="stylesheet" href="~/css/effects.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/trang-tri.css" asp-append-version="true" />
@@ -187,6 +194,34 @@
         </div>
     </footer>
 
+    <div id="pc-toasts" class="pc-toasts" role="status" aria-live="polite"></div>
+
+    @if (!SignInManager.IsSignedIn(User))
+    {
+        @* Hộp đăng nhập nổi: mở khi khách chưa đăng nhập bấm "Thêm vào giỏ" hoặc "Đăng nhập" ở trang Thanh toán *@
+        <dialog id="pc-login" class="pc-dialog" aria-labelledby="pc-login-title">
+            <form method="post" asp-controller="DangNhapNhanh" asp-action="Index" novalidate>
+                <div class="pc-dialog-body">
+                    <h2 id="pc-login-title">Đăng nhập</h2>
+                    <div class="pc-field">
+                        <label for="pc-login-email">Email</label>
+                        <input id="pc-login-email" name="email" type="email" autocomplete="username" required />
+                    </div>
+                    <div class="pc-field">
+                        <label for="pc-login-password">Mật khẩu</label>
+                        <input id="pc-login-password" name="password" type="password" autocomplete="current-password" required />
+                    </div>
+                    <p class="pc-dialog-error" data-login-error role="alert"></p>
+                    <div class="pc-dialog-actions">
+                        <button type="button" class="pc-btn pc-btn-ghost" data-login-close>Hủy</button>
+                        <button type="submit" class="pc-btn" data-login-submit>Đăng nhập</button>
+                    </div>
+                    <p class="pc-dialog-foot">Chưa có tài khoản? <a asp-area="Identity" asp-page="/Account/Register">Đăng ký</a></p>
+                </div>
+            </form>
+        </dialog>
+    }
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     @if (useBootstrap)
     {
@@ -195,6 +230,7 @@
     <script src="~/js/form-vi.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/effects.js" asp-append-version="true"></script>
+    <script src="~/js/shop.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
