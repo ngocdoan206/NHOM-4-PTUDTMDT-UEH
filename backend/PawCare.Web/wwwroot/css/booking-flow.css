@@ -420,3 +420,7 @@
   .bk-bottombar .btn { flex: 1 1 100%; }
   .bk-confirm__groomer { margin-left: 0; }
 }
+
+/* Bước 3: danh sách chính sách hủy / cọc và khối "Lưu ý trước khi đến" */
+.bk-policy__list { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 0.9375rem; }
+.bk-before { display: grid; gap: 8px; }

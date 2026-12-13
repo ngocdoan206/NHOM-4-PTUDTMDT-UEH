@@ -30,6 +30,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Banner> Banners => Set<Banner>();
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
     public DbSet<ProductView> ProductViews => Set<ProductView>();
+    public DbSet<WaitlistEntry> WaitlistEntries => Set<WaitlistEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
