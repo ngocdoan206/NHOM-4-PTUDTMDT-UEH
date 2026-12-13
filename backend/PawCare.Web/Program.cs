@@ -99,6 +99,24 @@ builder.Services.AddScoped<PawCare.Web.Services.IPetService, PawCare.Web.Service
 builder.Services.AddScoped<PawCare.Web.Services.IPricingService, PawCare.Web.Services.PricingService>();
 var app = builder.Build();
 
+// Trên Somee không chạy được lệnh "dotnet ef", nên bản Production tự áp migration lúc khởi động.
+// Lỗi thì ghi log rồi ném lại: không nạp dữ liệu mẫu vào CSDL thiếu bảng.
+// Development vẫn tự chạy "dotnet ef database update" như cũ.
+if (app.Environment.IsProduction())
+{
+    using var scope = app.Services.CreateScope();
+    try
+    {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        db.Database.Migrate();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogCritical(ex, "Không áp được migration: {Loi}", ex.Message);
+        throw;
+    }
+}
+
 // Nạp dữ liệu mẫu (danh mục, mặt hàng, groomer, phụ thu, phí giao hàng, voucher, tài khoản Admin).
 // Chỉ nạp vào bảng còn trống, nên khởi động lại nhiều lần không bị nhân đôi dữ liệu.
 using (var scope = app.Services.CreateScope())
