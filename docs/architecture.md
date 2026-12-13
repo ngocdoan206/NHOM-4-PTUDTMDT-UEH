@@ -40,7 +40,7 @@ flowchart LR
 ## 3. Nguyên tắc nghiệp vụ phía máy chủ
 
 - Trình duyệt chỉ gửi lựa chọn (mã sản phẩm, số lượng, mã groomer, giờ bắt đầu, mã voucher). Máy chủ tự lấy giá, tự tính tổng.
-- Chống trùng lịch (F08): trong một giao dịch, khóa dòng groomer (`UPDLOCK`), kiểm tra khoảng giờ giao nhau với lịch còn hiệu lực, không trùng thì ghi. Lịch "Chờ thanh toán" quá 10 phút được coi là đã trả chỗ.
+- Chống trùng lịch (F08): trong một giao dịch, khóa dòng tài khoản khách rồi khóa các dòng groomer theo thứ tự Id (`UPDLOCK`), kiểm tra khoảng giờ giao nhau với lịch còn hiệu lực, không trùng thì ghi. Lịch "Chờ thanh toán" quá 10 phút được coi là đã trả chỗ.
 - Chỉ tài khoản sở hữu mới xem, sửa được đơn, lịch hẹn, hồ sơ bé của mình (chống IDOR).
 
 ## 4. Môi trường

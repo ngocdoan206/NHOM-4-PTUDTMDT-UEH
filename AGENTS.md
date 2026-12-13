@@ -13,7 +13,7 @@
 ## 2. Scope
 
 Chỉ triển khai các chức năng đã được nhóm thống nhất
-trong docs/requirements.md (F01–F23).
+trong docs/requirements.md (F01–F26).
 
 - Không tự thêm chức năng mới. Có ý tưởng thì đề xuất để nhóm quyết định.
 - Chức năng ghi "ngoài phạm vi" trong docs/requirements.md thì không làm.

@@ -14,7 +14,7 @@ Vai trò là vai trò chính, không giới hạn công việc. Các thành viê
  
 | STT | Họ tên | Phần code (cập nhật 30/11/2026) | Việc khác |
 |---:|---|---|---|
-| 1 | Ngọc Đoàn | Model, CSDL, dữ liệu mẫu; F01, F02; F11 VNPay, F16 Voucher, F12 Theo dõi và hủy đơn | Trưởng nhóm, điều phối, tổng hợp báo cáo |
+| 1 | Ngọc Đoàn | Model, CSDL, dữ liệu mẫu; F01, F02; F11 VNPay, F16 Voucher, F12 Theo dõi và hủy đơn; F24, F25, F26 (bổ sung 13/12/2026) | Trưởng nhóm, điều phối, tổng hợp báo cáo |
 | 2 | Hà | F03 Hồ sơ bé, F07 Báo giá, F21 Phiếu kết quả, F22 Lộ trình chăm sóc | Giao diện, responsive, hiệu ứng; slide |
 | 3 | Hạnh | F04, F05, F06, F19, F18 (danh mục, chi tiết, tìm kiếm, trang chủ, đánh giá) | |
 | 4 | Ngọc Phạm | F09 Giỏ hàng, F10 Đặt hàng, F17 Phí giao hàng | Format báo cáo |

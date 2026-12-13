@@ -43,13 +43,14 @@ Chủ nuôi chó mèo tại TP.HCM, chủ yếu dưới 45 tuổi, mới nuôi h
 
 ## 3. Chức năng
 
-23 chức năng (F01 đến F23) chia làm 3 đợt. Chi tiết và tiêu chí nghiệm thu: [docs/requirements.md](docs/requirements.md).
+26 chức năng (F01 đến F26) chia làm 3 đợt. Chi tiết và tiêu chí nghiệm thu: [docs/requirements.md](docs/requirements.md).
 
 | Đợt | Chức năng |
 |---|---|
 | **1. Nền tảng đặt lịch và mua hàng** | F01 Đăng ký · F02 Đăng nhập/đăng xuất · F03 Hồ sơ bé · F04 Danh sách dịch vụ, sản phẩm · F05 Chi tiết · F06 Tìm kiếm và lọc · F07 Báo giá tự động · F08 Chọn giờ trống và giữ chỗ · F09 Giỏ hàng · F10 Đặt hàng · F11 Thanh toán trực tuyến · F12 Theo dõi và hủy đơn · F13 Quản lý dịch vụ, sản phẩm · F14 Quản lý groomer và lịch · F15 Quản lý đơn và lịch hẹn |
 | **2. Hoàn thiện** | F16 Voucher · F17 Phí giao hàng · F18 Đánh giá · F19 Trang chủ · F20 Dashboard · F21 Phiếu kết quả grooming · F23 Yêu thích và đã xem gần đây |
 | **3. Điểm sáng tạo** | F22 Lộ trình chăm sóc |
+| **Bổ sung 13/12/2026** | F24 Lỡ hẹn, đặt cọc và hoàn cọc · F25 Trang nội dung · F26 Trợ lý PawCare |
 
 > **Điều chỉnh ngày 30/11/2026:** F09 đổi từ "giỏ hàng gộp" sang "giỏ hàng sản phẩm"; lịch hẹn đi luồng đặt lịch riêng. Bổ sung F23 và các trường theo Quy định V2 (giá khuyến mãi, tồn kho, banner, nhóm danh mục, đối tượng voucher, trạng thái giao). Xem [biên bản họp](docs/meetings/2026-11-30.md).
 
@@ -173,7 +174,7 @@ Mở https://ngocdoan206.github.io/NHOM-4-PTUDTMDT-UEH/ hoặc mở `frontend/in
 
 | Họ tên | Phần code (đồ án cuối kỳ) | Mục Chương III |
 |---|---|---|
-| Đoàn Thị Thu Ngọc (trưởng nhóm) | Model, CSDL, dữ liệu mẫu; F01, F02; F11 VNPay, F16 Voucher, F12 Theo dõi và hủy đơn | 3.1, 3.2, 3.7, 3.8, 3.9 |
+| Đoàn Thị Thu Ngọc (trưởng nhóm) | Model, CSDL, dữ liệu mẫu; F01, F02; F11 VNPay, F16 Voucher, F12 Theo dõi và hủy đơn; F24, F25, F26 (bổ sung 13/12/2026) | 3.1, 3.2, 3.7, 3.8, 3.9 |
 | Nguyễn Hồng Hạnh | F04, F05, F06, F19, F18 (danh mục, chi tiết, tìm kiếm, trang chủ, đánh giá) | 3.3 |
 | Nguyễn Thanh Hà | F03, F07, F21, F22 (hồ sơ bé, báo giá, phiếu kết quả, lộ trình); giao diện và hiệu ứng | 3.4, 3.11, 3.12, 3.13 |
 | Dương Thành Đạt | F14, F08 (groomer, ca làm, giờ trống, giữ chỗ, chống trùng) | 3.5 |
@@ -187,7 +188,7 @@ Chi tiết phân công và hạn: [docs/project-plan.md](docs/project-plan.md), 
 
 | Tài liệu | Liên kết |
 |---|---|
-| Yêu cầu chức năng (F01–F23) | [docs/requirements.md](docs/requirements.md) |
+| Yêu cầu chức năng (F01–F26) | [docs/requirements.md](docs/requirements.md) |
 | Kiến trúc hệ thống | [docs/architecture.md](docs/architecture.md) |
 | Thiết kế cơ sở dữ liệu | [docs/database-design.md](docs/database-design.md) |
 | Quy trình nghiệp vụ | [docs/business-workflow.md](docs/business-workflow.md) |
