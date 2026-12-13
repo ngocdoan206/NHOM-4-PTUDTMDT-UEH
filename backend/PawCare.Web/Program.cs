@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Rewrite;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -63,6 +64,18 @@ builder.Services.AddControllersWithViews(o =>
     m.SetAttemptedValueIsInvalidAccessor((v, f) => $"Giá trị '{v}' của {f} không hợp lệ.");
 });
 builder.Services.AddSession();
+
+// Nén HTML và file chữ (Brotli, Gzip) vì băng thông Somee thấp. CSS/JS đã nén sẵn khi publish thì được giữ nguyên.
+builder.Services.AddResponseCompression(o =>
+{
+    o.EnableForHttps = true;
+    o.Providers.Add<BrotliCompressionProvider>();
+    o.Providers.Add<GzipCompressionProvider>();
+    // text/javascript là kiểu ASP.NET Core gắn cho file .js
+    o.MimeTypes = new[] { "text/html", "text/css", "application/javascript", "text/javascript", "application/json", "image/svg+xml" };
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = System.IO.Compression.CompressionLevel.Optimal);
+builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = System.IO.Compression.CompressionLevel.Optimal);
 
 builder.Services.Configure<PawCare.Web.Services.VnPayOptions>(
     builder.Configuration.GetSection("VnPay"));
@@ -136,6 +149,8 @@ else
     app.UseHsts();
 }
 
+// Đặt trước mọi middleware trả nội dung (StaticFiles, MapStaticAssets, MVC)
+app.UseResponseCompression();
 app.UseHttpsRedirection();
 // Trang 404 có linh vật và nút về trang chủ thay cho trang trắng của trình duyệt (Bước 6b)
 app.UseStatusCodePagesWithReExecute("/loi/{0}");

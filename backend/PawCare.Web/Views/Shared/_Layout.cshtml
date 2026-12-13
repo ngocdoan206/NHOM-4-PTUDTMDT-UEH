@@ -195,15 +195,15 @@
         </dialog>
     }
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @* jQuery chỉ nạp ở trang có form cần kiểm tra (_ValidationScriptsPartial). Mọi script dùng defer để giữ đúng thứ tự chạy. *@
     @if (useBootstrap)
     {
-        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" defer></script>
     }
-    <script src="~/js/form-vi.js" asp-append-version="true"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    <script src="~/js/effects.js" asp-append-version="true"></script>
-    <script src="~/js/shop.js" asp-append-version="true"></script>
+    <script src="~/js/form-vi.js" asp-append-version="true" defer></script>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    <script src="~/js/effects.js" asp-append-version="true" defer></script>
+    <script src="~/js/shop.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

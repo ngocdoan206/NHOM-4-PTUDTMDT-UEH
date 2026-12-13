@@ -352,7 +352,7 @@
   .js .filter-sidebar {
     position: fixed;
     top: 0;
-    bottom: 0;
+    bottom: 72px; /* trên thanh quảng cáo Somee */
     left: 0;
     z-index: 1500;
     width: min(320px, 86vw);

@@ -15,7 +15,7 @@
     <a class="product-card-link pc-link" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">
         <div class="card-media pc-media">
             <img class="card-img card-img-square"
-                 src="@(Model.ImageUrl ?? "/images/logo/logo-icon.png")" alt="@Model.Name" width="600" height="600" loading="lazy" />
+                 src="@(Model.ImageUrl ?? "/images/logo/logo-icon.png")" alt="@Model.Name" width="600" height="600" loading="lazy" decoding="async" />
             @if (Model.IsFlashSale)
             {
                 <span class="pc-badge pc-badge-flash">Flash sale</span>

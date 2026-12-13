@@ -114,7 +114,7 @@
                         <tr class="@(item.IsActive ? "" : "prd-row-off")">
                             <td>
                                 <div class="prd-name">
-                                    <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/logo/logo-icon.png" : item.ImageUrl)"
+                                    <img loading="lazy" decoding="async" src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/logo/logo-icon.png" : item.ImageUrl)"
                                          alt="" class="prd-thumb" loading="lazy" />
                                     <div>
                                         <a asp-action="Edit" asp-route-id="@item.Id" class="adm-cell-main prd-title">@item.Name</a>

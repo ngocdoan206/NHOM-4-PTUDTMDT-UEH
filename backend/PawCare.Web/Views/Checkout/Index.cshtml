@@ -134,7 +134,7 @@
                 @foreach (var l in Model.Cart.Lines)
                 {
                     <li class="co-item">
-                        <img src="@Img(l.ImageUrl)" alt="" width="48" height="48" loading="lazy" />
+                        <img src="@Img(l.ImageUrl)" alt="" width="48" height="48" loading="lazy" decoding="async" />
                         <span class="co-item-name">@l.Name <span class="co-qty">× @l.Quantity</span></span>
                         <span class="co-money">@Vnd(l.LineTotal)</span>
                     </li>
@@ -165,5 +165,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script src="~/js/shop-checkout.js" asp-append-version="true"></script>
+    <script src="~/js/shop-checkout.js" asp-append-version="true" defer></script>
 }

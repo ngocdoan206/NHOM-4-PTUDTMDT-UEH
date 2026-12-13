@@ -1,7 +1,8 @@
 /* Trợ lý (B7). Mọi lớp bắt đầu bằng .tl để không đụng CSS của trang. */
 
 /* z-index 38: trên thanh đáy trang Đặt lịch (35), dưới header và menu (từ 40) */
-.tl { position: fixed; right: 16px; bottom: calc(16px + var(--tl-day, 0px)); z-index: 38; margin: 0; }
+/* Cách đáy 88px vì Somee chèn thanh quảng cáo cố định cao 65px; trang Đặt lịch có thanh dính thì nút nằm trên thanh đó */
+.tl { --tl-cach: max(88px, calc(var(--tl-day, 0px) + 16px)); position: fixed; right: 16px; bottom: var(--tl-cach); z-index: 38; margin: 0; }
 
 .tl > .tl-nut {
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -18,7 +19,7 @@
   position: absolute; right: 0; bottom: calc(100% + 8px);
   display: flex; flex-direction: column;
   width: min(380px, calc(100vw - 32px)); box-sizing: border-box;
-  height: min(600px, calc(100vh - 180px - var(--tl-day, 0px))); height: min(600px, calc(100dvh - 180px - var(--tl-day, 0px)));
+  height: min(600px, calc(100vh - 136px - var(--tl-cach))); height: min(600px, calc(100dvh - 136px - var(--tl-cach)));
   overflow: hidden auto;
   color: var(--color-text); background: var(--color-card); font-size: 0.9375rem;
   border: 1px solid var(--color-header-line); border-radius: var(--radius-card);

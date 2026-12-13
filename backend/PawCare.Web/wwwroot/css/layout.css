@@ -785,3 +785,6 @@ a.cart-box[aria-current] {
 @media (max-width: 400px) {
   .header-inner .header-btn { padding-left: 10px; padding-right: 10px; }
 }
+
+/* Chừa chỗ cho thanh quảng cáo Somee cố định ở đáy (65px), để chân trang không bị che */
+body.pc-khach { padding-bottom: 72px; }
