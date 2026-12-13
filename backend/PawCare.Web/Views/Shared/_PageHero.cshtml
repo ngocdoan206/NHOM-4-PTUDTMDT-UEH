@@ -1,0 +1,27 @@
+@*
+    Dải tiêu đề trang có tranh minh họa (Bước 2). Dùng:
+    <partial name="_PageHero" model='new PawCare.Web.Models.PageHero("Tiêu đề", "Mô tả", "/images/illust/cun-lich.svg", "Chú thích ảnh")' />
+    Compact = true: bản thấp (≤160px, tranh 96px, không mô tả) cho trang Giữ chỗ.
+*@
+@model PawCare.Web.Models.PageHero
+<section class="page-hero @(Model.Compact ? "page-hero--compact" : "")">
+    <div class="container page-hero__inner">
+        <div class="page-hero__text">
+            @{
+                var i = string.IsNullOrEmpty(Model.Highlight) ? -1 : Model.Title.IndexOf(Model.Highlight, StringComparison.Ordinal);
+            }
+            <h1 class="page-hero__title">
+                @if (i < 0) { @Model.Title }
+                else { @(Model.Title[..i])<span class="u-brush">@Model.Highlight</span>@(Model.Title[(i + Model.Highlight.Length)..]) }
+            </h1>
+            @if (!Model.Compact && !string.IsNullOrEmpty(Model.Description))
+            {
+                <p class="page-hero__desc">@Model.Description</p>
+            }
+        </div>
+        @if (!string.IsNullOrEmpty(Model.Image))
+        {
+            <img class="page-hero__art" src="@Model.Image" alt="@Model.ImageAlt" width="@(Model.Compact ? 96 : 180)" height="@(Model.Compact ? 96 : 180)" />
+        }
+    </div>
+</section>

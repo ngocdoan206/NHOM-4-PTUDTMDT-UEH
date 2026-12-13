@@ -406,6 +406,17 @@ public class AdminOrderDetailViewModel
     public bool CanMarkNoShow { get; set; }
     public bool CanCancel { get; set; }
     public string BlockedReason { get; set; }
+
+    // Bước 3: cọc, hoàn tiền, lỡ hẹn
+    public decimal DepositAmount { get; set; }
+    public decimal PaidAmount { get; set; }
+    public decimal RefundAmount { get; set; }
+    public TrangThaiHoan RefundStatus { get; set; }
+    public bool CoTinhLoi { get; set; }
+    public bool CanCheckInPets { get; set; }      // Có thể check-in riêng từng bé
+    public bool CanUndoNoShow { get; set; }       // Có lịch Không đến còn trong 24 giờ hoàn tác
+    public decimal AdminCancelRefund { get; set; } // Số được hoàn nếu tiệm hủy lúc này (100% số đã trả)
+    public int UserNoShowCount { get; set; }      // Số lần không đến hiện tại của tài khoản
 }
 
 public class AdminOrderProductLine
@@ -451,6 +462,10 @@ public class AdminScheduleViewModel
     public List<GroomerFilterOption> AllGroomers { get; set; } = new();
     public List<DayScheduleGroomerColumn> DayColumns { get; set; } = new();
     public List<WeekScheduleGroomerRow> WeekRows { get; set; } = new();
+
+    // Bước 3: danh sách chờ tại quầy (cột bên) và dịch vụ để chọn khi thêm khách chờ
+    public List<PawCare.Web.Services.DongCho> Waitlist { get; set; } = new();
+    public List<GroomerFilterOption> WaitServices { get; set; } = new();
 }
 
 public class GroomerFilterOption

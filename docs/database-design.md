@@ -1,12 +1,13 @@
 # Thiết kế cơ sở dữ liệu – PawCare
 
-> Migration: `NenTang_Models` (30/11/2026), `BoSung_YeuCauV2` (30/11/2026). Model nằm trong `backend/PawCare.Web/Models/`, mỗi lớp và thuộc tính có chú thích tiếng Việt. ERD: [[chèn ảnh xuất từ SSMS hoặc EF Core Power Tools]].
+> Migration: `NenTang_Models` (30/11/2026), `BoSung_YeuCauV2` (30/11/2026), `ThemBangEmailOtp` và `CapNhatEmailDaXacThuc` (12/12/2026, xác thực email F01: thêm bảng `EmailOtps`, đặt `EmailConfirmed = 1` cho tài khoản đã có). Model nằm trong `backend/PawCare.Web/Models/`, mỗi lớp và thuộc tính có chú thích tiếng Việt. ERD: [[chèn ảnh xuất từ SSMS hoặc EF Core Power Tools]].
 
 ## 1. Danh sách bảng
 
 | Nhóm | Bảng | Nội dung chính | Yêu cầu |
 |---|---|---|---|
-| Tài khoản | AspNetUsers (`ApplicationUser`) | Tài khoản Identity, thêm Họ tên, ngày tạo | F01, F02 |
+| Tài khoản | AspNetUsers (`ApplicationUser`) | Tài khoản Identity, thêm Họ tên, ngày tạo; `EmailConfirmed` cho biết đã xác thực email chưa | F01, F02 |
+| | `EmailOtp` | Mã OTP xác thực email: chỉ lưu bản băm SHA-256 có muối, thời điểm gửi và hết hạn, số lần nhập sai, đã dùng/vô hiệu hóa. Mỗi lần gửi là một dòng; dòng cũ dùng để đếm giới hạn gửi trong 1 giờ | F01 |
 | Danh mục, mặt hàng | `Category` | Danh mục; `ParentId` tạo nhóm danh mục | F04, F06, F13 |
 | | `Product` | Dịch vụ và sản phẩm chung một bảng (`Type`); giá, giá khuyến mãi và thời hạn, hệ số phụ thu, thời lượng, tồn kho và ngưỡng cảnh báo | F04–F07, F13, F19 |
 | | `ProductImage` | Ảnh phụ của trang chi tiết | F05 |

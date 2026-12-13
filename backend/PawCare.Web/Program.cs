@@ -16,10 +16,11 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // Dùng ApplicationUser (có Họ tên) thay cho IdentityUser; bật vai trò để phân quyền Admin.
-// Bắt buộc email không trùng, dùng thông báo lỗi tiếng Việt, không yêu cầu xác nhận email (F01).
+// Bắt buộc email không trùng, dùng thông báo lỗi tiếng Việt.
+// Bật xác thực email bằng mã OTP (F01, Bước 4): tài khoản mới phải nhập mã gửi qua email mới đăng nhập được.
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 {
-    options.SignIn.RequireConfirmedAccount = false;
+    options.SignIn.RequireConfirmedAccount = true;
     options.User.RequireUniqueEmail = true;
 
     // Quy tắc mật khẩu đã chốt: tối thiểu 8 ký tự, có chữ cái (LetterPasswordValidator) và chữ số;
@@ -66,6 +67,12 @@ builder.Services.AddSession();
 builder.Services.Configure<PawCare.Web.Services.VnPayOptions>(
     builder.Configuration.GetSection("VnPay"));
 builder.Services.AddScoped<PawCare.Web.Services.VnPayService>();
+
+// Bước 4 (F01): xác thực email bằng OTP qua Gmail SMTP. Smtp:User / Smtp:Password lấy từ user-secrets hoặc appsettings.Production.json.
+builder.Services.Configure<PawCare.Web.Services.SmtpOptions>(
+    builder.Configuration.GetSection("Smtp"));
+builder.Services.AddScoped<PawCare.Web.Services.IEmailSender, PawCare.Web.Services.EmailSender>();
+builder.Services.AddScoped<PawCare.Web.Services.EmailOtpService>();
 builder.Services.AddScoped<PawCare.Web.Services.CareService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICatalogService, CatalogService>();
@@ -83,6 +90,10 @@ builder.Services.AddHostedService<HoldCleanupService>();
 builder.Services.AddScoped<PawCare.Web.Services.IAdminCatalogService, PawCare.Web.Services.AdminCatalogService>();
 builder.Services.AddScoped<PawCare.Web.Services.IGroomerAdminService, PawCare.Web.Services.GroomerAdminService>();
 builder.Services.AddScoped<PawCare.Web.Services.IAdminOrderService, PawCare.Web.Services.AdminOrderService>();
+builder.Services.AddScoped<PawCare.Web.Services.LichKeoThaService>();   // Bước 3: kéo thả lịch Admin
+builder.Services.AddScoped<PawCare.Web.Services.HuyLichService>();      // Bước 3: hủy lịch, lỡ hẹn, hoàn tiền
+builder.Services.AddScoped<PawCare.Web.Services.WaitlistService>();     // Bước 3: danh sách chờ tại quầy
+builder.Services.AddHostedService<PawCare.Web.Services.NoShowService>(); // Bước 3: tự nhả lịch sau 15 phút
 builder.Services.AddScoped<PawCare.Web.Services.IDashboardService, PawCare.Web.Services.DashboardService>();
 builder.Services.AddScoped<PawCare.Web.Services.IPetService, PawCare.Web.Services.PetService>();
 builder.Services.AddScoped<PawCare.Web.Services.IPricingService, PawCare.Web.Services.PricingService>();

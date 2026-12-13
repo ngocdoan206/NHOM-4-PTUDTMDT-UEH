@@ -144,22 +144,37 @@ async function placeOrder(page, method) {
   await clickNav(page, 'form button[type=submit]:has-text("Đặt hàng")');
 }
 
-// Giữ chỗ lịch hẹn: dịch vụ Combo, ngày mai, giờ trống đầu tiên, nhập tay thông tin bé (Mèo, 5 kg, lông dài)
+// Giữ chỗ lịch hẹn (luồng Bước 2): bé Mochi (Mèo, 5 kg, lông dài) chọn từ hồ sơ – chưa có thì thêm bằng ô "Thêm nhanh bé" –,
+// dịch vụ Combo, cách xếp Nối tiếp, groomer Bất kỳ, ngày mai, giờ trống đầu tiên. Giá do máy chủ tính nên các số kỳ vọng không đổi.
 async function holdBooking(page) {
-  await page.goto(`${BASE}/Booking?serviceIds=${SERVICE_COMBO}`);
+  await page.goto(`${BASE}/Booking`);
+  const mochi = page.locator('#pet-list .bk-pet', { hasText: 'Mochi' });
+  if (await mochi.count() === 0) {
+    await page.click('#qa-open');
+    await page.fill('#qa-name', 'Mochi');
+    await page.check('input[name=qa-species][value="2"]');
+    await page.fill('#qa-weight', '5');
+    await page.check('input[name=qa-coat][value="2"]');
+    await page.click('#qa-save');                       // Bé vừa thêm được chọn ngay
+    await page.waitForSelector('#pet-services .bk-petcard');
+  } else {
+    await mochi.first().locator('input').check();
+  }
+  const petId = await page.$eval('#pet-services input[data-pet]', e => e.dataset.pet);
+  await Promise.all([
+    page.waitForResponse(r => r.url().includes('/Booking/Gia')),
+    page.check(`#pet-services input[data-pet="${petId}"][value="${SERVICE_COMBO}"]`)
+  ]);
+  await page.click('#go-2');
   const d = new Date(Date.now() + 24 * 3600 * 1000);
   const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  await page.waitForSelector(`#day-list [data-date="${day}"]`);
   await Promise.all([
     page.waitForResponse(r => r.url().includes('/Booking/Slots')),
-    page.fill('#booking-date', day).then(() => page.dispatchEvent('#booking-date', 'change'))
+    page.click(`#day-list [data-date="${day}"]`)
   ]);
-  await page.waitForSelector('#slot-list .time-chip');
-  await page.click('#slot-list .time-chip >> nth=0');
-  if (await page.$('#pet-id')) await page.selectOption('#pet-id', '');
-  await page.fill('#pet-name', 'Mochi');
-  await page.selectOption('#pet-species', { index: 1 });
-  await page.fill('#pet-weight', '5');
-  await page.selectOption('#pet-coat', { index: 1 });
+  await page.waitForSelector('#slot-area .bk-slot');
+  await page.click('#slot-area .bk-slot >> nth=0');
   await Promise.all([page.waitForURL(/\/Booking\/Held\//), page.click('#hold-btn')]);
   return Number(page.url().split('/').pop());
 }

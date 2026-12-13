@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#007A6E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Tranh vẽ tay: chú mèo ôm đồng hồ cát (trang Giữ chỗ). Nét #007A6E, vài tia lấp lánh #FC7060. -->
+  <!-- Đồng hồ cát -->
+  <path d="M120 46c16-1 34-1 48 0M120 162c16 1 34 1 48 0"/>
+  <path d="M126 48c0 22 8 34 18 42-10 8-18 20-18 42M162 48c0 22-8 34-18 42 10 8 18 20 18 42" fill="#FFFFFF"/>
+  <path d="M134 66c6 3 14 3 20 0M144 92v14M132 150c6-8 18-8 24 0" stroke-width="2.5"/>
+  <!-- Mèo -->
+  <path d="M40 172c-4-24 0-46 12-60 10-10 26-12 38-6 12 8 16 22 14 40-1 10-4 18-8 26" fill="#FFFFFF"/>
+  <path d="M46 92c-2-14 4-28 18-32 4-10 8-16 10-20 4 6 6 12 8 16 8 0 14 0 20-2 2-6 6-12 10-16 2 8 2 16 0 24 4 12-2 26-16 32-16 6-44 2-50-2z" fill="#FFFFFF"/>
+  <path d="M66 80v1M92 80v1" stroke-width="5"/>
+  <path d="M76 90c2 2 5 2 7 0"/>
+  <path d="M58 88c-8 0-14 1-18 3M58 93c-7 2-12 4-15 7M100 88c8 0 14 1 18 3M100 93c7 2 12 4 15 7" stroke-width="2"/>
+  <path d="M100 126c8-6 16-12 22-12"/>
+  <path d="M62 172c0-10 2-16 6-22M88 172c1-8 0-14-3-20"/>
+  <path d="M104 166c14 4 24 0 26-10" />
+  <path d="M28 174c44 3 104 3 152-1" stroke-width="2.5"/>
+  <!-- Lấp lánh -->
+  <g stroke="#FC7060" stroke-width="3">
+    <path d="M24 46v14M17 53h14"/>
+    <path d="M180 30v10M175 35h10"/>
+    <path d="M110 26v8M106 30h8"/>
+  </g>
+</svg>

@@ -81,6 +81,7 @@ public static class SeedData
                 LowStockThreshold = item.LowStockThreshold ?? 10,
                 IsPriceFrom = item.IsPriceFrom,
                 SurchargeMultiplier = item.SurchargeMultiplier,
+                ThanhPhan = item.ThanhPhan,
                 DurationMinutes = item.DurationMinutes,
                 Stock = item.Stock,
                 ImageUrl = item.ImageUrl,
@@ -210,6 +211,7 @@ public static class SeedData
         public decimal Price { get; set; }
         public bool IsPriceFrom { get; set; }
         public int SurchargeMultiplier { get; set; }
+        public ThanhPhanDichVu ThanhPhan { get; set; } // "Tam, Tai, Mong" (cờ bit, Bước 2)
         public int? DurationMinutes { get; set; }
         public int? Stock { get; set; }
         public string ImageUrl { get; set; }
