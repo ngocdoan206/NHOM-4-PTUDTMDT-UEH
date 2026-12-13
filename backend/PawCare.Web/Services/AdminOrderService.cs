@@ -57,6 +57,10 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             .AsNoTracking()
             .AsQueryable();
 
+        // Khi chưa lọc gì thì ẩn đơn mẫu; lọc hoặc tìm kiếm vẫn ra, kèm nhãn "Dữ liệu mẫu"
+        if (!status.HasValue && !fromDate.HasValue && !toDate.HasValue && string.IsNullOrWhiteSpace(keyword))
+            query = query.Where(o => !o.Code.StartsWith(SeedData.DemoOrderPrefix));
+
         if (status.HasValue)
             query = query.Where(o => o.Status == status.Value);
 
@@ -98,10 +102,11 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
         int totalItems = await query.CountAsync();
 
         // Số đơn trên các tab (chỉ đọc)
-        int countAll = await db.Orders.AsNoTracking().CountAsync();
-        int countService = await db.Orders.AsNoTracking().CountAsync(o => o.Appointments.Any());
-        int countProduct = await db.Orders.AsNoTracking().CountAsync(o => o.Items.Any());
-        int countWalkIn = await db.Orders.AsNoTracking().CountAsync(o => o.Appointments.Any(a => a.IsWalkIn));
+        var realOrders = db.Orders.AsNoTracking().Where(o => !o.Code.StartsWith(SeedData.DemoOrderPrefix));
+        int countAll = await realOrders.CountAsync();
+        int countService = await realOrders.CountAsync(o => o.Appointments.Any());
+        int countProduct = await realOrders.CountAsync(o => o.Items.Any());
+        int countWalkIn = await realOrders.CountAsync(o => o.Appointments.Any(a => a.IsWalkIn));
 
         var orders = await query
             .OrderByDescending(o => o.CreatedAt)

@@ -1,4 +1,4 @@
-﻿@model PawCare.Web.ViewModels.HomeViewModel
+@model PawCare.Web.ViewModels.HomeViewModel
 @using PawCare.Web.Models
 @{
   ViewData["Title"] = "Trang chủ";
@@ -17,9 +17,9 @@
       <p class="hero-text">PawCare mang đến trải nghiệm chăm sóc thú cưng tiện lợi với dịch vụ grooming chuyên nghiệp,
         báo giá minh bạch và đặt lịch trực tuyến theo thời gian trống của groomer.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="~/Booking">Đặt lịch ngay</a>
+          <a class="btn btn-cta" href="~/Booking">Đặt lịch ngay</a>
           <a class="btn btn-outline" href="~/Products">Xem cửa hàng</a>
-          <a class="btn btn-outline btn-video-link" href="~/Home/About#video">▶ Xem PawCare làm việc</a>
+          <a class="btn btn-soft btn-video-link" href="~/Home/About#video">▶ Xem PawCare làm việc</a>
         </div>
       </div>
       @if (Model.Banners.Count == 0)
@@ -73,204 +73,164 @@
       }
     </div>
   </section>
-  @* Bước 5: gộp "Flash sale" và "Sản phẩm bán chạy" thành một khối; sản phẩm flash sale đứng trước, thẻ bán chạy trùng thì bỏ *@
-  @{
-    var flashCards = Model.FlashSales.Select(f => f.Card).ToList();
-    var flashIds = flashCards.Select(c => c.Id).ToHashSet();
-    var hotCards = Model.BestSellers.Where(p => !flashIds.Contains(p.Id)).ToList();
-    DateTime? earliestEnd = Model.FlashSales.Count > 0 ? Model.FlashSales.Min(f => f.SaleEndAt) : null;
-  }
-  @if (flashCards.Count > 0 || hotCards.Count > 0)
-  {
-    <!-- ===== FLASH SALE VÀ SẢN PHẨM BÁN CHẠY ===== -->
-    <section class="section flash-sale" id="flash-sale" aria-labelledby="deal-title">
-      <div class="container">
-        <div class="section-head pc-block-head scroll-reveal">
-          <h2 id="deal-title">@(flashCards.Count > 0 ? "Flash sale và sản phẩm bán chạy" : "Sản phẩm bán chạy")</h2>
-          @if (earliestEnd.HasValue)
-          {
-            <p class="pc-block-timer" role="timer" data-pc-end="@earliestEnd.Value.ToString("yyyy-MM-ddTHH:mm:ss")+07:00">Đợt sale kết thúc sau <strong data-pc-clock>--:--:--</strong></p>
-          }
-        </div>
 
-        <div class="grid grid-4 scroll-reveal">
-          @foreach (var card in flashCards)
-          {
-            <partial name="_ProductCard" model="card" />
-          }
-          @foreach (var card in hotCards)
-          {
-            <partial name="_ProductCard" model="card" />
-          }
-        </div>
+@* Bước 6b: các khối dưới hero nền xen kẽ trắng / #E8F5F3, nối bằng mép gợn sóng; khối trống thì bỏ và màu vẫn xen kẽ *@
+@{
+  var soKhoi = 0;
+  string Nen() => soKhoi++ % 2 == 0 ? "home-band home-band--trang" : "home-band home-band--xanh";
+}
 
-        <p class="more-link"><a href="~/Products?Types=SanPham">Xem tất cả sản phẩm</a></p>
+<!-- ===== DỊCH VỤ NỔI BẬT ===== -->
+<section class="@Nen()" id="services" aria-labelledby="services-title">
+  <div class="container">
+    <div class="section-head scroll-reveal">
+      <h2 id="services-title">Dịch vụ nổi bật</h2>
+    </div>
+
+    <div class="grid grid-4 scroll-reveal">
+      @foreach (var sv in Model.HotServices)
+      {
+        <partial name="_ProductCard" model="sv" />
+      }
+    </div>
+
+    <p class="more-link"><a href="~/Products?Types=DichVu">Xem tất cả dịch vụ</a></p>
+
+    @if (Model.QuoteServices.Count > 0)
+    {
+      @* F19: báo giá nhanh, gộp dưới khối dịch vụ *@
+      <div class="home-bao-gia" aria-labelledby="quote-title" role="group">
+        <h3 id="quote-title">Báo giá nhanh</h3>
+        <p>Chọn dịch vụ và thông tin của bé để xem giá dự kiến trước khi đặt lịch.</p>
+        <form class="quick-quote-form scroll-reveal" method="get" action="~/BaoGia">
+          <div class="quick-quote-field">
+            <label for="qq-service">Dịch vụ</label>
+            <select id="qq-service" name="serviceId">
+              @foreach (var sv in Model.QuoteServices)
+              {
+                <option value="@sv.Id">@sv.Name</option>
+              }
+            </select>
+          </div>
+          <div class="quick-quote-field">
+            <label for="qq-species">Loài</label>
+            <select id="qq-species" name="species">
+              <option value="@PetSpecies.Cho">Chó</option>
+              <option value="@PetSpecies.Meo">Mèo</option>
+            </select>
+          </div>
+          <div class="quick-quote-field">
+            <label for="qq-weight">Cân nặng (kg)</label>
+            <input id="qq-weight" name="weight" type="number" min="1" max="70" step="0.1" value="5" required>
+          </div>
+          <div class="quick-quote-field">
+            <label for="qq-fur">Độ dài lông</label>
+            <select id="qq-fur" name="furLength">
+              <option value="@CoatLength.Ngan">Lông ngắn</option>
+              <option value="@CoatLength.Dai">Lông dài</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Xem báo giá</button>
+        </form>
       </div>
-    </section>
-  }
+    }
+  </div>
+</section>
 
-  <!-- ===== DỊCH VỤ HOT ===== -->
-  <section class="section" id="services" aria-labelledby="services-title">
+@* Bước 5: gộp "Flash sale" và "Sản phẩm bán chạy" thành một khối; sản phẩm flash sale đứng trước, thẻ bán chạy trùng thì bỏ *@
+@{
+  var flashCards = Model.FlashSales.Select(f => f.Card).ToList();
+  var flashIds = flashCards.Select(c => c.Id).ToHashSet();
+  var hotCards = Model.BestSellers.Where(p => !flashIds.Contains(p.Id)).ToList();
+  DateTime? earliestEnd = Model.FlashSales.Count > 0 ? Model.FlashSales.Min(f => f.SaleEndAt) : null;
+}
+@if (flashCards.Count > 0 || hotCards.Count > 0)
+{
+  <!-- ===== FLASH SALE VÀ SẢN PHẨM BÁN CHẠY ===== -->
+  <section class="@Nen() flash-sale" id="flash-sale" aria-labelledby="deal-title">
     <div class="container">
-      <div class="section-head scroll-reveal">
-        <h2 id="services-title">Dịch vụ hot</h2>
+      <div class="section-head pc-block-head scroll-reveal">
+        <h2 id="deal-title">@(flashCards.Count > 0 ? "Flash sale và sản phẩm bán chạy" : "Sản phẩm bán chạy")</h2>
+        @if (earliestEnd.HasValue)
+        {
+          <p class="pc-block-timer" role="timer" data-pc-end="@earliestEnd.Value.ToString("yyyy-MM-ddTHH:mm:ss")+07:00">Đợt sale kết thúc sau <strong data-pc-clock>--:--:--</strong></p>
+        }
       </div>
 
       <div class="grid grid-4 scroll-reveal">
-        @foreach (var s in Model.HotServices)
+        @foreach (var card in flashCards.Concat(hotCards))
         {
-          <partial name="_ProductCard" model="s" />
+          <partial name="_ProductCard" model="card" />
         }
       </div>
 
-      <p class="more-link"><a href="~/Products?Types=DichVu">Xem tất cả dịch vụ</a> · <a href="~/Booking">Đặt lịch
-        ngay</a></p>
+      <p class="more-link"><a href="~/Products?Types=SanPham">Xem tất cả sản phẩm</a></p>
+    </div>
+  </section>
+}
+
+@if (Model.Reviews.Count > 0)
+{
+  <!-- ===== KHÁCH HÀNG NÓI GÌ: chạy ngang, điều khiển trong home.js ===== -->
+  <section class="@Nen()" aria-labelledby="feedback-title">
+    <div class="container">
+      <div class="section-head scroll-reveal">
+        <h2 id="feedback-title">Khách hàng nói gì</h2>
       </div>
-    </section>
-    @if (Model.QuoteServices.Count > 0)
-    {
-      <!-- ===== BÁO GIÁ NHANH ===== -->
-      <section class="section quick-quote" aria-labelledby="quote-title">
-        <div class="container">
-          <div class="section-head scroll-reveal">
-            <h2 id="quote-title">Báo giá nhanh</h2>
-          </div>
-          <p class="hero-text">Chọn dịch vụ và thông tin của bé để xem giá dự kiến trước khi đặt lịch.</p>
 
-          <form class="quick-quote-form scroll-reveal" method="get" action="~/BaoGia">
-            <div class="quick-quote-field">
-              <label for="qq-service">Dịch vụ</label>
-              <select id="qq-service" name="serviceId">
-                @foreach (var s in Model.QuoteServices)
-                {
-                  <option value="@s.Id">@s.Name</option>
-                }
-              </select>
-            </div>
-            <div class="quick-quote-field">
-              <label for="qq-species">Loài</label>
-              <select id="qq-species" name="species">
-                <option value="@PetSpecies.Cho">Chó</option>
-                <option value="@PetSpecies.Meo">Mèo</option>
-              </select>
-            </div>
-            <div class="quick-quote-field">
-              <label for="qq-weight">Cân nặng (kg)</label>
-              <input id="qq-weight" name="weight" type="number" min="1" max="70" step="0.1" value="5" required>
-            </div>
-            <div class="quick-quote-field">
-              <label for="qq-fur">Độ dài lông</label>
-              <select id="qq-fur" name="furLength">
-                <option value="@CoatLength.Ngan">Lông ngắn</option>
-                <option value="@CoatLength.Dai">Lông dài</option>
-              </select>
-            </div>
-            <button type="submit" class="btn btn-primary">Xem báo giá</button>
-          </form>
-        </div>
-      </section>
-    }
-
-    @if (Model.Reviews.Count > 0)
-    {
-      <!-- ===== FEEDBACK ===== -->
-      <section class="section" aria-labelledby="feedback-title">
-        <div class="container">
-          <div class="section-head scroll-reveal">
-            <h2 id="feedback-title">Khách hàng nói gì về PawCare</h2>
-          </div>
-
-          <div class="grid grid-3 scroll-reveal">
-            @foreach (var r in Model.Reviews)
-            {
+      <div class="dg" data-dg role="group" aria-roledescription="carousel" aria-label="Đánh giá của khách">
+        <ul class="dg-dai" data-dg-dai tabindex="0" aria-label="Danh sách đánh giá, dùng phím mũi tên trái phải để xem thêm">
+          @foreach (var r in Model.Reviews)
+          {
+            <li class="dg-muc">
               <figure class="card feedback-card">
-                <p class="feedback-stars" aria-label="@r.Rating trên 5 sao"><span aria-hidden="true">@(new string('★',
-                                                r.Rating))@(new string('☆', 5 - r.Rating))</span></p>
-                  <blockquote class="feedback-comment">@r.Comment</blockquote>
-                  <figcaption class="feedback-meta">
-                    <strong>@r.CustomerName</strong>
-                    <span>đã dùng <a asp-controller="Products" asp-action="Details"
-                                       asp-route-id="@r.ProductId">@r.ProductName</a></span>
-                    </figcaption>
-                  </figure>
-                }
-              </div>
-            </div>
-          </section>
-        }
+                <p class="feedback-stars" aria-label="@r.Rating trên 5 sao"><span aria-hidden="true">@(new string('★', r.Rating))@(new string('☆', 5 - r.Rating))</span></p>
+                <blockquote class="feedback-comment">@r.Comment</blockquote>
+                <figcaption class="feedback-meta">
+                  <strong>@r.CustomerName</strong>
+                  <span>đã dùng <a asp-controller="Products" asp-action="Details" asp-route-id="@r.ProductId">@r.ProductName</a></span>
+                </figcaption>
+              </figure>
+            </li>
+          }
+        </ul>
+        <button type="button" class="dg-nut dg-nut--truoc" data-dg-truoc aria-label="Đánh giá trước">‹</button>
+        <button type="button" class="dg-nut dg-nut--sau" data-dg-sau aria-label="Đánh giá sau">›</button>
+      </div>
+    </div>
+  </section>
+}
 
-        <!-- ===== VÌ SAO CHỌN PAWCARE ===== -->
-        <section class="section" aria-labelledby="why-title">
-          <div class="container">
-            <h2 id="why-title">Vì sao chọn PawCare</h2>
- 
-            <div class="grid grid-3 why-grid">
-              <div class="feature-box scroll-reveal">
-                <span class="feature-icon">
-                  <!-- Icon Lucide "calendar-check" -->
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-                       focusable="false">
-                    <path d="M8 2v4"></path>
-                    <path d="M16 2v4"></path>
-                    <rect width="18" height="18" x="3" y="4" rx="2"></rect>
-                    <path d="M3 10h18"></path>
-                    <path d="m9 16 2 2 4-4"></path>
-                  </svg>
-                </span>
-                <h3>Đặt lịch chủ động, không cần chờ xác nhận</h3>
-                <p>Xem giờ trống, lựa chọn groomer phù hợp hoặc để PawCare tự sắp xếp. Hệ thống hỗ trợ giữ chỗ trong 10 phút và
-                  hạn chế trùng lịch.</p>
-                </div>
- 
-                <div class="feature-box scroll-reveal">
-                  <span class="feature-icon">
-                    <!-- Icon Lucide "calculator" -->
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-                         focusable="false">
-                      <rect width="16" height="20" x="4" y="2" rx="2"></rect>
-                      <line x1="8" x2="16" y1="6" y2="6"></line>
-                      <line x1="16" x2="16" y1="14" y2="18"></line>
-                      <path d="M16 10h.01"></path>
-                      <path d="M12 10h.01"></path>
-                      <path d="M8 10h.01"></path>
-                      <path d="M12 14h.01"></path>
-                      <path d="M8 14h.01"></path>
-                      <path d="M12 18h.01"></path>
-                      <path d="M8 18h.01"></path>
-                    </svg>
-                  </span>
-                  <h3>Minh bạch chi phí trước khi đặt</h3>
-                  <p>Nhận báo giá dựa trên loài, cân nặng và độ dài lông của thú cưng. Biết trước chi phí dự kiến và thời lượng
-                    dịch vụ trước khi xác nhận lịch hẹn.</p>
-                  </div>
- 
-                  <div class="feature-box scroll-reveal">
-                    <span class="feature-icon">
-                      <!-- Icon Lucide "clipboard-list" -->
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-                           focusable="false">
-                        <rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect>
-                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                        <path d="M12 11h4"></path>
-                        <path d="M12 16h4"></path>
-                        <path d="M8 11h.01"></path>
-                        <path d="M8 16h.01"></path>
-                      </svg>
-                    </span>
-                    <h3>Hồ sơ chăm sóc riêng cho từng bé</h3>
-                    <p>Lưu trữ thông tin thú cưng, theo dõi lịch sử grooming và phiếu kết quả sau dịch vụ. PawCare còn hỗ trợ gợi ý
-                      khẩu phần ăn, sản phẩm và chu kỳ chăm sóc phù hợp.</p>
-                    </div>
-                  </div>
- 
-                  <!-- Liên kết sang trang Giới thiệu -->
-                  <p class="more-link"><a href="~/Home/About">Tìm hiểu thêm về PawCare</a></p>
-                </div>
-              </section>
+<!-- ===== VỀ PAWCARE ===== -->
+<section class="@Nen()" aria-labelledby="about-title">
+  <div class="container">
+    <h2 id="about-title">Về PawCare</h2>
+    <div class="home-ve">
+      <img class="home-ve__anh" src="~/images/pages/gioithieu-cuahang.jpg" alt="Ảnh minh họa cửa hàng PawCare" width="600" height="400" loading="lazy">
+      <div class="home-ve__chu">
+        <p>Tiệm spa, grooming chó mèo ở TP.HCM, dành cho người mới nuôi.</p>
+        <p>Xem giá và thời lượng trước, rồi chọn groomer và giờ còn trống.</p>
+        <p>Hồ sơ từng bé giúp gợi ý lịch chăm sóc phù hợp.</p>
+        <p><strong>Địa chỉ:</strong> 279 Nguyễn Tri Phương, Phường Diên Hồng</p>
+        <p><strong>Giờ mở cửa:</strong> <span class="nowrap">@(PawCare.Web.Services.BookingRules.OpenTime.ToString("H:mm"))–@(PawCare.Web.Services.BookingRules.CloseTime.ToString("H:mm"))</span></p>
+        <p><a href="~/Home/About">Tìm hiểu thêm về PawCare</a></p>
+      </div>
+      <iframe class="home-ve__map" title="Bản đồ đường đến PawCare" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://www.google.com/maps?q=279+Nguy%E1%BB%85n+Tri+Ph%C6%B0%C6%A1ng%2C+Ph%C6%B0%E1%BB%9Dng+Di%C3%AAn+H%E1%BB%93ng%2C+TP.HCM&amp;output=embed"></iframe>
+    </div>
+  </div>
+</section>
 
-              @section Scripts {
-                <script src="~/js/home.js" asp-append-version="true"></script>
-              }
+<!-- ===== CÂU HỎI THƯỜNG GẶP: 5 câu đầu của trang FAQ ===== -->
+<section class="@Nen()" aria-labelledby="home-faq-title">
+  <div class="container nd">
+    <h2 id="home-faq-title">Câu hỏi thường gặp</h2>
+    <partial name="_FaqTaiKhoan" />
+    <partial name="_FaqDatLich" />
+    <p class="more-link"><a href="~/FAQ">Xem tất cả câu hỏi</a></p>
+  </div>
+</section>
+
+@section Scripts {
+  <script src="~/js/home.js" asp-append-version="true"></script>
+}

@@ -24,13 +24,9 @@
     });
   }
 
+  // Hết dòng cuối: tải lại để máy chủ dựng khối "Giỏ đang trống"
   function showEmpty() {
-    var box = document.createElement('div');
-    box.id = 'cart-empty';
-    var p = document.createElement('p');
-    p.textContent = 'Giỏ hàng của bạn đang trống.';
-    box.appendChild(p);
-    content.replaceWith(box);
+    window.location.reload();
   }
 
   content.addEventListener('submit', function (e) {

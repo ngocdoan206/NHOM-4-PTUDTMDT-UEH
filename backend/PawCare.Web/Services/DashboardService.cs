@@ -24,6 +24,10 @@ public class DashboardService(ApplicationDbContext db) : IDashboardService
         OrderStatus.HoanTat
     };
 
+    // Đơn thật: Dashboard không tính đơn mẫu (mã "DEMO-")
+    private IQueryable<Order> RealOrders => db.Orders.Where(o => !o.Code.StartsWith(SeedData.DemoOrderPrefix));
+    private IQueryable<OrderItem> RealOrderItems => db.OrderItems.Where(i => !i.Order.Code.StartsWith(SeedData.DemoOrderPrefix));
+
     public async Task<AdminDashboardViewModel> GetDashboardAsync(string period, DateOnly anchorDate)
     {
         period = (period ?? "day").Trim().ToLowerInvariant();
@@ -60,7 +64,7 @@ public class DashboardService(ApplicationDbContext db) : IDashboardService
         DateTime endDt = endDateInclusive.AddDays(1).ToDateTime(TimeOnly.MinValue);
 
         // 1 & 6. Doanh thu & dữ liệu biểu đồ trong kỳ (từ Đã xác nhận đến Hoàn tất theo ngày đặt đơn)
-        var revenueOrders = await db.Orders
+        var revenueOrders = await RealOrders
             .AsNoTracking()
             .Where(o => o.CreatedAt >= startDt && o.CreatedAt < endDt)
             .Where(o => RevenueStatuses.Contains(o.Status))
@@ -79,7 +83,7 @@ public class DashboardService(ApplicationDbContext db) : IDashboardService
             revenueOrders.Select(x => (x.CreatedAt, x.Total)).ToList());
 
         // 2. Số đơn hàng & số đơn lịch hẹn trong kỳ (không tính đơn hủy / không đến)
-        var orderStats = await db.Orders
+        var orderStats = await RealOrders
             .AsNoTracking()
             .Where(o => o.CreatedAt >= startDt && o.CreatedAt < endDt)
             .Where(o => o.Status != OrderStatus.DaHuy && o.Status != OrderStatus.KhongDen)
@@ -92,7 +96,7 @@ public class DashboardService(ApplicationDbContext db) : IDashboardService
             .FirstOrDefaultAsync();
 
         // 3. Sản phẩm bán chạy nhất & Top 5 trong kỳ
-        var topProductsRaw = await db.OrderItems
+        var topProductsRaw = await RealOrderItems
             .AsNoTracking()
             .Where(oi => oi.Product != null && oi.Product.Type == ItemType.SanPham)
             .Where(oi => oi.Order.CreatedAt >= startDt && oi.Order.CreatedAt < endDt)
@@ -124,7 +128,7 @@ public class DashboardService(ApplicationDbContext db) : IDashboardService
             .ToList();
 
         // 4. Sản phẩm chờ giao tại thời điểm hiện tại (Chờ lấy hàng + Đang giao, không phụ thuộc bộ lọc kỳ)
-        var pendingDeliveryStats = await db.OrderItems
+        var pendingDeliveryStats = await RealOrderItems
             .AsNoTracking()
             .Where(oi => oi.Product != null && oi.Product.Type == ItemType.SanPham)
             .Where(oi => !oi.Order.Appointments.Any())
@@ -159,7 +163,7 @@ public class DashboardService(ApplicationDbContext db) : IDashboardService
                 .ToListAsync()
             : new List<string>();
 
-        int activeCustomersCount = await db.Orders
+        int activeCustomersCount = await RealOrders
             .AsNoTracking()
             .Where(o => o.CreatedAt >= startDt && o.CreatedAt < endDt)
             .Where(o => o.Status != OrderStatus.DaHuy && o.Status != OrderStatus.KhongDen)
@@ -175,6 +179,7 @@ public class DashboardService(ApplicationDbContext db) : IDashboardService
         int newCustomersCount = await db.Users
             .AsNoTracking()
             .Where(u => !adminUserIds.Contains(u.Id))
+            .Where(u => !db.Orders.Any(o => o.UserId == u.Id && o.Code.StartsWith(SeedData.DemoOrderPrefix)))
             .Where(u => u.CreatedAt >= startDt && u.CreatedAt < endDt)
             .CountAsync();
 
@@ -230,13 +235,13 @@ public class DashboardService(ApplicationDbContext db) : IDashboardService
         var todayEnd = todayStart.AddDays(1);
 
         // Đơn chờ thanh toán còn hạn giữ chỗ
-        int pendingPayment = await db.Orders
+        int pendingPayment = await RealOrders
             .AsNoTracking()
             .Where(o => o.Status == OrderStatus.ChoThanhToan && o.HoldExpiresAt != null && o.HoldExpiresAt > now)
             .CountAsync();
 
         // Đơn có sản phẩm chờ lấy hàng (cùng điều kiện với thẻ "Chờ lấy hàng" của Dashboard)
-        int awaitingPickupOrders = await db.Orders
+        int awaitingPickupOrders = await RealOrders
             .AsNoTracking()
             .Where(o => !o.Appointments.Any())
             .Where(o => o.Items.Any(i => i.Product != null && i.Product.Type == ItemType.SanPham))

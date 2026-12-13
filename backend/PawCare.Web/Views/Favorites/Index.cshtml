@@ -7,15 +7,14 @@
     <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
 }
 
+<partial name="_PageHero" model='new PawCare.Web.Models.PageHero("Danh sách yêu thích", null, "/images/illust/yeu-thich.svg", "Tranh vẽ trái tim và dấu chân", null, true)' />
+
 <div class="container page">
-    <section class="section" aria-labelledby="favorites-title">
-        <div class="section-head">
-            <h1 id="favorites-title">Danh sách yêu thích</h1>
-        </div>
+    <section class="section" aria-label="Mặt hàng đã lưu">
 
         @if (Model.Favorites.Count == 0)
         {
-            <p class="muted">Bạn chưa lưu sản phẩm hay dịch vụ nào vào danh sách yêu thích.</p>
+            <partial name="_TrangTrong" model='new PawCare.Web.ViewModels.TrangTrong("Chưa lưu món nào cho bé", "Xem đồ cho bé", "~/Products")' />
         }
         else
         {

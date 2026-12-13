@@ -1,0 +1,7 @@
+@* Trang trống: linh vật cún và mèo, một câu mời, một nút hành động (Bước 6b) *@
+@model PawCare.Web.ViewModels.TrangTrong
+<div class="pc-trong">
+    <img src="~/images/illust/cun-meo.svg" alt="" width="200" height="200" />
+    <p>@Model.CauMoi</p>
+    <a class="btn btn-primary" href="@Url.Content(Model.DuongDan)">@Model.ChuNut</a>
+</div>

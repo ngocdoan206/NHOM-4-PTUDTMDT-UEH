@@ -22,7 +22,7 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
     private const int HomeBannerLimit = 6;
     private const int HomeFlashSaleLimit = 8;
     private const int HomeCardLimit = 4;
-    private const int HomeReviewLimit = 3;
+    private const int HomeReviewLimit = 10;   // khối đánh giá chạy ngang
 
     // Trạng thái không được tính là lượt đặt/mua thật: đã hủy, không đến, đang giữ chỗ chưa thanh toán
     private static readonly OrderStatus[] NotCountedStatuses = [OrderStatus.DaHuy, OrderStatus.KhongDen, OrderStatus.ChoThanhToan];

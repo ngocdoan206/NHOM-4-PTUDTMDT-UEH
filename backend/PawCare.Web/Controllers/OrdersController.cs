@@ -24,6 +24,18 @@ public class OrdersController(OrderService orders, ReviewService reviews) : Cont
         return View(vm);
     }
 
+    // C4: khách đồng ý hoặc giữ giá cũ cho giá tiệm đề nghị sau check-in; quy tắc nằm trong AdminOrderService
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> TraLoiGiaMoi(string code, int appointmentId, bool dongY,
+        [FromServices] IAdminOrderService adminOrders)
+    {
+        var vm = await orders.GetDetailAsync(UserId, code);
+        if (vm == null) return NotFound();
+        var (ok, message) = await adminOrders.RespondPriceAdjustmentByCustomerAsync(vm.Order.Id, appointmentId, UserId, dongY);
+        TempData[ok ? "OrderMessage" : "OrderError"] = message;
+        return RedirectToAction(nameof(Details), new { code });
+    }
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Cancel(string code)
     {

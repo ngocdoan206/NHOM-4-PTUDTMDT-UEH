@@ -9,11 +9,12 @@
 }
 
 @* Khung trang chung: cùng độ rộng, lề và khoảng trên/dưới với các trang khác *@
+<partial name="_PageHero" model='new PawCare.Web.Models.PageHero("Lộ trình chăm sóc", null, "/images/illust/lo-trinh.svg", "Tranh vẽ con đường có các mốc chăm sóc", null, true)' />
+
 <div class="container page">
-<h1>Lộ trình chăm sóc</h1>
 <p class="text-muted">Nhập thông tin bé để xem gợi ý lịch làm đẹp định kỳ và chi phí dự kiến.</p>
 
-<form method="get" asp-controller="Care" asp-action="Index" class="row g-3 mb-4">
+<form method="get" asp-controller="Care" asp-action="Index" class="row g-3 mb-4 pc-form">
     <input type="hidden" name="go" value="1" />
     <div class="col-12"><p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p></div>
     <div class="col-md-3">
@@ -88,8 +89,8 @@
                             </td>
                             <td>@m.Title</td>
                             <td>@m.ServiceName</td>
-                            <td class="text-end">@Vnd(m.Price)</td>
-                            <td><a class="btn btn-outline-primary btn-sm" href="@m.BookUrl">Đặt lịch</a></td>
+                            <td class="text-end pc-money">@Vnd(m.Price)</td>
+                            <td><a class="btn btn-outline btn-sm" href="@m.BookUrl">Đặt lịch</a></td>
                         </tr>
                     }
                     </tbody>
@@ -102,7 +103,7 @@
                 <tbody>
                 @foreach (var mo in Model.Months)
                 {
-                    <tr><td>@mo.Label</td><td class="text-end">@mo.Count</td><td class="text-end">@Vnd(mo.Total)</td></tr>
+                    <tr><td>@mo.Label</td><td class="text-end">@mo.Count</td><td class="text-end pc-money">@Vnd(mo.Total)</td></tr>
                 }
                 </tbody>
             </table>

@@ -234,3 +234,56 @@
     transition: none;
   }
 }
+
+/* =========================================================
+   Bước 6b – trang chủ
+   ========================================================= */
+
+/* A2. Hai nút hero bằng nhau; nút video rộng đúng bằng hai nút trên cộng khoảng cách */
+.hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 448px; }
+.pc-khach .hero-actions .btn { width: 100%; height: 48px; padding-top: 0; padding-bottom: 0; white-space: nowrap; }
+.hero-actions .btn-video-link { grid-column: span 2; }
+@media (max-width: 599px) {
+  .hero-actions { grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: none; }
+  .hero-actions .btn-video-link { grid-column: auto; }
+}
+
+/* C1. Khối nền xen kẽ. Mỗi khối đệm 24px, mép sóng 24px nằm trong đệm dưới của khối trước → nội dung cách nhau 48px */
+.pc-khach:has(.home-band) { background-color: #FFFFFF; }
+.home-band { position: relative; padding: 24px 0; }
+.home-band::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 24px; background-size: 100% 100%; pointer-events: none; }
+.home-band--trang { background-color: #FFFFFF; }
+.home-band--trang::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 C150 0 300 0 450 12 S750 24 900 12 S1100 0 1200 10 V24 H0 Z' fill='%23FFFFFF'/%3E%3C/svg%3E"); }
+.home-band--xanh { background-color: #E8F5F3; }
+.home-band--xanh::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 C150 0 300 0 450 12 S750 24 900 12 S1100 0 1200 10 V24 H0 Z' fill='%23E8F5F3'/%3E%3C/svg%3E"); }
+.home-band h2 { margin-bottom: 24px; }
+.home-band .section-head h2 { margin-bottom: 0; }
+
+.home-bao-gia { margin-top: 24px; padding: 16px; border: 1px solid #B8DCD7; border-radius: 12px; background: #FFFFFF; }
+.home-bao-gia h3 { margin-bottom: 8px; }
+.home-bao-gia p { color: var(--color-muted); }
+.home-bao-gia .quick-quote-form { padding: 0; }
+
+/* C2. Đánh giá chạy ngang */
+.dg { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; grid-template-areas: "truoc dai sau"; align-items: center; gap: 8px; }
+.dg-dai { grid-area: dai; display: flex; gap: 24px; margin: 0; padding: 4px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; list-style: none; scrollbar-width: thin; }
+.dg-dai:focus-visible { outline: 3px solid var(--color-primary-hover); outline-offset: 2px; border-radius: 12px; }
+.dg-muc { flex: 0 0 calc((100% - 48px) / 3); scroll-snap-align: start; display: flex; min-width: 0; }
+.dg-muc > .card { flex: 1; margin: 0; }
+.dg-nut { width: 40px; height: 40px; border: 1px solid #007A6E; border-radius: 50%; font-size: 24px; line-height: 1; color: #007A6E; background: #FFFFFF; cursor: pointer; }
+.dg-nut:hover { color: #FFFFFF; background: #00665C; }
+.dg-nut--truoc { grid-area: truoc; }
+.dg-nut--sau { grid-area: sau; }
+@media (max-width: 1023px) { .dg-muc { flex-basis: calc((100% - 24px) / 2); } }
+@media (max-width: 599px) {
+  .dg { grid-template-columns: 1fr 1fr; grid-template-areas: "dai dai" "truoc sau"; }
+  .dg-muc { flex-basis: 100%; }
+  .dg-nut--truoc { justify-self: end; }
+}
+
+/* Về PawCare: ảnh, chữ, bản đồ */
+.home-ve { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+.home-ve__anh { width: 100%; height: 100%; min-height: 240px; object-fit: cover; border-radius: 12px; }
+.home-ve__chu p { margin-bottom: 8px; }
+.home-ve__map { width: 100%; height: 100%; min-height: 280px; border: 0; border-radius: 12px; background: #FFFFFF; }
+@media (max-width: 1023px) { .home-ve { grid-template-columns: minmax(0, 1fr); } .home-ve__anh { height: auto; min-height: 0; aspect-ratio: 16 / 9; } }

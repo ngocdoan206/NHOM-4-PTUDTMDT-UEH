@@ -63,13 +63,8 @@
   white-space: nowrap;
 }
 
-/* Tên tối đa 2 dòng, xuống dòng theo từ */
+/* Tên xuống dòng theo từ, không cắt "…"; chừa chỗ sẵn 2 dòng để các thẻ thẳng hàng */
 .pc-title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
   min-height: 2.6em;
   margin: 0;
   font-size: 1rem;

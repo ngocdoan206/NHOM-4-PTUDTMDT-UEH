@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#007A6E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Tranh vẽ tay một màu: thẻ thanh toán và biên nhận có dấu đúng (trang Thanh toán) -->
+  <path d="M24 66c40-4 82-4 120 0 3 24 3 46 0 70-38 4-80 4-120 0-3-24-3-46 0-70z"/>
+  <path d="M24 88c40-3 80-3 120 0M40 118h30M82 118h14"/>
+  <path d="M116 30h56v96l-10-8-9 8-9-8-9 8-9-8-10 8V30" />
+  <path d="M130 52h28M130 68h28"/>
+  <path d="M130 94l10 10 20-22" stroke-width="5"/>
+  <path d="M42 160c30 5 70 5 104 0"/>
+</svg>

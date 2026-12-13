@@ -92,6 +92,12 @@
     </aside>
 </form>
 
+@* shop-catalog.js đổi tiêu đề và tranh của dải đầu trang theo ô "Loại" đang chọn *@
+@{
+    var (tieuDe, anh) = PawCare.Web.ViewModels.TieuDeDanhMuc.Lay(f.Types);
+}
+<span hidden data-hero-title="@tieuDe" data-hero-art="@anh"></span>
+
 <div class="pc-drawer-backdrop" data-drawer-close></div>
 
 <section class="catalog-results" aria-label="Kết quả dịch vụ và sản phẩm">

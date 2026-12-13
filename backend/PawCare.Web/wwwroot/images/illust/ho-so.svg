@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#007A6E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Tranh vẽ tay một màu: thẻ hồ sơ có ảnh bé cún (trang Hồ sơ bé) -->
+  <path d="M22 48c52-4 104-4 156 0 3 36 3 72 0 108-52 4-104 4-156 0-3-36-3-72 0-108z"/>
+  <path d="M82 34h36v24H82z"/>
+  <path d="M52 92c4-14 30-14 34 0 4 12 2 26-4 32-7 7-19 7-26 0-6-6-8-20-4-32z"/>
+  <path d="M54 92c-10-6-18 4-14 20 2 7 10 7 12 0M84 92c10-6 18 4 14 20-2 7-10 7-12 0"/>
+  <path d="M62 104v1M76 104v1" stroke-width="6"/><path d="M65 114h8l-4 4z"/>
+  <path d="M118 90h42M118 108h42M118 126h28"/>
+</svg>

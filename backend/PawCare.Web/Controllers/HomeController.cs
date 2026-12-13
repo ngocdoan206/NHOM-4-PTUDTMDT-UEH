@@ -54,6 +54,12 @@ public class HomeController(ICatalogService catalog) : Controller
         return new BangGiaViewModel(phuThu, khuVuc);
     }
 
+    // Trang 404 (được UseStatusCodePagesWithReExecute gọi lại); mã lỗi khác giữ nguyên, không có nội dung
+    [Route("/loi/{ma:int}")]
+    [IgnoreAntiforgeryToken]
+    [ApiExplorerSettings(IgnoreApi = true)]
+    public IActionResult TrangLoi(int ma) => ma == 404 ? View("KhongTimThay") : StatusCode(ma);
+
     public IActionResult Privacy()
     {
         return View();

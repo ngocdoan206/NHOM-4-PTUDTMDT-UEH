@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#007A6E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Tranh vẽ tay một màu: con đường có các mốc chăm sóc và lá cờ (trang Lộ trình chăm sóc) -->
+  <path d="M24 174c60 6 104-10 90-36S40 118 58 90s92-4 96-44"/>
+  <circle cx="24" cy="174" r="9"/><circle cx="112" cy="134" r="9"/><circle cx="58" cy="90" r="9"/>
+  <path d="M154 46V14M154 16c10-6 18 6 30 0v18c-12 6-20-6-30 0"/>
+  <ellipse cx="160" cy="138" rx="12" ry="10"/><circle cx="144" cy="122" r="4.5"/><circle cx="155" cy="114" r="4.5"/><circle cx="168" cy="114" r="4.5"/><circle cx="178" cy="123" r="4.5"/>
+  <path d="M42 34c6-14 26-8 18 6-4 6-12 12-18 16-6-4-14-10-18-16-8-14 12-20 18-6z"/>
+</svg>

@@ -318,12 +318,12 @@
 .about-video-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 24px; align-items: center; margin-top: 16px; }
 .about-video-frame { position: relative; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,122,110,.18); background: #000; }
 .about-video-frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
-.about-video-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 104px; height: 104px; border: 0; border-radius: 50%; background: var(--color-accent); color: #fff; font-size: 34px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 0 0 0 rgba(252,112,96,.6); animation: playPulse 2s infinite; }
+.about-video-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 104px; height: 104px; border: 0; border-radius: 50%; background: var(--color-primary); color: #fff; font-size: 34px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 0 0 0 rgba(0,122,110,.6); animation: playPulse 2s infinite; }
 .about-video-play small { font-size: 12px; font-weight: 600; margin-top: 2px; }
 .about-video-play.is-hidden { display: none; }
 .about-video-play:focus-visible { outline: 3px solid var(--color-primary-hover); outline-offset: 4px; }
-@keyframes playPulse { 0% { box-shadow: 0 0 0 0 rgba(252,112,96,.6); } 70% { box-shadow: 0 0 0 22px rgba(252,112,96,0); } 100% { box-shadow: 0 0 0 0 rgba(252,112,96,0); } }
-.about-video-cta { margin-top: 20px; text-align: center; }
+@keyframes playPulse { 0% { box-shadow: 0 0 0 0 rgba(0,122,110,.6); } 70% { box-shadow: 0 0 0 22px rgba(0,122,110,0); } 100% { box-shadow: 0 0 0 0 rgba(0,122,110,0); } }
+.about-video-section { padding-bottom: 24px; }
 @media (prefers-reduced-motion: reduce) { .about-video-play { animation: none; } }
 @media (max-width: 767px) {
   .about-video-grid { grid-template-columns: 1fr; }
@@ -408,8 +408,7 @@
 .chan-muc summary::-webkit-details-marker { display: none; }
 .chan-muc h2 { margin: 0; font-size: 16px; line-height: 1.5; }
 .chan-duoi { margin-top: 32px; }
-.chan-chinh-sach { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 16px 0 0; font-size: 14px; list-style: none; border-top: 1px solid var(--color-header-line); }
-.chan .copyright { margin-top: 16px; }
+.chan .copyright { margin-top: 0; }
 
 @media (min-width: 768px) {
   .chan-muc summary { cursor: default; }
@@ -435,6 +434,11 @@
 /* Điện thoại hẹp: thu lề header để nút ☰ không tràn ra ngoài màn hình */
 @media (max-width: 399px) {
   .header-inner.container { padding-right: 8px; padding-left: 8px; }
+}
+
+/* Bước 6b: dưới 360px chỉ giữ biểu tượng logo để cả hàng header vừa màn hình 320px */
+@media (max-width: 359px) {
+  .logo-chu { display: none; }
 }
 
 /* Video và danh sách bước: dưới 1024px xếp một cột (cột hẹp làm mô tả còn một chữ mỗi dòng) */

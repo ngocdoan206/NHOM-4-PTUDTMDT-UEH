@@ -3,10 +3,13 @@
     ViewData["Title"] = "Dịch vụ & Sản phẩm";
 }
 
+@{
+    var (tieuDe, anh) = PawCare.Web.ViewModels.TieuDeDanhMuc.Lay(Model.Filter.Types);
+}
+<partial name="_PageHero" model='new PawCare.Web.Models.PageHero(tieuDe, null, anh, "Tranh vẽ minh họa danh mục", null, true)' />
+
 <div class="container page catalog-page">
     <header class="page-head">
-        <p class="eyebrow">Chăm sóc trọn vẹn cho bé</p>
-        <h1>Dịch vụ &amp; Sản phẩm</h1>
         <p class="page-desc">Tìm dịch vụ spa, grooming và sản phẩm thiết yếu cho chó mèo.</p>
     </header>
 

@@ -87,6 +87,10 @@
                         <tr>
                             <td>
                                 <a class="adm-link-strong adm-mono" asp-action="Details" asp-route-id="@item.Id">@item.Code</a>
+                                @if (item.Code.StartsWith(PawCare.Web.Data.SeedData.DemoOrderPrefix))
+                                {
+                                    <span class="adm-badge no-dot b-wait">Dữ liệu mẫu</span>
+                                }
                                 <span class="adm-cell-sub">@item.CreatedAt.ToString("dd/MM HH:mm")@(item.IsWalkIn ? " · Tại quầy" : "")</span>
                             </td>
                             <td>

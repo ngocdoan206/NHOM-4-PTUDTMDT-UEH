@@ -31,3 +31,18 @@ public record BangGiaViewModel(IReadOnlyList<SurchargeRule> PhuThu, IReadOnlyLis
 }
 
 public record ChinhSachViewModel(TrangChinhSach Trang, BangGiaViewModel BangGia);
+
+// Khối "trang trống" (giỏ, đơn, hồ sơ bé, yêu thích, 404): một câu mời và một nút
+public record TrangTrong(string CauMoi, string ChuNut, string DuongDan);
+
+// Tiêu đề và tranh của trang danh mục theo ô "Loại": chỉ Dịch vụ, chỉ Sản phẩm, hoặc cả hai
+public static class TieuDeDanhMuc
+{
+    public static (string TieuDe, string Anh) Lay(IReadOnlyCollection<PawCare.Web.Models.ItemType> loai)
+    {
+        var mot = loai.Distinct().ToList();
+        if (mot.Count == 1 && mot[0] == PawCare.Web.Models.ItemType.SanPham) return ("Sản phẩm", "/images/illust/san-pham.svg");
+        if (mot.Count == 1) return ("Dịch vụ", "/images/illust/dich-vu.svg");
+        return ("Dịch vụ & Sản phẩm", "/images/illust/dich-vu.svg");
+    }
+}

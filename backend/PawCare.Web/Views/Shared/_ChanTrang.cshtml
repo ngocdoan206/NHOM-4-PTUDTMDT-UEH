@@ -1,5 +1,4 @@
 @using PawCare.Web.Services
-@using PawCare.Web.ViewModels
 @{
     // Trang Đặt lịch đã tự nạp bộ biểu tượng nên chân trang không nạp lần nữa (tránh trùng id)
     var daCoBieuTuong = ViewContext.RouteData.Values["controller"]?.ToString() == "Booking";
@@ -73,12 +72,6 @@
         </div>
 
         <div class="chan-duoi">
-            <ul class="chan-chinh-sach" aria-label="Chính sách">
-                @foreach (var t in TrangChinhSach.DanhSach)
-                {
-                    <li><a href="~/ChinhSach/@t.Slug">@t.TieuDe</a></li>
-                }
-            </ul>
             <p class="copyright">© 2026 PawCare – website đồ án học phần</p>
         </div>
     </div>

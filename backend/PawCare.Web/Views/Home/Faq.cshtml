@@ -20,30 +20,12 @@
 
     <section class="faq-nhom" aria-labelledby="nhom-tai-khoan">
         <h2 id="nhom-tai-khoan">Tài khoản</h2>
-        <details class="faq-item">
-            <summary>Vì sao phải nhập mã xác thực email?</summary>
-            <p>Để xác nhận email là của bạn; tài khoản mới phải nhập mã thì mới đăng nhập được. Mã gồm @EmailOtpService.SoChuSo chữ số, gửi qua email và có hiệu lực @EmailOtpService.HanMa.TotalMinutes phút. Nhập sai @EmailOtpService.SoLanNhapSaiToiDa lần thì mã bị vô hiệu và bạn phải lấy mã mới. Bạn được gửi lại mã sau @EmailOtpService.ChoGiuaHaiLanGui.TotalSeconds giây, tối đa @EmailOtpService.SoLanGuiToiDaMoiGio lần mỗi giờ (tính cả lần đầu).</p>
-        </details>
+        <partial name="_FaqTaiKhoan" />
     </section>
 
     <section class="faq-nhom" aria-labelledby="nhom-dat-lich">
         <h2 id="nhom-dat-lich">Đặt lịch</h2>
-        <details class="faq-item">
-            <summary>Tiệm mở cửa giờ nào và đặt lịch trước bao lâu?</summary>
-            <p>Tiệm mở cửa @(BookingRules.OpenTime.ToString("H:mm"))–@(BookingRules.CloseTime.ToString("H:mm")) và bé cuối cùng phải xong chậm nhất lúc đóng cửa. Bạn đặt trước giờ hẹn ít nhất @BookingRules.MinLeadMinutes phút và tối đa @BookingRules.MaxAdvanceDays ngày.</p>
-        </details>
-        <details class="faq-item">
-            <summary>Giữ chỗ trong bao lâu?</summary>
-            <p>Khung giờ được giữ @BookingRules.HoldMinutes phút kể từ lúc bạn bấm đặt. Quá thời gian này mà chưa xác nhận hoặc thanh toán thì giờ đó tự mở lại.</p>
-        </details>
-        <details class="faq-item">
-            <summary>Một lần hẹn đặt được mấy bé?</summary>
-            <p>Một lần hẹn gồm 1–@BookingRules.MaxPetsPerOrder bé. Các bé được xếp làm cùng lúc (khi đủ groomer) hoặc nối tiếp nhau.</p>
-        </details>
-        <details class="faq-item">
-            <summary>Tôi được đặt tối đa bao nhiêu lịch?</summary>
-            <p>Tài khoản thường có tối đa @BookingRules.TinhHanMuc(0).ToiDaLanHen lần hẹn sắp tới, số này giảm nếu bạn từng không đến nhiều lần. Mỗi bé chỉ có một lịch trong một ngày.</p>
-        </details>
+        <partial name="_FaqDatLich" />
         <details class="faq-item">
             <summary>Hủy lịch thì được hoàn tiền thế nào?</summary>
             <p>Hủy trước giờ hẹn từ 24 giờ trở lên được hoàn 100% số đã thanh toán, từ 2 đến dưới 24 giờ được hoàn 50%. Hủy khi còn dưới 2 giờ hoặc không đến thì không hoàn và tính 1 lần không đến. Nếu tiệm hủy, bạn được hoàn 100%.</p>
@@ -103,12 +85,12 @@
         </details>
         <details class="faq-item">
             <summary>Cân nặng hoặc lông thực tế khác hồ sơ thì sao?</summary>
-            <p>Nhân viên báo giá mới để bạn đồng ý hoặc từ chối tại quầy, và tiệm chưa bắt đầu làm khi bạn chưa trả lời. Nếu bạn từ chối, đơn giữ giá cũ.</p>
+            <p>Nhân viên báo giá mới để bạn đồng ý hoặc từ chối tại quầy hoặc trên trang đơn hàng, và tiệm chưa bắt đầu làm khi bạn chưa trả lời. Nếu bạn từ chối, đơn giữ giá cũ.</p>
         </details>
     </section>
 
     <section class="cta-box" aria-labelledby="faq-cta">
         <p class="cta-title" id="faq-cta">Chưa thấy câu trả lời? Gọi <a href="tel:0123456789">0123456789</a></p>
-        <a class="btn btn-primary" href="~/Booking">Đặt lịch</a>
+        <a class="btn btn-cta" href="~/Booking">Đặt lịch</a>
     </section>
 </div>

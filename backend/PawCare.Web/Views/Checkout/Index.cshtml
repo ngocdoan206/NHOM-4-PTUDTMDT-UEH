@@ -19,8 +19,9 @@
 }
 
 @* Thanh toán một trang: bên trái là các bước, bên phải là tóm tắt đơn cố định khi cuộn. Giao diện trong wwwroot/css/shop.css (lớp co-*) *@
+<partial name="_PageHero" model='new PawCare.Web.Models.PageHero("Thanh toán", null, "/images/illust/thanh-toan.svg", "Tranh vẽ thẻ thanh toán và biên nhận", null, true)' />
+
 <div class="container page co-page">
-    <h1 class="co-heading">Thanh toán</h1>
 
     <form id="co-form" class="co-layout" asp-controller="Checkout" asp-action="Place" method="post" data-fee-url="@Url.Action("Fee", "Checkout")">
         <div class="co-main">
@@ -123,7 +124,7 @@
             </fieldset>
 
             <div class="co-actions">
-                <button type="submit" class="co-submit">Đặt hàng</button>
+                <button type="submit" class="co-submit btn-cta">Đặt hàng</button>
                 <a asp-controller="Cart" asp-action="Index">← Quay lại giỏ hàng</a>
             </div>
         </div>
