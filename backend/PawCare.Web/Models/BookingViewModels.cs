@@ -33,6 +33,7 @@ public class BookingPrefill
     public int CachXep { get; set; } = (int)Models.CachXep.NoiTiep;
     public int GroomerId { get; set; }
     public string Ngay { get; set; }                     // yyyy-MM-dd
+    public string Gio { get; set; }                      // HH:mm, chọn sẵn mốc (từ trợ lý); chỉ dùng khi có Ngay
     public QuickAddPrefill ThemNhanh { get; set; }       // Mở sẵn ô "Thêm nhanh bé" (từ trang Báo giá, chưa có hồ sơ bé)
     public List<int> DichVuCho { get; set; } = new();    // Dịch vụ chọn sẵn cho bé thêm nhanh
     public bool ManHai { get; set; }                     // Mở thẳng màn 2 (Đổi giờ)
