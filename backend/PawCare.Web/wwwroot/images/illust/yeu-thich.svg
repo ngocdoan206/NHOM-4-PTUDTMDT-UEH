@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#007A6E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Tranh vẽ tay một màu: trái tim lớn ôm dấu chân (trang Yêu thích) -->
+  <path d="M100 172C58 142 22 112 22 76c0-22 18-38 40-38 16 0 30 10 38 24 8-14 22-24 38-24 22 0 40 16 40 38 0 36-36 66-78 96z"/>
+  <ellipse cx="100" cy="116" rx="20" ry="16"/><circle cx="74" cy="96" r="7"/><circle cx="90" cy="82" r="7"/><circle cx="110" cy="82" r="7"/><circle cx="126" cy="96" r="7"/>
+  <path d="M176 24v16M168 32h16M24 148v14M17 155h14"/>
+</svg>

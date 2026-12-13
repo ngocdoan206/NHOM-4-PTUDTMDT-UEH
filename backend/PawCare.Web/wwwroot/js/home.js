@@ -185,3 +185,52 @@
     tick();
   }
 })();
+
+// Khối "Khách hàng nói gì" (Bước 6b): chạy ngang bằng scroll-snap, nút trái/phải, phím mũi tên.
+// Tự chuyển 5 giây; dừng khi rê chuột hoặc đang focus bên trong, tắt hẳn khi người dùng đã chạm tay vào
+// hoặc bật "giảm chuyển động".
+(function () {
+  'use strict';
+  var khung = document.querySelector('[data-dg]');
+  if (!khung) return;
+  var dai = khung.querySelector('[data-dg-dai]');
+  var giam = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var dungChuot = false, dungFocus = false, daCham = false;
+
+  // Đi một thẻ; hết dải thì vòng lại đầu bên kia
+  function di(huong) {
+    var muc = dai.querySelector('li');
+    if (!muc) return;
+    var buoc = muc.getBoundingClientRect().width + parseFloat(getComputedStyle(dai).columnGap || 0);
+    var toiDa = dai.scrollWidth - dai.clientWidth;
+    var dich = dai.scrollLeft + huong * buoc;
+    if (huong > 0 && dai.scrollLeft >= toiDa - 2) dich = 0;
+    if (huong < 0 && dai.scrollLeft <= 2) dich = toiDa;
+    dai.scrollTo({ left: dich, behavior: giam.matches ? 'auto' : 'smooth' });
+  }
+
+  khung.querySelector('[data-dg-truoc]').addEventListener('click', function () { di(-1); });
+  khung.querySelector('[data-dg-sau]').addEventListener('click', function () { di(1); });
+  dai.addEventListener('keydown', function (e) {
+    if (e.target !== dai || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault();
+    di(e.key === 'ArrowRight' ? 1 : -1);
+  });
+  khung.addEventListener('mouseenter', function () { dungChuot = true; });
+  khung.addEventListener('mouseleave', function () { dungChuot = false; });
+  khung.addEventListener('focusin', function () { dungFocus = true; });
+  khung.addEventListener('focusout', function (e) { if (!khung.contains(e.relatedTarget)) dungFocus = false; });
+  dai.addEventListener('touchstart', function () { daCham = true; }, { passive: true });
+
+  // Đủ chỗ cho mọi thẻ thì không cần nút
+  function xemCoCuon() {
+    var can = dai.scrollWidth > dai.clientWidth + 2;
+    khung.querySelectorAll('.dg-nut').forEach(function (n) { n.hidden = !can; });
+  }
+  window.addEventListener('resize', xemCoCuon);
+  xemCoCuon();
+
+  setInterval(function () {
+    if (!dungChuot && !dungFocus && !daCham && !giam.matches && !document.hidden) di(1);
+  }, 5000);
+})();

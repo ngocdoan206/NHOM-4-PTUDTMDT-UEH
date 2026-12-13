@@ -4,7 +4,7 @@
 .item-type, .sale-badge { display: inline-flex; align-items: center; width: fit-content; padding: 3px 10px; border-radius: 999px; font-size: .82rem; font-weight: 700; }
 .item-type { color: #00665C; background: #E8F5F3; }
 .sale-badge { color: #7B2118; background: #FFE3DE; }
-.card-price, .detail-price { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #00665C; }
+.card-price, .detail-price { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #007A6E; }
 .card-price del, .detail-price del { color: #5C6570; font-size: .9em; font-weight: 400; }
 .product-rating { display: flex; align-items: center; gap: 6px; margin: 0; color: #8A5A00; }
 .muted, .card-note { color: #5C6570; }

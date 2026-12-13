@@ -8,8 +8,9 @@
 }
 
 @* Khung trang chung: cùng độ rộng, lề và khoảng trên/dưới với các trang khác *@
+<partial name="_PageHero" model='new PawCare.Web.Models.PageHero("Giỏ hàng", null, "/images/illust/gio-hang.svg", "Tranh vẽ xe đẩy hàng có bé mèo", null, true)' />
+
 <div class="container page">
-<h1>Giỏ hàng</h1>
 
 @if (TempData["CartMessage"] is string ok)
 {
@@ -23,7 +24,7 @@
 @if (Model.Lines.Count == 0)
 {
     <div id="cart-empty">
-        <p>Giỏ hàng của bạn đang trống.</p>
+        <partial name="_TrangTrong" model='new PawCare.Web.ViewModels.TrangTrong("Giỏ đang trống", "Xem đồ cho bé", "~/Products?Types=SanPham")' />
     </div>
 }
 else
@@ -88,7 +89,7 @@ else
         </div>
 
         <div class="cart-summary">
-            <p class="cart-total-line">Tạm tính: <span id="cart-total">@Vnd(Model.Subtotal)</span></p>
+            <p class="cart-total-line">Tạm tính: <span id="cart-total" class="pc-money">@Vnd(Model.Subtotal)</span></p>
             @if (Model.MinShippingFee.HasValue)
             {
                 <p class="cart-ship-note">Phí giao từ <span class="nowrap">@Vnd(Model.MinShippingFee.Value)</span> · Lấy tại tiệm miễn phí</p>
@@ -96,11 +97,11 @@ else
             @if (Model.HasProblem)
             {
                 <p class="text-danger">Vui lòng xử lý các sản phẩm báo lỗi trước khi đặt hàng.</p>
-                <button type="button" class="btn btn-primary" disabled>Đặt hàng</button>
+                <button type="button" class="btn btn-cta" disabled>Đặt hàng</button>
             }
             else
             {
-                <a class="btn btn-primary" href="/Checkout">Đặt hàng</a>
+                <a class="btn btn-cta" href="/Checkout">Đặt hàng</a>
             }
         </div>
     </div>
@@ -118,7 +119,7 @@ else
                         <img src="@Img(s.ImageUrl)" class="card-img-top" alt="@s.Name" loading="lazy">
                         <div class="card-body d-flex flex-column">
                             <h3 class="h6 card-title">@s.Name</h3>
-                            <p class="card-text">
+                            <p class="card-text pc-money">
                                 @if (s.OriginalPrice.HasValue)
                                 {
                                     <s>@Vnd(s.OriginalPrice.Value)</s>

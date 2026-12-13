@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#007A6E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Tranh vẽ tay một màu: linh vật cún và mèo ngồi cạnh nhau (các trang trống) -->
+  <path d="M38 72c8-18 40-18 48 0 6 13 6 30-4 40-11 11-29 11-40 0-10-10-10-27-4-40z"/>
+  <path d="M42 70c-12-8-26 6-22 30 2 12 14 12 18 0M82 70c12-8 26 6 22 30-2 12-14 12-18 0"/>
+  <path d="M50 88v1M74 88v1" stroke-width="7"/><path d="M57 99h10l-5 6zM62 105v7"/>
+  <path d="M44 120c-12 12-18 32-14 52h64c4-22-2-42-14-52M52 172v-26M72 172v-26M94 164c14 2 22-8 20-20"/>
+  <path d="M122 106V70l16 14c6-3 16-3 22 0l16-14v36c0 15-12 24-27 24s-27-9-27-24z"/>
+  <path d="M138 104v1M160 104v1" stroke-width="7"/><path d="M145 114l4 4 4-4M120 114l-12-3M120 122l-11 4M178 114l12-3M178 122l11 4"/>
+  <path d="M130 130c-8 10-10 26-8 42h54c2-16 0-32-8-42M140 172v-20M158 172v-20M176 168c18 4 24-16 14-28"/>
+  <path d="M20 176c52 3 112 3 166 0"/>
+</svg>

@@ -9,8 +9,9 @@
 }
 
 @* Khung trang chung: cùng độ rộng, lề và khoảng trên/dưới với các trang khác *@
+<partial name="_PageHero" model='new PawCare.Web.Models.PageHero("Đơn của tôi", null, "/images/illust/don-hang.svg", "Tranh vẽ hộp hàng và danh sách đơn", null, true)' />
+
 <div class="container page">
-<h1>Đơn của tôi</h1>
 
 <form method="get" asp-controller="Orders" asp-action="Index" class="mb-3 d-flex gap-2 align-items-center">
     <label for="status" class="form-label mb-0">Trạng thái</label>
@@ -25,7 +26,9 @@
 
 @if (Model.Rows.Count == 0)
 {
-    <p>Chưa có đơn nào@(Model.Filter != null ? " ở trạng thái này" : "").</p>
+    <partial name="_TrangTrong" model='Model.Filter != null
+        ? new TrangTrong("Không có đơn nào ở trạng thái này", "Xem tất cả đơn", "~/Orders")
+        : new TrangTrong("Bé chưa có đơn nào", "Đặt lịch cho bé", "~/Booking")' />
 }
 else
 {
@@ -49,7 +52,7 @@ else
                             <br /><small class="text-muted">@(r.FulfillmentMethod == FulfillmentMethod.LayTaiTiem ? "Nhận hàng" : "Giao"): @OrderText.Delivery(r.DeliveryStatus, r.FulfillmentMethod)</small>
                         }
                     </td>
-                    <td class="text-end">@Vnd(r.Total)</td>
+                    <td class="text-end pc-money">@Vnd(r.Total)</td>
                     <td><a asp-controller="Orders" asp-action="Details" asp-route-code="@r.Code">Chi tiết</a></td>
                 </tr>
             }

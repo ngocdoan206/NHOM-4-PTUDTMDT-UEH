@@ -26,7 +26,7 @@
         }
         else
         {
-            <a class="btn btn-sm btn-outline-primary" href="@(Url.Action("Details", "Products", new { id = productId, orderId = o.Id }) + "#danh-gia")" aria-label="Đánh giá @name">★ Đánh giá</a>
+            <a class="btn btn-sm btn-outline" href="@(Url.Action("Details", "Products", new { id = productId, orderId = o.Id }) + "#danh-gia")" aria-label="Đánh giá @name">★ Đánh giá</a>
         }
     }
 }
@@ -93,6 +93,29 @@ else if (o.Status == OrderStatus.DaHuy)
     <div class="alert alert-secondary">Đơn đã bị hủy.</div>
 }
 
+@* C4: giá tiệm đề nghị sau khi check-in, chờ khách trả lời (máy chủ kiểm tra lại chủ đơn và trạng thái) *@
+@if (o.Status == OrderStatus.DaCheckIn)
+{
+    foreach (var a in o.Appointments.Where(a => a.AdjustedPrice.HasValue && !a.IsAdjustmentConfirmed).OrderBy(a => a.StartAt))
+    {
+        <section class="pc-gia-moi" id="gia-moi-@a.Id" aria-labelledby="gia-moi-title-@a.Id">
+            <h2 id="gia-moi-title-@a.Id">Tiệm đề nghị giá mới: @a.Service.Name cho @a.PetName</h2>
+            <dl>
+                <div><dt>Giá cũ</dt><dd class="pc-money" data-gia-cu>@Vnd(a.Price)</dd></div>
+                <div><dt>Giá mới</dt><dd class="pc-money" data-gia-moi>@Vnd(a.AdjustedPrice.Value)</dd></div>
+                <div><dt>Lý do</dt><dd data-ly-do>@a.AdjustmentNote</dd></div>
+            </dl>
+            <p>Tiệm chưa bắt đầu làm khi bạn chưa trả lời.</p>
+            <form method="post" asp-controller="Orders" asp-action="TraLoiGiaMoi" class="pc-gia-moi__nut">
+                <input type="hidden" name="code" value="@o.Code" />
+                <input type="hidden" name="appointmentId" value="@a.Id" />
+                <button type="submit" class="btn btn-primary" name="dongY" value="true">Đồng ý giá mới</button>
+                <button type="submit" class="btn btn-outline" name="dongY" value="false">Giữ giá cũ</button>
+            </form>
+        </section>
+    }
+}
+
 @if (o.Appointments.Count > 0)
 {
     @* Bước 2: một lần hẹn có thể gồm nhiều bé; các dịch vụ của cùng bé đứng liền nhau *@
@@ -109,7 +132,7 @@ else if (o.Status == OrderStatus.DaHuy)
                 <td>@a.Groomer.Name</td>
                 <td>@a.StartAt.ToString("HH:mm")–@a.EndAt.ToString("HH:mm") @a.StartAt.ToString("dd/MM/yyyy")</td>
                 <td>@OrderText.Status(a.Status)</td>
-                <td class="text-end">@Vnd(a.AdjustedPrice ?? a.Price)</td>
+                <td class="text-end pc-money">@Vnd(a.IsAdjustmentConfirmed ? a.AdjustedPrice ?? a.Price : a.Price)</td>
                 @if (reviewServices)
                 {
                     <td>@{ ReviewCell(a.Status == OrderStatus.HoanTat, a.ServiceId, a.Service.Name); }</td>
@@ -146,9 +169,9 @@ else if (o.Status == OrderStatus.DaHuy)
         {
             <tr>
                 <td>@i.Product.Name</td>
-                <td class="text-end">@Vnd(i.UnitPrice)</td>
+                <td class="text-end pc-money">@Vnd(i.UnitPrice)</td>
                 <td class="text-end">@i.Quantity</td>
-                <td class="text-end">@Vnd(i.UnitPrice * i.Quantity)</td>
+                <td class="text-end pc-money">@Vnd(i.UnitPrice * i.Quantity)</td>
                 @if (reviewProducts)
                 {
                     <td>@{ ReviewCell(true, i.ProductId, i.Product.Name); }</td>
@@ -163,7 +186,7 @@ else if (o.Status == OrderStatus.DaHuy)
 <p class="text-end mb-1">Tạm tính: @Vnd(o.Subtotal)</p>
 <p class="text-end mb-1">Giảm giá: @Vnd(o.Discount)</p>
 <p class="text-end mb-1">Phí giao hàng: @Vnd(o.ShippingFee)</p>
-<p class="text-end fw-bold fs-5">Tổng cộng: @Vnd(o.Total)</p>
+<p class="text-end fw-bold fs-5">Tổng cộng: <span class="pc-money" id="tong-cong">@Vnd(o.Total)</span></p>
 
 @if (o.Appointments.Count > 0 && (o.DepositAmount > 0 || o.PaidAmount > 0 || o.RefundStatus != TrangThaiHoan.KhongHoan))
 {
@@ -184,7 +207,6 @@ else if (o.Status == OrderStatus.DaHuy)
 @if (Model.Cancel.CanCancel)
 {
     var pv = Model.Cancel.Preview;
-    <link rel="stylesheet" href="~/css/decor.css" asp-append-version="true" />
     <div class="bk d-inline-block">
         <button type="button" class="btn btn-danger-outline" id="mo-huy" data-dialog-open="huy-dialog">Hủy đơn</button>
     </div>

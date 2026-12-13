@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#007A6E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Tranh vẽ tay một màu: xe đẩy hàng có bé mèo ló đầu (trang Giỏ hàng) -->
+  <path d="M20 46h22l20 90h92l20-66H50"/>
+  <circle cx="76" cy="164" r="10"/><circle cx="142" cy="164" r="10"/>
+  <path d="M84 70V34l16 12c6-2 14-2 20 0l16-12v36"/>
+  <path d="M98 56v1M122 56v1" stroke-width="7"/>
+  <path d="M106 64l4 4 4-4M92 66l-14-3M128 66l14-3"/>
+  <path d="M68 94h100M76 116h86"/>
+</svg>

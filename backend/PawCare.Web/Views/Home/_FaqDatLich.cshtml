@@ -1,0 +1,18 @@
+@using PawCare.Web.Services
+@* 4 câu đầu nhóm Đặt lịch: dùng ở trang FAQ và trang chủ *@
+        <details class="faq-item">
+            <summary>Tiệm mở cửa giờ nào và đặt lịch trước bao lâu?</summary>
+            <p>Tiệm mở cửa @(BookingRules.OpenTime.ToString("H:mm"))–@(BookingRules.CloseTime.ToString("H:mm")) và bé cuối cùng phải xong chậm nhất lúc đóng cửa. Bạn đặt trước giờ hẹn ít nhất @BookingRules.MinLeadMinutes phút và tối đa @BookingRules.MaxAdvanceDays ngày.</p>
+        </details>
+        <details class="faq-item">
+            <summary>Giữ chỗ trong bao lâu?</summary>
+            <p>Khung giờ được giữ @BookingRules.HoldMinutes phút kể từ lúc bạn bấm đặt. Quá thời gian này mà chưa xác nhận hoặc thanh toán thì giờ đó tự mở lại.</p>
+        </details>
+        <details class="faq-item">
+            <summary>Một lần hẹn đặt được mấy bé?</summary>
+            <p>Một lần hẹn gồm 1–@BookingRules.MaxPetsPerOrder bé. Các bé được xếp làm cùng lúc (khi đủ groomer) hoặc nối tiếp nhau.</p>
+        </details>
+        <details class="faq-item">
+            <summary>Tôi được đặt tối đa bao nhiêu lịch?</summary>
+            <p>Tài khoản thường có tối đa @BookingRules.TinhHanMuc(0).ToiDaLanHen lần hẹn sắp tới, số này giảm nếu bạn từng không đến nhiều lần. Mỗi bé chỉ có một lịch trong một ngày.</p>
+        </details>

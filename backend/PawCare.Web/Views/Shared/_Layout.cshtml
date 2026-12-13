@@ -66,19 +66,26 @@
     <link rel="stylesheet" href="~/css/products.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    @* decor.css: nút, nhãn, dải tiêu đề dùng cho mọi trang khách (nạp trước shop.css để hộp đăng nhập nổi giữ kiểu riêng) *@
+    <link rel="stylesheet" href="~/css/decor.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/shop.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
     <link rel="stylesheet" href="~/css/effects.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/trang-tri.css" asp-append-version="true" />
 </head>
-<body>
+<body class="pc-khach">
     <a class="skip-link" href="#main">Bỏ qua menu, tới nội dung chính</a>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="pc-admin-bar">Bạn đang đăng nhập quyền Quản trị · <a href="~/Admin">Về trang quản trị</a></div>
+    }
 
     <header class="site-header">
         <div class="container header-inner">
-            <a class="logo" asp-area="" asp-controller="Home" asp-action="Index">
+            <a class="logo" asp-area="" asp-controller="Home" asp-action="Index" aria-label="PawCare – trang chủ">
                 <img class="logo-img" src="~/images/logo/logo-icon.png" alt="" width="40" height="40">
-                PawCare
+                <span class="logo-chu">PawCare</span>
             </a>
 
             @* Khối menu: từ 1280px nằm trên cùng hàng header; dưới 1280px thu vào nút ☰ (mở bằng site.js) *@

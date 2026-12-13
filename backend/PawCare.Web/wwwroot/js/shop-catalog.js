@@ -60,6 +60,11 @@
       return res.text();
     }).then(function (html) {
       root.innerHTML = html;
+      var dau = root.querySelector('[data-hero-title]');
+      var h1 = document.querySelector('.page-hero__title');
+      var tranh = document.querySelector('.page-hero__art');
+      if (dau && h1) h1.textContent = dau.getAttribute('data-hero-title');
+      if (dau && tranh) tranh.src = dau.getAttribute('data-hero-art');
       history.replaceState(null, '', url);
       restoreFocus(info);
       if (window.PawShop && window.PawShop.refresh) window.PawShop.refresh();

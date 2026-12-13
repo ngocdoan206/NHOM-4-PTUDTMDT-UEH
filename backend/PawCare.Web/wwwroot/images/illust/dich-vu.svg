@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#007A6E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Tranh vẽ tay một màu: chậu tắm, bọt xà phòng và bé cún đang tắm (trang Dịch vụ) -->
+  <path d="M28 112c48-3 98-3 144 0-2 30-16 48-38 50H66c-22-2-36-20-38-50z"/>
+  <path d="M62 162l-8 16M138 162l8 16M22 111c52-4 104-4 156 0"/>
+  <path d="M74 108c-6-24 6-46 26-46s32 22 26 46"/>
+  <path d="M78 74c-12-2-18 10-14 24M122 74c12-2 18 10 14 24"/>
+  <path d="M90 86v1M110 86v1" stroke-width="7"/>
+  <path d="M96 96h8l-4 5zM100 101c-3 4-7 4-9 2M100 101c3 4 7 4 9 2"/>
+  <circle cx="46" cy="82" r="10"/><circle cx="36" cy="56" r="6"/><circle cx="154" cy="70" r="12"/><circle cx="142" cy="44" r="6"/><circle cx="100" cy="40" r="8"/>
+</svg>

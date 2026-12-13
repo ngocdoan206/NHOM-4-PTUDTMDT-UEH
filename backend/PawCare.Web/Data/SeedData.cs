@@ -36,6 +36,7 @@ public static class SeedData
         await SeedSimpleTableAsync<Voucher>(db, seedDir, "vouchers.json");
         await SeedSimpleTableAsync<Banner>(db, seedDir, "banners.json");
         await SeedAdminAsync(services, config, logger);
+        await SeedDemoReviewsAsync(services, db, config, logger);
     }
 
     // Danh mục và mặt hàng: danh mục con lấy từ cột "category", nhóm (danh mục cha) lấy từ cột "group" trong products.json
@@ -187,6 +188,76 @@ public static class SeedData
         else
             logger.LogWarning("Không tạo được Admin: {Errors}",
                 string.Join("; ", result.Errors.Select(e => e.Description)));
+    }
+
+    // Mã đơn mẫu bắt đầu bằng tiền tố này; Dashboard và danh sách đơn mặc định của Admin không tính các đơn đó
+    public const string DemoOrderPrefix = "DEMO-";
+
+    // 5 đánh giá mẫu cho trang chủ (Bước 6b), gắn với tài khoản khách demo.
+    // Chỉ chạy khi cấu hình có Seed:DemoCustomerPassword (user-secrets hoặc biến môi trường); không ghi mật khẩu vào code.
+    // Đánh giá phải gắn với một đơn, nên tạo một đơn mẫu Hoàn tất 0 đồng, không có dòng hàng hay lịch hẹn
+    // để không làm lệch doanh thu, lịch groomer và xếp hạng dịch vụ.
+    private static async Task SeedDemoReviewsAsync(IServiceProvider services, ApplicationDbContext db,
+        IConfiguration config, ILogger logger)
+    {
+        var password = config["Seed:DemoCustomerPassword"];
+        if (string.IsNullOrWhiteSpace(password)) return;
+
+        const string email = "khachdemo@pawcare.vn";
+        const string maDon = DemoOrderPrefix + "DANHGIA";
+        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = await userManager.FindByEmailAsync(email);
+        if (user == null)
+        {
+            user = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true, FullName = "Khách demo" };
+            var result = await userManager.CreateAsync(user, password);
+            if (!result.Succeeded)
+            {
+                logger.LogWarning("Không tạo được tài khoản khách demo: {Errors}",
+                    string.Join("; ", result.Errors.Select(e => e.Description)));
+                return;
+            }
+        }
+
+        if (await db.Reviews.AnyAsync(r => r.UserId == user.Id)) return;
+
+        // Nhận xét theo mã dịch vụ có thật trong products.json
+        var mau = new (string Sku, int Sao, string NhanXet)[]
+        {
+            ("SPA-001", 5, "Tắm sấy xong lông bé thơm và khô hẳn, đến đúng giờ hẹn là được làm ngay."),
+            ("SPA-002", 5, "Dáng lông tỉa gọn, nhân viên hỏi kỹ mong muốn trước khi làm."),
+            ("SPA-003", 4, "Vệ sinh tai nhanh, bé không bị hoảng."),
+            ("SPA-004", 5, "Cắt móng nhẹ tay, đầu móng được mài nhẵn."),
+            ("SPA-005", 4, "Đặt combo một lần là đủ, giá đúng như báo trên web.")
+        };
+        var skus = mau.Select(m => m.Sku).ToList();
+        var dichVu = await db.Products.Where(p => skus.Contains(p.Sku)).ToDictionaryAsync(p => p.Sku);
+
+        var now = PawCare.Web.Services.BookingRules.Now();
+        var order = await db.Orders.FirstOrDefaultAsync(o => o.Code == maDon)
+                    ?? new Order
+                    {
+                        Code = maDon,
+                        Status = OrderStatus.HoanTat,
+                        PaymentMethod = PaymentMethod.TraTaiTiem,
+                        Note = "Đơn mẫu gắn đánh giá mẫu",
+                        CreatedAt = now
+                    };
+        order.UserId = user.Id;
+
+        var thuTu = 0;
+        foreach (var m in mau)
+            if (dichVu.TryGetValue(m.Sku, out var sp))
+                db.Reviews.Add(new Review
+                {
+                    UserId = user.Id,
+                    Product = sp,
+                    Order = order,
+                    Rating = m.Sao,
+                    Comment = m.NhanXet,
+                    CreatedAt = now.AddMinutes(-thuTu++)
+                });
+        await db.SaveChangesAsync();
     }
 
     private static T Read<T>(string seedDir, string file)

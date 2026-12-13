@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#007A6E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Tranh vẽ tay một màu: máy tính, nhãn giá và dấu chân (trang Báo giá) -->
+  <path d="M42 30c24-3 52-3 76 0 3 46 3 94 0 142-24 3-52 3-76 0-3-48-3-96 0-142z"/>
+  <path d="M56 46h48v26H56z"/>
+  <path d="M60 94v1M80 94v1M100 94v1M60 118v1M80 118v1M100 118v1M60 142v1M80 142v1M100 142v1" stroke-width="9"/>
+  <path d="M132 74l26-6 24 40-32 20-22-38z"/><circle cx="150" cy="85" r="4"/>
+  <path d="M148 108l12-8"/>
+  <ellipse cx="158" cy="164" rx="11" ry="9"/><circle cx="143" cy="150" r="4"/><circle cx="153" cy="143" r="4"/><circle cx="165" cy="143" r="4"/><circle cx="174" cy="151" r="4"/>
+</svg>

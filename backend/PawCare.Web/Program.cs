@@ -119,6 +119,8 @@ else
 }
 
 app.UseHttpsRedirection();
+// Trang 404 có linh vật và nút về trang chủ thay cho trang trắng của trình duyệt (Bước 6b)
+app.UseStatusCodePagesWithReExecute("/loi/{0}");
 // Link cũ tới trang đăng nhập mặc định tiếng Anh của Identity → trang tiếng Việt; giữ nguyên query (ReturnUrl).
 // Có $ ở cuối để không bắt nhầm LoginWith2fa, LoginWithRecoveryCode.
 app.UseRewriter(new RewriteOptions().AddRedirect("(?i)^Identity/Account/Login$", "Account/Login"));
