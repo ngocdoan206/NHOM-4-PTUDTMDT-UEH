@@ -46,6 +46,8 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
             vm.Discount = check.Discount;
             vm.VoucherMessage = check.Ok ? $"Áp mã {check.Voucher.Code}: giảm {check.Discount:N0} ₫." : check.Message;
         }
+        vm.VoucherOptions = await vouchers.ListForCustomerAsync(userId, vm.Cart.Subtotal, BookingRules.Now(),
+            vm.VoucherOk ? form.VoucherCode : null);
         return vm;
     }
 

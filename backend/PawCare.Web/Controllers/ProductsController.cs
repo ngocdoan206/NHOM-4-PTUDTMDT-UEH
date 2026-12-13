@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
-using PawCare.Web.Models;
 using PawCare.Web.Services;
 using PawCare.Web.ViewModels;
 

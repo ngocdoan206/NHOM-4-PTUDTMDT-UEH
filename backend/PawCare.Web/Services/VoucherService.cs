@@ -5,8 +5,14 @@ using PawCare.Web.ViewModels;
 
 namespace PawCare.Web.Services;
 
+// Lý do mã không dùng được, để danh sách "Chọn mã" biết mã nào ẩn, mã nào hiện mờ kèm lý do
+public enum VoucherLoi { KhongCo, KhongTonTai, DaTat, ChuaToiNgay, HetHan, HetLuot, DaDung, CanDangNhap, ChiKhachMoi, ChuaDuDon }
+
 // Kết quả kiểm tra mã: hợp lệ thì có voucher và số tiền giảm, không hợp lệ thì có thông báo cho khách
-public record VoucherCheck(bool Ok, string Message, Voucher Voucher, decimal Discount);
+public record VoucherCheck(bool Ok, string Message, Voucher Voucher, decimal Discount, VoucherLoi Loi = VoucherLoi.KhongCo);
+
+// Một dòng trong danh sách "Chọn mã": dùng được thì LyDo để trống
+public record VoucherOption(Voucher Voucher, bool DungDuoc, string LyDo, bool DangDung);
 
 // Mã giảm giá (F16): kiểm tra mã, tính mức giảm, giữ lượt dùng trong transaction, quản lý mã cho Admin
 public class VoucherService(ApplicationDbContext db)
@@ -106,35 +112,102 @@ public class VoucherService(ApplicationDbContext db)
         return Math.Max(0, Math.Min(discount, subtotal));
     }
 
-    // Kiểm tra lần lượt các điều kiện, dừng ở điều kiện đầu tiên không đạt
+    // Danh sách mã cho khách chọn, kiểm tra bằng đúng EvaluateAsync như khi nhập tay.
+    // Mã đã tắt, chưa tới ngày, hết hạn, hết lượt thì không hiện; mã đang áp luôn hiện.
+    // Mã dùng được đứng trước, trong mỗi nhóm mức giảm lớn đứng trước.
+    public async Task<List<VoucherOption>> ListForCustomerAsync(string userId, decimal subtotal, DateTime now,
+        string appliedCode = null, int? excludeOrderId = null)
+    {
+        var applied = Normalize(appliedCode);
+        var vouchers = await db.Vouchers.AsNoTracking().ToListAsync();
+        var list = new List<VoucherOption>();
+        foreach (var v in vouchers)
+        {
+            if (v.Code == applied)
+            {
+                list.Add(new VoucherOption(v, true, null, true));
+                continue;
+            }
+            var check = await EvaluateAsync(v, userId, subtotal, now, excludeOrderId);
+            var reason = check.Loi switch
+            {
+                VoucherLoi.KhongCo => null,
+                VoucherLoi.DaDung => "Bạn đã dùng mã này",
+                VoucherLoi.CanDangNhap => "Đăng nhập để kiểm tra",
+                VoucherLoi.ChiKhachMoi => "Chỉ cho khách mới",
+                VoucherLoi.ChuaDuDon => $"Mua thêm {v.MinOrder - subtotal:N0} ₫ để dùng",
+                _ => string.Empty   // Không hiện
+            };
+            if (reason == string.Empty) continue;
+            list.Add(new VoucherOption(v, check.Ok, reason, false));
+        }
+
+        // Mã chưa đủ đơn thì xếp theo mức giảm khi vừa đủ đơn
+        return list
+            .OrderByDescending(o => o.DungDuoc)
+            .ThenByDescending(o => CalculateDiscount(o.Voucher, Math.Max(subtotal, o.Voucher.MinOrder)))
+            .ThenBy(o => o.Voucher.Code)
+            .ToList();
+    }
+
+    // Bỏ mã đang áp của đơn còn giữ chỗ: xóa giảm giá, tính lại tổng và trả lượt dùng
+    public async Task<CartResult> RemoveFromOrderAsync(int orderId, string userId, DateTime now)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+
+        var voucherId = await db.Orders.Where(o => o.Id == orderId && o.UserId == userId)
+            .Select(o => o.VoucherId).FirstOrDefaultAsync();
+        if (voucherId == null) return new(false, "Đơn chưa áp mã nào.");
+
+        // Cập nhật có điều kiện theo đúng mã cũ, nên bấm hai lần chỉ trả lượt một lần
+        var rows = await db.Orders
+            .Where(o => o.Id == orderId && o.UserId == userId && o.VoucherId == voucherId
+                        && o.Status == OrderStatus.ChoThanhToan && o.HoldExpiresAt > now)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(o => o.VoucherId, (int?)null)
+                .SetProperty(o => o.Discount, 0m)
+                .SetProperty(o => o.Total, o => o.Subtotal + o.ShippingFee)
+                .SetProperty(o => o.UpdatedAt, (DateTime?)now));
+        if (rows == 0) return new(false, "Đơn đã hết hạn giữ chỗ hoặc đã được xử lý nên không bỏ mã được.");
+
+        await ReturnUseAsync(voucherId.Value);
+        await tx.CommitAsync();
+        return new(true, "Đã bỏ mã giảm giá.");
+    }
+
+    // Kiểm tra lần lượt các điều kiện, dừng ở điều kiện đầu tiên không đạt.
+    // userId null (chưa đăng nhập): không đếm lượt theo tài khoản, mã khách mới yêu cầu đăng nhập.
     private async Task<VoucherCheck> EvaluateAsync(Voucher v, string userId, decimal subtotal, DateTime now, int? excludeOrderId)
     {
-        if (v == null) return Fail("Mã giảm giá không tồn tại.");
-        if (!v.IsActive) return Fail("Mã giảm giá đã bị tắt.");
-        if (now < v.StartAt) return Fail($"Mã giảm giá chỉ dùng được từ {v.StartAt:dd/MM/yyyy}.");
-        if (now > v.EndAt) return Fail("Mã giảm giá đã hết hạn.");
-        if (v.UsageLimit != null && v.UsedCount >= v.UsageLimit) return Fail("Mã giảm giá đã hết lượt dùng.");
+        if (v == null) return Fail("Mã giảm giá không tồn tại.", VoucherLoi.KhongTonTai);
+        if (!v.IsActive) return Fail("Mã giảm giá đã bị tắt.", VoucherLoi.DaTat);
+        if (now < v.StartAt) return Fail($"Mã giảm giá chỉ dùng được từ {v.StartAt:dd/MM/yyyy}.", VoucherLoi.ChuaToiNgay);
+        if (now > v.EndAt) return Fail("Mã giảm giá đã hết hạn.", VoucherLoi.HetHan);
+        if (v.UsageLimit != null && v.UsedCount >= v.UsageLimit) return Fail("Mã giảm giá đã hết lượt dùng.", VoucherLoi.HetLuot);
 
-        if (v.PerUserLimit != null)
+        if (userId == null && v.Audience == VoucherAudience.KhachMoi)
+            return Fail("Vui lòng đăng nhập để dùng mã dành cho khách mới.", VoucherLoi.CanDangNhap);
+
+        if (userId != null && v.PerUserLimit != null)
         {
             // Lượt của khách: đếm các đơn chưa hủy đã dùng mã (không tính đơn đang áp mã lại)
             var used = await db.Orders.CountAsync(o => o.UserId == userId && o.VoucherId == v.Id
                                                      && o.Status != OrderStatus.DaHuy
                                                      && (excludeOrderId == null || o.Id != excludeOrderId));
-            if (used >= v.PerUserLimit) return Fail("Bạn đã dùng hết lượt của mã giảm giá này.");
+            if (used >= v.PerUserLimit) return Fail("Bạn đã dùng hết lượt của mã giảm giá này.", VoucherLoi.DaDung);
         }
 
         if (v.Audience == VoucherAudience.KhachMoi
             && await db.Orders.AnyAsync(o => o.UserId == userId && o.Status == OrderStatus.HoanTat))
-            return Fail("Mã giảm giá chỉ dành cho khách mới (chưa có đơn hoàn tất).");
+            return Fail("Mã giảm giá chỉ dành cho khách mới (chưa có đơn hoàn tất).", VoucherLoi.ChiKhachMoi);
 
         // Đơn tối thiểu tính trên tiền hàng/dịch vụ, chưa gồm phí giao
-        if (subtotal < v.MinOrder) return Fail($"Đơn chưa đạt giá trị tối thiểu {v.MinOrder:N0} ₫ để dùng mã.");
+        if (subtotal < v.MinOrder) return Fail($"Đơn chưa đạt giá trị tối thiểu {v.MinOrder:N0} ₫ để dùng mã.", VoucherLoi.ChuaDuDon);
 
         return new VoucherCheck(true, null, v, CalculateDiscount(v, subtotal));
     }
 
-    private static VoucherCheck Fail(string message) => new(false, message, null, 0);
+    private static VoucherCheck Fail(string message, VoucherLoi loi = VoucherLoi.KhongCo) => new(false, message, null, 0, loi);
 
     // ---------------------------------------------------------------- Admin
 

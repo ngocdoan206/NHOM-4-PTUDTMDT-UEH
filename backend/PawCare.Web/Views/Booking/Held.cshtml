@@ -272,6 +272,8 @@
                                 <button type="submit" class="btn btn-outline">Áp dụng</button>
                             </div>
                         </form>
+                        <button type="button" class="btn btn-soft pc-chon-ma" data-mo-chon-ma>Chọn mã</button>
+                        <partial name="_ChonMa" model="ViewBag.MaGiamGia as List<VoucherOption>" view-data='new ViewDataDictionary(ViewData) { { "DonId", Model.Id } }' />
                     }
                     @if (TempData["MaLoi"] is string maLoi)
                     {

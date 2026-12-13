@@ -298,6 +298,8 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
             if (conBe > 0) gioiHan = await booking.KiemTraTaiKhoanAsync(UserId, Array.Empty<int>(), null, now);
         }
         ViewBag.ConBe = conBe;
+        if (order.Status == OrderStatus.ChoThanhToan)
+            ViewBag.MaGiamGia = await vouchers.ListForCustomerAsync(UserId, order.Subtotal, now, order.Voucher?.Code, order.Id);
         ViewBag.GioiHan = gioiHan;
         return View(order);
     }
@@ -337,6 +339,15 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
     public async Task<IActionResult> ApDungMa(int id, string voucherCode)
     {
         var r = await vouchers.ApplyToOrderAsync(id, UserId, voucherCode, BookingRules.Now());
+        TempData[r.Ok ? "MaOk" : "MaLoi"] = r.Message;
+        return RedirectToAction(nameof(Held), new { id });
+    }
+
+    // F16: bỏ mã đang áp ở bước Xác nhận
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> BoMa(int id)
+    {
+        var r = await vouchers.RemoveFromOrderAsync(id, UserId, BookingRules.Now());
         TempData[r.Ok ? "MaOk" : "MaLoi"] = r.Message;
         return RedirectToAction(nameof(Held), new { id });
     }

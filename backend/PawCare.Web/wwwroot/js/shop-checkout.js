@@ -65,8 +65,32 @@
       document.getElementById('total').textContent = money(q.total);
       msg.textContent = q.voucherMessage || '';
       msg.className = 'small mt-1 ' + (q.voucherOk ? 'text-success' : 'text-danger');
+      markApplied(q.voucherOk ? voucher.value.trim().toUpperCase() : '');
     }).catch(function () { /* giữ số cũ, lần đặt hàng máy chủ vẫn tính lại */ });
   }
+
+  // ---------- Danh sách "Chọn mã" (Views/Shared/_ChonMa) ----------
+  // Đánh dấu "Đang dùng" theo mã máy chủ vừa chấp nhận
+  function markApplied(code) {
+    document.querySelectorAll('#chon-ma [data-ma]').forEach(function (item) {
+      var on = item.getAttribute('data-ma') === code;
+      var apply = item.querySelector('[data-ap-ma]');
+      var used = item.querySelector('[data-dang-dung]');
+      if (apply) apply.hidden = on;
+      if (used) used.hidden = !on;
+    });
+  }
+
+  var dialog = document.getElementById('chon-ma');
+  if (dialog) dialog.addEventListener('click', function (e) {
+    var apply = e.target.closest('[data-ap-ma]');
+    var remove = e.target.closest('[data-bo-ma]');
+    if (!apply && !remove) return;
+    voucher.value = apply ? apply.closest('[data-ma]').getAttribute('data-ma') : '';
+    if (remove) markApplied('');
+    dialog.close();
+    refresh();
+  });
 
   form.querySelectorAll('input[name="Form.FulfillmentMethod"]').forEach(function (radio) {
     radio.addEventListener('change', function () { applyMethod(); refresh(); });

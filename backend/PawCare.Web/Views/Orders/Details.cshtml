@@ -1,4 +1,3 @@
-@using PawCare.Web.Models
 @using PawCare.Web.ViewModels
 @model OrderDetailViewModel
 @inject PawCare.Web.Services.VnPayService VnPay
@@ -35,9 +34,14 @@
 <div class="container page">
 <h1>Đơn hàng <strong>@o.Code</strong></h1>
 
-@if (TempData["OrderMessage"] is string ok)
+@{
+    // Đơn đã hủy luôn có một hộp trạng thái cố định bên dưới nên không lặp lại thông báo vừa hủy.
+    // Vẫn đọc TempData để câu thông báo không còn sót sang trang sau.
+    var thongBao = TempData["OrderMessage"] as string;
+}
+@if (thongBao != null && o.Status != OrderStatus.DaHuy)
 {
-    <div class="alert alert-success" role="status">@ok</div>
+    <div class="alert alert-success" role="status">@thongBao</div>
 }
 @if (TempData["OrderError"] is string err)
 {
@@ -90,7 +94,7 @@ else if (o.Status == OrderStatus.DaHuy && o.RefundStatus == TrangThaiHoan.DaHoan
 }
 else if (o.Status == OrderStatus.DaHuy && Model.PaidOnline && o.Appointments.Count > 0)
 {
-    <div class="alert alert-secondary" id="hoan-khong">Đơn đã hủy. Khoản đã thanh toán (@Vnd(o.PaidAmount)) không được hoàn theo chính sách hủy lịch.</div>
+    <div class="alert alert-secondary" id="hoan-khong">Đơn đã hủy. Khoản đã thanh toán (@Vnd(o.PaidAmount)) không được hoàn theo chính sách hủy lịch.@(o.CoTinhLoi ? " Lần hủy này được tính là 1 lần không đến." : "")</div>
 }
 else if (o.Status == OrderStatus.KhongDen)
 {
@@ -102,7 +106,7 @@ else if (o.Status == OrderStatus.DaHuy && Model.PaidOnline)
 }
 else if (o.Status == OrderStatus.DaHuy)
 {
-    <div class="alert alert-secondary">Đơn đã bị hủy.</div>
+    <div class="alert alert-secondary">Đơn đã bị hủy.@(o.CoTinhLoi ? " Lần hủy này được tính là 1 lần không đến." : "")</div>
 }
 
 @* C4: giá tiệm đề nghị sau khi check-in, chờ khách trả lời (máy chủ kiểm tra lại chủ đơn và trạng thái) *@

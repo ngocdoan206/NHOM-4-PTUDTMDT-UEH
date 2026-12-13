@@ -60,10 +60,8 @@ public class HomeController(ICatalogService catalog) : Controller
     [ApiExplorerSettings(IgnoreApi = true)]
     public IActionResult TrangLoi(int ma) => ma == 404 ? View("KhongTimThay") : StatusCode(ma);
 
-    public IActionResult Privacy()
-    {
-        return View();
-    }
+    // Địa chỉ cũ: chuyển hẳn (301) sang trang chính sách Bảo mật thông tin
+    public IActionResult Privacy() => RedirectPermanent("~/ChinhSach/bao-mat");
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()

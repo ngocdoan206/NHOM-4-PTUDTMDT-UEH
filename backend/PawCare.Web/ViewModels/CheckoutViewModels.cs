@@ -41,6 +41,7 @@ public class CheckoutPageViewModel
     public decimal Discount { get; set; }      // Do VoucherService tính trên tạm tính (chưa gồm phí giao)
     public string VoucherMessage { get; set; } // Kết quả áp mã, hiện cạnh ô mã
     public bool VoucherOk { get; set; }
+    public List<PawCare.Web.Services.VoucherOption> VoucherOptions { get; set; } = new(); // Danh sách "Chọn mã"
     public decimal ShippingFee { get; set; }
     public decimal Total => Cart.Subtotal - Discount + ShippingFee;
 }
