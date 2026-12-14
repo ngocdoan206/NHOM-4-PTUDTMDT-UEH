@@ -1,5 +1,8 @@
 // Kiểm thử F16 (Voucher) và F17 (Phí giao hàng) bằng Playwright trên web đang chạy ở http://localhost:5211.
-// Chạy: cd tests/e2e && node f16-f17.js
+// Chạy (Git Bash): bật web ở Development, để trống Smtp__User và Smtp__Password, ghi log ra file (dotnet run > web.log 2>&1);
+// rồi cd tests/e2e && npm install --no-save playwright && WEB_LOG=<đường dẫn web.log> node f16-f17.js (mã OTP đăng ký được đọc từ log này).
+// CSDL: LocalDB chính của dự án (hằng SQL_DB), chưa có dữ liệu thử cũ. Chạy xong script ghi đè ảnh và ket-qua.md trong docs/testing/.
+// Trạng thái 14/12/2026: đã kiểm chứng các bước của TC05, TC08, TC09 với web hiện tại; các bước còn lại (F16-07, F16-14…) chưa chạy lại; cần CSDL chưa có dữ liệu thử ngày 09/12.
 // Tài khoản Admin đọc từ biến môi trường ADMIN_EMAIL, ADMIN_PASSWORD (lấy từ user-secrets Seed:AdminEmail, Seed:AdminPassword).
 // CSDL chỉ dùng sqlcmd trên LocalDB để đọc UsedCount, chuyển đơn sang Hoàn tất (bước 10) và đặt HoldExpiresAt về quá khứ (bước 13).
 // Lưu ý: script giả định CSDL sạch (tài khoản test-f16-*, mã TET2027/HETHAN/MOTLUOT chưa có, PAWCARE10 chưa được các khách này dùng).
@@ -93,8 +96,21 @@ async function newCustomer(browser, key, name, phone) {
   if (page.url().includes('/Register')) {
     // Đã có tài khoản (chạy lại) thì đăng nhập
     await login(page, email, PASSWORD);
+  } else if (page.url().includes('XacThucEmail')) {
+    await enterOtp(page);
   }
   return { ctx, page, email };
+}
+
+async function enterOtp(page) {
+  await sleep(1500);   // chờ web ghi mã ra log
+  const buf = fs.readFileSync(process.env.WEB_LOG);
+  const log = buf.toString(buf[0] === 0xff && buf[1] === 0xfe ? 'utf16le' : 'utf8');   // PowerShell ghi log dạng UTF-16
+  const found = [...log.matchAll(/chỉ dùng để test\): (\d{6})/g)].pop();
+  if (!found) throw new Error('Không thấy mã OTP trong ' + process.env.WEB_LOG);
+  await page.locator('input[inputmode=numeric]').first().fill(found[1]);
+  await sleep(1000);
+  if (page.url().includes('XacThucEmail')) await clickNav(page, 'main form button[type=submit] >> nth=0');
 }
 
 async function login(page, email, password) {
@@ -140,7 +156,7 @@ async function applyVoucher(page, code) {
 
 async function placeOrder(page, method) {
   await page.fill('#Form_ShippingAddress', '12 Nguyễn Huệ, Quận 1');
-  await page.check(method === 'VNPay' ? '#pm-vnpay' : '#pm-cod');
+  await page.check(`input[name="Form.PaymentMethod"][value="${method === 'VNPay' ? 'VNPay' : 'COD'}"]`);
   await clickNav(page, 'form button[type=submit]:has-text("Đặt hàng")');
 }
 
@@ -196,8 +212,8 @@ async function adminCreateVoucher(page, f) {
   await page.fill('#Form_StartDate', f.start);
   await page.fill('#Form_EndDate', f.end);
   await clickNav(page, 'form button[type=submit]:has-text("Tạo mã")');
-  const ok = await page.$('p.summary-line[role=status]');
-  const err = await page.$('form .form-error[role=alert]');
+  const ok = await page.$('.adm-alert-ok[role=status]');
+  const err = await page.$('.adm-alert-bad');
   return {
     success: ok ? (await ok.textContent()).trim() : '',
     error: err ? (await err.textContent()).trim() : ''
@@ -212,6 +228,10 @@ const dayOffset = n => ymd(new Date(Date.now() + n * 24 * 3600 * 1000));
 (async () => {
   if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
     console.error('Thiếu biến môi trường ADMIN_EMAIL / ADMIN_PASSWORD.');
+    process.exit(1);
+  }
+  if (!process.env.WEB_LOG || !fs.existsSync(process.env.WEB_LOG)) {
+    console.error('Thiếu biến môi trường WEB_LOG (đường dẫn file log của web, để đọc mã OTP).');
     process.exit(1);
   }
   const browser = await chromium.launch();
