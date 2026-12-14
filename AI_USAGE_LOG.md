@@ -11,7 +11,7 @@
 
 - [Buổi 1](#buổi-1)
 - [Buổi 2](#buổi-2)
-- [Giai đoạn 3](#giai-đoạn-3--aspnet-core-mvc-131113122026)
+- [Giai đoạn 3](#giai-đoạn-3--aspnet-core-mvc-131114122026)
 
 # BUỔI 1
 
@@ -3604,68 +3604,58 @@ Chỉ cung cấp phần mã CSS cần bổ sung hoặc chỉnh sửa, không vi�
 - **Kiểm chứng:** Đã tự kiểm tra toàn bộ mã nguồn, chạy thử nghiệm trực tiếp các kịch bản kiểm thử trên trình duyệt và xác nhận dữ liệu băm mật khẩu trong cơ sở dữ liệu.
 
 
-### [B4] Xác thực email bằng OTP khi đăng ký – [tên thành viên] (12/12/2026)
-- **Công cụ AI:** Claude Code (Claude Haiku 5.5)
-- **Bước đề bài:** Bước 4, nhánh `feat/b4-otp-email`. Lập kế hoạch trước, nhóm xác nhận 6 đề xuất, sau đó mới viết mã.
-- **Mục đích sử dụng:** Xây dựng luồng xác thực email bằng mã OTP 6 số (gửi qua Gmail SMTP bằng `System.Net.Mail`): bảng `EmailOtp` lưu bản băm SHA-256 có muối, hết hạn sau 10 phút, tối đa 5 lần nhập sai, gửi lại cách 60 giây và tối đa 5 lần/giờ; trang `/Account/XacThucEmail`; đăng nhập tài khoản chưa xác thực chuyển sang trang xác thực; migration cập nhật `EmailConfirmed = 1` cho tài khoản đã có; project test `backend/PawCare.Tests` (xUnit, `TimeProvider.Testing`).
-- **Prompt:** Đề bài Bước 4 do nhóm soạn (đã dán trong phiên làm việc), kèm câu xác nhận "ok, đồng ý toàn bộ 6 đề xuất". [Dán nguyên văn prompt vào đây trước khi nộp.]
-- **Kết quả:** 16/16 ca test tự động pass (SQL Server Express, do máy không có LocalDB). Kiểm thử end-to-end bằng curl trên app Development và Production: đăng ký, nhập đúng/sai, khóa sau 5 lần sai, cooldown 60 giây, mã cũ bị vô hiệu, đổi email, giới hạn 5 lần/giờ, đăng nhập tài khoản chưa xác thực, Production thiếu SMTP báo lỗi đúng.
-- **Quyết định của nhóm:** Dùng bảng riêng thay vì token của Identity; không tiết lộ email đã tồn tại khi đăng ký; sửa F01 trong `docs/requirements.md`; dùng `System.Net.Mail` không thêm package; thêm project test.
-- **Kiểm chứng:** Thành viên đã đối chiếu mã với AGENTS.md và docs; chạy build và test; kiểm tra bằng `git grep` không có mật khẩu SMTP trong mã nguồn.
-
 ---
 
-# GIAI ĐOẠN 3 – ASP.NET CORE MVC (13/11–13/12/2026)
+# GIAI ĐOẠN 3 – ASP.NET CORE MVC (13/11–14/12/2026)
 
-Mã của giai đoạn này có dạng `B3-<chữ viết tắt>-<số>`. Các mục ghi trước đó trong file (B4-TD-01, B4-TH-01 đến 06, Báo cáo-HH-01 đến 04, mục F01–F04 và Bước 4) được giữ nguyên; những mục dưới đây tóm lược lại theo một mẫu chung và bổ sung phần còn thiếu. Công việc và người thực hiện xác định theo lịch sử commit và Pull Request.
+Mã của giai đoạn này có dạng `B3-<chữ viết tắt>-<số>`. Các mục ghi trước đó trong file (B4-TD-01, B4-TH-01 đến 06, Báo cáo-HH-01 đến 04 và các mục F01–F04) được giữ nguyên; những mục dưới đây tóm lược lại theo một mẫu chung và bổ sung phần còn thiếu. Công việc và người thực hiện xác định theo lịch sử commit và Pull Request.
 
 ## Mục lục giai đoạn 3
 
 | Mã | Ngày | Người | Công cụ | Việc | PR |
 |---|---|---|---|---|---|
-| B3-TN-01 | 20/11–09/12 | Ngọc | [Cần Ngọc xác nhận] | Khung dự án, CSDL, VNPay, mã giảm giá, đánh giá, trang chủ | #83, #85, #124, #144, #146, #147 |
-| B3-TN-02 | 12/12 | Ngọc | [Cần Ngọc xác nhận] | Tính giá theo phụ thu; đặt lịch nhiều bé (Bước 1, 2) | #160, #162 |
+| B3-TN-01 | 20/11–09/12 | Ngọc | | Khung dự án, CSDL, VNPay, mã giảm giá, đánh giá, trang chủ | #83, #85, #124, #144, #146, #147 |
+| B3-TN-02 | 12/12 | Ngọc | Claude (chốt quy tắc) → Claude Code | Tính giá theo phụ thu; đặt lịch nhiều bé (Bước 1, 2) | #160, #162 |
 | B3-TN-03 | 11–13/12 | Ngọc | Claude → Claude Code | Đặt cọc và lỡ hẹn (Bước 3) | #165 |
 | B3-TN-04 | 12–13/12 | Ngọc | Claude Code | Trang nội dung, Trợ lý, trang chủ mới (Bước 6, 7) | #166, #167, #168 |
-| B3-TN-05 | 13/12 | Ngọc | [Cần Ngọc xác nhận] | Sửa lỗi và gợi ý mã giảm giá | #169, #170 |
-| B3-TN-06 | 13/12 | Ngọc | [Cần Ngọc xác nhận] | Triển khai Somee và tối ưu tải | #171, #172, #173 |
+| B3-TN-05 | 13/12 | Ngọc | | Sửa lỗi và gợi ý mã giảm giá | #169, #170 |
+| B3-TN-06 | 13/12 | Ngọc | Claude (chẩn đoán, chốt phương án) → Claude Code (đóng gói, tối ưu) | Triển khai Somee và tối ưu tải | #171, #172, #173 |
+| B3-TN-07 | 14/12 | Ngọc | Claude Code | Giỏ hàng trên điện thoại, khóa tài khoản, gợi ý tìm kiếm | |
 | B4-TD-01 | 05–06/12 | Đạt | Claude Code | Khung giao diện MVC, F08, F21 (mục đã ghi ở trên) | #116, #117, #118 |
-| B3-TD-02 | 12/12 | Đạt | [Cần Đạt xác nhận] | Giao diện quản trị, ảnh groomer | #156, #157, #159, #161 |
-| B3-TD-03 | 12–13/12 | Đạt | [Cần Đạt xác nhận] | Mua hàng (Bước 5) | #163 |
+| B3-TD-02 | 12/12 | Đạt | | Giao diện quản trị, ảnh groomer | #156, #157, #159, #161 |
+| B3-TD-03 | 12–13/12 | Đạt | | Mua hàng (Bước 5) | #163 |
 | B3-BN-01 | 05–12/12 | Nghi | ChatGPT, Claude | F01, F02, F03, F23 | #114, #119, #121, #134 |
 | B3-BN-02 | 12–13/12 | Nghi | Claude Code | Xác thực email bằng OTP (Bước 4) | #164 |
 | B3-HH-01 | 07–09/12 | Hạnh | Claude | F09, F10, F12, F22 | #131, #132, #135 |
+| B3-TH-01 | 09/11 | Hà | Gemini | Hàm tính giá dịch vụ bản frontend (price-calculator.js) | #76 |
 | B3-TH-02 | 08–12/12 | Hà | ChatGPT | Hiệu ứng và responsive trên bản MVC | #139 |
+| B4-TH-01 | 08–09/12 | Hà | ChatGPT | Phân tích yêu cầu và triển khai hiệu ứng giao diện | #112 |
+| B4-TH-02 | 08–09/12 | Hà | ChatGPT, công cụ tạo hình ảnh AI | Hình ảnh và thành phần trang trí giao diện | #112 |
+| B4-TH-03 | 08–09/12 | Hà | ChatGPT | Rà soát và khắc phục lỗi giao diện | #112 |
+| B4-TH-04 | 08–09/12 | Hà | ChatGPT | Kiểm thử responsive và giảm chuyển động | #112 |
+| B4-TH-05 | 08–09/12 | Hà | ChatGPT | Rà soát repository và phương án tích hợp MVC | #112 |
 | B3-PBN-02 | 06–09/12 | Phạm Bảo Ngọc | OpenAI Codex | F04, F05, F06 | #115 |
-| B3-HG-01 | 07–09/12 | Giao | [Cần Giao xác nhận] | F07, F13, F14, F15, F20 | #145 |
+| B3-HG-01 | 07–09/12 | Giao | | F07, F13, F14, F15, F20 | #145 |
 
 ## Đoàn Thị Thu Ngọc
 
 ### B3-TN-01 – Nền tảng dự án, VNPay, mã giảm giá, đánh giá và trang chủ
-Người thực hiện: Đoàn Thị Thu Ngọc · Thời gian: 20/11–09/12/2026 · Công cụ: [Cần Ngọc xác nhận] · PR: #83, #85, #124, #144, #146, #147
+Người thực hiện: Đoàn Thị Thu Ngọc · Thời gian: 20/11–09/12/2026 · PR: #83, #85, #124, #144, #146, #147
 
 **Mục đích:** Dựng khung ASP.NET Core MVC, model và dữ liệu mẫu để cả nhóm làm song song, sau đó viết F11, F16, F18 và F19.
-
-**Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** [Cần Ngọc xác nhận: yêu cầu đã gửi AI]
-
-| AI đề xuất | Nhóm quyết định | Lý do |
-|---|---|---|
-| [Cần Ngọc xác nhận: nhóm đã sửa gì so với đề xuất của AI] | | |
 
 **Cách nhóm kiểm chứng:** PR #124 liệt kê bảy trường hợp tự thử VNPay (thành công, khách hủy, sửa dữ liệu trên đường dẫn, đơn đã thanh toán, khách khác truy cập…) kèm ảnh. F16 và F17 đạt 18/18 bước Playwright ngày 09/12 ([ket-qua.md](docs/testing/F16/ket-qua.md)).
 
 ### B3-TN-02 – Tính giá theo phụ thu và đặt lịch nhiều bé (Bước 1, 2)
-Người thực hiện: Đoàn Thị Thu Ngọc · Thời gian: 12/12/2026 · Công cụ: [Cần Ngọc xác nhận] · PR: #160, #162
+Người thực hiện: Đoàn Thị Thu Ngọc · Thời gian: 12/12/2026 · Công cụ: Claude (chốt quy tắc) → Claude Code · PR: #160, #162
 
 **Mục đích:** Dùng một cách tính giá cho báo giá, đặt lịch và lịch tại quầy; cho một lần đặt tối đa ba bé.
 
-**Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** [Cần Ngọc xác nhận: yêu cầu đã gửi AI]
-
 | AI đề xuất | Nhóm quyết định | Lý do |
 |---|---|---|
-| [Cần Ngọc xác nhận: nhóm đã sửa gì so với đề xuất của AI] | | |
+| Chỉnh lại bảng giá | Giữ bảng giá hiện tại | Giá đã công bố, chỉ cần tính đúng |
 
-**Cách nhóm kiểm chứng:** Test case TC02 và TC03 chạy ngày 14/12 cho giá báo đúng với bảng phụ thu ([TEST_PLAN.md](TEST_PLAN.md)). [Cần Ngọc xác nhận: cách kiểm tra đặt lịch nhiều bé]
+**Cách nhóm kiểm chứng:** Test case TC02 và TC03 chạy ngày 14/12 cho giá báo đúng với bảng phụ thu ([TEST_PLAN.md](TEST_PLAN.md)).
 
 ### B3-TN-03 – Luồng đặt cọc và lỡ hẹn (Bước 3)
 Người thực hiện: Đoàn Thị Thu Ngọc · Thời gian: 11–13/12/2026 · Công cụ: Claude (phân tích, chốt quy tắc) → Claude Code (lập trình) · PR: #165
@@ -3697,57 +3687,46 @@ Người thực hiện: Đoàn Thị Thu Ngọc · Thời gian: 12–13/12/2026 
 **Cách nhóm kiểm chứng:** Kiểm tra bằng Chrome ở bước 6a: 21 liên kết menu và chân trang không lỗi 404, không tràn ngang trên 12 trang ở ba khổ, 8/8 ô phụ thu khớp trang Báo giá. Bước 7: giá Trợ lý trả lời khớp trang Báo giá 6/6, yêu cầu thứ 31 trong một phút bị chặn, tài khoản này không xem được đơn của tài khoản khác.
 
 ### B3-TN-05 – Sửa lỗi và gợi ý mã giảm giá
-Người thực hiện: Đoàn Thị Thu Ngọc · Thời gian: 13/12/2026 · Công cụ: [Cần Ngọc xác nhận] · PR: #169, #170
+Người thực hiện: Đoàn Thị Thu Ngọc · Thời gian: 13/12/2026 · PR: #169, #170
 
 **Mục đích:** Sửa các lỗi phát hiện sau đợt hoàn thiện và cho khách biết mã nào dùng được.
 
-**Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** [Cần Ngọc xác nhận: yêu cầu đã gửi AI]
-
-| AI đề xuất | Nhóm quyết định | Lý do |
-|---|---|---|
-| [Cần Ngọc xác nhận: nhóm đã sửa gì so với đề xuất của AI] | | |
-
-**Cách nhóm kiểm chứng:** [Cần Ngọc xác nhận: cách kiểm tra hai PR này]
-
 ### B3-TN-06 – Triển khai Somee và tối ưu tải trang
-Người thực hiện: Đoàn Thị Thu Ngọc · Thời gian: 13/12/2026 · Công cụ: [Cần Ngọc xác nhận] · PR: #171, #172, #173
+Người thực hiện: Đoàn Thị Thu Ngọc · Thời gian: 13/12/2026 · Công cụ: Claude (chẩn đoán, chốt phương án) → Claude Code (đóng gói, tối ưu) · PR: #171, #172, #173
 
 **Mục đích:** Đưa website chạy công khai và giảm dung lượng tải.
 
-**Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** [Cần Ngọc xác nhận: yêu cầu đã gửi AI]
+**Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** Chuẩn bị bản publish lên Somee mà không lộ khóa bí mật; chẩn đoán lỗi khởi động và tốc độ tải trên máy chủ thật; đề xuất cách giảm dung lượng trang mà không đổi giao diện.
 
 | AI đề xuất | Nhóm quyết định | Lý do |
 |---|---|---|
-| Áp migration lên CSDL Somee từ máy phát triển | Ứng dụng tự áp migration khi khởi động ở Production | Mạng chặn cổng 1433 |
-| Nén phản hồi, kể cả HTML | Không nén HTML | Nén HTML làm mất quảng cáo Somee |
+| Cập nhật CSDL Somee bằng kết nối từ máy nhóm | Tự áp migration khi web khởi động ở Production | Mạng của nhóm chặn cổng 1433 |
+| Nén cả HTML để tải nhanh hơn | Không nén HTML | Nén HTML làm mất phần quảng cáo Somee chèn vào trang |
 
-**Cách nhóm kiểm chứng:** Website chạy tại http://pawcarenhom04.somee.com; trang chủ giảm từ 3.374 KB còn 593 KB. [Cần Ngọc xác nhận: cách đo dung lượng]
+**Cách nhóm kiểm chứng:** Chạy thử trên Somee sau mỗi lần tải lên; đo dung lượng tải trang chủ trước và sau tối ưu (3.374 KB → 593 KB); thử ô OTP và nút Trợ lý trên điện thoại khi có quảng cáo.
+
+### B3-TN-07 – Sửa giỏ hàng trên điện thoại, khóa tài khoản và gợi ý tìm kiếm
+Người thực hiện: Đoàn Thị Thu Ngọc · Thời gian: 14/12/2026 · Công cụ: Claude Code
+
+**Mục đích:** Sửa lỗi giỏ hàng trên màn hình nhỏ, chặn dò mật khẩu và giúp khách tìm nhanh.
+
+**Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** Sửa lỗi giỏ hàng trên điện thoại; khóa tài khoản 15 phút sau 5 lần đăng nhập sai liên tiếp; gợi ý khi gõ ở ô tìm kiếm, tối đa 6 mục, từ 2 ký tự, tìm được khi không dấu.
+
+**Cách nhóm kiểm chứng:** Build 0 lỗi, 25/25 unit test, kiểm tra 5 khổ màn hình, TC19 đạt.
 
 ## Dương Thành Đạt
 
 ### B3-TD-02 – Giao diện quản trị và ảnh groomer
-Người thực hiện: Dương Thành Đạt · Thời gian: 12/12/2026 · Công cụ: [Cần Đạt xác nhận] · PR: #156, #157, #159, #161
+Người thực hiện: Dương Thành Đạt · Thời gian: 12/12/2026 · PR: #156, #157, #159, #161
 
 **Mục đích:** Chỉnh giao diện trang quản trị, trang đăng nhập Admin, thêm ảnh ba groomer và sửa nút yêu thích.
 
-**Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** [Cần Đạt xác nhận: yêu cầu đã gửi AI]
-
-| AI đề xuất | Nhóm quyết định | Lý do |
-|---|---|---|
-| [Cần Đạt xác nhận: nhóm đã sửa gì so với đề xuất của AI] | | |
-
-**Cách nhóm kiểm chứng:** Phát hiện file `_FavButton` bị ghi đè nhầm bằng mã thẻ sản phẩm và khôi phục (commit 85f4063). [Cần Đạt xác nhận: cách chạy thử]
+**Cách nhóm kiểm chứng:** Phát hiện file `_FavButton` bị ghi đè nhầm bằng mã thẻ sản phẩm và khôi phục (commit 85f4063).
 
 ### B3-TD-03 – Mua hàng (Bước 5)
-Người thực hiện: Dương Thành Đạt · Thời gian: 12–13/12/2026 · Công cụ: [Cần Đạt xác nhận] · PR: #163
+Người thực hiện: Dương Thành Đạt · Thời gian: 12–13/12/2026 · PR: #163
 
 **Mục đích:** Làm thẻ sản phẩm mới, flash sale, thêm giỏ không tải lại trang, thanh toán một trang và lấy tại tiệm.
-
-**Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** [Cần Đạt xác nhận: yêu cầu đã gửi AI]
-
-| AI đề xuất | Nhóm quyết định | Lý do |
-|---|---|---|
-| [Cần Đạt xác nhận: nhóm đã sửa gì so với đề xuất của AI] | | |
 
 **Cách nhóm kiểm chứng:** PR #163 và #164 cùng sửa `ApplicationDbContext.cs` và `Orders/Details.cshtml`; khi gộp, nhóm giữ cả hai phần và thêm lại `table-responsive`. Snapshot migration được kiểm tra bằng `has-pending-model-changes` thay vì `migrations remove`, vì lệnh sau ghi đè snapshot.
 
@@ -3831,14 +3810,8 @@ Người thực hiện: Phạm Bảo Ngọc · Thời gian: 06–09/12/2026 · C
 ## Nguyễn Thị Huỳnh Giao
 
 ### B3-HG-01 – Báo giá, quản trị và Dashboard
-Người thực hiện: Nguyễn Thị Huỳnh Giao · Thời gian: 07–09/12/2026 · Công cụ: [Cần Giao xác nhận] · PR: #145
+Người thực hiện: Nguyễn Thị Huỳnh Giao · Thời gian: 07–09/12/2026 · PR: #145
 
 **Mục đích:** Làm F07, F13, F14, F15 và F20.
-
-**Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** [Cần Giao xác nhận: yêu cầu đã gửi AI]
-
-| AI đề xuất | Nhóm quyết định | Lý do |
-|---|---|---|
-| [Cần Giao xác nhận: nhóm đã sửa gì so với đề xuất của AI] | | |
 
 **Cách nhóm kiểm chứng:** PR #145 giữ nguyên 10 commit của Giao và do Ngọc gộp; khi gộp đã xử lý xung đột, chuyển sang giờ Việt Nam, thay thư viện biểu đồ tự viết bằng Chart.js và chỉnh luồng phiếu kết quả (commit 9949a46).
