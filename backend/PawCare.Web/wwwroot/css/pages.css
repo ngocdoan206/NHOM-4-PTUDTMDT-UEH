@@ -445,3 +445,17 @@
 /* Video và danh sách bước: dưới 1024px xếp một cột (cột hẹp làm mô tả còn một chữ mỗi dòng) */
 .video-chapters .step-desc { text-wrap: balance; }
 @media (max-width: 1023px) { .about-video-grid { grid-template-columns: 1fr; } }
+
+/* Điện thoại hẹp: khối "Thông tin liên hệ" xếp nhãn trên, giá trị dưới để email dài
+   không đẩy trang rộng hơn màn hình (cuộn ngang ở 320px). */
+@media (max-width: 389.98px) {
+  [aria-labelledby="contact-title"] .attr-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  [aria-labelledby="contact-title"] .attr-list dd {
+    margin-bottom: var(--space-2);
+    overflow-wrap: anywhere;
+  }
+}
