@@ -1,3 +1,4 @@
+@* F14: thêm hoặc sửa hồ sơ groomer, dùng chung một biểu mẫu *@
 @model PawCare.Web.ViewModels.AdminGroomerFormViewModel
 @{
     bool isEdit = Model.Id.HasValue;
@@ -59,6 +60,7 @@
             </section>
 
             <section class="adm-card adm-card-pad">
+                @* Dịch vụ được chọn quyết định groomer nào hiện ở trang Đặt lịch *@
                 <h2 class="adm-card-title">Dịch vụ có thể thực hiện</h2>
                 <p class="adm-card-sub">Chỉ các dịch vụ được chọn mới hiện groomer này ở trang Đặt lịch. Không thể bỏ dịch vụ đang có lịch hẹn sắp tới.</p>
                 <span asp-validation-for="SelectedServiceIds" class="text-danger d-block mb-2"></span>
@@ -106,6 +108,7 @@
             </section>
 
             <section class="adm-card adm-card-pad">
+                @* Không chọn tệp mới thì giữ ảnh cũ qua trường ẩn PhotoUrl *@
                 <h2 class="adm-card-title">Ảnh đại diện</h2>
                 @if (!string.IsNullOrEmpty(Model.PhotoUrl))
                 {

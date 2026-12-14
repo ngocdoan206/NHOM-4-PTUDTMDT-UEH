@@ -72,8 +72,8 @@
  
 /* ---------- 3. HEADER ----------
    Một hàng duy nhất ở mọi khổ:
-   - Từ 1200px: logo – menu chính – nút 🔍 – Đặt lịch – giỏ hàng – tài khoản.
-   - Dưới 1200px: logo – Đặt lịch – giỏ hàng – tài khoản – nút ☰; menu chính và ô tìm kiếm nằm trong bảng ☰.
+   - Từ 1280px: logo – menu chính – nút 🔍 – Đặt lịch – giỏ hàng – tài khoản.
+   - Dưới 1280px: logo – Đặt lịch – giỏ hàng – tài khoản – nút ☰; menu chính và ô tìm kiếm nằm trong bảng ☰.
    - Dưới 600px: các mục tài khoản cũng chuyển vào bảng ☰.
    Mở/đóng bảng ☰, ô tìm kiếm và menu tài khoản: wwwroot/js/site.js (thêm lớp .js vào <html>). */
 

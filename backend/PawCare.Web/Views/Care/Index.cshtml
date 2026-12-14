@@ -1,3 +1,4 @@
+@* F22: nhập thông tin bé và xem lộ trình chăm sóc 90 ngày *@
 @model PawCare.Web.ViewModels.CareResultViewModel
 @{
     ViewData["Title"] = "Lộ trình chăm sóc";
@@ -13,6 +14,7 @@
 <div class="container page">
 <p class="text-muted">Nhập thông tin bé để xem lịch tắm, cắt tỉa gợi ý trong 90 ngày và chi phí dự kiến. Chu kỳ chỉ để tham khảo.</p>
 
+@* Gửi bằng GET để đường dẫn kết quả mở lại được; go=1 báo là đã bấm xem *@
 <form method="get" asp-controller="Care" asp-action="Index" class="row g-3 mb-4 pc-form">
     <input type="hidden" name="go" value="1" />
     <div class="col-12"><p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p></div>
@@ -75,6 +77,7 @@ else if (Model.Submitted)
                 <p class="alert alert-info" role="status">Lần làm đẹp gần nhất đã hơn 90 ngày nên lộ trình tính lại từ hôm nay.</p>
             }
 
+            @* Dòng thời gian: mốc đã qua, mốc kế tiếp (có nút Đặt lịch) và mốc ngoài 90 ngày *@
             <ol class="lt-dong" tabindex="0" aria-label="Các mốc từ @Model.StartDate.ToString("dd/MM/yyyy")">
                 @foreach (var m in Model.Milestones)
                 {

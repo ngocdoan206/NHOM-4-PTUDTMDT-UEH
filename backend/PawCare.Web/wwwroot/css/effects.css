@@ -7,7 +7,7 @@
    3. Booking Step Progress
    ================================================== */
 
-/* ---------- HERO CAROUSEL ---------- */
+/* ---------- BĂNG CHUYỀN BANNER ĐẦU TRANG ---------- */
 
 .hero-slider .hero-slider-pause {
   top: 12px;
@@ -28,7 +28,7 @@
   }
 }
 
-/* ---------- SCROLL REVEAL ---------- */
+/* ---------- HIỆN DẦN KHI CUỘN ---------- */
 
 .scroll-reveal {
   opacity: 1;
@@ -63,7 +63,7 @@
   }
 }
 
-/* ---------- BOOKING STEP PROGRESS ---------- */
+/* ---------- THANH BƯỚC ĐẶT LỊCH ---------- */
 
 .booking-stepper {
   display: grid;
@@ -157,7 +157,7 @@
   }
 }
 
-/* Responsive mobile */
+/* Màn hình điện thoại */
 @media (max-width: 599px) {
   .booking-stepper li {
     font-size: 0.75rem;
@@ -175,7 +175,7 @@
   }
 }
 
-/* ---------- REDUCED MOTION ---------- */
+/* ---------- GIẢM CHUYỂN ĐỘNG ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .scroll-reveal,

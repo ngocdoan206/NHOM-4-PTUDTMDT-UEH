@@ -1,5 +1,5 @@
 // ==================================================
-// SCROLL REVEAL - ISSUE #112
+// HIỆN DẦN KHI CUỘN - ISSUE #112
 // ==================================================
 
 document.addEventListener("DOMContentLoaded", () => {

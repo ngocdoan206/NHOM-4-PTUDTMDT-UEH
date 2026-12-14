@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace PawCare.Web.Services;
 
+// Nhận số thập phân viết bằng dấu chấm hoặc dấu phẩy (6.5 và 6,5) dù web chạy theo vi-VN
 public class DecimalModelBinder : IModelBinder
 {
     public Task BindModelAsync(ModelBindingContext bindingContext)
@@ -32,6 +33,7 @@ public class DecimalModelBinder : IModelBinder
     }
 }
 
+// Áp bộ đọc trên cho mọi thuộc tính kiểu decimal
 public class DecimalModelBinderProvider : IModelBinderProvider
 {
     public IModelBinder? GetBinder(ModelBinderProviderContext context)

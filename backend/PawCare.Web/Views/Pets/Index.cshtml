@@ -1,6 +1,8 @@
+@* F03: thẻ hồ sơ các bé của khách đang đăng nhập *@
 @model IEnumerable<PawCare.Web.Models.Pet>
 @{
     ViewData["Title"] = "Hồ sơ bé";
+    // Dưới 1 tuổi hiện theo tháng, từ 1 tuổi hiện năm kèm số tháng lẻ
     string FormatAge(DateOnly? birthDate)
     {
         if (!birthDate.HasValue) return "Chưa rõ tuổi";

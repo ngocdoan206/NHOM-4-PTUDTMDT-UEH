@@ -1,3 +1,4 @@
+@* F14: danh sách groomer, lọc theo trạng thái và từ khóa *@
 @model PawCare.Web.ViewModels.AdminGroomerListViewModel
 @{
     ViewData["Title"] = "Groomer và ca làm";
@@ -49,6 +50,7 @@
 }
 else
 {
+    @* Mỗi thẻ: công tắc nhận lịch, dịch vụ đảm nhận, ca làm và số lịch sắp tới *@
     <div class="grm-grid">
         @foreach (var item in Model.Items)
         {

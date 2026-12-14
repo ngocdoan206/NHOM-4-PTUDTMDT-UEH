@@ -103,7 +103,7 @@
   }
 }
 
-/* Accessibility - Reduced Motion */
+/* Trợ năng - giảm chuyển động */
 @media (prefers-reduced-motion: reduce) {
   .tt-lo-dau::before,
   .tt-song::before,

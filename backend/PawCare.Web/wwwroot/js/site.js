@@ -1,5 +1,5 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+﻿// Xem tài liệu tại https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
+// để biết cách cấu hình gộp và nén các tệp tĩnh của dự án.
 
 // Chặn giá trị số lượng nhập tay vượt mức tồn kho đang hiển thị.
 document.addEventListener("change", function (event) {
