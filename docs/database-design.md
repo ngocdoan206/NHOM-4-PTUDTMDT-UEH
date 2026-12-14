@@ -24,7 +24,7 @@ Model nằm trong `backend/PawCare.Web/Models/`, mỗi lớp và thuộc tính q
 | | `Banners` | Slider trang chủ, tự ẩn theo ngày | F19 |
 | Báo giá | `SurchargeRules` | Phụ thu theo cân nặng và độ dài lông; phụ thu theo loài | F07, F13 |
 | Thú cưng | `Pets` | Hồ sơ bé | F03 |
-| | `BreedCareCycles` | Chu kỳ chăm sóc tham khảo theo giống | F03, F22 |
+| | `BreedCareCycles` | Chu kỳ chăm sóc tham khảo theo giống; hiện chỉ seed Poodle, chưa phải nguồn tính lộ trình hiện tại | F03, F22 |
 | Groomer | `Groomers`, `GroomerServices`, `WorkShifts`, `GroomerDaysOff` | Groomer, dịch vụ làm được, ca theo thứ trong tuần, ngày nghỉ | F08, F14 |
 | Đơn hàng | `Orders` | Mã đơn, trạng thái, thanh toán, các khoản tiền, mã giảm giá, giao hàng hoặc lấy tại tiệm, hạn giữ chỗ, cách xếp các bé, cọc và hoàn tiền | F10, F12, F15, F17, F24 |
 | | `OrderItems` | Dòng sản phẩm, đơn giá lúc mua | F10 |
@@ -147,7 +147,7 @@ erDiagram
 | `groomers.json` | 3 groomer, dịch vụ làm được, ca tuần, nghỉ trưa | `frontend/js/data/groomers.js` (thông tin mẫu) |
 | `surcharges.json` | 8 mức phụ thu cân nặng và lông, phụ thu mèo 50.000 đ | `SURCHARGE_TABLE` trong `price-calculator.js` |
 | `shipping-zones.json` | Nội thành 20.000 đ, ngoại thành 35.000 đ | Số liệu mẫu |
-| `breed-care.json` | Poodle | Ví dụ trong F22 |
+| `breed-care.json` | Poodle: chu kỳ tắm 14 ngày, cắt tỉa 28 ngày | Seed bảng `BreedCareCycles`; danh sách giống gợi ý và phân nhóm lông được quản lý trong `CareBreeds.cs`, cách tính lộ trình hiện tại nằm trong `CareService.cs` |
 | `vouchers.json` | PAWCARE10, KHACHMOI | Mã thử nghiệm |
 | `banners.json` | 2 banner | Ảnh trong `wwwroot/images/pages` |
 
