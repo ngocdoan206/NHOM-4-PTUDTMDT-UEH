@@ -1732,7 +1732,7 @@ Hãy giải thích ngắn gọn bằng tiếng Việt:
 Không cần giải thích lại toàn bộ HTML/CSS cơ bản. Chỉ tập trung vào những phần mới hoặc đã thay đổi trong task này.
 ````
 
-#### B2-HH-03 – Hoàn thiện Trang chủ
+#### B2-HH-04 – Hoàn thiện Trang chủ
 
 - **Công cụ:** Claude
 - **Bước đề bài:** 
@@ -1919,86 +1919,6 @@ Cung cấp kết quả theo cấu trúc:
 1. **Code triển khai:** Ghi rõ vị trí cần thêm/thay thế và cung cấp code hoàn chỉnh cho từng vị trí.
 2. **Chức năng hoàn thành:** Đối chiếu với yêu cầu.
 3. **Lưu ý tích hợp:** Những thay đổi có thể ảnh hưởng đến thành viên khác.
-````
----
-#### Báo cáo-HH-01 – Hoàn thiện F09 (Quản lý giỏ hàng)
-
-- **Công cụ:** Claude
-- **Bước đề bài:** 
-- **Mục đích:** Viết code chức năng F09 (giỏ hàng lưu trên máy chủ theo tài khoản, sửa số lượng 1–99, xóa, giá khuyến mãi, tạm tính, gợi ý sản phẩm) và hướng dẫn dựng môi trường Codespaces để chạy dự án .NET 10.
-
-**Prompt:**
-
-````text
-Gửi tin nhắn giao việc của leader, issue F09 (#94), cấu hình máy (MacBook 2013 không chạy được .NET 10, dùng Codespaces).
-Gửi kết quả terminal, cấu trúc repo, Models (Order.cs, Catalog.cs), Program.cs, ApplicationDbContext.cs, tài liệu bàn giao F09-F10-F16-F17.md,
-và giao diện giỏ hàng gốc trong frontend (cart.html, cart-page.js, cart.css).
-Yêu cầu: viết code F09 theo đúng Model và quy ước trong AGENTS.md.
-````
-
-**Kết quả:** Claude hướng dẫn dựng Codespace (.NET 10, SQL Server) và viết CartService, CartController, CartCountViewComponent, CartViewModels, view Cart/Index, sửa Program.cs và _Layout.cshtml.
-
-**Quyết định của nhóm/thành viên:** Tự đọc code để giải thích được, build không lỗi, tự test theo checklist và chụp ảnh đính vào PR. Nút "Thêm vào giỏ" đặt ở mục gợi ý vì chưa có trang chi tiết sản phẩm (F05). Voucher và phí giao (F16, F17) không làm trong F09.
-
----
-
-#### Báo cáo-HH-02 – Hoàn thiện F10 (Đặt hàng, phần đơn sản phẩm)
-
-- **Công cụ:** Claude
-- **Bước đề bài:** 
-- **Mục đích:** Viết code F10 phần đơn sản phẩm: form giao hàng, phí giao theo khu vực, COD/VNPay, trừ kho có điều kiện trong transaction, snapshot giá, mã đơn duy nhất, tự hủy đơn hết hạn giữ chỗ.
-
-**Prompt:**
-
-````text
-"Làm f10". Gửi Promotion.cs, Groomer.cs, ThanhToanController.cs, VnPayService.cs, KetQua.cshtml,
-tài liệu F08-F10.md và F11-F12.md.
-Yêu cầu: viết F10 nối với luồng VNPay (F11) đã có trong main.
-````
-
-**Kết quả:** Claude viết CheckoutService, CheckoutController, CheckoutViewModels, ProductHoldExpiryService, view Checkout/Index và Done, đăng ký service trong Program.cs.
-
-**Quyết định của nhóm/thành viên:** Chỉ làm đơn sản phẩm; phần lịch hẹn chờ F08 của Đạt, voucher (F16) chưa có nên giảm giá bằng 0. Nhánh chồng lên F09 nên ghi trong PR là phụ thuộc F09. Tự test (COD, VNPay, trừ kho, đơn hết hạn) và chụp ảnh đính vào PR.
-
----
-
-#### Báo cáo-HH-03 – Hoàn thiện F12 (Theo dõi & Hủy đơn)
-
-- **Công cụ:** Claude
-- **Bước đề bài:** 
-- **Mục đích:** Viết code F12: danh sách "Đơn của tôi", lọc theo trạng thái, chi tiết đơn, hủy đơn (trước giờ hẹn tối thiểu 12 tiếng, trả kho, mở lại khung giờ groomer, trả lượt voucher); hướng dẫn kết nối DB để test; hỗ trợ xử lý conflict `_LoginPartial.cshtml`.
-
-**Prompt:**
-
-````text
-Gửi issue F12 (#97) và phần F12 trong tài liệu F11-F12.md.
-Yêu cầu: viết F12 theo quy tắc hủy trong tài liệu. Sau đó hỏi cách test trạng thái "Đang giao", cách vào DB,
-gửi ảnh kết quả truy vấn và ảnh conflict của PR #131.
-````
-
-**Kết quả:** Claude viết OrderService, OrdersController, OrderViewModels, view Orders/Index và Details, sửa Program.cs, _LoginPartial.cshtml, CheckoutController (Done chuyển sang trang chi tiết đơn). Hướng dẫn kết nối SQL Server bằng extension mssql và cách xử lý conflict.
-
-**Quyết định của nhóm/thành viên:** Nhánh chồng lên F09 và F10. Phần hủy lịch hẹn viết theo Model có sẵn nhưng chưa test được vì F08 chưa merge, ghi rõ trong PR. Tự test hủy đơn sản phẩm, trả kho, đơn đang giao không hủy được, người khác nhận 404. Giữ cả hai thay đổi khi resolve conflict.
-
----
-
-#### Báo cáo-HH-04 – Hoàn thiện F22 (Lộ trình chăm sóc cá nhân hóa)
-
-- **Công cụ:** Claude
-- **Bước đề bài:** 
-- **Mục đích:** Viết code F22: gợi ý chu kỳ grooming theo loài/giống từ bảng BreedCareCycle, mốc nhắc lịch trong 90 ngày tới, giá dự kiến theo công thức F07, chi phí theo tháng; hỗ trợ chỉnh khoảng cân nặng theo thống nhất của nhóm.
-
-**Prompt:**
-
-````text
-Gửi tài liệu F18-F22-F23.md, Pet.cs (có BreedCareCycle), seed breed-care.json, surcharges.json, products.json và F03-F07.md.
-Yêu cầu: viết F22 (chu kỳ lấy từ BreedCareCycle, giống chưa có dữ liệu thì báo "chưa có", không tự đặt chu kỳ).
-Hỏi thêm về lỗi console và khoảng cân nặng 0,1–100 kg; sau khi leader trả lời "range lấy (1,70)" thì hỏi cách sửa chỉ CareService.cs.
-````
-
-**Kết quả:** Claude viết CareService, CareController, CareViewModels, view Care/Index, thêm mục menu "Lộ trình", đăng ký service trong Program.cs; sau đó hướng dẫn đổi khoảng cân nặng sang 1–70 kg.
-
-**Quyết định của nhóm/thành viên:** Chu kỳ chỉ lấy từ BreedCareCycle (hiện chỉ có Poodle). Giá dự kiến đã đối chiếu 3 ví dụ trong F03-F07.md, sau này chuyển sang PricingService khi F07 merge. Phần chọn hồ sơ bé và lấy lần làm gần nhất từ phiếu F21 chưa làm vì F03, F21 chưa có trong main. Lỗi console "Could not establish connection" do extension trình duyệt, không phải lỗi của web. Cân nặng 1–70 kg theo trả lời của leader.
 ````
 ### Nhật ký của Phạm Bảo Ngọc
 #### B2-PBN-01 – Xây dựng danh sách sản phẩm (products.html)
@@ -3760,19 +3680,32 @@ Người thực hiện: Nguyễn Hoàng Bảo Nghi · Thời gian: 12–13/12/20
 **Cách nhóm kiểm chứng:** 16/16 unit test đạt; chạy thử đăng ký, nhập đúng và sai, khóa sau 5 lần, chờ 60 giây, giới hạn 5 lần mỗi giờ; dùng `git grep` xác nhận không có mật khẩu SMTP trong mã. Xung đột với PR #163 ở `ApplicationDbContext.cs` và `Orders/Details.cshtml` được xử lý bằng cách giữ cả hai phần và thêm lại `table-responsive`; snapshot kiểm tra bằng `has-pending-model-changes`.
 
 ## Nguyễn Hồng Hạnh
-
-### B3-HH-01 – Giỏ hàng, đặt hàng, theo dõi đơn và lộ trình chăm sóc
 Người thực hiện: Nguyễn Hồng Hạnh · Thời gian: 07–09/12/2026 · Công cụ: Claude · PR: #131, #132, #135
 
-**Mục đích:** Làm F09, F10, F12 và F22.
+### B3-HH-01 – Quản lý giỏ hàng
+- **Mục đích:** Viết code chức năng F09 (giỏ hàng lưu trên máy chủ theo tài khoản, sửa số lượng 1–99, xóa, giá khuyến mãi, tạm tính, gợi ý sản phẩm) và hướng dẫn dựng môi trường Codespaces để chạy dự án .NET 10.
+- **Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** Cấu hình máy (MacBook 2013 không chạy được .NET 10, dùng Codespaces). Gửi kết quả terminal, cấu trúc repo, Models (Order.cs, Catalog.cs), Program.cs, ApplicationDbContext.cs, tài liệu bàn giao F09-F10-F16-F17.md,
+và giao diện giỏ hàng gốc trong frontend (cart.html, cart-page.js, cart.css). Yêu cầu: viết code F09 theo đúng Model và quy ước trong AGENTS.md.
+- **Kết quả:** Claude hướng dẫn dựng Codespace (.NET 10, SQL Server) và viết CartService, CartController, CartCountViewComponent, CartViewModels, view Cart/Index, sửa Program.cs và _Layout.cshtml.
+- **Cách nhóm kiểm chứng:** Tự đọc code để giải thích được, build không lỗi, tự test theo checklist và chụp ảnh đính vào PR. 
 
-**Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** Viết từng chức năng theo issue, đúng model và quy ước trong AGENTS.md: giỏ hàng lưu ở máy chủ, đặt hàng trừ kho trong giao dịch và tự hủy đơn hết hạn, hủy đơn trả lại kho, lộ trình chăm sóc lấy chu kỳ từ dữ liệu có sẵn và không tự đặt chu kỳ cho giống chưa có.
+#### B3-HH-02 – Hoàn thiện F10 (Đặt hàng, phần đơn sản phẩm)
+- **Mục đích:** Viết code F10 phần đơn sản phẩm: form giao hàng, phí giao theo khu vực, COD/VNPay, trừ kho có điều kiện trong transaction, snapshot giá, mã đơn duy nhất, tự hủy đơn hết hạn giữ chỗ.
+- **Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** "Làm f10". Gửi Promotion.cs, Groomer.cs, ThanhToanController.cs, VnPayService.cs, KetQua.cshtml, tài liệu F08-F10.md và F11-F12.md. Yêu cầu: viết F10 nối với luồng VNPay (F11) đã có trong main.
+- **Kết quả:** Claude viết CheckoutService, CheckoutController, CheckoutViewModels, ProductHoldExpiryService, view Checkout/Index và Done, đăng ký service trong Program.cs.
+- **Cách nhóm kiểm chứng:** Tự test (COD, VNPay, trừ kho, đơn hết hạn) và chụp ảnh đính vào PR.
 
-| AI đề xuất | Nhóm quyết định | Lý do |
-|---|---|---|
-| Khoảng cân nặng 0,1–100 kg ở lộ trình chăm sóc | Đổi thành 1–70 kg | Thống nhất với các trang khác |
+#### B3-HH-03 – Hoàn thiện F12 (Theo dõi & Hủy đơn)
+- **Mục đích:** Viết code F12: danh sách "Đơn của tôi", lọc theo trạng thái, chi tiết đơn, hủy đơn (trước giờ hẹn tối thiểu 12 tiếng, trả kho, mở lại khung giờ groomer, trả lượt voucher); hướng dẫn kết nối DB để test; hỗ trợ xử lý conflict `_LoginPartial.cshtml`.
+- **Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** Gửi issue F12 (#97) và phần F12 trong tài liệu F11-F12.md. Yêu cầu: viết F12 theo quy tắc hủy trong tài liệu. Sau đó hỏi cách test trạng thái "Đang giao", cách vào DB, gửi ảnh kết quả truy vấn và ảnh conflict của PR #131.
+- **Kết quả:** Claude viết OrderService, OrdersController, OrderViewModels, view Orders/Index và Details, sửa Program.cs, _LoginPartial.cshtml, CheckoutController (Done chuyển sang trang chi tiết đơn). Hướng dẫn kết nối SQL Server bằng extension mssql và cách xử lý conflict.
+- **Cách nhóm kiểm chứng:** Tự test hủy đơn sản phẩm, trả kho, đơn đang giao không hủy được, người khác nhận 404. Giữ cả hai thay đổi khi resolve conflict.
 
-**Cách nhóm kiểm chứng:** PR #131 và #132 kèm ảnh chạy thử từng trường hợp: lọc đơn theo trạng thái, hủy đơn cộng lại tồn kho, lộ trình theo giống không phân biệt dấu và khi đã quá hạn.
+#### B3-HH-04 – Hoàn thiện F22 (Lộ trình chăm sóc cá nhân hóa)
+- **Mục đích:** Viết code F22: gợi ý chu kỳ grooming theo loài/giống từ bảng BreedCareCycle, mốc nhắc lịch trong 90 ngày tới, giá dự kiến theo công thức F07, chi phí theo tháng; hỗ trợ chỉnh khoảng cân nặng theo thống nhất của nhóm.
+- **Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** Gửi tài liệu F18-F22-F23.md, Pet.cs (có BreedCareCycle), seed breed-care.json, surcharges.json, products.json và F03-F07.md. Yêu cầu: viết F22 (chu kỳ lấy từ BreedCareCycle, giống chưa có dữ liệu thì báo "chưa có", không tự đặt chu kỳ). Hỏi thêm về lỗi console và khoảng cân nặng 0,1–100 kg; sau khi leader trả lời "range lấy (1,70)" thì hỏi cách sửa chỉ CareService.css.
+- **Kết quả:** Claude viết CareService, CareController, CareViewModels, view Care/Index, thêm mục menu "Lộ trình", đăng ký service trong Program.cs; sau đó hướng dẫn đổi khoảng cân nặng sang 1–70 kg.
+- **Cách nhóm kiểm chứng:** Lỗi console "Could not establish connection" do extension trình duyệt, không phải lỗi của web. Cân nặng 1–70 kg theo trả lời của leader.
 
 ## Nguyễn Thanh Hà
 
