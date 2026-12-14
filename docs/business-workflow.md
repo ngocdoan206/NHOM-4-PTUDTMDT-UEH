@@ -52,7 +52,7 @@ Ngày hết chỗ thì hệ thống gợi ý tối đa 3 giờ gần nhất. N�
 
 ### Bước 3 – Xác nhận và thanh toán
 
-1. **Giữ chỗ** – Khách bấm "Giữ chỗ 10 phút"; máy chủ kiểm tra lại rồi giữ giờ. Nếu hai khách cùng giữ một giờ thì chỉ một người giữ được, người còn lại được báo và gợi ý giờ gần nhất.
+1. **Giữ chỗ** – Khách bấm "Giữ chỗ 10 phút"; máy chủ kiểm tra lại rồi giữ giờ. Nếu hai khách cùng giữ một giờ thì chỉ một người giữ được, người còn lại được báo và gợi ý 3 giờ trống kế tiếp sau giờ đã chọn.
 2. **Xem lại lịch hẹn** – Bé, dịch vụ, groomer, giờ hẹn, chi tiết giá. Khách có thể áp mã giảm giá, đổi giờ hoặc bỏ giữ chỗ.
 3. **Đồng ý chính sách lịch hẹn** – Khách xác nhận bé không đang mang thai, không đang điều trị bệnh, không mới phẫu thuật, và thông tin cân nặng, độ dài lông đã khai đúng.
 4. **Chọn cách thanh toán** – Không phải cọc thì chọn trả tại tiệm (lịch được xác nhận ngay) hoặc VNPay. Phải cọc thì bắt buộc trả cọc qua VNPay, phần còn lại trả tại tiệm. Thanh toán VNPay thành công trong 10 phút thì lịch được xác nhận; quá 10 phút thì chỗ được nhả và đơn bị hủy.
