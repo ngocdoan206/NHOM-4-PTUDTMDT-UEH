@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống – PawCare
 
-> Phương án công nghệ chốt ngày 30/11/2026. Nội dung đầy đủ ở mục 3.1 báo cáo.
+> Phương án công nghệ chốt ngày 30/11/2026. Nội dung đầy đủ ở mục 2.6.1 báo cáo.
 
 ## 1. Lựa chọn kiến trúc
 
