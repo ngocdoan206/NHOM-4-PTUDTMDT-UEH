@@ -1,15 +1,18 @@
 /* =========================================================
    PawCare – trang-tri.css
-   Hiệu ứng, trang trí và chỉnh responsive bổ sung (issue "Hiệu ứng, responsive, trang trí").
-   File này nạp CUỐI CÙNG trong _Layout nên có thể ghi đè các file trước.
-   Hiện để trống; người phụ trách giao diện thêm quy tắc ở đây.
-   ========================================================= */
-/* =========================================================
-   PawCare - trang-tri.css
-   Chu file: Ha
-   Issue #112 - Trang tri giao dien
-   ========================================================= */
+   Người phụ trách: Nguyễn Thanh Hà
+   Issue #112 – Hiệu ứng, responsive và trang trí
 
+   Thành phần:
+   1. Nền họa tiết dấu chân.
+   2. Hình cún ló đầu tại khu vực đặt lịch.
+   3. Mép sóng trang trí chân trang.
+   4. Điều chỉnh giao diện trên tablet và điện thoại.
+   5. Hỗ trợ chế độ giảm chuyển động.
+
+   File được nạp cuối trong _Layout.cshtml để bổ sung
+   và điều chỉnh các quy tắc giao diện khi cần thiết.
+   ========================================================= */
 /* 1. Nen dau chan trang chu */
 .tt-nen-chan {
   background-color: #E8F5F3;
