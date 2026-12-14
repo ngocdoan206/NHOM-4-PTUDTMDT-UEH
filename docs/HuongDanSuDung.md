@@ -9,7 +9,7 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 **[A. Khách hàng](#a-khách-hàng)**
 
 - [A1. Đăng ký và xác thực email](#a1-đăng-ký-và-xác-thực-email)
-- [A2. Đăng nhập và quên mật khẩu](#a2-đăng-nhập-và-quên-mật-khẩu)
+- [A2. Đăng nhập](#a2-đăng-nhập)
 - [A3. Tạo hồ sơ bé](#a3-tạo-hồ-sơ-bé)
 - [A4. Xem báo giá](#a4-xem-báo-giá)
 - [A5. Đặt lịch cho 1–3 bé](#a5-đặt-lịch-cho-13-bé)
@@ -61,7 +61,7 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 
 **Lưu ý:** Mật khẩu cần ít nhất 8 ký tự, có chữ cái và chữ số. Số điện thoại nhận dạng 0…, +84… hoặc 84…. Mã có hiệu lực 10 phút, sai 5 lần thì phải lấy mã mới; nút **Gửi lại mã** bấm được sau 60 giây, tối đa 5 lần mỗi giờ. Nhập sai email thì mở **Đổi email**, nhập **Email mới** rồi bấm **Đổi email và gửi mã**.
 
-### A2. Đăng nhập và quên mật khẩu
+### A2. Đăng nhập
 
 **Mục đích:** Vào tài khoản đã có.
 
@@ -81,7 +81,7 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 
 **Kết quả:** Đầu trang hiện lời chào kèm tên của bạn.
 
-**Lưu ý:** Website chưa có chức năng quên mật khẩu. Nếu không nhớ mật khẩu, liên hệ tiệm qua email pawcare.nhom04.ueh@gmail.com. Nhập sai thì trang báo "Email hoặc mật khẩu chưa đúng.".
+**Lưu ý:** Website chưa có chức năng đặt lại mật khẩu. Nếu không nhớ mật khẩu, liên hệ tiệm qua email pawcare.nhom04.ueh@gmail.com. Nhập sai thì trang báo "Email hoặc mật khẩu chưa đúng.".
 
 ### A3. Tạo hồ sơ bé
 
@@ -152,7 +152,7 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 
 **Kết quả:** Trang Xác nhận lịch hẹn mở ra cùng đồng hồ đếm ngược.
 
-**Lưu ý:** Giờ mở cửa 8:00–19:00, đặt trước ít nhất 60 phút và tối đa 30 ngày. Mỗi bé chỉ có một lịch mỗi ngày, tối đa 4 dịch vụ. Mỗi tài khoản có tối đa 2 lần hẹn chưa diễn ra; số này giảm nếu từng không đến. Nút **Sửa bé và dịch vụ** đưa về bước trước. Nếu giờ vừa bị người khác giữ, trang gợi ý giờ gần nhất.
+**Lưu ý:** Giờ mở cửa 8:00–19:00, đặt trước ít nhất 60 phút và tối đa 30 ngày. Mỗi bé chỉ có một lịch mỗi ngày, tối đa 4 dịch vụ. Mỗi tài khoản có tối đa 2 lần hẹn chưa diễn ra; số này giảm nếu từng không đến. Nút **Sửa bé và dịch vụ** đưa về bước trước. Nếu giờ vừa bị người khác giữ, trang gợi ý 3 giờ trống kế tiếp sau giờ đã chọn.
 
 ### A6. Thanh toán và đặt cọc qua VNPay
 
@@ -211,6 +211,8 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 **Điều kiện:** Không cần đăng nhập.
 
 1. Gõ từ khóa vào ô **Tìm dịch vụ, sản phẩm** rồi nhấn Enter.
+
+   Khi gõ từ 2 ký tự, ô tìm kiếm gợi ý tối đa 6 mục, kể cả khi gõ không dấu. Bấm một gợi ý để mở ngay mục đó mà không cần nhấn Enter.
 
 ![Bước 1 – Ô tìm kiếm trên đầu trang](images/hdsd/kh08-1.png)
 <!-- CHỤP: /, khổ 1280, khoanh đỏ Ô Tìm dịch vụ, sản phẩm -->
@@ -564,7 +566,9 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 
 **Không nhận được mã xác thực.** Kiểm tra thư rác, chờ đủ 60 giây rồi bấm **Gửi lại mã**. Nếu gõ sai email, mở **Đổi email**.
 
-**Quên mật khẩu.** Website chưa có chức năng đặt lại mật khẩu; liên hệ pawcare.nhom04.ueh@gmail.com.
+**Không nhớ mật khẩu.** Website chưa có chức năng đặt lại mật khẩu; liên hệ pawcare.nhom04.ueh@gmail.com.
+
+**Tài khoản tạm khóa.** Nhập sai mật khẩu 5 lần liên tiếp thì tài khoản bị khóa 15 phút; trong thời gian này, nhập đúng mật khẩu cũng không đăng nhập được. Chờ đủ 15 phút rồi thử lại.
 
 **Không thấy giờ trống.** Đổi ngày hoặc groomer. Giờ bắt đầu phải sau thời điểm hiện tại ít nhất 60 phút và dịch vụ phải xong trước 19:00. Với nhiều bé, thử chuyển sang **Nối tiếp**.
 

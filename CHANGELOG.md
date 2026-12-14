@@ -18,6 +18,20 @@ Ghi theo kiểu [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Ngày 
 | Màu nút #C93F2A | Chữ trắng trên nút cam khó đọc | Độ tương phản 4,97:1, so với 2,75:1 của màu #FC7060 |
 | Tự áp migration và giảm dung lượng tải | Không cập nhật được CSDL Somee từ máy; trang chủ tải nặng | Ứng dụng tự cập nhật CSDL khi khởi động; trang chủ giảm từ 3.374 KB còn 593 KB |
 
+## [Chưa phát hành]
+
+### Thêm
+
+- Gợi ý khi gõ ở ô tìm kiếm đầu trang: tối đa 6 mục, từ 2 ký tự, tìm được khi không dấu.
+
+### Bảo mật
+
+- Khóa tài khoản 15 phút sau 5 lần đăng nhập sai liên tiếp.
+
+### Sửa
+
+- Lỗi giỏ hàng trên màn hình điện thoại.
+
 ## [1.0.0] – 13/12/2026
 
 Bản triển khai trên Somee.

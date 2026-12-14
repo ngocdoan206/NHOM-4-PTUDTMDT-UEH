@@ -28,7 +28,7 @@ Cách chạy unit test và Playwright ghi ở [tài liệu cho nhà phát triể
 
 ## 4. Các lớp kiểm thử
 
-- **Unit test (xUnit):** 16 test cho dịch vụ mã OTP và gửi email trong `backend/PawCare.Tests`.
+- **Unit test (xUnit):** 25 test trong `backend/PawCare.Tests`.
 - **Playwright:** thao tác như khách thật, đối chiếu CSDL và lưu ảnh. Gồm kịch bản F01–F02 (kết quả ở `tests/e2e/f01-f02-result.json`) và F16–F17 (`tests/e2e/f16-f17.js`).
 - **Thủ công:** làm theo test case cho các chức năng còn lại, xem thêm ở khổ màn hình 320, 375, 768 và 1280 px.
 
@@ -66,9 +66,10 @@ Ngoài ba lớp trên có hai nhóm kiểm thử riêng:
 | TC13 | F12 | Gửi POST hủy đơn không kèm mã chống giả mạo | Máy chủ trả 400, đơn không đổi | Đạt ngày 14/12 (trả 400, đơn không đổi) | Kết quả chạy 14/12 |
 | TC14 | F01 | Nhập sai mã OTP 5 lần | Mã bị hủy; gửi lại trước 60 giây bị chặn | Đạt ngày 14/12 | Kết quả chạy 14/12 |
 | TC15 | F03 | Đặt tên bé là `<script>alert(1)</script>` | Tên hiện dạng chữ, không có hộp thoại | Đạt ngày 14/12 (không có hộp thoại) | Kết quả chạy 14/12 |
-| TC16 | F08 | Hai khách giữ cùng giờ, cùng groomer, cùng lúc | Một người giữ được, người kia được gợi ý giờ trống gần nhất | Đạt ngày 14/12, 3/3 lần chạy | Kết quả chạy 14/12 |
+| TC16 | F08 | Hai khách giữ cùng giờ, cùng groomer, cùng lúc | Một người giữ được, người kia được gợi ý 3 giờ trống kế tiếp sau giờ đã chọn | Đạt ngày 14/12, 3/3 lần chạy | Kết quả chạy 14/12 |
 | TC17 | F10 | Còn 1 sản phẩm, hai khách đặt cùng lúc | Một đơn thành công, tồn kho không âm | Đạt ngày 14/12, 3/3 lần chạy | Kết quả chạy 14/12 |
 | TC18 | F16 | Mã còn 1 lượt, hai khách đặt cùng lúc | Chỉ một đơn được giảm, số lượt không vượt giới hạn | Đạt ngày 14/12, 3/3 lần chạy | Kết quả chạy 14/12 |
+| TC19 | F02 | Nhập sai mật khẩu 5 lần liên tiếp | Tài khoản bị tạm khóa 15 phút, kể cả khi sau đó nhập đúng | Chưa chạy | — |
 
 "Kết quả chạy 14/12" và "Báo cáo Chương 4" là hồ sơ của báo cáo đồ án, không nằm trong repo.
 

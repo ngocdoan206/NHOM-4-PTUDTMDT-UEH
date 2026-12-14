@@ -10,7 +10,7 @@
 | 2 | SimilarWeb – Similar sites | petmart.vn, tháng 8–10/2026 | paddy.vn, tropicpet.vn, lolipet.net, 2vet.vn, helipet.vn |
 | 3 | Google, chế độ ẩn danh | Từ khóa "spa grooming thú cưng TP.HCM" | cunsieupham.com, fagopet.vn, petmart.vn |
 | 4 | Google, chế độ ẩn danh | Từ khóa "pet grooming" | petpro.com.vn, petsaigon.vn |
-| 5 | [Cần Ngọc xác nhận: tìm thấy puchi.pet qua kênh và từ khóa nào, ngày nào] | | puchi.pet |
+| 5 | | | puchi.pet |
 
 Giới hạn: số liệu SimilarWeb là ước tính; bản giới hạn chỉ hiện tên 5 website đầu và chỉ lọc được phạm vi toàn cầu ở bước 2.
 
@@ -79,8 +79,6 @@ Khi các chức năng chính đã chạy, nhóm tham khảo thêm những websit
 | [Fresha](https://www.fresha.com/) | Lịch trong ngày chia cột theo nhân viên | Lịch hẹn của Admin | 12/12/2026 |
 | [Groomit](https://www.groomit.me/) | Hỏi đặc điểm thú cưng trước khi hiện giá | Báo giá, bước 1 đặt lịch | 14/12/2026 |
 | Ruff to Radiant | Phần mở đầu và nét gạch chân vẽ tay | Trang chủ | 12/12/2026 |
-
-[Cần Ngọc xác nhận: địa chỉ trang chủ của Ruff to Radiant]
 
 ## 7. Hạn chế của khảo sát
 
