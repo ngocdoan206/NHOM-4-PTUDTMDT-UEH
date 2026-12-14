@@ -110,3 +110,8 @@ Nhóm cảm ơn TS. Nguyễn Mạnh Tuấn đã hướng dẫn và góp ý trong
 
 - `dotnet build` còn cảnh báo bảo mật NU1902 của gói Identity.
 - Hoàn tiền làm thủ công vì dùng VNPay sandbox: hệ thống chỉ ghi trạng thái "Chờ hoàn" và "Đã hoàn".
+- Trang ca làm của groomer: ở bề rộng 1280 px, thẻ ngày nghỉ đè lên bảng ca.
+- Form lịch tại quầy xóa tên, số điện thoại đã nhập khi đổi loài, cân nặng, dịch vụ hoặc groomer.
+- Thông báo lỗi phiếu kết quả không nhắc trạng thái "Đang thực hiện", dù trạng thái này đã lập được phiếu.
+- Buổi nhiều bé hoặc nhiều dịch vụ chỉ lập được một phiếu kết quả ở dịch vụ cuối.
+- Trang chi tiết chưa có nội dung quy trình spa và thành phần sản phẩm.
