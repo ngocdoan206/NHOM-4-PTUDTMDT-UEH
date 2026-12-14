@@ -748,8 +748,8 @@ CÁCH TRẢ LỜI
 #### B2-TH-01 – Thiết kế hệ thống nhận diện UI & Viết tài liệu docs/ui-design.md
 
 - **Công cụ:** Gemini
-- **Bước đề bài:** Buổi 2 – Bước 2 (Mục 3.1) & Bước 3 (Mục 4.1)[cite: 34, 35, 36, 37]
-- **Mục đích:** Xây dựng và thống nhất hệ thống thiết kế UI (Design System) cho toàn bộ website PawCare bao gồm: Bảng màu 7 màu, Kiểu chữ Nunito, Khoảng cách Spacing 8-point, Các mốc Responsive (1366px, 768px, 390px), Quy ước Nút bấm / Thẻ / Naming class[cite: 25, 26, 35]; kiểm tra độ tương phản tiếp cận (Accessibility) qua WebAIM Contrast Checker; xuất nội dung tài liệu `docs/ui-design.md`[cite: 26, 35].
+- **Bước đề bài:** Buổi 2 – Bước 2 (Mục 3.1) & Bước 3 (Mục 4.1).
+- **Mục đích:** Xây dựng và thống nhất hệ thống thiết kế UI (Design System) cho website PawCare, bao gồm bảng màu, kiểu chữ Nunito, hệ thống khoảng cách 8-point, các mốc kiểm thử responsive (1366px, 768px, 390px), quy ước nút bấm, thẻ và đặt tên class; kiểm tra độ tương phản qua WebAIM Contrast Checker và xây dựng tài liệu `docs/ui-design.md`.
 
 **Prompt:**
 
@@ -784,8 +784,8 @@ CÁCH TRẢ LỜI
 - Kiểm tra tương phản (Accessibility): Khi kiểm tra thử nghiệm cặp chữ Trắng trên nền Xanh ngọc (#00A896) qua WebAIM Contrast Checker, hệ thống báo Fail với tỉ lệ tương phản 2.98:1 (chưa đạt chuẩn WCAG AA). Đã điều chỉnh lại quy tắc nút bấm: Nút chính (.btn-primary) dùng màu nền Cam Nhấn (#f78c57) chữ #212529 hoặc nền Xanh ngọc đậm (#028090) chữ Trắng để đạt tỉ lệ tương phản chuẩn.   
 - Khắc phục liên kết ảnh Logo: File ui-design.md nằm trong thư mục docs/ còn tệp ảnh logo nằm trong thư mục images/ ở cấp thư mục gốc. Đã điều chỉnh đường dẫn tương đối từ ./assets/ thành ../images/logo-icon.png để hiển thị đúng ảnh.   
 - Xử lý phản hồi trên GitHub Pull Request: Khi nhận review trên GitHub PR về lỗi lặp đoạn văn bản trong mục "Quy ước viết code giao diện", đã tiến hành xóa phần thừa trong file, thực hiện git commit, git push cập nhật nhánh riêng và ấn chọn "Resolve conversation".   
-image_dac136.png
 - Kiểm tra: Dán mã Markdown vào tệp docs/ui-design.md, kiểm tra hiển thị qua Markdown Preview VS Code rồi commit lên nhánh riêng.
+- Bảng màu trên phản ánh phương án thiết kế ban đầu tại Buổi 2. Trong các giai đoạn tiếp theo, nhóm tiếp tục điều chỉnh hệ thống màu sắc để cải thiện độ tương phản và đồng bộ giao diện. Bảng màu chính thức được cập nhật tại `docs/ui-design.md`.
 #### B3-TH-01 – Xây dựng bộ hàm tính giá dịch vụ biến đổi (price-calculator.js)
 
 - **Công cụ:** Gemini
@@ -802,7 +802,15 @@ NHIỆM VỤ: Viết 3 hàm:
 2. getBasePrice(product): trả về giá gốc.
 3. calculatePrice(product, options): tính giá tạm tính = giá gốc + phụ thu cân nặng (<5kg, 5-10kg, 10-20kg, >20kg) + phụ thu lông (short/long) + phụ thu Mèo (+50.000đ).
 RÀNG BUỘC: Không đụng DOM/giao diện, không đụng localStorage, gán 3 hàm vào window, dịch vụ cố định trả về giá gốc.
-B4-TH-01 – Phân tích yêu cầu và triển khai hiệu ứng giao diện (Issue #112)
+```
+
+**Kết quả và cách xử lý:**
+
+- AI hỗ trợ đề xuất cấu trúc ba hàm `isPricedService`, `getBasePrice` và `calculatePrice` phục vụ tính giá dịch vụ trên bản frontend.
+- Phương án triển khai tách logic tính giá khỏi giao diện và localStorage để thuận tiện tích hợp với các thành phần khác.
+- Nội dung thuộc giai đoạn frontend thử nghiệm, trước khi dự án chuyển sang ASP.NET Core MVC.
+
+#### B4-TH-01 – Phân tích yêu cầu và triển khai hiệu ứng giao diện (Issue #112)
 
 Công cụ: ChatGPT.
 
@@ -844,7 +852,7 @@ Thành viên trực tiếp bổ sung mã nguồn, chạy thử trên trình duy�
 
 Quyết định: Áp dụng ba hiệu ứng trên bản thử nghiệm frontend. Chưa tích hợp chính thức vào ASP.NET Core MVC do các Views chức năng chưa được merge đầy đủ vào nhánh main.
 
-B4-TH-02 – Tạo hình ảnh và triển khai thành phần trang trí giao diện
+#### B4-TH-02 – Tạo hình ảnh và triển khai thành phần trang trí giao diện
 
 Công cụ: ChatGPT và công cụ tạo hình ảnh AI.
 
@@ -892,7 +900,7 @@ Giữ hình chó ló đầu PNG, điều chỉnh vị trí và kích thước b�
 
 Sử dụng chung một tệp trang-tri.css để thuận tiện bảo trì và đảm bảo tính nhất quán giữa các trang.
 
-B4-TH-03 – Rà soát và khắc phục lỗi giao diện trong quá trình triển khai
+#### B4-TH-03 – Rà soát và khắc phục lỗi giao diện trong quá trình triển khai
 
 Công cụ: ChatGPT.
 
@@ -938,7 +946,7 @@ Thành viên trực tiếp thực hiện các thao tác sửa mã, tải lại t
 
 Quyết định: Không áp dụng phương án viết lại toàn bộ CSS bố cục. Giữ nguyên các stylesheet gốc, khôi phục những liên kết bị thiếu và giới hạn phần bổ sung trong các tệp hiệu ứng, trang trí cùng các class HTML cần thiết.
 
-B4-TH-04 – Kiểm thử responsive và khả năng giảm chuyển động
+#### B4-TH-04 – Kiểm thử responsive và khả năng giảm chuyển động
 
 Công cụ: ChatGPT.
 
@@ -986,7 +994,7 @@ thanh-tien-trinh.png
 
 Quyết định: Ghi nhận kết quả kiểm thử trên bản frontend thử nghiệm. Cần thực hiện lại các trường hợp kiểm thử sau khi tích hợp vào website ASP.NET Core MVC để đảm bảo kết quả phản ánh đúng hệ thống chính thức.
 
-B4-TH-05 – Rà soát trạng thái repository và lập phương án tích hợp MVC
+#### B4-TH-05 – Rà soát trạng thái repository và lập phương án tích hợp MVC
 
 Công cụ: ChatGPT.
 
@@ -3549,11 +3557,13 @@ Mã của giai đoạn này có dạng `B3-<chữ viết tắt>-<số>`. Các m�
 | B3-HH-01 | 07–09/12 | Hạnh | Claude | F09, F10, F12, F22 | #131, #132, #135 |
 | B3-TH-01 | 09/11 | Hà | Gemini | Hàm tính giá dịch vụ bản frontend (price-calculator.js) | #76 |
 | B3-TH-02 | 08–12/12 | Hà | ChatGPT | Hiệu ứng và responsive trên bản MVC | #139 |
-| B4-TH-01 | 08–09/12 | Hà | ChatGPT | Phân tích yêu cầu và triển khai hiệu ứng giao diện | #112 |
-| B4-TH-02 | 08–09/12 | Hà | ChatGPT, công cụ tạo hình ảnh AI | Hình ảnh và thành phần trang trí giao diện | #112 |
-| B4-TH-03 | 08–09/12 | Hà | ChatGPT | Rà soát và khắc phục lỗi giao diện | #112 |
-| B4-TH-04 | 08–09/12 | Hà | ChatGPT | Kiểm thử responsive và giảm chuyển động | #112 |
-| B4-TH-05 | 08–09/12 | Hà | ChatGPT | Rà soát repository và phương án tích hợp MVC | #112 |
+| B3-TH-03 | 14/12 | Hà | ChatGPT | Rà soát tài liệu UI và chú thích mã nguồn | |
+| B4-TH-01 | 08–09/12 | Hà | ChatGPT | Phân tích yêu cầu và triển khai hiệu ứng giao diện | #139 |
+| B4-TH-02 | 08–09/12 | Hà | ChatGPT, công cụ tạo hình ảnh AI | Hình ảnh và thành phần trang trí giao diện | #139 |
+| B4-TH-03 | 08–09/12 | Hà | ChatGPT | Rà soát và khắc phục lỗi giao diện | #139 |
+| B4-TH-04 | 08–09/12 | Hà | ChatGPT | Kiểm thử responsive và giảm chuyển động | #139 |
+| B4-TH-05 | 08–09/12 | Hà | ChatGPT | Rà soát repository và phương án tích hợp MVC | #139 |
+| B4-TH-06 | 09/12 | Hà | ChatGPT | Tích hợp hiệu ứng vào MVC và kiểm thử theo góp ý PR | #139 |
 | B3-PBN-02 | 06–09/12 | Phạm Bảo Ngọc | OpenAI Codex | F04, F05, F06 | #115 |
 | B3-HG-01 | 07–09/12 | Giao | | F07, F13, F14, F15, F20 | #145 |
 
@@ -3722,7 +3732,27 @@ Người thực hiện: Nguyễn Thanh Hà · Thời gian: 08–12/12/2026 · C�
 | Đầu trang hai hàng để hết chồng menu | Một hàng kèm menu tài khoản | Theo đầu trang mới của nhóm |
 | Carousel riêng từ bản thử nghiệm | Dùng carousel banner có sẵn | Tránh hai cơ chế trùng nhau |
 
-**Cách nhóm kiểm chứng:** Trưởng nhóm review yêu cầu đưa hiệu ứng vào `backend/` và khôi phục `frontend/`. Build 0 lỗi; không tràn ngang ở ba khổ; thử nút chuyển và tạm dừng banner.
+**Cách nhóm kiểm chứng:** Trưởng nhóm review và yêu cầu đưa hiệu ứng vào `backend/PawCare.Web/`, đồng thời khôi phục thư mục `frontend/` về baseline. Thành viên trực tiếp chạy build trên .NET 10, kết quả 0 lỗi và 7 cảnh báo cũ ngoài phạm vi Issue #112. Kiểm thử trang chủ MVC tại localhost ở ba kích thước 1366px, 768px và 390px, không phát hiện tràn ngang. Kiểm tra hoạt động của nút chuyển banner và tạm dừng/tiếp tục carousel. Các kết quả kiểm thử chi tiết và giới hạn kiểm chứng được ghi tại mục B4-TH-06.
+
+### B3-TH-03 – Rà soát tài liệu UI và chú thích mã nguồn
+
+Người thực hiện: Nguyễn Thanh Hà · Thời gian: 14/12/2026 · Công cụ: ChatGPT
+
+**Mục đích:** Rà soát tài liệu `docs/ui-design.md` sau khi nhóm cập nhật mã nguồn, đảm bảo nội dung mô tả phù hợp với phiên bản ASP.NET Core MVC hiện tại.
+
+**Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** Đối chiếu tài liệu thiết kế với mã nguồn CSS, JavaScript và Razor Views; xác định các nội dung chưa chính xác, trùng lặp hoặc chưa cập nhật; đề xuất chỉnh sửa trong phạm vi được giao. Kiểm tra chú thích tiếng Việt và nhật ký sử dụng AI của thành viên.
+
+| AI đề xuất | Thành viên quyết định | Lý do |
+|---|---|---|
+| Cập nhật đường dẫn và phạm vi sử dụng biến CSS | Áp dụng vào tài liệu | Phù hợp với cấu trúc MVC hiện tại |
+| Chuẩn hóa bảng màu, typography và breakpoint | Điều chỉnh tài liệu theo code | Tránh sai lệch giữa tài liệu và triển khai |
+| Cập nhật quy định về nút, biểu tượng, Header và hiệu ứng | Áp dụng vào tài liệu | Phản ánh các thành phần đã được triển khai |
+| Chuẩn hóa chú thích trong `trang-tri.css` | Chỉnh chú thích và định dạng | Tăng khả năng đọc và bảo trì |
+| Thay đổi CSS chức năng để khớp quy định cũ | Không thực hiện | Ưu tiên phản ánh đúng hệ thống hiện tại và tránh ảnh hưởng công việc của thành viên khác |
+
+**Cách kiểm chứng:** Thành viên trực tiếp cập nhật repository, sử dụng PowerShell, Git Grep và đọc nội dung mã nguồn để đối chiếu từng nội dung tài liệu. Các chỉnh sửa được thực hiện trong VS Code và kiểm tra lại bằng Git Diff trước khi gửi Pull Request.
+
+**Giới hạn:** Việc đọc mã nguồn không thay thế kiểm thử thực tế trên Somee. Kết quả kiểm thử được ghi riêng tại `docs/testing/ket-qua-somee-14-12.md` sau khi thực hiện.
 
 ## Phạm Bảo Ngọc
 

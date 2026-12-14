@@ -18,14 +18,13 @@ Tài liệu này quy định các tiêu chuẩn về màu sắc, kiểu chữ, k
 
 ### 1.2. Màu bổ sung cho Header
 
-Các màu dưới đây chỉ dùng cho Header, được khai báo trong `:root` của `css/style.css`.
-
+Các màu dưới đây được khai báo trong `:root` của `backend/PawCare.Web/wwwroot/css/base.css`, chủ yếu dùng cho Header và được tái sử dụng ở các thành phần giao diện khác nhằm đảm bảo tính nhất quán.
 | Vai trò | Mã màu | Biến CSS | Ghi chú |
 | :--- | :--- | :--- | :--- |
-| Nền Header | `#E8F5F3` | `--color-header-bg` | Teal rất nhạt, tách Header khỏi nền web. |
-| Đường kẻ dưới Header | `#B8DCD7` | `--color-header-line` | Chỉ trang trí, đường kẻ mảnh 1px. |
-| Cam đậm hơn Accent | `#EF6551` | `--color-accent-hover` | Viền thanh giữ chỗ đã hết hạn; nút "Đặt lịch" trên Header dùng màu Chính. |
-| Vầng sáng focus ô tìm kiếm | `#BFDEDB` | `--color-focus-ring` | Dùng kèm viền `#00665C` khi focus. |
+| Nền Header | `#E8F5F3` | `--color-header-bg` | Nền teal nhạt cho Header và một số khối giao diện phụ. |
+| Đường viền | `#B8DCD7` | `--color-header-line` | Đường kẻ dưới Header, viền thẻ và các đường phân cách nội dung. |
+| Cam đậm hơn Accent | `#EF6551` | `--color-accent-hover` | Dùng cho trạng thái nhấn mạnh, chẳng hạn viền thanh giữ chỗ đã hết hạn. |
+| Vầng sáng focus | `#BFDEDB` | `--color-focus-ring` | Dùng cho trạng thái focus của ô tìm kiếm, biểu mẫu, nút và các thành phần tương tác. |
 
 ### 1.3. Màu dùng lại và màu tạm
 
@@ -35,9 +34,10 @@ Các màu dưới đây chỉ dùng cho Header, được khai báo trong `:root`
 
 ### 1.4. Quy tắc dùng màu
 
-- Mọi mã màu chỉ được khai báo trong `:root`. Phần còn lại của CSS dùng `var(--tên-biến)`.
+- Các màu thuộc hệ thống nhận diện chung được ưu tiên khai báo dưới dạng biến CSS trong `:root` và tái sử dụng thông qua `var(--tên-biến)`. Một số màu đặc thù của từng thành phần được khai báo trực tiếp hoặc thông qua biến CSS riêng trong các tệp CSS tương ứng.
 - Màu logo `#00A090` chỉ dùng trang trí, không dùng cho chữ (độ tương phản trên nền trắng thấp).
-- Màu `#C93F2A` chỉ dùng cho nút hành động chính, các điểm nhấn gắn với nút đó và nhãn Flash sale. Màu này thay `#FC7060` ở nút vì chữ trắng trên `#C93F2A` đạt tương phản 4,97:1, còn trên `#FC7060` chỉ đạt 2,75:1.
+- Màu `#C93F2A` được ưu tiên sử dụng cho các nút hành động chính, nhãn Flash sale và các điểm nhấn cần thu hút sự chú ý, chẳng hạn gợi ý trong luồng đặt lịch và mốc chăm sóc tiếp theo. Màu `#B23624` được sử dụng cho trạng thái hover của nút CTA.
+- Màu `#C93F2A` có độ tương phản với chữ trắng tốt hơn màu trang trí `#FC7060`, giúp cải thiện khả năng đọc nội dung trên nút hành động.
 - Màu `#FC7060` chỉ dùng trang trí (nét gạch dưới tiêu đề, huy hiệu số giỏ hàng, nền đồng hồ flash sale với chữ tối), không dùng cho chữ, nút hành động chính hay vòng focus.
 
 ### 1.5. Nhãn (Badge)
@@ -63,12 +63,32 @@ Dự án sử dụng phông chữ **Nunito**.
 | **Body (Nội dung thường)** | `16px` (1rem) | Regular (400) | |
 | **Small (Chữ nhỏ/ghi chú)** | `14px` (0.875rem)| Regular (400) |  |
 
+- Font chữ dự phòng: `system-ui`, `sans-serif`.
+- Chiều cao dòng (line-height): `1.5` đối với nội dung
+  thường và `1.25` đối với các tiêu đề H1, H2, H3.
+- Trên điện thoại (`max-width: 599px`), tiêu đề H1 giảm
+  xuống `28px` và H2 giảm xuống `20px` để phù hợp với
+  không gian hiển thị.
+- Các thành phần đặc thù như tiêu đề Hero trang chủ
+  có thể sử dụng kích thước chữ riêng.
+
 ### 2.1. Ngắt dòng
 
-- Tiêu đề H1, H2, H3 cân dòng (`text-wrap: balance`).
-- Đoạn văn và mục danh sách tránh để một từ lẻ ở dòng cuối (`text-wrap: pretty`).
-- Số tiền, nhãn, giờ hẹn và tên bé không xuống dòng (`white-space: nowrap`).
-- Tên mặt hàng dài thì xuống dòng, không tràn khỏi thẻ.
+- Các tiêu đề H1, H2, H3 và tiêu đề thành phần tại
+  những khu vực được áp dụng sử dụng `text-wrap: balance`
+  để cân đối nội dung giữa các dòng.
+- Đoạn văn và mục danh sách tại các khu vực phù hợp
+  sử dụng `text-wrap: pretty` để hạn chế dòng cuối
+  chỉ còn một từ.
+- Số tiền, nhãn và thông tin thời gian sử dụng
+  `white-space: nowrap` tại các thành phần cần giữ
+  nội dung trên cùng một dòng.
+- Tên bé trong thẻ chọn của luồng đặt lịch được
+  hiển thị trên một dòng và rút gọn bằng dấu ba chấm
+  nếu vượt quá chiều rộng cho phép.
+- Tên mặt hàng, tên bé tại trang hồ sơ và các nội dung
+  dài được phép ngắt dòng thông qua `overflow-wrap`
+  để tránh tràn khỏi vùng chứa.
 
 ## 3. Khoảng cách (Spacing)
 
@@ -77,27 +97,51 @@ Dự án sử dụng phông chữ **Nunito**.
 - **24px:** Khoảng cách trung bình (giữa các section nhỏ).
 - **32px, 48px & 64px:** Khoảng cách lớn (giữa các section chính của trang).
 
-Bố cục theo lưới **8px**: khoảng cách giữa các khối và nút là bội số của 8.
+Bố cục ưu tiên hệ thống khoảng cách theo lưới **8px**,
+sử dụng các biến CSS `--space-1`, `--space-2`,
+`--space-3`, `--space-4`, `--space-6` và `--space-8`.
+Một số thành phần đặc thù có thể điều chỉnh khoảng
+cách để phù hợp với nội dung và khả năng tương tác.
 
 ## 4. Logo dự án
 
-- **Logo vuông (Dùng cho Header/Favicon):** 
+- **Logo vuông (Dùng cho Header):**
   ![Logo vuông](../backend/PawCare.Web/wwwroot/images/logo/logo-icon.png)
 - **Logo đầy đủ (Dùng cho Footer/Giới thiệu):**
   ![Logo đầy đủ](../backend/PawCare.Web/wwwroot/images/logo/logo-full.png)
+- **Favicon:** Sử dụng `favicon.ico` và ảnh
+  `images/favicon/favicon-32.png`. Biểu tượng dành cho
+  thiết bị Apple sử dụng `images/favicon/apple-touch-icon.png`.
 
 ## 5. Các mốc hiển thị (Responsive Breakpoints)
 
-- **Mobile (điện thoại):** kiểm thử ở `390px`; áp dụng khi `max-width: 599px`
-- **Tablet (máy tính bảng):** kiểm thử ở `768px`; áp dụng khi `max-width: 1023px`
-- **Desktop (máy tính):** kiểm thử ở `1366px`; là bố cục mặc định
-- **Tablet (Máy tính bảng):** `768px` 
-- **Desktop (Máy tính bàn/Laptop):** `1366px`
+Giao diện khách hàng được xây dựng theo phương pháp Desktop-first,
+với ba kích thước kiểm thử tham chiếu:
+
+| Thiết bị | Kích thước kiểm thử | Breakpoint tham chiếu |
+| :--- | :--- | :--- |
+| Mobile | `390px` | `max-width: 599px` |
+| Tablet | `768px` | `max-width: 1023px` |
+| Desktop | `1366px` | Bố cục mặc định |
+
+Một số thành phần sử dụng breakpoint riêng:
+
+- Header: thu gọn điều hướng từ `1279px` trở xuống.
+- Luồng đặt lịch: điều chỉnh bố cục từ `991px` trở xuống.
+- Giỏ hàng: điều chỉnh tại `768px` và `575.98px`.
+- Các thành phần trên màn hình nhỏ: sử dụng thêm các
+  breakpoint phù hợp để hạn chế tràn ngang và tối ưu thao tác.
+
+Giao diện quản trị sử dụng hệ breakpoint riêng trong
+`admin-shell.css` và các tệp CSS liên quan.
+
+Các kích thước kiểm thử là mốc tham chiếu, không phải
+chiều rộng cố định của giao diện.
 
 ## 6. Quy ước đặt tên & Thành phần dùng chung
 
 - **Thành phần dùng chung:**
-  - **Nút bấm (Buttons):** Bo góc `border-radius: 8px`, cao `40px` (`48px` ở thanh dưới cùng trên điện thoại), cách nhau `8px`. Có hiệu ứng chuyển màu mượt (`0.2s`). Các nút cùng hàng rộng bằng nhau; trên điện thoại xếp dọc, rộng 100%.
+  - **Nút bấm (Buttons):** Bo góc `8px`, chiều cao tối thiểu `40px`, khoảng cách giữa các nút trong nhóm là `8px`. Các nút kích thước lớn (`.btn-large`, `.btn-lg`) trong giao diện khách hàng có chiều cao tối thiểu `48px`. Nút dùng chung có hiệu ứng chuyển màu trong `0.2s`. Nhóm nút trong luồng đặt lịch (`.bk-row`) được bố trí cân đối và chuyển sang bố cục dọc, rộng `100%` từ `599px` trở xuống. Các nhóm nút khác được điều chỉnh theo đặc điểm của từng thành phần.
 
 | Class | Dùng cho | Nền / viền / chữ | Hover |
 | :--- | :--- | :--- | :--- |
@@ -109,9 +153,9 @@ Bố cục theo lưới **8px**: khoảng cách giữa các khối và nút là 
 | `.btn-danger-outline` | Bỏ, hủy lịch | Nền Trắng, viền và chữ `#B3261E` | Nền `#B3261E`, chữ Trắng |
 
   - **Thẻ (Cards):** Nền Trắng, bo góc `12px`.
-  - **Header:** nền `#E8F5F3`, đường kẻ dưới `1px` màu `#B8DCD7`. Logo bên trái; tiếp theo là menu (Trang chủ, Dịch vụ & Sản phẩm, Lộ trình chăm sóc, Báo giá, Giới thiệu, Hỏi đáp), nút tìm kiếm, nút Đặt lịch, giỏ hàng và khu tài khoản. Từ `1279px` trở xuống, menu và ô tìm kiếm gom vào nút ☰.
+  - **Header:** Nền `#E8F5F3`, đường kẻ dưới `1px` màu `#B8DCD7`. Logo bên trái; tiếp theo là menu (Trang chủ, Dịch vụ & Sản phẩm, Giới thiệu, Lộ trình chăm sóc, Báo giá, Hỏi đáp), nút tìm kiếm, nút Đặt lịch, giỏ hàng và khu tài khoản. Từ `1280px` trở lên, menu nằm trên cùng hàng Header và ô tìm kiếm được mở bằng nút kính lúp. Từ `1279px` trở xuống, menu và ô tìm kiếm được thu vào nút hamburger. Trên điện thoại (`max-width: 599px`), các mục tài khoản cũng được đưa vào menu để duy trì bố cục Header một hàng.
     - **Menu:** chữ `#212529`. Hover: chữ `#00665C`, nền trắng, viền `#00665C`. Trang hiện tại (`aria-current`): chữ `#007A6E`, nền trắng, viền `#007A6E`.
-    - **Ô tìm kiếm:** nền trắng, viền `1px` `#5C6570`, bo tròn hoàn toàn (`999px`), icon kính lúp bên trái. Hover: viền `#007A6E`. Focus: viền `#00665C` kèm vầng sáng `#BFDEDB`. Nhãn "Tìm kiếm" chỉ dành cho trình đọc màn hình.
+    - **Ô tìm kiếm:** nền trắng, viền `1px` `#5C6570`, bo tròn hoàn toàn (`999px`), icon kính lúp bên trái. Hover: viền `#007A6E`. Focus: viền `#00665C` kèm vầng sáng `#BFDEDB`. Nhãn "Tìm kiếm" chỉ dành cho trình đọc màn hình. Hỗ trợ gợi ý dịch vụ, sản phẩm khi người dùng nhập từ khóa.
     - **Giỏ hàng:** ô vuông `40px`, nền trắng, viền `1px` `#5C6570`, bo góc `8px`, icon giỏ hàng màu Chính `#007A6E`.
   - **Footer (chân trang):** 4 cột và một hàng dưới.
     - Cột 1: logo, giới thiệu, địa chỉ, hotline, giờ mở cửa.
@@ -119,26 +163,40 @@ Bố cục theo lưới **8px**: khoảng cách giữa các khối và nút là 
     - Cột 3: Mua sắm.
     - Cột 4: Hỗ trợ.
     - Hàng dưới: liên kết các trang chính sách (Đặt lịch, hủy và cọc · Đổi trả · Vận chuyển và lấy tại tiệm · Thanh toán · Bảo mật thông tin · Điều khoản sử dụng · Quy định tiếp nhận thú cưng) và dòng bản quyền.
-  - **Biểu tượng (Icons):** dùng SVG inline theo phong cách outline của thư viện Lucide, kích thước `20px`, `stroke-width="2"`, màu kế thừa qua `currentColor`. Không dùng file ảnh hoặc emoji làm icon giao diện.
-  - **Liên kết và focus:** liên kết chữ màu Chính `#007A6E`, hover `#00665C`. Focus bàn phím (`:focus-visible`): vòng viền `3px` màu `#00665C`, cách `2px`.
+  - **Biểu tượng (Icons):** Ưu tiên sử dụng SVG theo phong cách outline, với `stroke-width="2"` và màu kế thừa qua `currentColor`. Header sử dụng SVG inline, chủ yếu có kích thước `20px`. Các thành phần nghiệp vụ sử dụng thêm bộ biểu tượng Tabler Icons (giấy phép MIT) thông qua `_Icon.cshtml`, với kích thước hiển thị `18px` (`.ti`) hoặc `32px` (`.ti-32`). Kích thước biểu tượng được điều chỉnh phù hợp với từng thành phần.
+  - **Liên kết và focus:** Liên kết sử dụng màu Chính `#007A6E`, hover `#00665C`. Focus bàn phím (`:focus-visible`) sử dụng vòng viền thường là `3px`, cách `2px`, với màu `#00665C` hoặc `--color-focus-ring` (`#BFDEDB`) tùy thành phần. Các ô nhập và lựa chọn trong biểu mẫu có thể sử dụng thêm viền hoặc hiệu ứng box-shadow màu teal để thể hiện trạng thái focus.
 - **Quy ước viết code giao diện:**
   - Tên class viết theo kiểu `kebab-case` (VD: `product-card`, `btn-primary`).
   - Tên file hình ảnh/logo viết chữ thường, không dấu, cách nhau bằng gạch ngang.
 
 ## 7. Hiệu ứng và trang trí
 
-| Hiệu ứng | Mục đích |
+| Hiệu ứng / Thành phần | Mục đích |
 |---|---|
-| Banner trang chủ tự chuyển, có nút tạm dừng | Giới thiệu nhiều ưu đãi trong một khung mà khách vẫn kiểm soát được |
-| Nội dung hiện dần khi cuộn (`.scroll-reveal`) | Dẫn mắt theo từng khối nội dung |
-| Thanh bước đặt lịch làm nổi bước hiện tại | Khách biết đang ở bước nào, còn bao nhiêu bước |
-| Thẻ, nút, ảnh đổi trạng thái khi rê chuột hoặc focus | Cho biết phần tử bấm được |
-| Đồng hồ đếm ngược flash sale và giữ chỗ | Cho biết thời gian còn lại, do máy chủ cung cấp mốc |
-| Nút phát video nhấp nháy ở trang Giới thiệu | Gợi ý bấm xem video |
-| Ngăn kéo bộ lọc, toast "đã thêm vào giỏ" | Phản hồi thao tác mà không tải lại trang |
-| Mép gợn sóng giữa các khối và ở chân trang | Phân tách khối nội dung mềm mại, đồng bộ nhận diện |
+| Banner trang chủ tự chuyển, có nút chuyển và tạm dừng | Giới thiệu nhiều ưu đãi trong một khung mà khách vẫn kiểm soát được |
+| Nội dung hiện dần khi cuộn (`.scroll-reveal`) | Dẫn mắt theo từng khối nội dung; sử dụng IntersectionObserver và chỉ chạy hiệu ứng một lần |
+| Thanh bước đặt lịch (`.booking-stepper`) | Làm nổi bật bước hiện tại và các bước đã hoàn thành |
+| Hiệu ứng hover và focus của nút, thẻ, hình ảnh | Phản hồi trạng thái tương tác của người dùng |
+| Đồng hồ đếm ngược Flash sale và giữ chỗ | Hiển thị thời gian còn lại |
+| Nút phát video tại trang Giới thiệu | Gợi ý khách xem video |
+| Ngăn kéo bộ lọc và toast thêm vào giỏ hàng | Hỗ trợ tương tác và phản hồi thao tác |
+| Dải tiêu đề có hình minh họa và hoa văn dấu chân (`.page-hero`) | Tạo nhận diện thống nhất giữa các trang |
+| Nét cọ dưới tiêu đề (`.u-brush`) | Nhấn mạnh nội dung theo màu Accent |
+| Hình minh họa tại trạng thái trống (`.pc-trong`) | Hướng dẫn khách thực hiện thao tác tiếp theo |
+| Nền họa tiết dấu chân (`.tt-nen-chan`) | Tăng tính nhận diện thương hiệu |
+| Hình cún ló đầu (`.tt-lo-dau`) | Tạo điểm nhấn trang trí cho khu vực đặt lịch |
+| Mép gợn sóng giữa các khối và chân trang (`.tt-song`) | Phân tách nội dung mềm mại, đồng bộ nhận diện |
 
-Mọi chuyển động đều tắt hoặc giảm khi người dùng bật `prefers-reduced-motion`.
+### 7.1. Triển khai kỹ thuật
+
+- `effects.css`: định dạng hiệu ứng, thanh bước đặt lịch và điều chỉnh responsive.
+- `effects.js`: xử lý Scroll Reveal bằng IntersectionObserver, hỗ trợ điều hướng bằng bàn phím và chế độ giảm chuyển động.
+- `trang-tri.css`: định dạng họa tiết dấu chân, hình cún ló đầu và mép sóng chân trang.
+- `decor.css`: dải tiêu đề, nét cọ, biểu tượng và thành phần trang trí dùng chung.
+
+Hiệu ứng Scroll Reveal sử dụng thời gian chuyển động `0.55s`, với khoảng dịch chuyển `24px` trên desktop và `12px` trên điện thoại.
+
+Các hiệu ứng chuyển động chính hỗ trợ `prefers-reduced-motion` nhằm hạn chế chuyển động không cần thiết. Nội dung Scroll Reveal vẫn được hiển thị khi người dùng yêu cầu giảm chuyển động hoặc trình duyệt không hỗ trợ IntersectionObserver.
 
 ## 8. Màn hình đặt lịch
 
@@ -165,7 +223,7 @@ Mọi chuyển động đều tắt hoặc giảm khi người dùng bật `pref
 
 - Dải đếm ngược giữ chỗ dính dưới Header.
 - Thẻ xác nhận: ngày giờ, số bé, cách xếp, chi tiết giá từng bé, nút `.btn-outline` "Đổi giờ".
-- Chọn cách thanh toán, ô đồng ý chính sách lịch hẹn, nút `.btn-cta` "Xác nhận đặt lịch".
+- Chọn cách thanh toán, xác nhận đồng ý chính sách lịch hẹn. Nút `.btn-cta` hiển thị "Xác nhận đặt lịch" đối với lịch không yêu cầu cọc hoặc "Thanh toán cọc" kèm số tiền tương ứng đối với lịch yêu cầu đặt cọc.
 - Cột phải: tổng tiền, mã giảm giá, nút `.btn-danger-outline` "Bỏ giữ chỗ".
 
 ### Màn hoàn tất
