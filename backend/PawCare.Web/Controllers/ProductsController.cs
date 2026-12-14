@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
+using PawCare.Web.Models;
 using PawCare.Web.Services;
 using PawCare.Web.ViewModels;
 
@@ -41,6 +42,22 @@ public class ProductsController(ICatalogService catalogService, ReviewService re
         }
 
         return View(model);
+    }
+
+    // Gợi ý cho ô tìm kiếm (goi-y.js): trả JSON, giá là giá đang áp dụng (đang flash sale thì là giá giảm)
+    [HttpGet]
+    public async Task<IActionResult> GoiY(string q, CancellationToken cancellationToken)
+    {
+        var now = BookingRules.Now();
+        var ds = await catalogService.SuggestAsync(q, cancellationToken);
+        return Json(ds.Select(p => new
+        {
+            ten = p.Name,
+            loai = p.Type == ItemType.DichVu ? "Dịch vụ" : "Sản phẩm",
+            gia = (p.IsPriceFrom ? "Từ " : "") + TextHelper.FormatCurrency(p.CurrentPrice(now)),
+            anh = string.IsNullOrEmpty(p.ImageUrl) ? null : Url.Content("~/" + p.ImageUrl.TrimStart('~', '/')),
+            url = Url.Action(nameof(Details), new { id = p.Id })
+        }));
     }
 
     [HttpGet]

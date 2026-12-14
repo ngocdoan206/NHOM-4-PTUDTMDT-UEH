@@ -9,6 +9,7 @@ public interface ICatalogService
 {
     Task<HomeViewModel> GetHomeAsync(CancellationToken cancellationToken = default);
     Task<CatalogIndexViewModel> SearchAsync(CatalogFilterViewModel filter, CancellationToken cancellationToken = default);
+    Task<List<Product>> SuggestAsync(string q, CancellationToken cancellationToken = default);
     Task<ProductDetailsViewModel> GetDetailsAsync(int id, CancellationToken cancellationToken = default);
     Task<List<ProductCardViewModel>> GetCardsByIdsAsync(IEnumerable<int> ids, IReadOnlySet<int>? favoriteIds = null, CancellationToken cancellationToken = default);
 }
@@ -184,6 +185,29 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
             .OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToListAsync(cancellationToken);
 
         return new CatalogIndexViewModel { Filter = filter, Products = cards, Categories = categories };
+    }
+
+    // Gợi ý khi gõ ở ô tìm kiếm: cùng cách so tên như SearchAsync (không dấu, không phân biệt hoa thường),
+    // tối đa 6 mặt hàng đang bán; tên bắt đầu bằng từ khóa xếp trước. Chỉ một truy vấn, không nạp bảng liên quan.
+    public const int SuggestMinLength = 2;
+    public const int SuggestMaxLength = 50;
+
+    public async Task<List<Product>> SuggestAsync(string q, CancellationToken cancellationToken = default)
+    {
+        q = (q ?? string.Empty).Trim();
+        if (q.Length > SuggestMaxLength) q = q[..SuggestMaxLength];
+        var keyword = TextHelper.NormalizeVietnamese(q);
+        if (keyword.Length < SuggestMinLength) return [];
+
+        var products = await db.Products.AsNoTracking().Where(p => p.IsActive).ToListAsync(cancellationToken);
+        return products
+            .Select(p => (SanPham: p, Ten: TextHelper.NormalizeVietnamese(p.Name)))
+            .Where(x => x.Ten.Contains(keyword))
+            .OrderByDescending(x => x.Ten.StartsWith(keyword, StringComparison.Ordinal))
+            .ThenBy(x => x.SanPham.Name)
+            .Take(6)
+            .Select(x => x.SanPham)
+            .ToList();
     }
 
     public async Task<ProductDetailsViewModel> GetDetailsAsync(int id, CancellationToken cancellationToken = default)

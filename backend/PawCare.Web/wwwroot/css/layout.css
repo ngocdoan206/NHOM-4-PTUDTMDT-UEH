@@ -272,6 +272,107 @@ html:not(.js) .search-toggle {
   color: var(--color-primary-hover);
 }
 
+/* Danh sách gợi ý dưới ô tìm kiếm (goi-y.js). Cao tối đa chừa chỗ cho header và thanh quảng cáo ở đáy. */
+.goi-y {
+  max-height: min(420px, calc(100vh - 220px));
+  margin: 4px 0 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  text-align: left;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-header-line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.goi-y[hidden] {
+  display: none;
+}
+
+.goi-y li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 8px;
+  color: var(--color-text);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.goi-y li[aria-selected="true"],
+.goi-y li:hover {
+  background-color: #E8F5F3;
+}
+
+.goi-y img {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.goi-y-chu {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.goi-y-loai {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.goi-y-gia {
+  font-weight: 700;
+  color: #007A6E;
+  white-space: nowrap;
+}
+
+.goi-y mark {
+  padding: 0;
+  font-weight: 800;
+  color: inherit;
+  background: none;
+}
+
+.goi-y .goi-y-tat-ca {
+  justify-content: center;
+  font-weight: 600;
+  color: #007A6E;
+  text-align: center;
+}
+
+/* Trong menu ☰: danh sách nằm ngay dưới ô nhập, đẩy các mục sau xuống (không bị bảng menu cắt mất) */
+@media (max-width: 1279px) {
+  .search {
+    flex-wrap: wrap;
+  }
+
+  .search svg {
+    top: 22px;
+  }
+
+  .goi-y {
+    flex-basis: 100%;
+  }
+}
+
+/* Máy tính: danh sách nổi đè lên trang, rộng bằng ô nhập trong bảng tìm kiếm */
+@media (min-width: 1280px) {
+  .goi-y {
+    position: absolute;
+    top: calc(100% - var(--space-2));
+    right: calc(50% - 280px);
+    left: calc(50% - 280px);
+    z-index: 46;
+  }
+}
+
 /* Nút chỉ có biểu tượng: 🔍 (mở ô tìm kiếm) và ☰ (mở menu). Vùng bấm 44×44px. */
 .icon-btn {
   display: inline-flex;
