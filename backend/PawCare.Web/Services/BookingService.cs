@@ -60,6 +60,13 @@ public interface IBookingService
     // Có đủ groomer khác nhau làm được dịch vụ của từng bé để xếp Cùng lúc không (không xét giờ)
     Task<bool> CoTheCungLucAsync(YeuCauDatLich req);
 
+    // Hạn mức đặt online theo số lần không đến của tài khoản (Bước 3)
+    Task<HanMuc> LayHanMucAsync(string userId);
+    Task<int> DemLanHenSapToiAsync(string userId, DateTime now);
+
+    // Gợi ý các khung trống gần nhất trong hôm nay cho khách chờ tại quầy (không yêu cầu đặt trước 60 phút)
+    Task<List<MocTrong>> GoiYTaiQuayAsync(YeuCauDatLich req, DateTime now, int max);
+
     // Lỗi theo tài khoản: quá số lần hẹn chưa diễn ra; ngày cụ thể thì thêm "bé đã có lịch ngày này"
     Task<string> KiemTraTaiKhoanAsync(string userId, IEnumerable<int> petIds, DateOnly? date, DateTime now);
 
@@ -124,15 +131,42 @@ public class BookingService(ApplicationDbContext db) : IBookingService
         return GanKhacNhau(sets, new List<int>()) != null;
     }
 
-    public async Task<string> KiemTraTaiKhoanAsync(string userId, IEnumerable<int> petIds, DateOnly? date, DateTime now)
-    {
-        // Lần hẹn chưa diễn ra: có lịch ở tương lai, đơn chưa Hoàn tất / Hủy / Không đến, giữ chỗ còn hạn
-        var upcoming = await db.Orders.CountAsync(o => o.UserId == userId
+    // Lần hẹn chưa diễn ra: có lịch ở tương lai, đơn chưa Hoàn tất / Hủy / Không đến, giữ chỗ còn hạn
+    public Task<int> DemLanHenSapToiAsync(string userId, DateTime now) =>
+        db.Orders.CountAsync(o => o.UserId == userId
             && o.Status != OrderStatus.HoanTat && o.Status != OrderStatus.DaHuy && o.Status != OrderStatus.KhongDen
             && (o.Status != OrderStatus.ChoThanhToan || o.HoldExpiresAt == null || o.HoldExpiresAt > now)
             && o.Appointments.Any(a => a.StartAt > now && a.Status != OrderStatus.DaHuy));
-        if (upcoming >= BookingRules.MaxUpcomingOrders)
-            return $"Bạn đang có {upcoming} lần hẹn sắp tới. Mỗi tài khoản tối đa {BookingRules.MaxUpcomingOrders} lần hẹn chưa diễn ra; vui lòng đợi lần hẹn gần nhất xong rồi đặt tiếp.";
+
+    // Đếm động từ cờ CoTinhLoi trên đơn (không lưu cột trên tài khoản): hoàn tác "Không đến" chỉ cần tắt cờ, không bao giờ lệch số
+    public async Task<HanMuc> LayHanMucAsync(string userId)
+    {
+        if (string.IsNullOrEmpty(userId)) return BookingRules.TinhHanMuc(0);
+        var lan = await db.Orders.CountAsync(o => o.UserId == userId && o.CoTinhLoi);
+        return BookingRules.TinhHanMuc(lan);
+    }
+
+    // Khung trống gần nhất từ lúc này (không cần đặt trước 60 phút): lấy từ hôm nay; hết giờ mở cửa thì sang các ngày kế tiếp.
+    public async Task<List<MocTrong>> GoiYTaiQuayAsync(YeuCauDatLich req, DateTime now, int max)
+    {
+        var groomers = await GetActiveGroomersAsync();
+        var result = new List<MocTrong>();
+        for (var d = DateOnly.FromDateTime(now); result.Count < max && d <= DateOnly.FromDateTime(now).AddDays(7); d = d.AddDays(1))
+        {
+            var slots = await TimTrongNgayAsync(req, d, now, groomers, null, leadMinutes: 0);
+            result.AddRange(slots.Where(s => s.Start >= now).Take(max - result.Count));
+        }
+        return result;
+    }
+
+    public async Task<string> KiemTraTaiKhoanAsync(string userId, IEnumerable<int> petIds, DateOnly? date, DateTime now)
+    {
+        var hanMuc = await LayHanMucAsync(userId);
+        if (hanMuc.BiKhoa) return BookingRules.LockedMessage;
+
+        var upcoming = await DemLanHenSapToiAsync(userId, now);
+        if (upcoming >= hanMuc.ToiDaLanHen)
+            return $"Bạn đang có {upcoming} lần hẹn sắp tới. Tài khoản của bạn tối đa {hanMuc.ToiDaLanHen} lần hẹn chưa diễn ra; vui lòng đợi lần hẹn gần nhất xong rồi đặt tiếp.";
 
         if (date == null) return null;
         var ids = petIds.ToList();
@@ -306,7 +340,7 @@ public class BookingService(ApplicationDbContext db) : IBookingService
     // ---------------------------------------------------------------- tìm mốc trống
 
     // Các mốc trống trong một ngày. chiMoc != null: chỉ xét đúng mốc đó (dùng khi giữ chỗ).
-    private async Task<List<MocTrong>> TimTrongNgayAsync(YeuCauDatLich req, DateOnly date, DateTime now, List<Groomer> groomers, DateTime? chiMoc)
+    private async Task<List<MocTrong>> TimTrongNgayAsync(YeuCauDatLich req, DateOnly date, DateTime now, List<Groomer> groomers, DateTime? chiMoc, int leadMinutes = BookingRules.MinLeadMinutes)
     {
         var result = new List<MocTrong>();
         if (req.Pets.Count == 0 || req.Pets.Any(p => p.Durations.Count == 0)) return result;
@@ -322,7 +356,7 @@ public class BookingService(ApplicationDbContext db) : IBookingService
         // Groomer ít lịch trong ngày được ưu tiên khi khách chọn "Bất kỳ" (chia đều việc)
         var load = groomers.ToDictionary(g => g.Id, g => busyBy[g.Id].Count);
 
-        var earliest = now.AddMinutes(BookingRules.MinLeadMinutes);
+        var earliest = now.AddMinutes(leadMinutes);
         var open = ToMinutes(BookingRules.OpenTime);
         var close = ToMinutes(BookingRules.CloseTime);
         var span = req.SpanMinutes;
@@ -430,7 +464,7 @@ public class BookingService(ApplicationDbContext db) : IBookingService
 
     // Các đoạn làm việc liên tục của groomer trong ngày (phút từ 0:00): ca làm trừ nghỉ trưa, bỏ ngày nghỉ riêng (F14),
     // rồi giao với giờ mở cửa 8:00–19:00
-    private static List<(int Begin, int Finish)> DoanLamViec(Groomer g, DateOnly date)
+    internal static List<(int Begin, int Finish)> DoanLamViec(Groomer g, DateOnly date)
     {
         var result = new List<(int, int)>();
         if (g.DaysOff.Any(d => d.Date == date)) return result;
@@ -459,7 +493,7 @@ public class BookingService(ApplicationDbContext db) : IBookingService
         return result;
     }
 
-    private static int ToMinutes(TimeOnly t) => t.Hour * 60 + t.Minute;
+    internal static int ToMinutes(TimeOnly t) => t.Hour * 60 + t.Minute;
 
     private static HoldResult Fail(string message) => new() { Success = false, Message = message };
 

@@ -22,7 +22,8 @@ public class GroomingReportsController(ApplicationDbContext db) : Controller
         var candidates = await db.Appointments
             .Include(a => a.Service).Include(a => a.Groomer)
             .Include(a => a.Order).ThenInclude(o => o.Appointments)
-            .Where(a => a.Report == null && DoneStatuses.Contains(a.Status))
+            .Where(a => a.Report == null && DoneStatuses.Contains(a.Status)
+                        && !a.Order.Code.StartsWith(PawCare.Web.Data.SeedData.DemoOrderPrefix))
             .OrderByDescending(a => a.EndAt)
             .Take(200)
             .AsNoTrackingWithIdentityResolution() // Order <-> Appointments tham chiếu vòng nên cần ghép định danh

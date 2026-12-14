@@ -593,3 +593,31 @@ button.adm-switch-btn:focus-visible { outline: 3px solid rgba(0,122,110,.45); ou
 .ban-thumb { width: 120px; height: 60px; object-fit: cover; border-radius: 8px; border: 1px solid var(--adm-line); background: #F3F6F7; }
 .ban-form { max-width: 760px; }
 @media (max-width: 575.98px) { .rpt-dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* ---------- Bước 3: kéo thả lịch, toast hoàn tác, danh sách chờ ---------- */
+.sch-block.is-movable { cursor: grab; touch-action: none; user-select: none; }
+.sch-block.is-dragging { cursor: grabbing; z-index: 8; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); opacity: .92; }
+.sch-block.is-pending { outline: 2px dashed var(--color-primary); outline-offset: 1px; z-index: 8; }
+.sch-block.is-saving { opacity: .6; }
+.sch-block:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.sch-col.is-target { background-color: rgba(0, 122, 110, .08); }
+.sch-toast {
+  position: fixed; left: 50%; bottom: 88px; z-index: 1080; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; max-width: min(560px, calc(100vw - 32px));
+  padding: 12px 16px; border-radius: 10px; background: #1F2933; color: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
+}
+.sch-toast[hidden] { display: none; }
+.sch-toast.is-error { background: #8C1D18; }
+.wl-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
+.wl-item { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--adm-bg); }
+.wl-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.wl-sub { font-size: 12.5px; color: var(--adm-muted); overflow-wrap: anywhere; }
+.wl-slots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.wl-slots form { margin: 0; }
+.wl-slot, .wl-remove .adm-btn { min-height: 32px; }
+.wl-remove { margin: 4px 0 0; }
+.wl-add { margin-top: 12px; }
+.wl-add > summary { display: inline-flex; cursor: pointer; }
+.wl-form { display: grid; gap: 6px; margin-top: 10px; }
+.wl-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.wl-quick[hidden] { display: none; }

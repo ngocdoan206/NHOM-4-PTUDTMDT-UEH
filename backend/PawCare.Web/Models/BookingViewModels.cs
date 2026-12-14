@@ -14,6 +14,9 @@ public class BookingPageViewModel
     public DateOnly MaxDate { get; set; }
     public string Error { get; set; }                                  // Lỗi khi giữ chỗ không dùng JS
     public string GioiHanLoi { get; set; }                             // Đã đủ số lần hẹn chưa diễn ra
+    public HanMuc HanMuc { get; set; } = BookingRules.TinhHanMuc(0);   // Bước 3: hạn mức theo số lần không đến
+    public int LanHenSapToi { get; set; }
+    public int LanHenConLai => Math.Max(0, HanMuc.ToiDaLanHen - LanHenSapToi);
 }
 
 public record BookingPetItem(int Id, string Name, PetSpecies Species, decimal WeightKg, CoatLength Coat);
@@ -30,6 +33,7 @@ public class BookingPrefill
     public int CachXep { get; set; } = (int)Models.CachXep.NoiTiep;
     public int GroomerId { get; set; }
     public string Ngay { get; set; }                     // yyyy-MM-dd
+    public string Gio { get; set; }                      // HH:mm, chọn sẵn mốc (từ trợ lý); chỉ dùng khi có Ngay
     public QuickAddPrefill ThemNhanh { get; set; }       // Mở sẵn ô "Thêm nhanh bé" (từ trang Báo giá, chưa có hồ sơ bé)
     public List<int> DichVuCho { get; set; } = new();    // Dịch vụ chọn sẵn cho bé thêm nhanh
     public bool ManHai { get; set; }                     // Mở thẳng màn 2 (Đổi giờ)

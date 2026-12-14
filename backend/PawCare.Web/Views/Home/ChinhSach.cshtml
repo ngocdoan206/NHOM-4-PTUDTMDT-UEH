@@ -1,0 +1,23 @@
+@using PawCare.Web.ViewModels
+@model ChinhSachViewModel
+@{
+    ViewData["Title"] = Model.Trang.TieuDe;
+}
+
+<div class="container page nd cs">
+    <nav class="cs-muc-luc" aria-label="Mục lục chính sách">
+        <p class="cs-muc-luc-ten">Chính sách</p>
+        <ul>
+            @foreach (var t in TrangChinhSach.DanhSach)
+            {
+                <li><a href="~/ChinhSach/@t.Slug" aria-current="@(t.Slug == Model.Trang.Slug ? "page" : null)">@t.TieuDe</a></li>
+            }
+        </ul>
+    </nav>
+
+    <article class="cs-noi-dung">
+        <h1>@Model.Trang.TieuDe</h1>
+        <p class="cs-ngay">Cập nhật ngày @TrangChinhSach.NgayCapNhat · PawCare là website đồ án học phần, không kinh doanh thật.</p>
+        <partial name="@Model.Trang.Partial" model="Model.BangGia" />
+    </article>
+</div>

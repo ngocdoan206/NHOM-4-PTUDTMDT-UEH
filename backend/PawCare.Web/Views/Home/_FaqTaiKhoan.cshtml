@@ -1,0 +1,6 @@
+@using PawCare.Web.Services
+@* Câu hỏi nhóm Tài khoản: dùng ở trang FAQ và trang chủ *@
+        <details class="faq-item">
+            <summary>Vì sao phải nhập mã xác thực email?</summary>
+            <p>Để xác nhận email là của bạn; tài khoản mới phải nhập mã thì mới đăng nhập được. Mã gồm @EmailOtpService.SoChuSo chữ số, gửi qua email và có hiệu lực @EmailOtpService.HanMa.TotalMinutes phút. Nhập sai @EmailOtpService.SoLanNhapSaiToiDa lần thì mã bị vô hiệu và bạn phải lấy mã mới. Bạn được gửi lại mã sau @EmailOtpService.ChoGiuaHaiLanGui.TotalSeconds giây, tối đa @EmailOtpService.SoLanGuiToiDaMoiGio lần mỗi giờ (tính cả lần đầu).</p>
+        </details>

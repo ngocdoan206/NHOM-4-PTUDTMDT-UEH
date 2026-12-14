@@ -1,0 +1,98 @@
+/* Trợ lý (B7). Mọi lớp bắt đầu bằng .tl để không đụng CSS của trang. */
+
+/* z-index 38: trên thanh đáy trang Đặt lịch (35), dưới header và menu (từ 40) */
+/* Cách đáy 88px vì Somee chèn thanh quảng cáo cố định cao 65px; trang Đặt lịch có thanh dính thì nút nằm trên thanh đó */
+.tl { --tl-cach: max(88px, calc(var(--tl-day, 0px) + 16px)); position: fixed; right: 16px; bottom: var(--tl-cach); z-index: 38; margin: 0; }
+
+.tl > .tl-nut {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 48px; min-height: 48px; padding: 0 20px; list-style: none; cursor: pointer;
+  font-weight: 700; color: var(--color-on-primary); background: var(--color-primary);
+  border-radius: var(--radius-pill); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+.tl > .tl-nut::-webkit-details-marker { display: none; }
+.tl > .tl-nut:hover { background: var(--color-primary-hover); }
+.tl > .tl-nut:focus-visible { outline: 3px solid var(--color-text); outline-offset: 2px; }
+
+/* Khung: đầu cố định, tin nhắn cuộn ở giữa, gợi ý và ô gõ ở cuối */
+.tl-khung {
+  position: absolute; right: 0; bottom: calc(100% + 8px);
+  display: flex; flex-direction: column;
+  width: min(380px, calc(100vw - 32px)); box-sizing: border-box;
+  height: min(600px, calc(100vh - 136px - var(--tl-cach))); height: min(600px, calc(100dvh - 136px - var(--tl-cach)));
+  overflow: hidden auto;
+  color: var(--color-text); background: var(--color-card); font-size: 0.9375rem;
+  border: 1px solid var(--color-header-line); border-radius: var(--radius-card);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+}
+.tl-dau { padding: 8px 12px; background: var(--color-header-bg); border-bottom: 1px solid var(--color-header-line); }
+.tl .tl-tieu-de { margin: 0; font-weight: 700; font-size: 1rem; }
+.tl .tl-phu { margin: 0; font-size: 0.8125rem; color: var(--color-muted); }
+
+.tl-nhat-ky { flex: 1 0 140px; height: 140px; overflow-y: auto; overscroll-behavior: contain; padding: 12px; }
+.tl-tin { margin: 0 0 8px; padding: 8px 10px; background: var(--color-bg); border-radius: var(--radius-card); overflow-wrap: break-word; }
+.tl-tin--toi { width: fit-content; max-width: 85%; margin-left: auto; color: var(--color-on-primary); background: var(--color-primary); }
+.tl .tl-tin p { margin: 0 0 6px; }
+.tl .tl-tin > :last-child { margin-bottom: 0; }
+.tl .tl-dam { font-weight: 700; }
+.tl .tl-nho { font-size: 0.8125rem; color: var(--color-muted); }
+.tl .tl-loi { margin: 0; color: #B3261E; }
+.tl .tl-loi:empty { display: none; }
+
+/* Nội dung lấy từ trang chính sách và FAQ: thu nhỏ tiêu đề, danh sách, bảng cho vừa khung */
+.tl .tl-tin h2 { margin: 10px 0 4px; font-size: 0.9375rem; }
+.tl .tl-tin ul { margin: 0 0 8px; padding-left: 18px; }
+.tl .tl-tin .table-wrap { margin: 0 0 8px; overflow-x: auto; }
+.tl .tl-tin table { width: 100%; min-width: 0; margin: 0 0 8px; font-size: 0.8125rem; border-collapse: collapse; }
+.tl .tl-tin th, .tl .tl-tin td { padding: 4px; text-align: left; }
+.tl .tl-gia th { font-weight: 400; }
+.tl .tl-gia td { text-align: right; white-space: nowrap; }
+.tl .tl-gia .tl-tong > * { font-weight: 700; font-size: 0.9375rem; border-top: 1px solid var(--color-header-line); }
+.tl .tl-don { list-style: none; padding: 0; margin: 0; }
+.tl .tl-don li { padding: 6px 0; border-top: 1px solid var(--color-header-line); }
+.tl .tl-don span { display: block; font-size: 0.8125rem; }
+
+/* Ô chọn */
+.tl-form, .tl-tay { display: grid; gap: 4px; }
+.tl-tay[hidden] { display: none; }
+.tl-form label { margin: 4px 0 0; font-size: 0.8125rem; font-weight: 700; }
+.tl input, .tl select {
+  width: 100%; min-width: 0; min-height: 40px; box-sizing: border-box; padding: 6px 10px;
+  font: inherit; color: var(--color-text); background: var(--color-card);
+  border: 1px solid var(--color-border); border-radius: var(--radius);
+}
+
+/* Nút và liên kết dạng nút */
+.tl button { font: inherit; cursor: pointer; }
+.tl button:focus-visible, .tl a:focus-visible, .tl input:focus-visible, .tl select:focus-visible, .tl-nhat-ky:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 1px; }
+.tl .tl-chinh {
+  display: flex; align-items: center; justify-content: center; min-height: 40px; margin-top: 8px; padding: 6px 12px;
+  font-weight: 700; text-decoration: none; color: var(--color-on-primary); background: var(--color-primary); border: 0; border-radius: var(--radius);
+}
+.tl .tl-chinh[aria-disabled="true"] { opacity: 0.6; }
+.tl-moc { display: grid; gap: 6px; margin-bottom: 6px; }
+.tl .tl-moc a, .tl .tl-goi-y button {
+  display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 8px; text-align: center;
+  font-weight: 700; font-size: 0.8125rem; line-height: 1.25; text-decoration: none;
+  color: var(--color-primary); background: var(--color-card); border: 1px solid var(--color-primary); border-radius: var(--radius);
+}
+.tl-goi-y { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tl .tl-tin .tl-goi-y { margin-bottom: 6px; }
+
+.tl-chan { padding: 8px 12px; border-top: 1px solid var(--color-header-line); }
+.tl .tl-lien-ket { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; margin: 4px 0; font-size: 0.75rem; }
+.tl .tl-lien-ket a, .tl .tl-lien-ket button { min-height: 28px; display: inline-flex; align-items: center; padding: 0; font-size: inherit; color: var(--color-primary); background: none; border: 0; text-decoration: underline; }
+.tl-go { display: flex; gap: 6px; margin: 0; }
+.tl-go button { flex: 0 0 auto; min-height: 40px; padding: 0 14px; font-weight: 700; color: var(--color-on-primary); background: var(--color-primary); border: 0; border-radius: var(--radius); }
+.tl-an { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Chừa chỗ cuối trang để nút không che dòng bản quyền ở chân trang */
+body:has(.tl) .chan-duoi { padding-bottom: 72px; }
+
+/* Điện thoại: chỉ còn nút tròn, chữ vẫn đọc được bằng trình đọc màn hình */
+@media (max-width: 599px) {
+  .tl > .tl-nut { width: 48px; padding: 0; }
+  .tl-nhan { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+@media print { .tl { display: none; } }

@@ -1,8 +1,12 @@
+@model IReadOnlyList<Groomer>
+@inject Microsoft.Extensions.Configuration.IConfiguration CauHinh
 @{
     ViewData["Title"] = "Giới thiệu";
+    // Tùy chọn: có mã YouTube thì phát qua YouTube (đỡ tốn băng thông máy chủ), để trống thì dùng video tự host
+    var maYouTube = CauHinh["Media:IntroVideoYouTubeId"]?.Trim();
 }
     
-<div class="container page">
+<div class="container page nd">
     <h1>Giới thiệu PawCare</h1>
        <p id="open-status" class="open-status" role="status"></p>
     <!-- ===== GIỚI THIỆU: Grid 2 cột (chữ – ảnh) ===== -->
@@ -10,7 +14,7 @@
       <div class="about-text">
         <section aria-labelledby="about-1-title">
           <h2 id="about-1-title">Về PawCare</h2>
-          <p>PawCare là tiệm spa, grooming chó mèo ở TP.HCM, dành cho người mới nuôi hoặc ít kinh nghiệm chăm sóc thú cưng. Khách đặt lịch online theo giờ trống, chọn groomer, sau đó mua thêm thức ăn hoặc phụ kiện luôn trong một giỏ hàng, không cần đặt qua tin nhắn hay gọi hotline như trước.</p>
+          <p>PawCare là tiệm spa, grooming chó mèo ở TP.HCM, dành cho người mới nuôi hoặc ít kinh nghiệm chăm sóc thú cưng. Khách đặt lịch spa online ở trang Đặt lịch theo giờ trống và chọn groomer, còn thức ăn hoặc phụ kiện thì mua riêng qua Giỏ hàng, không cần đặt qua tin nhắn hay gọi hotline như trước.</p>
         </section>
  
         <section aria-labelledby="about-2-title">
@@ -28,48 +32,100 @@
       <p class="note">27 giây theo chân một bé Yorkshire từ lúc tắm đến lúc tỉa xong. Bấm vào từng bước để xem đúng cảnh đó.</p>
       <div class="about-video-grid">
         <div class="about-video-frame">
-          <video id="about-video" controls playsinline preload="metadata" poster="~/media/PawCare_Hero_poster.jpg" width="1280" height="720">
-            <source src="~/media/PawCare_GioiThieu_720p.mp4" type="video/mp4">
-            Trình duyệt của bạn không phát được video.
-          </video>
+          @if (string.IsNullOrEmpty(maYouTube))
+          {
+            <video id="about-video" controls playsinline preload="none" poster="~/media/PawCare_Hero_poster.jpg" width="1280" height="720">
+              <source src="~/media/PawCare_GioiThieu_720p.mp4" type="video/mp4">
+              Trình duyệt của bạn không phát được video.
+            </video>
+          }
+          else
+          {
+            @* Chỉ có ảnh poster; iframe YouTube được about-video.js chèn khi khách bấm phát *@
+            <div id="about-video" data-youtube="@maYouTube">
+              <img src="~/media/PawCare_Hero_poster.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
+            </div>
+          }
           <button type="button" class="about-video-play" data-video-play aria-label="Phát video giới thiệu PawCare"><span aria-hidden="true">▶</span><small>Xem 27 giây</small></button>
         </div>
         <ol class="video-chapters" aria-label="Các bước trong video">
           <li><button type="button" data-time="0">
-            <img src="~/media/chapters/buoc-1.jpg" alt="" width="96" height="54" loading="lazy">
+            <img src="~/media/chapters/buoc-1.jpg" alt="" width="96" height="54" loading="lazy" decoding="async">
             <span class="step-text"><span class="step-no">01</span><strong>Tắm</strong><span class="step-desc">Làm ướt và tắm sạch toàn thân</span></span>
             <span class="step-time">0:00</span>
           </button></li>
           <li><button type="button" data-time="4">
-            <img src="~/media/chapters/buoc-2.jpg" alt="" width="96" height="54" loading="lazy">
+            <img src="~/media/chapters/buoc-2.jpg" alt="" width="96" height="54" loading="lazy" decoding="async">
             <span class="step-text"><span class="step-no">02</span><strong>Lau khô</strong><span class="step-desc">Quấn khăn, thấm bớt nước</span></span>
             <span class="step-time">0:04</span>
           </button></li>
           <li><button type="button" data-time="8">
-            <img src="~/media/chapters/buoc-3.jpg" alt="" width="96" height="54" loading="lazy">
+            <img src="~/media/chapters/buoc-3.jpg" alt="" width="96" height="54" loading="lazy" decoding="async">
             <span class="step-text"><span class="step-no">03</span><strong>Sấy</strong><span class="step-desc">Sấy khô và chải tơi lông</span></span>
             <span class="step-time">0:08</span>
           </button></li>
           <li><button type="button" data-time="12">
-            <img src="~/media/chapters/buoc-4.jpg" alt="" width="96" height="54" loading="lazy">
+            <img src="~/media/chapters/buoc-4.jpg" alt="" width="96" height="54" loading="lazy" decoding="async">
             <span class="step-text"><span class="step-no">04</span><strong>Cắt kéo</strong><span class="step-desc">Tạo dáng lông vùng cổ, ngực</span></span>
             <span class="step-time">0:12</span>
           </button></li>
           <li><button type="button" data-time="16">
-            <img src="~/media/chapters/buoc-5.jpg" alt="" width="96" height="54" loading="lazy">
+            <img src="~/media/chapters/buoc-5.jpg" alt="" width="96" height="54" loading="lazy" decoding="async">
             <span class="step-text"><span class="step-no">05</span><strong>Tỉa lông</strong><span class="step-desc">Tỉa gọn lông chân</span></span>
             <span class="step-time">0:16</span>
           </button></li>
           <li><button type="button" data-time="19.5">
-            <img src="~/media/chapters/buoc-6.jpg" alt="" width="96" height="54" loading="lazy">
+            <img src="~/media/chapters/buoc-6.jpg" alt="" width="96" height="54" loading="lazy" decoding="async">
             <span class="step-text"><span class="step-no">06</span><strong>Hoàn thiện</strong><span class="step-desc">Kiểm tra dáng lông trước khi trả bé</span></span>
             <span class="step-time">0:19</span>
           </button></li>
         </ol>
       </div>
-      <p class="about-video-cta"><a class="btn btn-primary" href="~/Booking">Đặt lịch cho bé</a></p>
+    </section>
+
+    <!-- ===== KÊU GỌI ĐẶT LỊCH (ngay dưới video, lời mời đặt lịch duy nhất của trang) ===== -->
+    <section class="cta-box" aria-labelledby="cta-title">
+      <h2 class="cta-title" id="cta-title">Đặt lịch cho thú cưng</h2>
+      <a class="btn btn-cta" href="~/Booking">Đặt lịch</a>
     </section>
  
+    <!-- ===== ĐỘI NGŨ GROOMER: đọc từ CSDL ===== -->
+    @if (Model.Count > 0)
+    {
+        <section class="section" aria-labelledby="groomer-title">
+            <h2 id="groomer-title">Groomer của PawCare</h2>
+            <div class="gr-luoi">
+                @foreach (var g in Model)
+                {
+                    var theManh = (g.Specialties ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(3).ToList();
+                    var bio = (g.Bio ?? "").Trim();
+                    var cham = bio.IndexOf(". ", StringComparison.Ordinal);
+                    var cauDau = cham < 0 ? bio : bio[..(cham + 1)];
+                    <article class="gr-the">
+                        <img class="gr-anh" src="@(string.IsNullOrEmpty(g.PhotoUrl) ? "/images/logo/logo-icon.png" : g.PhotoUrl)"
+                             alt="Ảnh groomer @g.Name" width="320" height="240" loading="lazy" decoding="async"
+                             onerror="this.onerror=null;this.src='/images/logo/logo-icon.png'" />
+                        <h3>@g.Name</h3>
+                        <p class="gr-phu">@(string.IsNullOrEmpty(g.Title) ? "Groomer" : g.Title) · @g.ExperienceYears năm kinh nghiệm</p>
+                        @if (theManh.Count > 0)
+                        {
+                            <ul class="gr-nhan" aria-label="Thế mạnh">
+                                @foreach (var t in theManh)
+                                {
+                                    <li>@t</li>
+                                }
+                            </ul>
+                        }
+                        @if (cauDau.Length > 0)
+                        {
+                            <p>@cauDau</p>
+                        }
+                    </article>
+                }
+            </div>
+        </section>
+    }
+
     <!-- ===== 3 GIÁ TRỊ ===== -->
     <section class="section" aria-labelledby="values-title">
       <h2 id="values-title">Giá trị của PawCare</h2>
@@ -99,20 +155,14 @@
         <dt>Hotline</dt>
         <dd>0123456789</dd>
         <dt>Email</dt>
-        <dd>pawcare@@ueh.edu.st.vn</dd>
+        <dd>pawcare.nhom04.ueh@@gmail.com</dd>
         <dt>Giờ mở cửa</dt>
         <dd>8:00–19:00</dd>
       </dl>
     </section>
- 
-    <!-- ===== KÊU GỌI ĐẶT LỊCH ===== -->
-    <section class="cta-box" aria-labelledby="cta-title">
-      <h2 class="cta-title" id="cta-title">Đặt lịch cho thú cưng</h2>
-      <a class="btn btn-primary" href="~/Booking">Đặt lịch</a>
-    </section>
-</div>
+ </div>
 
 @section Scripts {
-    <script src="~/js/open-status.js"></script>
-    <script src="~/js/about-video.js" asp-append-version="true"></script>
+    <script src="~/js/open-status.js" defer></script>
+    <script src="~/js/about-video.js" asp-append-version="true" defer></script>
 }

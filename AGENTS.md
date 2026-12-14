@@ -6,9 +6,19 @@
 
 - Tên dự án: PawCare, website spa, grooming và cửa hàng thú cưng tại TP.HCM.
 - Khách đặt lịch dịch vụ theo giờ trống của groomer; giỏ hàng chỉ chứa sản phẩm, lịch hẹn đi luồng riêng, hai loại đơn dùng chung bước đặt hàng và thanh toán.
-- Công nghệ: ASP.NET Core MVC (.NET 10), Entity Framework Core, SQL Server (LocalDB khi phát triển, Somee khi triển khai), ASP.NET Core Identity, Bootstrap 5, Chart.js, VNPay sandbox (chi tiết trong README.md, mục 4).
+- Công nghệ: ASP.NET Core MVC (.NET 10), Entity Framework Core, SQL Server (LocalDB khi phát triển, Somee khi triển khai), ASP.NET Core Identity, Bootstrap 5, Chart.js, VNPay sandbox (bảng công nghệ trong [README.md](README.md)).
 - Mã backend: `backend/PawCare.Web`. Bản frontend tĩnh trong `frontend/` là baseline, không sửa nữa.
 - Tài liệu cần đọc trước khi làm việc: README.md, docs/requirements.md, docs/architecture.md, docs/database-design.md, docs/business-workflow.md.
+
+## Cấu trúc thư mục
+
+```
+backend/PawCare.Web/    Ứng dụng MVC: Controllers, Areas, Models, Views, Services, Data (Migrations, Seed), wwwroot
+backend/PawCare.Tests/  Unit test xUnit
+tests/e2e/              Kịch bản Playwright
+docs/                   Tài liệu yêu cầu, thiết kế, hướng dẫn
+frontend/               Bản frontend tĩnh (baseline, không sửa)
+```
 
 ## 2. Scope
 
@@ -45,6 +55,8 @@ Sau khi sửa mã nguồn:
 4. Báo cáo các giới hạn còn tồn tại.
 
 Ghi nhận việc dùng AI: mỗi lần dùng AI cho việc quan trọng, thành viên ghi vào AI_USAGE_LOG.md (công cụ, mục đích, prompt, kết quả, quyết định của nhóm).
+
+Git: AI không tự commit, push hay merge. Thành viên tự xem diff rồi commit trên nhánh riêng; mọi thay đổi vào `main` qua Pull Request.
 
 ## 5. Security
 

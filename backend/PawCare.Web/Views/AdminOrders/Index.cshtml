@@ -1,5 +1,4 @@
 @model PawCare.Web.ViewModels.AdminOrderListViewModel
-@using PawCare.Web.Models
 @{
     ViewData["Title"] = "Đơn hàng";
     var fromText = Model.FromDate?.ToString("yyyy-MM-dd");
@@ -87,6 +86,10 @@
                         <tr>
                             <td>
                                 <a class="adm-link-strong adm-mono" asp-action="Details" asp-route-id="@item.Id">@item.Code</a>
+                                @if (item.Code.StartsWith(PawCare.Web.Data.SeedData.DemoOrderPrefix))
+                                {
+                                    <span class="adm-badge no-dot b-wait">Dữ liệu mẫu</span>
+                                }
                                 <span class="adm-cell-sub">@item.CreatedAt.ToString("dd/MM HH:mm")@(item.IsWalkIn ? " · Tại quầy" : "")</span>
                             </td>
                             <td>
@@ -107,7 +110,7 @@
                             <td>@AdminDisplay.Payment(item.PaymentMethod)</td>
                             <td class="adm-num"><strong>@AdminDisplay.Money(item.Total)</strong></td>
                             <td>@AdminDisplay.StatusBadge(item.Status)</td>
-                            <td>@AdminDisplay.DeliveryBadge(item.DeliveryStatus)</td>
+                            <td>@if (item.FulfillmentMethod == FulfillmentMethod.LayTaiTiem) { @AdminDisplay.PickupBadge(item.DeliveryStatus, item.PickupDueAt, item.Status) } else { @AdminDisplay.DeliveryBadge(item.DeliveryStatus) }</td>
                         </tr>
                     }
                 }

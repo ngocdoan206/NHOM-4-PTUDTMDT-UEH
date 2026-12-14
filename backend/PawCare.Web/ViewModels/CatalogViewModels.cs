@@ -16,6 +16,15 @@ public class ProductCardViewModel
     public double AverageRating { get; init; }
     public int ReviewCount { get; init; }
     public bool IsFavorited { get; set; }
+
+    // Tồn kho và flash sale cho thẻ sản phẩm (chỉ sản phẩm mới có tồn kho; dịch vụ để trống)
+    public int? Stock { get; init; }
+    public int LowStockThreshold { get; init; }
+    public bool IsLowStock { get; init; }       // Còn hàng nhưng đã xuống mức cảnh báo (dùng Product.IsLowStock)
+    public bool IsFlashSale { get; init; }      // Đang khuyến mãi và có ngày kết thúc
+    public DateTime? SaleEndAt { get; init; }   // Thời điểm kết thúc flash sale, dùng để đếm ngược
+    public bool IsBestSeller { get; set; }      // Đặt ở trang chủ cho các thẻ trong nhóm bán chạy
+    public bool IsOutOfStock => Type == ItemType.SanPham && (Stock ?? 0) <= 0;
 }
 
 public class CatalogFilterViewModel
@@ -68,6 +77,8 @@ public class HomeViewModel
     public IReadOnlyList<ProductCardViewModel> HotServices { get; init; } = [];     // Nhiều lượt đặt nhất, thiếu thì bù dịch vụ nổi bật
     public IReadOnlyList<ProductCardViewModel> BestSellers { get; init; } = [];     // Bán nhiều nhất, thiếu thì bù sản phẩm nổi bật
     public IReadOnlyList<HomeReviewViewModel> Reviews { get; init; } = [];
+    public double ReviewAverage { get; init; }
+    public int ReviewTotal { get; init; }
     public IReadOnlyList<QuoteServiceOptionViewModel> QuoteServices { get; init; } = [];
 }
 
@@ -81,7 +92,11 @@ public class FlashSaleItemViewModel
 // Một đánh giá hiển thị ở khối Feedback
 public class HomeReviewViewModel
 {
-    public string CustomerName { get; init; }   // Tên rút gọn, ví dụ "N. V. An"
+    // Không hiện tên người: chỉ hiện bé (nếu đánh giá gắn với một lịch hẹn)
+    public string PetName { get; init; }
+    public PetSpecies? PetSpecies { get; init; }
+    public string Breed { get; init; }
+    public DateTime CreatedAt { get; init; }
     public int Rating { get; init; }
     public string Comment { get; init; }
     public string ProductName { get; init; }

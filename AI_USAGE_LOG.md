@@ -3602,3 +3602,12 @@ Chỉ cung cấp phần mã CSS cần bổ sung hoặc chỉnh sửa, không vi�
 - **Mục đích sử dụng:** Hỗ trợ xây dựng giao diện form đăng ký tiếng Việt (`Register.cshtml`), logic xử lý đăng ký và kiểm tra trùng Email bằng ASP.NET Core Identity (`Register.cshtml.cs`), biểu thức chính quy (Regex) kiểm tra SĐT di động Việt Nam 10 số (`03/05/07/08/09`), và Việt hóa thông báo lỗi.
 - **Kiểm chứng:** Đã tự kiểm tra toàn bộ mã nguồn, chạy thử nghiệm trực tiếp các kịch bản kiểm thử trên trình duyệt và xác nhận dữ liệu băm mật khẩu trong cơ sở dữ liệu.
 
+
+### [B4] Xác thực email bằng OTP khi đăng ký – [tên thành viên] (12/12/2026)
+- **Công cụ AI:** Claude Code (Claude Haiku 5.5)
+- **Bước đề bài:** Bước 4, nhánh `feat/b4-otp-email`. Lập kế hoạch trước, nhóm xác nhận 6 đề xuất, sau đó mới viết mã.
+- **Mục đích sử dụng:** Xây dựng luồng xác thực email bằng mã OTP 6 số (gửi qua Gmail SMTP bằng `System.Net.Mail`): bảng `EmailOtp` lưu bản băm SHA-256 có muối, hết hạn sau 10 phút, tối đa 5 lần nhập sai, gửi lại cách 60 giây và tối đa 5 lần/giờ; trang `/Account/XacThucEmail`; đăng nhập tài khoản chưa xác thực chuyển sang trang xác thực; migration cập nhật `EmailConfirmed = 1` cho tài khoản đã có; project test `backend/PawCare.Tests` (xUnit, `TimeProvider.Testing`).
+- **Prompt:** Đề bài Bước 4 do nhóm soạn (đã dán trong phiên làm việc), kèm câu xác nhận "ok, đồng ý toàn bộ 6 đề xuất". [Dán nguyên văn prompt vào đây trước khi nộp.]
+- **Kết quả:** 16/16 ca test tự động pass (SQL Server Express, do máy không có LocalDB). Kiểm thử end-to-end bằng curl trên app Development và Production: đăng ký, nhập đúng/sai, khóa sau 5 lần sai, cooldown 60 giây, mã cũ bị vô hiệu, đổi email, giới hạn 5 lần/giờ, đăng nhập tài khoản chưa xác thực, Production thiếu SMTP báo lỗi đúng.
+- **Quyết định của nhóm:** Dùng bảng riêng thay vì token của Identity; không tiết lộ email đã tồn tại khi đăng ký; sửa F01 trong `docs/requirements.md`; dùng `System.Net.Mail` không thêm package; thêm project test.
+- **Kiểm chứng:** Thành viên đã đối chiếu mã với AGENTS.md và docs; chạy build và test; kiểm tra bằng `git grep` không có mật khẩu SMTP trong mã nguồn.

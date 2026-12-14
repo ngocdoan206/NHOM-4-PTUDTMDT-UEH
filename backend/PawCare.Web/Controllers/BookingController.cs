@@ -25,7 +25,8 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
     //  - datTiep: mã đơn vừa đặt, chọn sẵn các bé còn lại cho cùng ngày
     public async Task<IActionResult> Index(int? serviceId, List<int> serviceIds, int? petId = null, PetSpecies? species = null,
                                            decimal? weightKg = null, CoatLength? coat = null, List<string> chon = null,
-                                           CachXep? cach = null, int groomerId = 0, string ngay = null, int? datTiep = null)
+                                           CachXep? cach = null, int groomerId = 0, string ngay = null, int? datTiep = null,
+                                           string gio = null)
     {
         var now = BookingRules.Now();
         var vm = await BuildPageAsync(now);
@@ -34,6 +35,9 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
             .Distinct().Where(id => vm.Services.Any(s => s.Id == id)).Take(BookingRules.MaxServicesPerPet).ToList();
 
         if (DocNgay(ngay) is { } d && d >= vm.MinDate && d <= vm.MaxDate) p.Ngay = d.ToString("yyyy-MM-dd");
+        // Trợ lý gửi kèm giờ để chọn sẵn mốc; trang vẫn kiểm tra mốc đó còn trống không
+        if (p.Ngay != null && TimeOnly.TryParseExact(gio, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var t))
+            p.Gio = t.ToString("HH:mm", CultureInfo.InvariantCulture);
 
         var daChon = DocChon(chon);
         if (daChon != null && daChon.Count > 0)
@@ -165,7 +169,7 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
             totalMinutes = req.SpanMinutes,
             message = thongBao,
             chuyenNoiTiep,
-            gioiHan = loi != null && loi.StartsWith("Bạn đang có"),
+            gioiHan = loi != null && !loi.Contains("đã có lịch ngày"),
             slots = slots.Select(s => SlotJson(s, req)),
             suggestions = goiY.Select(s => SlotJson(s, req))
         });
@@ -245,8 +249,10 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
             return Loi("Không đủ groomer làm cùng lúc cho các bé đã chọn. Vui lòng chuyển sang Nối tiếp.");
 
         var subtotal = req.Pets.Sum(x => x.Prices.Sum());
+        var hanMuc = await booking.LayHanMucAsync(UserId);
         var order = new Order
         {
+            DepositAmount = hanMuc.PhaiCoc ? BookingRules.TinhCoc(subtotal) : 0,   // Bước 3: cọc 20% tổng trước giảm giá
             Code = await NewOrderCodeAsync(now),
             UserId = UserId,
             Status = OrderStatus.ChoThanhToan,
@@ -292,6 +298,8 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
             if (conBe > 0) gioiHan = await booking.KiemTraTaiKhoanAsync(UserId, Array.Empty<int>(), null, now);
         }
         ViewBag.ConBe = conBe;
+        if (order.Status == OrderStatus.ChoThanhToan)
+            ViewBag.MaGiamGia = await vouchers.ListForCustomerAsync(UserId, order.Subtotal, now, order.Voucher?.Code, order.Id);
         ViewBag.GioiHan = gioiHan;
         return View(order);
     }
@@ -335,6 +343,15 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
         return RedirectToAction(nameof(Held), new { id });
     }
 
+    // F16: bỏ mã đang áp ở bước Xác nhận
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> BoMa(int id)
+    {
+        var r = await vouchers.RemoveFromOrderAsync(id, UserId, BookingRules.Now());
+        TempData[r.Ok ? "MaOk" : "MaLoi"] = r.Message;
+        return RedirectToAction(nameof(Held), new { id });
+    }
+
     // F10 (phần lịch hẹn): khách tick "Chính sách lịch hẹn" rồi chọn cách thanh toán và bấm "Xác nhận đặt lịch"
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> ChonThanhToan(int id, string cach, bool dongY)
@@ -355,6 +372,12 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
 
         if (cach == "TraTaiTiem")
         {
+            // Bước 3: tài khoản từng lỡ hẹn phải cọc qua VNPay, không được chọn trả tại tiệm toàn bộ
+            if (order.DepositAmount > 0)
+            {
+                TempData["Loi"] = "Lịch hẹn của bạn cần đặt cọc qua VNPay. Vui lòng chọn Thanh toán cọc.";
+                return RedirectToAction(nameof(Held), new { id });
+            }
             // Trả tại tiệm: đơn "Đã xác nhận" ngay, bỏ giữ chỗ (tiêu chí F10)
             order.PaymentMethod = PaymentMethod.TraTaiTiem;
             order.Status = OrderStatus.DaXacNhan;
@@ -396,6 +419,8 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
             .ToList();
 
         vm.GioiHanLoi = await booking.KiemTraTaiKhoanAsync(UserId, Array.Empty<int>(), null, now);
+        vm.HanMuc = await booking.LayHanMucAsync(UserId);
+        vm.LanHenSapToi = await booking.DemLanHenSapToiAsync(UserId, now);
         return vm;
     }
 

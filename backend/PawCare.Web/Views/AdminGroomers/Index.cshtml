@@ -54,7 +54,7 @@ else
         {
             <article class="adm-card grm-card @(item.IsActive ? "" : "grm-off")">
                 <header class="grm-head">
-                    <img src="@(string.IsNullOrEmpty(item.PhotoUrl) ? "/images/logo/logo-icon.png" : item.PhotoUrl)"
+                    <img loading="lazy" decoding="async" src="@(string.IsNullOrEmpty(item.PhotoUrl) ? "/images/logo/logo-icon.png" : item.PhotoUrl)"
                          alt="" class="grm-photo" loading="lazy" onerror="this.onerror=null;this.src='/images/logo/logo-icon.png'" />
                     <div class="grm-who">
                         <h2 class="grm-name">@item.Name</h2>

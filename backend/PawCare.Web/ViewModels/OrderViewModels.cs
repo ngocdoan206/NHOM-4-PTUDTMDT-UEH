@@ -26,6 +26,17 @@ public static class OrderText
         _ => ""
     };
 
+    // Đơn lấy tại tiệm dùng chung trạng thái giao hàng: Chờ lấy hàng = "Chờ lấy", Đã giao = "Đã lấy"
+    public static string Delivery(DeliveryStatus? d, FulfillmentMethod method) =>
+        method == FulfillmentMethod.LayTaiTiem
+            ? d switch
+            {
+                DeliveryStatus.ChoLayHang => "Chờ lấy",
+                DeliveryStatus.DaGiao => "Đã lấy",
+                _ => Delivery(d)
+            }
+            : Delivery(d);
+
     public static string Pay(PaymentMethod m) => m switch
     {
         PaymentMethod.VNPay => "VNPay",
@@ -35,7 +46,7 @@ public static class OrderText
 }
 
 // Đơn có hủy được không; không hủy được thì kèm lý do hiện cho khách
-public record CancelInfo(bool CanCancel, string Reason);
+public record CancelInfo(bool CanCancel, string Reason, PawCare.Web.Services.KetQuaHuyTinh Preview = null);
 
 // Một dòng trong danh sách "Đơn của tôi"
 public class OrderRowViewModel
@@ -47,6 +58,7 @@ public class OrderRowViewModel
     public DateTime? FirstAppointmentAt { get; set; }
     public OrderStatus Status { get; set; }
     public DeliveryStatus? DeliveryStatus { get; set; }
+    public FulfillmentMethod FulfillmentMethod { get; set; }
     public decimal Total { get; set; }
 }
 

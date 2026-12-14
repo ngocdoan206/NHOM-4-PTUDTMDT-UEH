@@ -8,8 +8,9 @@
 }
 
 @* Khung trang chung: cùng độ rộng, lề và khoảng trên/dưới với các trang khác *@
+<partial name="_PageHero" model='new PawCare.Web.Models.PageHero("Giỏ hàng", null, "/images/illust/gio-hang.svg", "Tranh vẽ xe đẩy hàng có bé mèo", null, true)' />
+
 <div class="container page">
-<h1>Giỏ hàng</h1>
 
 @if (TempData["CartMessage"] is string ok)
 {
@@ -23,22 +24,22 @@
 @if (Model.Lines.Count == 0)
 {
     <div id="cart-empty">
-        <p>Giỏ hàng của bạn đang trống.</p>
+        <partial name="_TrangTrong" model='new PawCare.Web.ViewModels.TrangTrong("Giỏ đang trống", "Xem đồ cho bé", "~/Products?Types=SanPham")' />
     </div>
 }
 else
 {
-    <div id="cart-content">
+    <div id="cart-content" data-has-problem="@(Model.HasProblem ? "1" : "0")">
         <div id="cart-list">
             @foreach (var line in Model.Lines)
             {
-                <article class="cart-item-row">
+                <article class="cart-item-row" data-line="@line.ProductId" data-stock="@line.Stock">
                     <div class="cart-item-media">
-                        <img src="@Img(line.ImageUrl)" alt="@line.Name" width="80" height="80" loading="lazy">
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@line.ProductId" tabindex="-1" aria-hidden="true"><img src="@Img(line.ImageUrl)" alt="@line.Name" width="80" height="80" loading="lazy" decoding="async"></a>
                     </div>
 
                     <div class="cart-item-info">
-                        <h3 class="cart-item-title">@line.Name</h3>
+                        <h3 class="cart-item-title"><a class="pc-ten-sp" asp-controller="Products" asp-action="Details" asp-route-id="@line.ProductId">@line.Name</a></h3>
                         <p class="cart-item-unit-price">
                             Đơn giá:
                             @if (line.OriginalPrice.HasValue)
@@ -58,13 +59,13 @@ else
                     </div>
 
                     <div class="cart-item-qty">
-                        <form asp-controller="Cart" asp-action="Update" method="post">
+                        <form asp-controller="Cart" asp-action="Update" method="post" data-cart-form data-step="-1">
                             <input type="hidden" name="productId" value="@line.ProductId" />
                             <input type="hidden" name="quantity" value="@(line.Quantity - 1)" />
                             <button type="submit" class="btn-qty" aria-label="Giảm số lượng" disabled="@(line.Quantity <= 1)">-</button>
                         </form>
                         <span class="qty-value">@line.Quantity</span>
-                        <form asp-controller="Cart" asp-action="Update" method="post">
+                        <form asp-controller="Cart" asp-action="Update" method="post" data-cart-form data-step="1">
                             <input type="hidden" name="productId" value="@line.ProductId" />
                             <input type="hidden" name="quantity" value="@(line.Quantity + 1)" />
                             <button type="submit" class="btn-qty" aria-label="Tăng số lượng"
@@ -78,7 +79,7 @@ else
                     </div>
 
                     <div class="cart-item-action">
-                        <form asp-controller="Cart" asp-action="Remove" method="post">
+                        <form asp-controller="Cart" asp-action="Remove" method="post" data-cart-form data-remove>
                             <input type="hidden" name="productId" value="@line.ProductId" />
                             <button type="submit" class="btn-remove" aria-label="Xóa @line.Name">Xóa</button>
                         </form>
@@ -88,15 +89,19 @@ else
         </div>
 
         <div class="cart-summary">
-            <p class="cart-total-line">Tạm tính: <span id="cart-total">@Vnd(Model.Subtotal)</span></p>
+            <p class="cart-total-line">Tạm tính: <span id="cart-total" class="pc-money">@Vnd(Model.Subtotal)</span></p>
+            @if (Model.MinShippingFee.HasValue)
+            {
+                <p class="cart-ship-note">Phí giao từ <span class="nowrap">@Vnd(Model.MinShippingFee.Value)</span> · Lấy tại tiệm miễn phí</p>
+            }
             @if (Model.HasProblem)
             {
                 <p class="text-danger">Vui lòng xử lý các sản phẩm báo lỗi trước khi đặt hàng.</p>
-                <button type="button" class="btn btn-primary" disabled>Đặt hàng</button>
+                <button type="button" class="btn btn-cta" disabled>Đặt hàng</button>
             }
             else
             {
-                <a class="btn btn-primary" href="/Checkout">Đặt hàng</a>
+                <a class="btn btn-cta" href="/Checkout">Đặt hàng</a>
             }
         </div>
     </div>
@@ -111,10 +116,10 @@ else
             {
                 <div class="col">
                     <div class="card h-100">
-                        <img src="@Img(s.ImageUrl)" class="card-img-top" alt="@s.Name" loading="lazy">
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@s.ProductId" tabindex="-1" aria-hidden="true"><img src="@Img(s.ImageUrl)" class="card-img-top" alt="@s.Name" loading="lazy" decoding="async"></a>
                         <div class="card-body d-flex flex-column">
-                            <h3 class="h6 card-title">@s.Name</h3>
-                            <p class="card-text">
+                            <h3 class="h6 card-title"><a class="pc-ten-sp" asp-controller="Products" asp-action="Details" asp-route-id="@s.ProductId">@s.Name</a></h3>
+                            <p class="card-text pc-money">
                                 @if (s.OriginalPrice.HasValue)
                                 {
                                     <s>@Vnd(s.OriginalPrice.Value)</s>
@@ -136,3 +141,7 @@ else
 
 <p class="cart-continue"><a asp-controller="Home" asp-action="Index">← Tiếp tục xem dịch vụ</a></p>
 </div>
+
+@section Scripts {
+    <script src="~/js/shop-cart.js" asp-append-version="true" defer></script>
+}

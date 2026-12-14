@@ -32,5 +32,6 @@ public class CartViewModel
     public List<CartLineViewModel> Lines { get; set; } = new();
     public List<CartSuggestionViewModel> Suggestions { get; set; } = new();
     public decimal Subtotal { get; set; }          // Tạm tính
+    public decimal? MinShippingFee { get; set; }   // Phí giao thấp nhất trong ShippingZones, hiện dưới tạm tính (null nếu chưa có khu vực nào)
     public bool HasProblem => Lines.Any(l => l.HasProblem); // Có dòng lỗi thì khóa nút Đặt hàng
 }

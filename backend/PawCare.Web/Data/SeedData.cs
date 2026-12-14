@@ -36,6 +36,7 @@ public static class SeedData
         await SeedSimpleTableAsync<Voucher>(db, seedDir, "vouchers.json");
         await SeedSimpleTableAsync<Banner>(db, seedDir, "banners.json");
         await SeedAdminAsync(services, config, logger);
+        await SeedDemoReviewsAsync(services, db, config, logger);
     }
 
     // Danh mục và mặt hàng: danh mục con lấy từ cột "category", nhóm (danh mục cha) lấy từ cột "group" trong products.json
@@ -187,6 +188,110 @@ public static class SeedData
         else
             logger.LogWarning("Không tạo được Admin: {Errors}",
                 string.Join("; ", result.Errors.Select(e => e.Description)));
+    }
+
+    // Mã đơn mẫu bắt đầu bằng tiền tố này; Dashboard và danh sách đơn mặc định của Admin không tính các đơn đó
+    public const string DemoOrderPrefix = "DEMO-";
+
+    // 5 đánh giá mẫu cho trang chủ, gắn với tài khoản khách demo.
+    // Chỉ chạy khi cấu hình có Seed:DemoCustomerPassword (user-secrets hoặc biến môi trường); không ghi mật khẩu vào code.
+    // Mỗi đánh giá gắn một bé và một lịch hẹn mẫu (đã hoàn tất, 0 đồng, trong quá khứ) thuộc một đơn mã "DEMO-",
+    // nên không tính vào doanh thu, lịch groomer và xếp hạng dịch vụ. Chạy lại nhiều lần không nhân đôi dữ liệu.
+    private static async Task SeedDemoReviewsAsync(IServiceProvider services, ApplicationDbContext db,
+        IConfiguration config, ILogger logger)
+    {
+        var password = config["Seed:DemoCustomerPassword"];
+        if (string.IsNullOrWhiteSpace(password)) return;
+
+        const string email = "khachdemo@pawcare.vn";
+        const string maDon = DemoOrderPrefix + "DANHGIA";
+        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = await userManager.FindByEmailAsync(email);
+        if (user == null)
+        {
+            user = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true, FullName = "Khách demo" };
+            var result = await userManager.CreateAsync(user, password);
+            if (!result.Succeeded)
+            {
+                logger.LogWarning("Không tạo được tài khoản khách demo: {Errors}",
+                    string.Join("; ", result.Errors.Select(e => e.Description)));
+                return;
+            }
+        }
+
+        // Bé và nhận xét theo mã dịch vụ có thật trong products.json
+        var mau = new (string Sku, string Be, PetSpecies Loai, string Giong, decimal Kg, CoatLength Long, int Sao, int NgayTruoc, string NhanXet)[]
+        {
+            ("SPA-002", "Mochi", PetSpecies.Cho, "Poodle", 4, CoatLength.Dai, 5, 12, "Dáng lông tỉa gọn, nhân viên hỏi kỹ mong muốn trước khi làm."),
+            ("SPA-001", "Xám", PetSpecies.Meo, "Anh lông ngắn", 5, CoatLength.Ngan, 5, 40, "Tắm sấy xong lông khô hẳn và thơm nhẹ. Đến đúng giờ hẹn là được làm ngay."),
+            ("SPA-005", "Bơ", PetSpecies.Cho, "Corgi", 11, CoatLength.Ngan, 4, 68, "Đặt combo một lần là đủ, giá đúng như báo trên web."),
+            ("SPA-004", "Miu", PetSpecies.Meo, "Mèo ta", 4, CoatLength.Ngan, 5, 96, "Cắt móng nhẹ tay, đầu móng được mài nhẵn."),
+            ("SPA-006", "Đậu", PetSpecies.Cho, "Shih Tzu", 6, CoatLength.Dai, 5, 124, "Lông được gỡ rối và tỉa đều. Bé về nhà vẫn thoải mái.")
+        };
+        var skus = mau.Select(m => m.Sku).ToList();
+        var dichVu = await db.Products.Where(p => skus.Contains(p.Sku)).ToDictionaryAsync(p => p.Sku);
+        var groomerId = await db.Groomers.OrderBy(g => g.Id).Select(g => g.Id).FirstOrDefaultAsync();
+        if (groomerId == 0) return;
+
+        var now = PawCare.Web.Services.BookingRules.Now();
+        var order = await db.Orders.Include(o => o.Appointments).FirstOrDefaultAsync(o => o.Code == maDon);
+        if (order == null)
+        {
+            order = new Order
+            {
+                Code = maDon,
+                Status = OrderStatus.HoanTat,
+                PaymentMethod = PaymentMethod.TraTaiTiem,
+                Note = "Đơn mẫu gắn đánh giá mẫu",
+                CreatedAt = now
+            };
+            db.Orders.Add(order);
+        }
+        order.UserId = user.Id;
+
+        var pets = await db.Pets.Where(p => p.OwnerId == user.Id).ToListAsync();
+        var reviews = await db.Reviews.Where(r => r.UserId == user.Id && r.Order.Code == maDon).ToListAsync();
+        // Đánh giá mẫu kiểu cũ (dịch vụ không còn trong danh sách) thì bỏ
+        var ids = dichVu.Values.Select(p => p.Id).ToHashSet();
+        db.Reviews.RemoveRange(reviews.Where(r => !ids.Contains(r.ProductId)));
+
+        foreach (var m in mau)
+        {
+            if (!dichVu.TryGetValue(m.Sku, out var sp)) continue;
+
+            var pet = pets.FirstOrDefault(p => p.Name == m.Be);
+            if (pet == null)
+            {
+                pet = new Pet { OwnerId = user.Id, Name = m.Be, Species = m.Loai, Breed = m.Giong, WeightKg = m.Kg, Coat = m.Long };
+                db.Pets.Add(pet);
+                pets.Add(pet);
+            }
+
+            var lich = order.Appointments.FirstOrDefault(a => a.ServiceId == sp.Id);
+            if (lich == null)
+            {
+                var batDau = now.Date.AddDays(-m.NgayTruoc).AddHours(10);
+                var ketThuc = batDau.AddMinutes(sp.DurationMinutes ?? 60);
+                lich = new Appointment
+                {
+                    Pet = pet, PetName = pet.Name, PetSpecies = pet.Species, WeightKg = pet.WeightKg, Coat = pet.Coat,
+                    ServiceId = sp.Id, GroomerId = groomerId, StartAt = batDau, EndAt = ketThuc,
+                    Price = 0, Status = OrderStatus.HoanTat, CompletedAt = ketThuc
+                };
+                order.Appointments.Add(lich);
+            }
+
+            var dg = reviews.FirstOrDefault(r => r.ProductId == sp.Id);
+            if (dg == null)
+            {
+                dg = new Review { UserId = user.Id, ProductId = sp.Id, Order = order };
+                db.Reviews.Add(dg);
+            }
+            dg.Rating = m.Sao;
+            dg.Comment = m.NhanXet;
+            dg.CreatedAt = lich.EndAt.AddDays(1);
+        }
+        await db.SaveChangesAsync();
     }
 
     private static T Read<T>(string seedDir, string file)

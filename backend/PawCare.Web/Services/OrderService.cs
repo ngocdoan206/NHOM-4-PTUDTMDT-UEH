@@ -8,8 +8,6 @@ namespace PawCare.Web.Services;
 // Theo dõi và hủy đơn của khách (F12)
 public class OrderService(ApplicationDbContext db)
 {
-    public const int MinCancelHours = 12;
-
     // Danh sách đơn của khách, mới nhất trước, lọc được theo trạng thái
     public async Task<OrdersPageViewModel> ListAsync(string userId, OrderStatus? status)
     {
@@ -37,6 +35,7 @@ public class OrderService(ApplicationDbContext db)
                 FirstAppointmentAt = o.Appointments.Count > 0 ? o.Appointments.Min(a => a.StartAt) : null,
                 Status = o.Status,
                 DeliveryStatus = o.DeliveryStatus,
+                FulfillmentMethod = o.FulfillmentMethod,
                 Total = o.Total
             }).ToList()
         };
@@ -61,17 +60,13 @@ public class OrderService(ApplicationDbContext db)
         if (o.Status != OrderStatus.ChoThanhToan && o.Status != OrderStatus.DaXacNhan)
             return new(false, "Đơn ở trạng thái này không thể hủy.");
 
-        if (o.Appointments.Count > 0)
-        {
-            var first = o.Appointments.Min(a => a.StartAt);
-            if (first - now < TimeSpan.FromHours(MinCancelHours))
-                return new(false, $"Chỉ hủy được trước giờ hẹn ít nhất {MinCancelHours} tiếng (giờ hẹn {first:HH:mm dd/MM/yyyy}).");
-        }
+        // Bước 3: khách hủy lịch hẹn lúc nào cũng được trước khi check-in; số hoàn và lỗi lỡ hẹn tính theo giờ còn lại đến giờ hẹn sớm nhất
+        var preview = o.Appointments.Count > 0 ? QuyTacHuy.Tinh(o, now, tiemHuy: false) : null;
 
         if (o.Items.Count > 0 && o.DeliveryStatus != null && o.DeliveryStatus != DeliveryStatus.ChoLayHang)
             return new(false, "Đơn đã giao cho đơn vị vận chuyển nên không hủy được.");
 
-        return new(true, null);
+        return new(true, null, preview);
     }
 
     public async Task<CartResult> CancelAsync(string userId, string code)
@@ -92,6 +87,14 @@ public class OrderService(ApplicationDbContext db)
                 .SetProperty(o => o.Status, OrderStatus.DaHuy)
                 .SetProperty(o => o.UpdatedAt, (DateTime?)now));
         if (rows == 0) return new(false, "Đơn vừa thay đổi trạng thái nên không hủy được.");
+
+        // Bước 3: ghi số được hoàn và lỗi lỡ hẹn (chỉ đơn có lịch hẹn)
+        var huy = info.Preview;
+        if (huy != null)
+            await db.Orders.Where(o => o.Id == order.Id).ExecuteUpdateAsync(s => s
+                .SetProperty(o => o.RefundAmount, huy.SoTienHoan)
+                .SetProperty(o => o.RefundStatus, huy.SoTienHoan > 0 ? TrangThaiHoan.ChoHoan : TrangThaiHoan.KhongHoan)
+                .SetProperty(o => o.CoTinhLoi, huy.TinhLoi));
 
         // Lịch hẹn chuyển Đã hủy: khung giờ của groomer được mở lại vì F08 chỉ khóa các lịch đang hoạt động
         await db.Appointments
@@ -124,7 +127,29 @@ public class OrderService(ApplicationDbContext db)
         }
 
         await tx.CommitAsync();
-        return new(true, $"Đã hủy đơn {order.Code}.");
+        var msg = $"Đã hủy đơn {order.Code}.";
+        if (huy != null && huy.SoTienHoan > 0) msg += $" Chờ hoàn {huy.SoTienHoan:N0} đ, tiệm sẽ hoàn tiền thủ công cho bạn.";
+        else if (huy != null && huy.DaThanhToan > 0) msg += " Hủy dưới 2 giờ trước giờ hẹn nên khoản đã trả không được hoàn.";
+        if (huy is { TinhLoi: true }) msg += " Lần hủy này được tính là 1 lần không đến.";
+        return new(true, msg);
+    }
+
+    // Đơn sản phẩm đang chờ VNPay: đổi sang trả sau (COD khi giao tận nơi, trả khi lấy hàng khi lấy tại tiệm).
+    // Cập nhật có điều kiện trên đúng đơn cũ nên bấm hai lần không tạo đơn mới, tổng tiền giữ nguyên.
+    public async Task<CartResult> DoiSangTraSauAsync(string userId, string code)
+    {
+        var now = BookingRules.Now();
+        var rows = await db.Orders
+            .Where(o => o.Code == code && o.UserId == userId && o.Status == OrderStatus.ChoThanhToan
+                        && o.PaymentMethod == PaymentMethod.VNPay && o.HoldExpiresAt > now && !o.Appointments.Any())
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(o => o.PaymentMethod, o => o.FulfillmentMethod == FulfillmentMethod.LayTaiTiem ? PaymentMethod.TraTaiTiem : PaymentMethod.COD)
+                .SetProperty(o => o.Status, OrderStatus.DaXacNhan)
+                .SetProperty(o => o.HoldExpiresAt, (DateTime?)null)
+                .SetProperty(o => o.UpdatedAt, (DateTime?)now));
+        return rows == 1
+            ? new(true, "Đã đổi cách thanh toán. Đơn hàng đã được xác nhận.")
+            : new(false, "Đơn không còn chờ thanh toán nên không đổi được.");
     }
 
     // Lọc theo cả Code và UserId nên không xem hay hủy được đơn của người khác

@@ -1,4 +1,3 @@
-@using PawCare.Web.Models
 @model PawCare.Web.ViewModels.CareResultViewModel
 @{
     ViewData["Title"] = "Lộ trình chăm sóc";
@@ -8,106 +7,105 @@
     static string Vnd(decimal d) => d.ToString("N0") + " ₫";
 }
 
-@* Khung trang chung: cùng độ rộng, lề và khoảng trên/dưới với các trang khác *@
-<div class="container page">
-<h1>Lộ trình chăm sóc</h1>
-<p class="text-muted">Nhập thông tin bé để xem gợi ý lịch làm đẹp định kỳ và chi phí dự kiến.</p>
+<link rel="stylesheet" href="~/css/care.css" asp-append-version="true" />
+<partial name="_PageHero" model='new PageHero("Lộ trình chăm sóc", null, "/images/illust/lo-trinh.svg", "Tranh vẽ con đường có các mốc chăm sóc", null, true)' />
 
-<form method="get" asp-controller="Care" asp-action="Index" class="row g-3 mb-4">
+<div class="container page">
+<p class="text-muted">Nhập thông tin bé để xem lịch tắm, cắt tỉa gợi ý trong 90 ngày và chi phí dự kiến. Chu kỳ chỉ để tham khảo.</p>
+
+<form method="get" asp-controller="Care" asp-action="Index" class="row g-3 mb-4 pc-form">
     <input type="hidden" name="go" value="1" />
     <div class="col-12"><p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p></div>
-    <div class="col-md-3">
+    <div class="col-md-3 col-lg-2">
         <label for="Species" class="form-label">Loài <span class="req" aria-hidden="true">*</span></label>
         <select id="Species" name="Species" class="form-select" required aria-required="true">
             <option value="1" selected="@(f.Species == PetSpecies.Cho)">Chó</option>
             <option value="2" selected="@(f.Species == PetSpecies.Meo)">Mèo</option>
         </select>
     </div>
-    <div class="col-md-3">
-        <label for="Breed" class="form-label">Giống <span class="req" aria-hidden="true">*</span></label>
-        <input id="Breed" name="Breed" class="form-control" value="@f.Breed" placeholder="Ví dụ: Poodle" required aria-required="true" />
+    <div class="col-md-5 col-lg-4">
+        <label for="Breed" class="form-label">Giống</label>
+        <div class="lt-tim">
+            <input id="Breed" name="Breed" class="form-control" value="@f.Breed" placeholder="Gõ để tìm, ví dụ Poodle" autocomplete="off" maxlength="50" />
+            <partial name="_GoiYGiong" />
+        </div>
     </div>
-    <div class="col-md-2">
+    <div class="col-md-4 col-lg-2">
         <label for="WeightText" class="form-label">Cân nặng (kg) <span class="req" aria-hidden="true">*</span></label>
-        <input id="WeightText" name="WeightText" class="form-control" value="@f.WeightText" placeholder="6.5" required aria-required="true" />
+        <input id="WeightText" name="WeightText" class="form-control" value="@f.WeightText" placeholder="6.5" inputmode="decimal" required aria-required="true" />
     </div>
-    <div class="col-md-2">
+    <div class="col-md-4 col-lg-2">
         <label for="Coat" class="form-label">Độ dài lông <span class="req" aria-hidden="true">*</span></label>
         <select id="Coat" name="Coat" class="form-select" required aria-required="true">
             <option value="1" selected="@(f.Coat == CoatLength.Ngan)">Ngắn</option>
             <option value="2" selected="@(f.Coat == CoatLength.Dai)">Dài</option>
         </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-md-4 col-lg-2">
         <label for="LastDate" class="form-label">Làm đẹp gần nhất</label>
-        <input id="LastDate" name="LastDate" type="date" class="form-control"
-               value="@(f.LastDate?.ToString("yyyy-MM-dd"))" />
+        <input id="LastDate" name="LastDate" type="date" class="form-control" value="@(f.LastDate?.ToString("yyyy-MM-dd"))" />
     </div>
     <div class="col-12"><button type="submit" class="btn btn-primary">Xem lộ trình</button></div>
 </form>
 
-@if (Model.Submitted)
+@if (Model.Submitted && Model.Errors.Count > 0)
 {
-    @if (Model.Errors.Count > 0)
-    {
-        <div class="alert alert-danger" role="alert">
-            <ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul>
-        </div>
-    }
-    else if (Model.Cycle == null)
-    {
-        <div class="alert alert-info" role="status">
-            <strong>Chưa có chu kỳ tham khảo</strong> cho giống này. Hiện hệ thống chỉ có dữ liệu cho một số giống nên chúng tôi không tự đặt chu kỳ.
-        </div>
-    }
-    else
-    {
-        <p>
-            Chu kỳ tham khảo của <strong>@Model.Cycle.Breed</strong>: cắt tỉa mỗi <strong>@Model.Cycle.GroomingCycleDays</strong> ngày,
-            tắm mỗi <strong>@Model.Cycle.BathCycleDays</strong> ngày.
-            Lần làm gần nhất tính từ <strong>@Model.LastDate.ToString("dd/MM/yyyy")</strong>.
-        </p>
+    <div class="alert alert-danger" role="alert">
+        <ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul>
+    </div>
+}
+else if (Model.Submitted)
+{
+    var g = Model.Group;
+    <div class="lt-ket-qua">
+        <div class="lt-chinh">
+            <section class="lt-the" aria-labelledby="lt-title">
+                <h2 id="lt-title">Lộ trình 90 ngày của bé @Model.PetLabel · <span class="nowrap">@Model.WeightKg.ToString("0.##") kg</span></h2>
+                <p class="lt-chu-ky">
+                    <strong>@g.Name</strong>@(Model.UnknownBreed ? " (chưa rõ giống, tính theo độ dài lông)" : ""):
+                    tắm mỗi @g.BathDays ngày@(g.TrimDays > 0 ? $", {(g.TrimTitle.StartsWith("Tỉa") ? "tỉa gọn" : "cắt tỉa")} mỗi {g.TrimDays} ngày" : g.Key == "cho-kep" ? ", chỉ tỉa gọn khi cần (không cạo)" : ", không cần cắt tỉa")
+                    – chu kỳ tham khảo.
+                </p>
+                <p class="lt-chip" id="lt-tong">Dự kiến @Vnd(Model.Total) / 90 ngày</p>
+                <p class="lt-thang">Theo tháng: @string.Join(" · ", Model.Months.Select(m => $"{m.Label}: {Vnd(m.Total)}"))</p>
+            </section>
 
-        @if (Model.Milestones.Count == 0)
-        {
-            <p>Không có mốc nào trong 90 ngày tới.</p>
-        }
-        else
-        {
-            <h2>Các mốc trong 90 ngày tới</h2>
-            <div class="table-responsive">
-                <table class="table align-middle">
-                    <thead><tr><th>Ngày</th><th>Việc cần làm</th><th>Dịch vụ</th><th class="text-end">Giá dự kiến</th><th></th></tr></thead>
-                    <tbody>
-                    @foreach (var m in Model.Milestones)
-                    {
-                        <tr>
-                            <td>
-                                @m.Date.ToString("dd/MM/yyyy")
-                                @if (m.Overdue) { <br /><small class="text-danger">Đã đến hạn, nên đặt sớm</small> }
-                            </td>
-                            <td>@m.Title</td>
-                            <td>@m.ServiceName</td>
-                            <td class="text-end">@Vnd(m.Price)</td>
-                            <td><a class="btn btn-outline-primary btn-sm" href="@m.BookUrl">Đặt lịch</a></td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
-            </div>
+            @if (Model.Restarted)
+            {
+                <p class="alert alert-info" role="status">Lần làm đẹp gần nhất đã hơn 90 ngày nên lộ trình tính lại từ hôm nay.</p>
+            }
 
-            <h2>Chi phí dự kiến theo tháng</h2>
-            <table class="table w-auto">
-                <thead><tr><th>Tháng</th><th class="text-end">Số mốc</th><th class="text-end">Chi phí</th></tr></thead>
-                <tbody>
-                @foreach (var mo in Model.Months)
+            <ol class="lt-dong" tabindex="0" aria-label="Các mốc từ @Model.StartDate.ToString("dd/MM/yyyy")">
+                @foreach (var m in Model.Milestones)
                 {
-                    <tr><td>@mo.Label</td><td class="text-end">@mo.Count</td><td class="text-end">@Vnd(mo.Total)</td></tr>
+                    <li class="lt-moc@(m.Past ? " lt-moc--qua" : "")@(m.Next ? " lt-moc--tiep" : "")@(m.Outside ? " lt-moc--ngoai" : "")">
+                        <span class="lt-cham" aria-hidden="true">@(m.Past ? "✓" : "")</span>
+                        <div class="lt-o">
+                            <span class="visually-hidden">@(m.Past ? "Đã qua." : m.Next ? "Mốc kế tiếp." : "")@(m.Outside ? " Ngoài 90 ngày." : "")</span>
+                            <time datetime="@m.Date.ToString("yyyy-MM-dd")">@m.Date.ToString("dd/MM/yyyy")</time>
+                            <strong>@m.Title</strong>
+                            <span class="lt-dv">@m.ServiceName</span>
+                            <span class="pc-money lt-gia">@Vnd(m.Price)</span>
+                            @if (m.Next)
+                            {
+                                <a class="btn btn-cta btn-sm" href="@m.BookUrl">Đặt lịch</a>
+                            }
+                        </div>
+                    </li>
                 }
-                </tbody>
-            </table>
-        }
-        <p class="text-muted"><small>Lộ trình chỉ mang tính tham khảo. Tần suất thực tế còn tùy tình trạng lông và sức khỏe của bé.</small></p>
-    }
+            </ol>
+            <p class="text-muted"><small>Lộ trình chỉ mang tính tham khảo. Tần suất thực tế còn tùy tình trạng lông và sức khỏe của bé.</small></p>
+        </div>
+
+        <aside class="lt-the lt-meo" aria-labelledby="lt-meo-title">
+            <h2 id="lt-meo-title">Mẹo cho @g.Name.ToLower()</h2>
+            <p>@g.Tip1</p>
+            <p>@g.Tip2</p>
+        </aside>
+    </div>
 }
 </div>
+
+@section Scripts {
+    <script src="~/js/care.js" asp-append-version="true" defer></script>
+}

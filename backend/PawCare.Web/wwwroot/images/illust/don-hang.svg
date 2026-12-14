@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#007A6E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Tranh vẽ tay một màu: hộp hàng và danh sách đơn (trang Đơn của tôi) -->
+  <path d="M28 82l52-20 52 20v66l-52 22-52-22z"/>
+  <path d="M28 82l52 22 52-22M80 104v66M54 72l52 21v26"/>
+  <path d="M124 34h52v84h-44"/>
+  <path d="M140 22h20v18h-20z"/>
+  <path d="M138 60l4 4 8-9M156 62h10M138 82l4 4 8-9M156 84h10M144 104h22"/>
+</svg>

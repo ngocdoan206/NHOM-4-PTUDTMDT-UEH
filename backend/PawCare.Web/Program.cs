@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Rewrite;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -16,10 +17,11 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // Dùng ApplicationUser (có Họ tên) thay cho IdentityUser; bật vai trò để phân quyền Admin.
-// Bắt buộc email không trùng, dùng thông báo lỗi tiếng Việt, không yêu cầu xác nhận email (F01).
+// Bắt buộc email không trùng, dùng thông báo lỗi tiếng Việt.
+// Bật xác thực email bằng mã OTP (F01, Bước 4): tài khoản mới phải nhập mã gửi qua email mới đăng nhập được.
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 {
-    options.SignIn.RequireConfirmedAccount = false;
+    options.SignIn.RequireConfirmedAccount = true;
     options.User.RequireUniqueEmail = true;
 
     // Quy tắc mật khẩu đã chốt: tối thiểu 8 ký tự, có chữ cái (LetterPasswordValidator) và chữ số;
@@ -63,9 +65,28 @@ builder.Services.AddControllersWithViews(o =>
 });
 builder.Services.AddSession();
 
+// Nén file chữ (Brotli, Gzip) vì băng thông Somee thấp. CSS/JS đã nén sẵn khi publish thì được giữ nguyên.
+// KHÔNG nén text/html: Somee chèn quảng cáo vào trang HTML, HTML đã nén thì không chèn được.
+builder.Services.AddResponseCompression(o =>
+{
+    o.EnableForHttps = true;
+    o.Providers.Add<BrotliCompressionProvider>();
+    o.Providers.Add<GzipCompressionProvider>();
+    // text/javascript là kiểu ASP.NET Core gắn cho file .js
+    o.MimeTypes = new[] { "text/css", "application/javascript", "text/javascript", "application/json", "image/svg+xml" };
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = System.IO.Compression.CompressionLevel.Optimal);
+builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = System.IO.Compression.CompressionLevel.Optimal);
+
 builder.Services.Configure<PawCare.Web.Services.VnPayOptions>(
     builder.Configuration.GetSection("VnPay"));
 builder.Services.AddScoped<PawCare.Web.Services.VnPayService>();
+
+// Bước 4 (F01): xác thực email bằng OTP qua Gmail SMTP. Smtp:User / Smtp:Password lấy từ user-secrets hoặc appsettings.Production.json.
+builder.Services.Configure<PawCare.Web.Services.SmtpOptions>(
+    builder.Configuration.GetSection("Smtp"));
+builder.Services.AddScoped<PawCare.Web.Services.IEmailSender, PawCare.Web.Services.EmailSender>();
+builder.Services.AddScoped<PawCare.Web.Services.EmailOtpService>();
 builder.Services.AddScoped<PawCare.Web.Services.CareService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICatalogService, CatalogService>();
@@ -83,10 +104,32 @@ builder.Services.AddHostedService<HoldCleanupService>();
 builder.Services.AddScoped<PawCare.Web.Services.IAdminCatalogService, PawCare.Web.Services.AdminCatalogService>();
 builder.Services.AddScoped<PawCare.Web.Services.IGroomerAdminService, PawCare.Web.Services.GroomerAdminService>();
 builder.Services.AddScoped<PawCare.Web.Services.IAdminOrderService, PawCare.Web.Services.AdminOrderService>();
+builder.Services.AddScoped<PawCare.Web.Services.LichKeoThaService>();   // Bước 3: kéo thả lịch Admin
+builder.Services.AddScoped<PawCare.Web.Services.HuyLichService>();      // Bước 3: hủy lịch, lỡ hẹn, hoàn tiền
+builder.Services.AddScoped<PawCare.Web.Services.WaitlistService>();     // Bước 3: danh sách chờ tại quầy
+builder.Services.AddHostedService<PawCare.Web.Services.NoShowService>(); // Bước 3: tự nhả lịch sau 15 phút
 builder.Services.AddScoped<PawCare.Web.Services.IDashboardService, PawCare.Web.Services.DashboardService>();
 builder.Services.AddScoped<PawCare.Web.Services.IPetService, PawCare.Web.Services.PetService>();
 builder.Services.AddScoped<PawCare.Web.Services.IPricingService, PawCare.Web.Services.PricingService>();
 var app = builder.Build();
+
+// Trên Somee không chạy được lệnh "dotnet ef", nên bản Production tự áp migration lúc khởi động.
+// Lỗi thì ghi log rồi ném lại: không nạp dữ liệu mẫu vào CSDL thiếu bảng.
+// Development vẫn tự chạy "dotnet ef database update" như cũ.
+if (app.Environment.IsProduction())
+{
+    using var scope = app.Services.CreateScope();
+    try
+    {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        db.Database.Migrate();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogCritical(ex, "Không áp được migration: {Loi}", ex.Message);
+        throw;
+    }
+}
 
 // Nạp dữ liệu mẫu (danh mục, mặt hàng, groomer, phụ thu, phí giao hàng, voucher, tài khoản Admin).
 // Chỉ nạp vào bảng còn trống, nên khởi động lại nhiều lần không bị nhân đôi dữ liệu.
@@ -107,7 +150,11 @@ else
     app.UseHsts();
 }
 
+// Đặt trước mọi middleware trả nội dung (StaticFiles, MapStaticAssets, MVC)
+app.UseResponseCompression();
 app.UseHttpsRedirection();
+// Trang 404 có linh vật và nút về trang chủ thay cho trang trắng của trình duyệt (Bước 6b)
+app.UseStatusCodePagesWithReExecute("/loi/{0}");
 // Link cũ tới trang đăng nhập mặc định tiếng Anh của Identity → trang tiếng Việt; giữ nguyên query (ReturnUrl).
 // Có $ ở cuối để không bắt nhầm LoginWith2fa, LoginWithRecoveryCode.
 app.UseRewriter(new RewriteOptions().AddRedirect("(?i)^Identity/Account/Login$", "Account/Login"));

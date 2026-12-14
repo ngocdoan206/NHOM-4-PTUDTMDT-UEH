@@ -42,7 +42,7 @@
                     {
                         var b = row.Banner;
                         <tr>
-                            <td><img src="@b.ImageUrl" alt="" width="120" height="60" loading="lazy" class="ban-thumb" /></td>
+                            <td><img src="@b.ImageUrl" alt="" width="120" height="60" loading="lazy" decoding="async" class="ban-thumb" /></td>
                             <td>
                                 <span class="adm-cell-main">@b.Title</span>
                                 @if (!string.IsNullOrWhiteSpace(b.Subtitle))

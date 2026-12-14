@@ -1,7 +1,27 @@
 
 # Quy trình nghiệp vụ PawCare
 
-PawCare có hai quy trình chính: đặt lịch dịch vụ grooming và mua sản phẩm. Lịch hẹn đi theo luồng đặt lịch riêng, giỏ hàng chỉ chứa sản phẩm (thức ăn, snack, phụ kiện). Cả hai loại đơn dùng chung bước đặt hàng, thanh toán và theo dõi đơn. *(Điều chỉnh ngày 30/11/2026, trước đây là giỏ hàng gộp.)*
+PawCare có hai quy trình chính: đặt lịch dịch vụ grooming và mua sản phẩm. Lịch hẹn đi theo luồng đặt lịch riêng, giỏ hàng chỉ chứa sản phẩm (thức ăn, snack, phụ kiện). Cả hai loại đơn dùng chung bước đặt hàng, thanh toán và theo dõi đơn.
+
+## Vòng đời một lịch hẹn
+
+Lịch hẹn đi qua các bước: giữ chỗ 10 phút → đặt cọc nếu tài khoản phải cọc → xác nhận → check-in từng bé → đề nghị giá mới nếu bé khác khai báo → thực hiện → hoàn tất. Lịch có thể kết thúc sớm ở trạng thái Đã hủy hoặc Không đến.
+
+```mermaid
+stateDiagram-v2
+    [*] --> ChoThanhToan: Giữ chỗ 10 phút
+    ChoThanhToan --> DaXacNhan: Trả tại tiệm, hoặc VNPay / cọc thành công
+    ChoThanhToan --> DaHuy: Quá 10 phút, khách bỏ giữ chỗ
+    DaXacNhan --> DaCheckIn: Check-in bé đầu tiên
+    DaXacNhan --> DaHuy: Khách hoặc tiệm hủy (hoàn 100 / 50 / 0%)
+    DaXacNhan --> KhongDen: Mọi bé quá 15 phút chưa check-in
+    KhongDen --> DaXacNhan: Admin hoàn tác trong 24 giờ
+    DaCheckIn --> DangThucHien: Khách đã xác nhận giá mới (nếu có)
+    DangThucHien --> SanSangDon: Đã có phiếu kết quả
+    SanSangDon --> HoanTat: Khách đón bé
+    HoanTat --> [*]
+    DaHuy --> [*]
+```
 
 ## Quy trình đặt lịch dịch vụ
 
@@ -36,6 +56,8 @@ Ngày hết chỗ thì hệ thống gợi ý tối đa 3 giờ gần nhất. N�
 2. **Xem lại lịch hẹn** – Bé, dịch vụ, groomer, giờ hẹn, chi tiết giá. Khách có thể áp mã giảm giá, đổi giờ hoặc bỏ giữ chỗ.
 3. **Đồng ý chính sách lịch hẹn** – Khách xác nhận bé không đang mang thai, không đang điều trị bệnh, không mới phẫu thuật, và thông tin cân nặng, độ dài lông đã khai đúng.
 4. **Chọn cách thanh toán** – Không phải cọc thì chọn trả tại tiệm (lịch được xác nhận ngay) hoặc VNPay. Phải cọc thì bắt buộc trả cọc qua VNPay, phần còn lại trả tại tiệm. Thanh toán VNPay thành công trong 10 phút thì lịch được xác nhận; quá 10 phút thì chỗ được nhả và đơn bị hủy.
+
+Thanh toán VNPay thất bại hoặc bị hủy khi còn giữ chỗ thì khách được đưa về trang giữ chỗ để thanh toán lại hoặc đổi cách trả.
 
 Đặt xong, khách có thể "Đặt tiếp cho bé còn lại" cho cùng ngày nếu chưa vượt số lần hẹn được phép.
 
@@ -108,11 +130,11 @@ Mức hoàn tính trên số khách đã trả (tiền cọc hoặc toàn bộ �
 | Dưới 2 giờ | Không hoàn, tính thêm 1 lần không đến |
 | Tiệm hủy (bất kỳ lúc nào) | 100% |
 
-Tiền hoàn do Admin chuyển thủ công.
+Tiền hoàn do Admin chuyển thủ công, đơn chuyển từ "Chờ hoàn" sang "Đã hoàn". Khách chỉ hủy được khi đơn còn Chờ thanh toán hoặc Đã xác nhận.
 
 ### Lỡ hẹn
 
-Quá giờ hẹn 15 phút mà chưa check-in, hệ thống tự nhả chỗ, tính 1 lần không đến và không hoàn tiền đã trả, như hủy dưới 2 giờ. Admin hoàn tác được trong 24 giờ. Khách đến tiệm khi chưa có giờ trống, kể cả khách đến muộn, được ghi vào danh sách chờ tại quầy.
+Quá giờ hẹn 15 phút mà bé chưa check-in, hệ thống chuyển lịch của bé đó sang Không đến và nhả khung giờ. Chỉ khi không bé nào đến, cả lần hẹn mới tính 1 lần không đến và không hoàn tiền đã trả, như hủy dưới 2 giờ. Lịch tạo tại quầy không bị xử lý tự động. Admin hoàn tác được trong 24 giờ; nếu giờ cũ đã có lịch khác thì Admin chọn giờ mới. Khách đến tiệm khi chưa có giờ trống, kể cả khách đến muộn, được ghi vào danh sách chờ tại quầy.
 
 ```mermaid
 flowchart TD
@@ -135,7 +157,7 @@ flowchart TD
    - **Giao tận nơi:** phí theo khu vực nội thành hoặc ngoại thành TP.HCM; thanh toán COD hoặc VNPay.
    - **Lấy tại tiệm:** miễn phí giao, tiệm giữ hàng 3 ngày; trả khi lấy hàng hoặc qua VNPay.
 4. **Đặt hàng** – Máy chủ tính lại tổng tiền (gồm mã giảm giá) và trừ kho. Với VNPay, hàng được giữ 10 phút; quá hạn chưa thanh toán thì đơn bị hủy và trả hàng về kho.
-5. **Theo dõi đơn** – Khách vào "Đơn của tôi"; mỗi khách chỉ xem được đơn của chính mình. Đơn chưa giao thì hủy được.
+5. **Theo dõi đơn** – Khách vào "Đơn của tôi"; mỗi khách chỉ xem được đơn của chính mình. Đơn chưa giao thì hủy được; hủy thì trả hàng về kho và trả lại lượt mã giảm giá.
 
 ```mermaid
 flowchart TD
@@ -156,7 +178,7 @@ flowchart TD
 
 ## Quy trình phía tiệm
 
-Khách đến trực tiếp chưa đặt lịch thì Admin tạo lịch nhanh tại quầy để giữ đúng giờ trống, hoặc ghi vào danh sách chờ. Admin đổi giờ hoặc groomer của một lịch bằng cách kéo thả trên lịch. Khi khách đưa bé đến, Admin check-in và đánh giá nhanh tình trạng thực tế của bé; nếu có khác biệt so với khai báo ban đầu, Admin điều chỉnh lại mức giá và khách xác nhận trước khi tiến hành. Groomer thực hiện dịch vụ. Sau khi xong, Admin lập phiếu kết quả gồm các mục da, lông, tai, móng, răng kèm ghi chú và lưu vào hồ sơ bé, rồi báo khách đến đón.
+Khách đến trực tiếp chưa đặt lịch thì Admin tạo lịch nhanh tại quầy để giữ đúng giờ trống, hoặc ghi vào danh sách chờ. Admin đổi giờ hoặc groomer của một lịch bằng cách kéo thả trên lịch. Khi khách đưa bé đến, Admin check-in từng bé (không check-in trước ngày hẹn) và đánh giá tình trạng thực tế; nếu khác khai báo ban đầu, Admin đề nghị giá mới kèm lý do. Khách bấm "Đồng ý giá mới" hoặc "Giữ giá cũ" trong trang đơn, hoặc Admin ghi nhận khách đã đồng ý tại quầy; còn đề nghị chưa được trả lời thì chưa bắt đầu thực hiện. Groomer thực hiện dịch vụ. Sau khi xong, Admin lập phiếu kết quả gồm các mục da, lông, tai, móng, răng kèm ghi chú và lưu vào hồ sơ bé, rồi báo khách đến đón.
 
 ## Trạng thái đơn theo từng mốc
 
@@ -166,12 +188,12 @@ Khách đến trực tiếp chưa đặt lịch thì Admin tạo lịch nhanh t�
 | --- | --- | --- |
 | Chờ thanh toán | Đang giữ chỗ 10 phút, chưa xác nhận hoặc chưa thanh toán xong | Hệ thống |
 | Đã xác nhận | Thanh toán VNPay hoặc đặt cọc thành công, hoặc khách chọn trả tại tiệm (lịch không phải cọc, đơn lấy tại tiệm) hay COD | Hệ thống |
-| Đã check-in | Khách đã đưa bé đến tiệm | Admin |
+| Đã check-in | Khách đã đưa bé đầu tiên đến tiệm | Admin |
 | Đang thực hiện | Groomer đang thực hiện dịch vụ | Admin |
 | Sẵn sàng đón | Dịch vụ hoàn tất, chờ khách đến đón | Admin |
 | Hoàn tất | Khách đã nhận lại bé, hoặc đã nhận hàng | Admin |
 | Đã hủy | Hủy trước khi check-in, hết 10 phút giữ chỗ mà chưa thanh toán, hoặc đơn quá hạn lấy bị Admin hủy | Khách, Admin hoặc Hệ thống |
-| Không đến | Quá giờ hẹn 15 phút chưa check-in | Hệ thống hoặc Admin |
+| Không đến | Mọi bé quá giờ hẹn 15 phút chưa check-in | Hệ thống hoặc Admin |
 
 ## Đơn sản phẩm: trạng thái nhận hàng
 

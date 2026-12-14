@@ -1,0 +1,73 @@
+@model PawCare.Web.Controllers.XacThucEmailViewModel
+@{
+    ViewData["Title"] = "Xác thực email - PawCare";
+    var loiGui = TempData["LoiGui"] as string;
+}
+
+<div class="container page">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body p-4">
+                    <h3 class="text-center fw-bold mb-3">Xác thực email</h3>
+                    <p class="text-center small mb-4" style="color:#5C6570;">
+                        Nếu email <strong>@Model.Email</strong> đang chờ xác thực, mã 6 số đã được gửi tới hộp thư này.
+                        Mã có hiệu lực trong 10 phút.
+                    </p>
+
+                    @if (!string.IsNullOrEmpty(loiGui))
+                    {
+                        <div class="alert alert-danger py-2 small" role="alert">@loiGui</div>
+                    }
+
+                    <form asp-action="XacThucEmail" asp-route-returnUrl="@Model.ReturnUrl" method="post" id="formXacThuc">
+                        <p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                        <fieldset class="mb-3">
+                            <legend class="form-label fw-semibold">Mã xác thực <span class="req" aria-hidden="true">*</span></legend>
+                            <div class="otp-group" data-otp-group>
+                                @for (var i = 0; i < 6; i++)
+                                {
+                                    @* Ô đầu cho phép 6 ký tự để trình duyệt/điện thoại tự điền cả mã; JS chia ra 6 ô *@
+                                    <input type="text" class="form-control otp-box" inputmode="numeric" maxlength="@(i == 0 ? 6 : 1)"
+                                           autocomplete="@(i == 0 ? "one-time-code" : "off")"
+                                           aria-label="Chữ số thứ @(i + 1) của mã xác thực"
+                                           required aria-required="true" />
+                                }
+                            </div>
+                            <input type="hidden" asp-for="Code" id="MaXacThuc" />
+                            <span asp-validation-for="Code" class="text-danger small d-block mt-2 text-center"></span>
+                        </fieldset>
+
+                        <button type="submit" class="btn btn-primary w-100 fw-semibold" style="min-height:48px;">Xác nhận</button>
+                    </form>
+
+                    <form asp-action="GuiLaiMaXacThuc" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="text-center mt-3">
+                        <button type="submit" id="nutGuiLai" class="btn btn-link p-0 small fw-semibold"
+                                data-giay="@Model.GiayCho" disabled>Gửi lại mã</button>
+                        <div class="small mt-1" style="color:#5C6570;" id="demNguoc" aria-live="polite"></div>
+                    </form>
+
+                    <details class="mt-3 text-center">
+                        <summary class="small fw-semibold" style="cursor:pointer;color:#007A6E;">Đổi email</summary>
+                        <form asp-action="DoiEmailXacThuc" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="mt-3 text-start">
+                            <label for="newEmail" class="form-label fw-semibold">Email mới <span class="req" aria-hidden="true">*</span></label>
+                            <input type="email" id="newEmail" name="newEmail" class="form-control" style="min-height:48px;"
+                                   placeholder="name@example.com" autocomplete="email" required aria-required="true" />
+                            <button type="submit" class="btn btn-outline w-100 fw-semibold mt-3" style="min-height:48px;">Đổi email và gửi mã</button>
+                        </form>
+                    </details>
+
+                    <p class="text-center small mt-4 mb-0">
+                        <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" style="color:#5C6570;">Quay lại đăng nhập</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/otp-input.js" asp-append-version="true" defer></script>
+}

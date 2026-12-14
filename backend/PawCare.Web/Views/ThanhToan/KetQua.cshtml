@@ -8,19 +8,33 @@
         @if (Model.ThanhCong)
         {
             <h2 class="text-success">Thanh toán thành công</h2>
-            <p>Đơn <strong>@ViewBag.MaDon</strong> đã được xác nhận.</p>
+            if (ViewBag.DonDaHuy == true)
+            {
+                <p id="don-da-huy">Đơn <strong>@ViewBag.MaDon</strong> đã bị hủy trước đó. Tiệm đã ghi nhận số tiền này và sẽ hoàn thủ công cho bạn.</p>
+            }
+            else
+            {
+                <p>Đơn <strong>@ViewBag.MaDon</strong> đã được xác nhận.</p>
+            }
             <p>Số tiền: @Model.SoTien.ToString("N0") đồng · Mã giao dịch VNPay: @Model.MaGiaoDichVnPay</p>
         }
         else
         {
-            <h2 class="text-danger">Thanh toán chưa hoàn tất</h2>
-            <p>@Model.ThongBao</p>
-            @if (ViewBag.OrderId != null)
+            <h2 class="text-danger">@(Model.MaPhanHoi == "24" ? "Bạn đã hủy thanh toán" : "Thanh toán chưa thành công")</h2>
+            @if (Model.MaPhanHoi != "24")
             {
-                <p>Đơn <strong>@ViewBag.MaDon</strong> vẫn được giữ chỗ đến hết 10 phút. Bạn có thể thử lại.</p>
-                <a class="btn btn-primary" asp-action="TaoThanhToan" asp-route-orderId="@ViewBag.OrderId">Thanh toán lại</a>
+                <p>@Model.ThongBao</p>
+            }
+            @if (ViewBag.ConGiuCho == true)
+            {
+                <p>Đơn <strong>@ViewBag.MaDon</strong> vẫn được giữ chỗ đến hết 10 phút. Đăng nhập đúng tài khoản đặt đơn để thử lại hoặc đổi cách thanh toán.</p>
+                <a class="btn btn-primary" asp-action="TaoThanhToan" asp-route-orderId="@ViewBag.OrderId">Thanh toán lại qua VNPay</a>
+            }
+            else if (ViewBag.OrderId != null)
+            {
+                <p>Đơn <strong>@ViewBag.MaDon</strong> không còn giữ chỗ. Vui lòng đặt lại.</p>
             }
         }
-        <a class="btn btn-outline-secondary mt-3" href="/">Về trang chủ</a>
+        <a class="btn btn-ghost mt-3" href="/">Về trang chủ</a>
     </div>
 </div>

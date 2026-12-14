@@ -17,7 +17,10 @@
     </div>
     <div class="col-md-6 mb-3">
         <label asp-for="Breed" class="form-label fw-semibold">Giống</label>
-        <input asp-for="Breed" class="form-control" placeholder="Ví dụ: Poodle, Anh lông ngắn..." />
+        <div class="lt-tim">
+            <input asp-for="Breed" class="form-control" placeholder="Gõ để tìm, ví dụ Poodle" autocomplete="off" />
+            <partial name="_GoiYGiong" />
+        </div>
         <span asp-validation-for="Breed" class="text-danger small"></span>
     </div>
 </div>

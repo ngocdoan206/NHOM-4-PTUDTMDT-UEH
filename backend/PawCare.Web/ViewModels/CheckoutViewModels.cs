@@ -13,6 +13,9 @@ public class CheckoutForm
      SoDienThoaiVN] // Quy tắc chung (Helpers/PhoneHelper); lưu dạng 0xxxxxxxxx
     public string ReceiverPhone { get; set; }
 
+    // Cách nhận hàng. Lấy tại tiệm thì địa chỉ và khu vực dưới đây không cần (CheckoutController bỏ qua lỗi của hai ô này)
+    public FulfillmentMethod FulfillmentMethod { get; set; } = FulfillmentMethod.GiaoTanNoi;
+
     [Required(ErrorMessage = "Vui lòng nhập địa chỉ giao hàng."), StringLength(300, ErrorMessage = "{0} tối đa {1} ký tự.")]
     public string ShippingAddress { get; set; }
 
@@ -38,6 +41,7 @@ public class CheckoutPageViewModel
     public decimal Discount { get; set; }      // Do VoucherService tính trên tạm tính (chưa gồm phí giao)
     public string VoucherMessage { get; set; } // Kết quả áp mã, hiện cạnh ô mã
     public bool VoucherOk { get; set; }
+    public List<PawCare.Web.Services.VoucherOption> VoucherOptions { get; set; } = new(); // Danh sách "Chọn mã"
     public decimal ShippingFee { get; set; }
     public decimal Total => Cart.Subtotal - Discount + ShippingFee;
 }

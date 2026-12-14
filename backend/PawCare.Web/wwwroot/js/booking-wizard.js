@@ -342,7 +342,7 @@
     // opts: { name, id, value, checked, disabled, note, chip, g }
     const g = opts.g;
     const photo = g
-      ? '<span class="bk-groomer__photo"><img src="' + esc(g.photoUrl || '/images/logo/logo-icon.png') + '" alt="Groomer ' + esc(g.name) + '" loading="lazy" onerror="this.onerror=null;this.src=\'/images/logo/logo-icon.png\'" /></span>'
+      ? '<span class="bk-groomer__photo"><img src="' + esc(g.photoUrl || '/images/logo/logo-icon.png') + '" alt="Groomer ' + esc(g.name) + '" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'/images/logo/logo-icon.png\'" /></span>'
       : '<span class="bk-groomer__photo bk-groomer__photo--any">' + icon('users', 'ti-32') + '</span>';
     const chip = opts.checked && opts.chip ? '<span class="bk-groomer__chip">' + esc(opts.chip) + '</span>' : '';
     const body = g
@@ -549,7 +549,7 @@
     S.slot.phanCong.forEach(function (pc) { if (ids.indexOf(pc.groomerId) < 0) ids.push(pc.groomerId); });
     const avatars = ids.map(function (id) {
       const g = groomerById(id);
-      return '<img class="bk-avatar32" src="' + esc((g && g.photoUrl) || '/images/logo/logo-icon.png') + '" alt="Groomer ' + esc(g ? g.name : '') + '" loading="lazy" onerror="this.onerror=null;this.src=\'/images/logo/logo-icon.png\'" />';
+      return '<img class="bk-avatar32" src="' + esc((g && g.photoUrl) || '/images/logo/logo-icon.png') + '" alt="Groomer ' + esc(g ? g.name : '') + '" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'/images/logo/logo-icon.png\'" />';
     }).join('');
     const d = S.date.split('-');
     const when = d[2] + '/' + d[1] + ' · ' + S.slot.label + '–' + S.slot.end;
@@ -680,6 +680,7 @@
   if (pf.ngay) {
     S.date = pf.ngay;
     while (S.date > addDays(S.weekStart, 6)) S.weekStart = addDays(S.weekStart, 7);
+    if (pf.gio) S.pendingStart = pf.ngay + 'T' + pf.gio; // chọn sẵn mốc khi tải xong giờ trống
   }
   // Khách chỉ có một bé và đến từ trang có dịch vụ chọn sẵn: chọn luôn bé đó
   if (S.pets.length === 0 && D.pets.length === 1 && S.dichVuCho.length > 0 && !pf.themNhanh) {

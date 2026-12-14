@@ -185,3 +185,80 @@
     tick();
   }
 })();
+
+// Khối "Khách hàng nói gì" (Bước 6b): chạy ngang bằng scroll-snap, nút trái/phải, phím mũi tên.
+// Tự chuyển 5 giây; dừng khi rê chuột hoặc đang focus bên trong, tắt hẳn khi người dùng đã chạm tay vào
+// hoặc bật "giảm chuyển động".
+(function () {
+  'use strict';
+  var khung = document.querySelector('[data-dg]');
+  if (!khung) return;
+  var dai = khung.querySelector('[data-dg-dai]');
+  var giam = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var dungChuot = false, dungFocus = false, daCham = false;
+
+  var cham = khung.querySelector('[data-dg-cham]');
+
+  // Một "trang" = số thẻ đang thấy trọn trong dải
+  function doTrang() {
+    var muc = dai.querySelectorAll('li');
+    var buoc = muc.length ? muc[0].getBoundingClientRect().width + parseFloat(getComputedStyle(dai).columnGap || 0) : 1;
+    var moiTrang = Math.max(1, Math.round(dai.clientWidth / buoc));
+    return { rong: buoc * moiTrang, so: Math.ceil(muc.length / moiTrang), toiDa: dai.scrollWidth - dai.clientWidth };
+  }
+  function trangHienTai(t) {
+    if (dai.scrollLeft >= t.toiDa - 2) return t.so - 1;
+    return Math.min(t.so - 1, Math.round(dai.scrollLeft / t.rong));
+  }
+  function toiTrang(i) {
+    var t = doTrang();
+    dai.scrollTo({ left: Math.min(t.toiDa, i * t.rong), behavior: giam.matches ? 'auto' : 'smooth' });
+  }
+  // Đi một trang; hết dải thì vòng lại đầu bên kia
+  function di(huong) {
+    var t = doTrang();
+    toiTrang((trangHienTai(t) + huong + t.so) % t.so);
+  }
+  function toCham() {
+    var t = doTrang(), i = trangHienTai(t);
+    Array.prototype.forEach.call(cham.children, function (b, j) { b.setAttribute('aria-current', String(j === i)); });
+  }
+  dai.addEventListener('scroll', toCham, { passive: true });
+
+  khung.querySelector('[data-dg-truoc]').addEventListener('click', function () { di(-1); });
+  khung.querySelector('[data-dg-sau]').addEventListener('click', function () { di(1); });
+  dai.addEventListener('keydown', function (e) {
+    if (e.target !== dai || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault();
+    di(e.key === 'ArrowRight' ? 1 : -1);
+  });
+  khung.addEventListener('mouseenter', function () { dungChuot = true; });
+  khung.addEventListener('mouseleave', function () { dungChuot = false; });
+  khung.addEventListener('focusin', function () { dungFocus = true; });
+  khung.addEventListener('focusout', function (e) { if (!khung.contains(e.relatedTarget)) dungFocus = false; });
+  dai.addEventListener('touchstart', function () { daCham = true; }, { passive: true });
+
+  // Đủ chỗ cho mọi thẻ thì không cần nút
+  function xemCoCuon() {
+    var can = dai.scrollWidth > dai.clientWidth + 2;
+    khung.querySelectorAll('.dg-nut').forEach(function (n) { n.hidden = !can; });
+    var so = can ? doTrang().so : 0;
+    if (cham.children.length !== so) {
+      cham.textContent = '';
+      for (var i = 0; i < so; i++) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Trang đánh giá ' + (i + 1) + ' / ' + so);
+        b.addEventListener('click', toiTrang.bind(null, i));
+        cham.appendChild(b);
+      }
+    }
+    toCham();
+  }
+  window.addEventListener('resize', xemCoCuon);
+  xemCoCuon();
+
+  setInterval(function () {
+    if (!dungChuot && !dungFocus && !daCham && !giam.matches && !document.hidden) di(1);
+  }, 5000);
+})();

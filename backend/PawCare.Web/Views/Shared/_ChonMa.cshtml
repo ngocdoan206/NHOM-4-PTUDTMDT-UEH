@@ -1,0 +1,83 @@
+@using PawCare.Web.Services
+@model List<VoucherOption>
+@{
+    // Danh sách mã giảm giá dùng chung cho trang Thanh toán và trang Giữ chỗ.
+    // ViewData["DonId"] có giá trị (trang Giữ chỗ): Áp dụng / Bỏ mã là form gửi máy chủ;
+    // không có (trang Thanh toán): là nút, shop-checkout.js áp mã ngay trên trang.
+    var donId = ViewData["DonId"] as int?;
+}
+@functions {
+    static string MucGiam(Voucher v) => v.DiscountType == DiscountType.PhanTram
+        ? $"Giảm {v.Value:0}%" + (v.MaxDiscount != null ? $" (tối đa {v.MaxDiscount:N0} ₫)" : "")
+        : $"Giảm {v.Value:N0} ₫";
+
+    static string DieuKien(Voucher v) =>
+        (v.MinOrder > 0 ? $"Đơn từ {v.MinOrder:N0} ₫" : "Không yêu cầu giá trị đơn")
+        + (v.Audience == VoucherAudience.KhachMoi ? " · Khách mới" : "")
+        + (v.PerUserLimit != null ? $" · Mỗi khách {v.PerUserLimit} lần" : "");
+}
+
+<dialog class="pc-dialog bk pc-ma" id="chon-ma" aria-labelledby="chon-ma-title">
+    <div class="pc-dialog__body">
+        <h2 class="pc-dialog__title" id="chon-ma-title">Chọn mã giảm giá</h2>
+        @if (Model == null || Model.Count == 0)
+        {
+            <p class="pc-dialog__line">Hiện chưa có mã giảm giá nào.</p>
+        }
+        else
+        {
+            <ul class="pc-ma__ds">
+                @foreach (var o in Model)
+                {
+                    var v = o.Voucher;
+                    <li class="pc-ma__muc @(o.DungDuoc ? "" : "is-khoa")" data-ma="@v.Code">
+                        <div class="pc-ma__tin">
+                            <strong class="pc-ma__code">@v.Code</strong>
+                            <span>@MucGiam(v)</span>
+                            <small>@DieuKien(v)</small>
+                            <small>Hạn dùng: @v.EndAt.ToString("dd/MM/yyyy")</small>
+                            @if (!o.DungDuoc)
+                            {
+                                <small class="pc-ma__lydo">@o.LyDo</small>
+                            }
+                        </div>
+                        @if (o.DungDuoc && donId == null)
+                        {
+                            <button type="button" class="btn btn-soft" data-ap-ma hidden="@o.DangDung">Áp dụng</button>
+                            <div class="pc-ma__dung" data-dang-dung hidden="@(!o.DangDung)">
+                                <span>Đang dùng</span>
+                                <button type="button" class="btn btn-outline" data-bo-ma>Bỏ mã</button>
+                            </div>
+                        }
+                        else if (o.DungDuoc && o.DangDung)
+                        {
+                            <form method="post" asp-controller="Booking" asp-action="BoMa" asp-route-id="@donId" class="pc-ma__dung">
+                                <span>Đang dùng</span>
+                                <button type="submit" class="btn btn-outline">Bỏ mã</button>
+                            </form>
+                        }
+                        else if (o.DungDuoc)
+                        {
+                            <form method="post" asp-controller="Booking" asp-action="ApDungMa" asp-route-id="@donId">
+                                <input type="hidden" name="voucherCode" value="@v.Code" />
+                                <button type="submit" class="btn btn-soft">Áp dụng</button>
+                            </form>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+        <div class="pc-dialog__actions">
+            <button type="button" class="btn btn-outline" data-dong-chon-ma>Đóng</button>
+        </div>
+    </div>
+</dialog>
+<script>
+    (function () {
+        var dlg = document.getElementById('chon-ma');
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('[data-mo-chon-ma]')) dlg.showModal();
+            else if (e.target === dlg || e.target.closest('[data-dong-chon-ma]')) dlg.close();
+        });
+    })();
+</script>

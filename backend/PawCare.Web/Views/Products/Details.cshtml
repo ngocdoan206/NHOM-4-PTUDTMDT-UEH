@@ -16,7 +16,7 @@
                 <div class="thumbs">
                     @foreach (var image in Model.Images.Skip(1))
                     {
-                        <img src="@image" alt="@Model.Card.Name – hình minh họa" width="120" height="90" loading="lazy" />
+                        <img src="@image" alt="@Model.Card.Name – hình minh họa" width="120" height="90" loading="lazy" decoding="async" />
                     }
                 </div>
             }
@@ -33,7 +33,7 @@
                 @if (Model.Card.ReviewCount > 0) { <span>@Model.Card.AverageRating.ToString("0.0")</span><span class="muted">(@Model.Card.ReviewCount đánh giá)</span> }
                 else { <span class="muted">Chưa có đánh giá</span> }
             </p>
-            <p class="detail-price">
+            <p class="detail-price pc-money-khoi">
                 @if (Model.Card.DiscountPercent > 0)
                 {
                     <strong>@(Model.Card.IsPriceFrom ? "Từ " : "")@TextHelper.FormatCurrency(Model.Card.CurrentPrice)</strong>
@@ -50,13 +50,13 @@
                     <p>Quy trình chi tiết chưa được cấu hình trong dữ liệu dịch vụ. Giá đang hiển thị là giá tham khảo; hệ thống sẽ báo giá theo hồ sơ bé trước khi xác nhận lịch.</p>
                     @if (Model.DurationMinutes.HasValue) { <p>Thời lượng tham khảo: khoảng @Model.DurationMinutes phút.</p> }
                 </section>
-                <a class="btn btn-primary btn-large" asp-controller="Booking" asp-action="Index" asp-route-serviceIds="@Model.Card.Id">Đặt lịch ngay</a>
+                <a class="btn btn-cta btn-large" asp-controller="Booking" asp-action="Index" asp-route-serviceIds="@Model.Card.Id">Đặt lịch ngay</a>
                 @if (Model.PriceReferences.Count > 0)
                 {
                     <section class="detail-block" aria-labelledby="price-reference-title">
                         <h2 id="price-reference-title">Bảng giá tham khảo</h2>
                         <div class="table-wrap"><table class="price-table"><thead><tr><th>Khoản tham khảo</th><th>Mức áp dụng</th></tr></thead><tbody>
-                        @foreach (var row in Model.PriceReferences) { <tr><td>@row.Description</td><td>@TextHelper.FormatCurrency(row.Amount)</td></tr> }
+                        @foreach (var row in Model.PriceReferences) { <tr><td>@row.Description</td><td class="pc-money">@TextHelper.FormatCurrency(row.Amount)</td></tr> }
                         </tbody><tfoot><tr><td colspan="2">Giá cuối cùng phụ thuộc cân nặng, độ dài lông và tình trạng của bé.</td></tr></tfoot></table></div>
                     </section>
                 }

@@ -143,7 +143,23 @@
                 </div>
                 <div class="bk-card bk-card--warm">
                     <h2 class="bk-h3">Mỗi tài khoản</h2>
-                    <p>Tối đa @BookingRules.MaxUpcomingOrders lần hẹn chưa diễn ra. Mỗi bé chỉ có một lịch hẹn mỗi ngày.</p>
+                    @if (Model.HanMuc.BiKhoa)
+                    {
+                        <p id="han-muc-khoa">@BookingRules.LockedMessage</p>
+                    }
+                    else
+                    {
+                        <p id="han-muc-con-lai">Còn <strong>@Model.LanHenConLai</strong> lần hẹn (tối đa @Model.HanMuc.ToiDaLanHen lần hẹn chưa diễn ra).
+                            @if (Model.HanMuc.PhaiCoc)
+                            {
+                                <text>Tài khoản đã @Model.HanMuc.LanKhongDen lần không đến nên <strong>cần đặt cọc @BookingRules.DepositPercent%</strong> qua VNPay.</text>
+                            }
+                            else
+                            {
+                                <text>Chưa cần đặt cọc.</text>
+                            }
+                            Mỗi bé chỉ có một lịch hẹn mỗi ngày.</p>
+                    }
                 </div>
                 <div class="bk-card bk-card--price" id="price-card">
                     <h2 class="bk-h3">Giá tạm tính</h2>
@@ -189,5 +205,5 @@
 <script type="application/json" id="bk-data">@Json.Serialize(data)</script>
 
 @section Scripts {
-    <script src="~/js/booking-wizard.js" asp-append-version="true"></script>
+    <script src="~/js/booking-wizard.js" asp-append-version="true" defer></script>
 }

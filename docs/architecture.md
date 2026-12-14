@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống – PawCare
 
-> Chốt ngày 30/11/2026 (xem [biên bản](meetings/2026-11-30.md)). Nội dung đầy đủ ở mục 3.1 báo cáo.
+> Phương án công nghệ chốt ngày 30/11/2026. Nội dung đầy đủ ở mục 3.1 báo cáo.
 
 ## 1. Lựa chọn kiến trúc
 
@@ -20,30 +20,69 @@
 
 ```mermaid
 flowchart LR
-    U[Trình duyệt] -->|yêu cầu HTTP| C[Controller<br/>kiểm tra quyền, dữ liệu vào]
-    C --> S[Service<br/>tính giá, giờ trống, voucher, phí giao]
+    U[Trình duyệt] -->|yêu cầu HTTP| C[Controller<br/>quyền, dữ liệu vào]
+    C --> S[Service<br/>giá, giờ trống, đơn, mã giảm giá]
     S --> D[ApplicationDbContext<br/>EF Core]
-    D --> DB[(SQL Server<br/>LocalDB / Somee)]
-    C -->|chọn View| V[Razor View] --> U
+    D --> DB[(SQL Server<br/>LocalDB hoặc Somee)]
+    C --> V[Razor View] --> U
     C <--> I[ASP.NET Core Identity]
-    S <--> P[VNPay sandbox]
+
+    subgraph BG[Tác vụ nền]
+        H1[HoldCleanupService<br/>mỗi 1 phút]
+        H2[ProductHoldExpiryService<br/>mỗi 20 giây]
+        H3[NoShowService<br/>mỗi 1 phút]
+    end
+    H1 --> S
+    H3 --> S
+    H2 --> D
+
+    subgraph EXT[Dịch vụ ngoài]
+        VNP[VNPay sandbox]
+        GM[Gmail SMTP]
+        CJ[Chart.js qua CDN]
+        MAP[Google Maps]
+        YT[YouTube]
+    end
+    S <--> VNP
+    S -->|mã OTP| GM
+    U -.->|biểu đồ Dashboard| CJ
+    U -.->|bản đồ trang chủ| MAP
+    U -.->|video trang Giới thiệu| YT
 ```
 
 | Lớp | Thư mục | Trách nhiệm | Không được làm |
 |---|---|---|---|
-| Controller | `Controllers/` | Nhận yêu cầu, `[Authorize]`, kiểm tra ModelState, gọi Service, chọn View | Viết công thức tính tiền, truy vấn phức tạp |
-| Service | `Services/` | Nghiệp vụ: báo giá, giờ trống, giữ chỗ, chống trùng, voucher, phí giao, tạo đơn | Đọc giá từ dữ liệu trình duyệt gửi lên |
+| Controller | `Controllers/` | Nhận yêu cầu, `[Authorize]`, kiểm tra ModelState, gọi Service, chọn View | Viết công thức tính tiền |
+| Service | `Services/` | Nghiệp vụ: báo giá, giờ trống, giữ chỗ, chống trùng, mã giảm giá, phí giao, tạo đơn, hủy và lỡ hẹn | Đọc giá từ dữ liệu trình duyệt gửi lên |
 | Model | `Models/` | Lớp dữ liệu, ràng buộc, hàm tính chung (`CurrentPrice()`, `IsOnSale()`, `DiscountPercent()`, `IsLowStock`) | – |
 | Data | `Data/` | `ApplicationDbContext`, migration, `SeedData` | – |
 | View | `Views/` | Hiển thị, form, JavaScript giao diện | Tự tính tổng tiền làm căn cứ đặt hàng |
 
+Ba tác vụ nền chạy trong cùng tiến trình web:
+
+- `HoldCleanupService` hủy các đơn lịch hẹn quá 10 phút giữ chỗ chưa thanh toán.
+- `ProductHoldExpiryService` hủy đơn sản phẩm chờ VNPay quá 10 phút và trả hàng về kho.
+- `NoShowService` chuyển bé quá giờ hẹn 15 phút chưa check-in sang Không đến.
+
+Video ở trang Giới thiệu chỉ phát qua YouTube khi cấu hình `Media:IntroVideoYouTubeId`; để trống thì phát video đặt trong `wwwroot/media`.
+
 ## 3. Nguyên tắc nghiệp vụ phía máy chủ
 
-- Trình duyệt chỉ gửi lựa chọn (mã sản phẩm, số lượng, mã groomer, giờ bắt đầu, mã voucher). Máy chủ tự lấy giá, tự tính tổng.
-- Chống trùng lịch (F08): trong một giao dịch, khóa dòng tài khoản khách rồi khóa các dòng groomer theo thứ tự Id (`UPDLOCK`), kiểm tra khoảng giờ giao nhau với lịch còn hiệu lực, không trùng thì ghi. Lịch "Chờ thanh toán" quá 10 phút được coi là đã trả chỗ.
+- Trình duyệt chỉ gửi lựa chọn (mã mặt hàng, số lượng, groomer, giờ bắt đầu, mã giảm giá). Máy chủ tự lấy giá, tự tính tổng.
+- Lịch "Chờ thanh toán" quá 10 phút được coi là đã trả chỗ, kể cả khi tác vụ nền chưa chạy kịp.
 - Chỉ tài khoản sở hữu mới xem, sửa được đơn, lịch hẹn, hồ sơ bé của mình (chống IDOR).
 
-## 4. Môi trường
+### Các điểm khóa chống tranh chấp
+
+| Tài nguyên | Cách khóa | Nơi áp dụng |
+|---|---|---|
+| Tài khoản khách | `UPDLOCK` dòng `AspNetUsers`, để hai tab của cùng khách không vượt hạn mức hoặc đặt trùng bé trong ngày | `BookingService.GiuChoAsync` |
+| Giờ của groomer | `UPDLOCK` các dòng `Groomers` theo thứ tự Id (tránh deadlock), rồi kiểm tra lại giờ trống trước khi ghi | `BookingService`, `LichKeoThaService`, `AdminOrderService`, `GroomerAdminService` |
+| Lượt mã giảm giá | `UPDLOCK` dòng `Vouchers`, kiểm tra lại điều kiện rồi mới tăng `UsedCount` | `VoucherService.ReserveAsync` |
+| Tồn kho | Trừ kho có điều kiện (`UPDATE ... WHERE Stock >= số lượng`); không trừ được thì không tạo đơn | `CheckoutService.PlaceAsync` |
+| Đơn hàng | `UPDLOCK` dòng `Orders` khi nhận kết quả VNPay, hủy, check-in hoặc đánh dấu không đến | `ThanhToanController`, `HuyLichService`, `AdminOrderService` |
+
+## 4. Môi trường và triển khai
 
 | Môi trường | CSDL | Cấu hình bí mật |
 |---|---|---|
@@ -51,4 +90,12 @@ flowchart LR
 | Phát triển (Codespaces) | SQL Server chạy bằng Docker trong Codespace | `dotnet user-secrets` |
 | Triển khai | SQL Server trên Somee | `appsettings.Production.json`, chỉ có trên máy người triển khai, đã chặn trong .gitignore |
 
-Script CSDL cho Somee: `dotnet ef migrations script --idempotent -o ../db/deploy.sql` (chạy trong `backend/PawCare.Web`).
+```mermaid
+flowchart LR
+    Dev[Máy người triển khai<br/>dotnet publish] -->|tải tệp lên| SM[Somee<br/>website PawCare]
+    CFG[appsettings.Production.json] --> SM
+    SM -->|khởi động ở Production:<br/>tự áp migration| SQL[(SQL Server Somee)]
+    KH[Khách, Admin] -->|HTTP| SM
+```
+
+Somee chèn quảng cáo vào trang HTML, vì vậy máy chủ chỉ nén CSS, JavaScript, JSON và SVG, không nén HTML.

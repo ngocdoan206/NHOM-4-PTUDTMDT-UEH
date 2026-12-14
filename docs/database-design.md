@@ -1,76 +1,154 @@
 # Thiết kế cơ sở dữ liệu – PawCare
 
-> Migration: `NenTang_Models` (30/11/2026), `BoSung_YeuCauV2` (30/11/2026), `B2_DatLichNhieuBe` (12/12/2026). Model nằm trong `backend/PawCare.Web/Models/`, mỗi lớp và thuộc tính có chú thích tiếng Việt. ERD: [[chèn ảnh xuất từ SSMS hoặc EF Core Power Tools]].
+Model nằm trong `backend/PawCare.Web/Models/`, mỗi lớp và thuộc tính quan trọng có chú thích tiếng Việt; `Data/ApplicationDbContext.cs` khai báo khóa, chỉ mục và cách xóa. Cơ sở dữ liệu gồm các bảng Identity (`AspNet*`) và **24 bảng nghiệp vụ**.
+
+| Migration (`Data/Migrations/`) | Ngày | Nội dung |
+|---|---|---|
+| `CreateIdentitySchema` | – | Bảng Identity |
+| `NenTang_Models` | 30/11/2026 | Các bảng nghiệp vụ nền |
+| `BoSung_YeuCauV2` | 30/11/2026 | Bổ sung theo Quy định V2 |
+| `B2_DatLichNhieuBe` | 12/12/2026 | Đặt nhiều bé: `Orders.CachXep`, `Products.ThanhPhan` |
+| `ThemBangEmailOtp`, `CapNhatEmailDaXacThuc` | 12/12/2026 | Bảng `EmailOtps`; đặt `EmailConfirmed = 1` cho tài khoản đã có |
+| `ThemCachNhanHang` | 12/12/2026 | `Orders.FulfillmentMethod`, `Orders.PickupDueAt` |
+| `B3_CocLoHen` | 12/12/2026 | Cột cọc, hoàn tiền, không đến; bảng `WaitlistEntries` |
 
 ## 1. Danh sách bảng
 
 | Nhóm | Bảng | Nội dung chính | Yêu cầu |
 |---|---|---|---|
-| Tài khoản | AspNetUsers (`ApplicationUser`) | Tài khoản Identity, thêm Họ tên, ngày tạo | F01, F02 |
-| Danh mục, mặt hàng | `Category` | Danh mục; `ParentId` tạo nhóm danh mục | F04, F06, F13 |
-| | `Product` | Dịch vụ và sản phẩm chung một bảng (`Type`); giá, giá khuyến mãi và thời hạn, hệ số phụ thu, thời lượng, thành phần dịch vụ (`ThanhPhan`), tồn kho và ngưỡng cảnh báo | F04–F07, F13, F19 |
-| | `ProductImage` | Ảnh phụ của trang chi tiết | F05 |
-| | `Banner` | Slider trang chủ, tự hiện/ẩn theo ngày | F19 |
-| Báo giá | `SurchargeRule` | Phụ thu theo cân nặng, độ dài lông; phụ thu theo loài | F07, F13 |
-| Thú cưng | `Pet` | Hồ sơ bé | F03 |
-| | `BreedCareCycle` | Chu kỳ chăm sóc tham khảo theo giống | F22 |
-| Groomer | `Groomer`, `GroomerService`, `WorkShift`, `GroomerDayOff` | Groomer, dịch vụ làm được, ca tuần, ngày nghỉ | F08, F14 |
-| Đơn hàng | `Order` | Mã đơn, trạng thái, phương thức thanh toán, các khoản tiền, voucher, giao hàng, trạng thái giao, hạn giữ chỗ, cách xếp các bé (`CachXep`) | F10, F12, F15, F17 |
-| | `OrderItem` | Dòng sản phẩm, đơn giá lúc mua | F10 |
-| | `Appointment` | Lịch hẹn, mỗi cặp (bé, dịch vụ) một dòng: groomer, giờ bắt đầu/kết thúc, thông tin bé lúc đặt, giá, giá điều chỉnh, trạng thái | F08, F10, F15 |
-| Giỏ hàng | `CartItem` | Giỏ hàng sản phẩm theo tài khoản | F09 |
-| Thanh toán | `Payment` | Giao dịch VNPay: mã giao dịch, số tiền, mã phản hồi, trạng thái | F11 |
-| Khuyến mãi | `Voucher` | Kiểu giảm, mức giảm, đơn tối thiểu, thời hạn, tổng lượt, lượt mỗi khách, đối tượng | F16 |
-| Giao hàng | `ShippingZone` | Nội thành, ngoại thành và phí | F17 |
-| Phản hồi | `Review` | Đánh giá 1–5 sao | F18 |
-| | `GroomingReport` | Phiếu kết quả sau grooming | F21 |
-| Khách hàng | `WishlistItem`, `ProductView` | Yêu thích; đã xem gần đây | F23 |
+| Tài khoản | `AspNetUsers` (`ApplicationUser`, bảng Identity) | Thêm họ tên, ngày tạo; `EmailConfirmed` cho biết đã xác thực email | F01, F02 |
+| | `EmailOtps` | Mã OTP: bản băm SHA-256 có muối, thời điểm gửi, hạn dùng, số lần nhập sai, đã dùng. Mỗi lần gửi là một dòng, dùng để đếm giới hạn gửi trong 1 giờ | F01 |
+| Danh mục, mặt hàng | `Categories` | Danh mục; `ParentId` tạo nhóm cha con | F04, F06, F13 |
+| | `Products` | Dịch vụ và sản phẩm chung một bảng (`Type`): giá, giá khuyến mãi và thời hạn, hệ số phụ thu, thời lượng, thành phần dịch vụ (`ThanhPhan`), tồn kho và ngưỡng cảnh báo | F04–F07, F13, F19 |
+| | `ProductImages` | Ảnh phụ của trang chi tiết | F05 |
+| | `Banners` | Slider trang chủ, tự ẩn theo ngày | F19 |
+| Báo giá | `SurchargeRules` | Phụ thu theo cân nặng và độ dài lông; phụ thu theo loài | F07, F13 |
+| Thú cưng | `Pets` | Hồ sơ bé | F03 |
+| | `BreedCareCycles` | Chu kỳ chăm sóc tham khảo theo giống | F03, F22 |
+| Groomer | `Groomers`, `GroomerServices`, `WorkShifts`, `GroomerDaysOff` | Groomer, dịch vụ làm được, ca theo thứ trong tuần, ngày nghỉ | F08, F14 |
+| Đơn hàng | `Orders` | Mã đơn, trạng thái, thanh toán, các khoản tiền, mã giảm giá, giao hàng hoặc lấy tại tiệm, hạn giữ chỗ, cách xếp các bé, cọc và hoàn tiền | F10, F12, F15, F17, F24 |
+| | `OrderItems` | Dòng sản phẩm, đơn giá lúc mua | F10 |
+| | `Appointments` | Mỗi cặp (bé, dịch vụ) một dòng: groomer, giờ bắt đầu và kết thúc, thông tin bé lúc đặt, giá, giá điều chỉnh, check-in, không đến | F08, F10, F15, F24 |
+| | `WaitlistEntries` | Khách chờ tại quầy: tên, số điện thoại, bé, dịch vụ, giờ đến | F15 |
+| Giỏ hàng | `CartItems` | Giỏ sản phẩm theo tài khoản | F09 |
+| Thanh toán | `Payments` | Giao dịch VNPay: mã giao dịch, số tiền, mã phản hồi, trạng thái | F11 |
+| Khuyến mãi | `Vouchers` | Kiểu giảm, mức giảm, giảm tối đa, đơn tối thiểu, thời hạn, tổng lượt, lượt mỗi khách, đối tượng | F16 |
+| Giao hàng | `ShippingZones` | Nội thành, ngoại thành và phí | F17 |
+| Phản hồi | `Reviews` | Đánh giá 1–5 sao | F18 |
+| | `GroomingReports` | Phiếu kết quả sau grooming | F21 |
+| Khách hàng | `WishlistItems`, `ProductViews` | Yêu thích; đã xem gần đây | F23 |
 
-## 2. Trạng thái
+Trang nội dung (F25) và Trợ lý PawCare (F26) không lưu dữ liệu riêng trong cơ sở dữ liệu.
+
+### Cột phục vụ cọc, hoàn tiền, cách xếp và thành phần dịch vụ
+
+| Bảng.cột | Ý nghĩa |
+|---|---|
+| `Orders.DepositAmount` | Tiền cọc phải trả qua VNPay; 0 là không phải cọc |
+| `Orders.PaidAmount` | Số đã thanh toán qua VNPay |
+| `Orders.RefundAmount`, `RefundStatus` | Số được hoàn và trạng thái hoàn (Admin chuyển thủ công) |
+| `Orders.CoTinhLoi` | Đơn bị tính 1 lần không đến. Số lần không đến của tài khoản được đếm từ cột này, không lưu trên `AspNetUsers` |
+| `Orders.CachXep` | Các bé làm cùng lúc hay nối tiếp |
+| `Orders.FulfillmentMethod`, `PickupDueAt` | Giao tận nơi hay lấy tại tiệm; hạn lấy hàng |
+| `Appointments.CheckedInAt`, `NoShowAt`, `NoShowUndoneAt` | Mốc check-in, chuyển Không đến và Admin hoàn tác |
+| `Appointments.AdjustedPrice`, `AdjustmentNote`, `IsAdjustmentConfirmed` | Giá đề nghị mới sau check-in và xác nhận của khách |
+| `Products.ThanhPhan` | Thành phần dịch vụ (cờ bit) để chặn chọn trùng trong một bé |
+
+## 2. Sơ đồ quan hệ (các bảng chính)
+
+```mermaid
+erDiagram
+    AspNetUsers ||--o{ Pets : "sở hữu"
+    AspNetUsers ||--o{ Orders : "đặt"
+    AspNetUsers ||--o{ CartItems : "có giỏ"
+    AspNetUsers ||--o{ EmailOtps : "nhận mã"
+    AspNetUsers ||--o{ Reviews : "viết"
+    Categories ||--o{ Products : "chứa"
+    Products ||--o{ ProductImages : "có ảnh"
+    Products ||--o{ CartItems : "trong giỏ"
+    Products ||--o{ OrderItems : "được mua"
+    Products ||--o{ Appointments : "dịch vụ"
+    Products ||--o{ Reviews : "được đánh giá"
+    Products ||--o{ GroomerServices : "được làm bởi"
+    Groomers ||--o{ GroomerServices : "làm được"
+    Groomers ||--o{ WorkShifts : "ca tuần"
+    Groomers ||--o{ GroomerDaysOff : "ngày nghỉ"
+    Groomers ||--o{ Appointments : "phụ trách"
+    Orders ||--o{ OrderItems : "gồm sản phẩm"
+    Orders ||--o{ Appointments : "gồm lịch hẹn"
+    Orders ||--o{ Payments : "giao dịch"
+    Orders ||--o{ Reviews : "căn cứ"
+    Vouchers |o--o{ Orders : "áp dụng"
+    ShippingZones |o--o{ Orders : "khu vực giao"
+    Pets |o--o{ Appointments : "bé được làm"
+    Appointments ||--o| GroomingReports : "phiếu kết quả"
+
+    Orders {
+        int Id PK
+        string Code UK
+        string UserId FK
+        int Status
+        decimal Total
+        decimal DepositAmount
+        decimal PaidAmount
+        decimal RefundAmount
+        int CachXep
+        datetime HoldExpiresAt
+    }
+    Appointments {
+        int Id PK
+        int OrderId FK
+        int PetId FK
+        int ServiceId FK
+        int GroomerId FK
+        datetime StartAt
+        datetime EndAt
+        decimal Price
+        int Status
+    }
+    Products {
+        int Id PK
+        string Sku UK
+        int Type
+        decimal Price
+        int ThanhPhan
+        int Stock
+    }
+```
+
+## 3. Trạng thái
 
 | Enum | Giá trị |
 |---|---|
 | `OrderStatus` (đơn và lịch hẹn) | ChoThanhToan, DaXacNhan, DaCheckIn, DangThucHien, SanSangDon, HoanTat, DaHuy, KhongDen |
-| `DeliveryStatus` (đơn có sản phẩm giao) | ChoLayHang, DangGiao, DaGiao, GiaoThatBai |
+| `DeliveryStatus` (đơn có sản phẩm) | ChoLayHang, DangGiao, DaGiao, GiaoThatBai. Đơn lấy tại tiệm dùng ChoLayHang = "Chờ lấy", DaGiao = "Đã lấy" |
+| `FulfillmentMethod` | GiaoTanNoi, LayTaiTiem |
+| `TrangThaiHoan` | KhongHoan, ChoHoan, DaHoan |
 | `PaymentMethod` | VNPay, TraTaiTiem, COD |
 | `PaymentStatus` | ChoXuLy, ThanhCong, ThatBai |
 | `VoucherAudience` | TatCa, KhachMoi (chưa có đơn Hoàn tất) |
-| `CachXep` (`Orders.CachXep`) | CungLuc = 1, NoiTiep = 2 (mặc định, gồm cả đơn cũ) |
-| `ThanhPhanDichVu` (`Products.ThanhPhan`, cờ bit) | KhongCo = 0, Tam = 1, CatTia = 2, Tai = 4, Mong = 8; dịch vụ combo cộng nhiều cờ |
+| `CachXep` | CungLuc = 1, NoiTiep = 2 (mặc định, gồm cả đơn cũ) |
+| `ThanhPhanDichVu` (cờ bit) | KhongCo = 0, Tam = 1, CatTia = 2, Tai = 4, Mong = 8; combo cộng nhiều cờ |
 
-## 3. Nguyên tắc thiết kế
+## 4. Nguyên tắc thiết kế
 
-1. **Lưu giá tại thời điểm đặt:** `OrderItem.UnitPrice`, `Appointment.Price` và thông tin bé lúc đặt không đổi khi giá hay hồ sơ bé thay đổi sau đó.
-2. **Quy tắc giá là dữ liệu:** `Product.SurchargeMultiplier` (0, 1, 2) và bảng `SurchargeRule` thay cho bảng phụ thu viết cứng trong `price-calculator.js`.
-3. **Ràng buộc duy nhất:** SKU, mã đơn, mã voucher, mã giao dịch VNPay; mỗi khách một đánh giá cho mỗi mặt hàng trong mỗi đơn; mỗi lịch hẹn một phiếu kết quả; mỗi khách một dòng yêu thích, một dòng đã xem cho mỗi mặt hàng.
-4. **Không xóa dây chuyền:** mọi khóa ngoại giữa bảng nghiệp vụ là `Restrict`. "Xóa" sản phẩm, groomer, hồ sơ bé là đặt `IsActive = false`.
-5. **Chỉ mục kiểm tra trùng lịch:** `Appointment (GroomerId, StartAt, EndAt)`.
+1. **Lưu giá tại thời điểm đặt:** `OrderItems.UnitPrice`, `Appointments.Price` và thông tin bé lúc đặt không đổi khi giá hay hồ sơ bé thay đổi sau đó.
+2. **Quy tắc giá là dữ liệu:** `Products.SurchargeMultiplier` (0, 1, 2) và bảng `SurchargeRules` thay cho bảng phụ thu viết cứng trong `price-calculator.js` của bản frontend.
+3. **Ràng buộc duy nhất:** SKU, mã đơn, mã giảm giá, mã giao dịch VNPay; mỗi khách một đánh giá cho mỗi mặt hàng trong mỗi đơn; mỗi lịch hẹn tối đa một phiếu kết quả; mỗi khách một dòng giỏ, một dòng yêu thích, một dòng đã xem cho mỗi mặt hàng.
+4. **Không xóa dây chuyền:** khóa ngoại giữa các bảng nghiệp vụ là `Restrict`, riêng `EmailOtps` xóa theo tài khoản. "Xóa" sản phẩm, groomer, hồ sơ bé là đặt `IsActive = false`.
+5. **Chỉ mục kiểm tra trùng lịch:** `Appointments (GroomerId, StartAt, EndAt)`.
 6. **Giữ chỗ trong một giao dịch:** khóa dòng tài khoản và các groomer liên quan (`UPDLOCK`), kiểm tra lại giờ trống rồi mới ghi cả lần hẹn.
 
-## 4. Dữ liệu mẫu (`Data/Seed/`)
+## 5. Dữ liệu mẫu (`Data/Seed/`)
 
 | Tệp | Nội dung | Nguồn |
 |---|---|---|
-| `products.json` | 15 mặt hàng (7 dịch vụ, 8 sản phẩm), nhóm và danh mục, tồn kho, 2 sản phẩm khuyến mãi, thành phần của 7 dịch vụ | `frontend/js/data/products.js`; tồn kho và giá khuyến mãi là số liệu mẫu |
+| `products.json` | 15 mặt hàng (7 dịch vụ, 8 sản phẩm), danh mục, tồn kho, giá khuyến mãi mẫu, thành phần của 7 dịch vụ | `frontend/js/data/products.js`; tồn kho và giá khuyến mãi là số liệu mẫu |
 | `groomers.json` | 3 groomer, dịch vụ làm được, ca tuần, nghỉ trưa | `frontend/js/data/groomers.js` (thông tin mẫu) |
-| `surcharges.json` | 8 mức phụ thu cân nặng/lông, phụ thu mèo 50.000 đ | `SURCHARGE_TABLE` trong `price-calculator.js` |
-| `shipping-zones.json` | Nội thành 20.000 đ, ngoại thành 35.000 đ | [[nhóm chốt mức phí]] |
-| `breed-care.json` | Poodle | Ví dụ trong F22; giống khác bổ sung kèm nguồn |
+| `surcharges.json` | 8 mức phụ thu cân nặng và lông, phụ thu mèo 50.000 đ | `SURCHARGE_TABLE` trong `price-calculator.js` |
+| `shipping-zones.json` | Nội thành 20.000 đ, ngoại thành 35.000 đ | Số liệu mẫu |
+| `breed-care.json` | Poodle | Ví dụ trong F22 |
 | `vouchers.json` | PAWCARE10, KHACHMOI | Mã thử nghiệm |
-| `banners.json` | 2 banner | Ảnh có sẵn trong `wwwroot/images/pages` |
+| `banners.json` | 2 banner | Ảnh trong `wwwroot/images/pages` |
 
-Kiểm tra sau khi nạp (truy vấn đếm dòng): Products 15, Categories 9, ProductImages 4, Groomers 3, GroomerServices 18, WorkShifts 18, SurchargeRules 9, ShippingZones 2, BreedCareCycles 1, Vouchers 2, Banners 2.
-
-## 5. Dự kiến – chờ đối chiếu migration
-
-> Đối chiếu tên cột sau khi Bước 3, 4, 5 gộp vào main.
-
-Các dữ liệu dưới đây cần cho chức năng đã chốt nhưng chưa có trong Model và migration hiện tại. Tên bảng, tên cột và kiểu dữ liệu sẽ ghi sau khi có migration.
-
-| Nhóm chức năng | Dữ liệu cần lưu hoặc cần xem xét | Yêu cầu |
-|---|---|---|
-| Lỡ hẹn, cọc, hoàn cọc | Số lần không đến của tài khoản; tiền cọc, số đã trả và tiền hoàn của đơn; thời điểm tự nhả và việc Admin hoàn tác "Không đến" trong 24 giờ | F12, F24 |
-| Danh sách chờ tại quầy | Khách và bé đang chờ | F15 |
-| Xác thực email khi đăng ký | Mã OTP, thời hạn, số lần nhập sai, số lần gửi | F01 |
-| Lấy tại tiệm | Cách nhận hàng, hạn giữ hàng, trạng thái Chờ lấy / Đã lấy, trạng thái Chờ hoàn | F10, F15, F17 |
-| Trang nội dung, trợ lý | Chưa xác định có cần lưu trong CSDL hay không | F25, F26 |
+`SeedData` chỉ nạp vào bảng còn trống. Ngoài các tệp trên, nó tạo tài khoản Admin từ cấu hình `Seed:AdminEmail`, `Seed:AdminPassword`; khi có `Seed:DemoCustomerPassword` thì tạo tài khoản khách demo cùng đánh giá mẫu gắn với đơn có mã bắt đầu bằng `DEMO-`.

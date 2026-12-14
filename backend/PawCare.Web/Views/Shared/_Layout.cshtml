@@ -1,5 +1,6 @@
 @using Microsoft.AspNetCore.Identity
 @inject SignInManager<ApplicationUser> SignInManager
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @{
     // Trang hiện tại, dùng để đánh dấu aria-current trên menu
     var area = ViewContext.RouteData.Values["area"]?.ToString();
@@ -7,7 +8,6 @@
     bool isIdentity = string.Equals(area, "Identity", StringComparison.OrdinalIgnoreCase);
     bool isHome = ctrl == "Home" && !isIdentity;
     bool isBooking = ctrl == "Booking";
-    bool isAdmin = User.IsInRole("Admin");
 // Trang chủ, đặt lịch, sản phẩm, phiếu kết quả dùng CSS riêng; các trang còn lại (đăng nhập, hồ sơ bé, giỏ hàng, quản trị...) dùng lớp Bootstrap
     bool useBootstrap = !(isHome || isBooking || ctrl is "Products" or "GroomingReports" or "GroomingHistory");
 
@@ -21,6 +21,7 @@
         {
             "Home" when act == "Index" => "home",
             "Home" when act == "About" => "about",
+            "Home" when act == "Faq" => "faq",
             "Products" => "shop",
             "Care" => "care",
             "Quote" => "quote",
@@ -43,6 +44,11 @@
     <link rel="apple-touch-icon" href="~/images/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="~/site.webmanifest" />
     <meta name="theme-color" content="#007A6E" />
+    @* Địa chỉ và mã chống giả mạo form cho shop.js (thêm giỏ không tải lại trang, đăng nhập nổi) *@
+    <meta name="pc-add-url" content="@Url.Action("Add", "Cart")" />
+    <meta name="pc-cart-url" content="@Url.Action("Index", "Cart")" />
+    <meta name="pc-login-page" content="@Url.Action("Login", "Account")" />
+    <meta name="pc-csrf" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
     <script type="importmap"></script>
     @* Đánh dấu trình duyệt có JS ngay từ đầu để menu ☰ không bị nháy mở rồi mới đóng (site.js xử lý phần còn lại) *@
     <script>document.documentElement.classList.add("js");</script>
@@ -60,21 +66,29 @@
     <link rel="stylesheet" href="~/css/products.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    @* decor.css: nút, nhãn, dải tiêu đề dùng cho mọi trang khách (nạp trước shop.css để hộp đăng nhập nổi giữ kiểu riêng) *@
+    <link rel="stylesheet" href="~/css/decor.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/shop.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
     <link rel="stylesheet" href="~/css/effects.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/trang-tri.css" asp-append-version="true" />
 </head>
-<body>
+<body class="pc-khach">
     <a class="skip-link" href="#main">Bỏ qua menu, tới nội dung chính</a>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="pc-admin-bar">Bạn đang đăng nhập quyền Quản trị · <a href="~/Admin">Về trang quản trị</a></div>
+    }
 
     <header class="site-header">
         <div class="container header-inner">
-            <a class="logo" asp-area="" asp-controller="Home" asp-action="Index">
+            <a class="logo" asp-area="" asp-controller="Home" asp-action="Index" aria-label="PawCare – trang chủ">
                 <img class="logo-img" src="~/images/logo/logo-icon.png" alt="" width="40" height="40">
-                PawCare
+                <span class="logo-chu">PawCare</span>
             </a>
 
-            @* Khối menu: từ 1200px nằm trên cùng hàng header; dưới 1200px thu vào nút ☰ (mở bằng site.js) *@
+            @* Khối menu: từ 1280px nằm trên cùng hàng header; dưới 1280px thu vào nút ☰ (mở bằng site.js) *@
             <div class="header-menu" id="header-menu">
                 <nav class="main-nav" aria-label="Menu chính">
                     <ul class="nav-list">
@@ -83,10 +97,11 @@
                         <li><a href="~/Home/About" aria-current="@Menu("about")">Giới thiệu</a></li>
                         <li><a href="~/LoTrinh" aria-current="@Menu("care")">Lộ trình chăm sóc</a></li>
                         <li><a href="~/BaoGia" aria-current="@Menu("quote")">Báo giá</a></li>
+                        <li><a href="~/FAQ" aria-current="@Menu("faq")">Hỏi đáp</a></li>
                     </ul>
                 </nav>
 
-                @* Ô tìm kiếm: từ 1200px là bảng mở bằng nút 🔍 ngay dưới header; dưới 1200px nằm trong menu ☰ *@
+                @* Ô tìm kiếm: từ 1280px là bảng mở bằng nút 🔍 ngay dưới header; dưới 1280px nằm trong menu ☰ *@
                 <form class="search" id="header-search" role="search" method="get" action="~/Products">
                     <label for="search-input">Tìm kiếm</label>
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -139,55 +154,56 @@
     </header>
 
     <main id="main" class="@(isIdentity ? "container page" : null)">
+        @* Thông báo một lần (TempData["ThongBao"]), ví dụ "Đã xác thực email" sau khi nhập đúng mã OTP *@
+        @if (TempData["ThongBao"] is string thongBao)
+        {
+            <div class="container pt-3">
+                <div class="alert alert-success mb-0" role="alert">@thongBao</div>
+            </div>
+        }
         @RenderBody()
     </main>
 
-    <footer class="site-footer tt-song">
-        <div class="container">
-            <p class="footer-brand">PawCare</p>
+    <partial name="_ChanTrang" />
+    <partial name="_TroLy" />
 
-            <div class="footer-cols">
-                <div>
-                    <h2 class="footer-title">Liên kết nhanh</h2>
-                    <ul class="footer-list">
-                        <li><a href="~/">Trang chủ</a></li>
-                        <li><a href="~/Products">Dịch vụ &amp; Sản phẩm</a></li>
-                        <li><a href="~/Home/About">Giới thiệu</a></li>
-                        <li><a href="~/Booking">Đặt lịch</a></li>
-                        @if (isAdmin)
-                        {
-                            <li><a href="~/Admin">Dành cho nhân viên</a></li>
-                        }
-                    </ul>
+    <div id="pc-toasts" class="pc-toasts" role="status" aria-live="polite"></div>
+
+    @if (!SignInManager.IsSignedIn(User))
+    {
+        @* Hộp đăng nhập nổi: mở khi khách chưa đăng nhập bấm "Thêm vào giỏ" hoặc "Đăng nhập" ở trang Thanh toán *@
+        <dialog id="pc-login" class="pc-dialog" aria-labelledby="pc-login-title">
+            <form method="post" asp-controller="DangNhapNhanh" asp-action="Index" novalidate>
+                <div class="pc-dialog-body">
+                    <h2 id="pc-login-title">Đăng nhập</h2>
+                    <div class="pc-field">
+                        <label for="pc-login-email">Email</label>
+                        <input id="pc-login-email" name="email" type="email" autocomplete="username" required />
+                    </div>
+                    <div class="pc-field">
+                        <label for="pc-login-password">Mật khẩu</label>
+                        <input id="pc-login-password" name="password" type="password" autocomplete="current-password" required />
+                    </div>
+                    <p class="pc-dialog-error" data-login-error role="alert"></p>
+                    <div class="pc-dialog-actions">
+                        <button type="button" class="pc-btn pc-btn-ghost" data-login-close>Hủy</button>
+                        <button type="submit" class="pc-btn" data-login-submit>Đăng nhập</button>
+                    </div>
+                    <p class="pc-dialog-foot">Chưa có tài khoản? <a asp-area="Identity" asp-page="/Account/Register">Đăng ký</a></p>
                 </div>
+            </form>
+        </dialog>
+    }
 
-                <div>
-                    <h2 class="footer-title">Liên hệ</h2>
-                    <ul class="footer-list">
-                        <li>Địa chỉ: 279 Nguyễn Tri Phương, Phường Diên Hồng</li>
-                        <li>Hotline: 0123456789</li>
-                        <li>Email: pawcare@ueh.edu.st.vn</li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h2 class="footer-title">Giờ mở cửa</h2>
-                    <p>8:00–19:00</p>
-                </div>
-            </div>
-
-            <p class="copyright">© @DateTime.Now.Year PawCare.</p>
-        </div>
-    </footer>
-
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @* jQuery chỉ nạp ở trang có form cần kiểm tra (_ValidationScriptsPartial). Mọi script dùng defer để giữ đúng thứ tự chạy. *@
     @if (useBootstrap)
     {
-        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" defer></script>
     }
-    <script src="~/js/form-vi.js" asp-append-version="true"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    <script src="~/js/effects.js" asp-append-version="true"></script>
+    <script src="~/js/form-vi.js" asp-append-version="true" defer></script>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    <script src="~/js/effects.js" asp-append-version="true" defer></script>
+    <script src="~/js/shop.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
