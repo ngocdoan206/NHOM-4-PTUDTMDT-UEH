@@ -1,3 +1,4 @@
+@* F14: ca làm hằng tuần, ngày nghỉ riêng và lịch hẹn sắp tới của một groomer *@
 @model PawCare.Web.ViewModels.AdminGroomerScheduleViewModel
 @{
     ViewData["Title"] = $"Ca làm: {Model.GroomerName}";
@@ -22,6 +23,7 @@
     </div>
 </div>
 
+@* Cột trái: ca hằng tuần và lịch hẹn; cột phải: ngày nghỉ. Máy chủ từ chối thay đổi làm ảnh hưởng lịch đã nhận. *@
 <div class="grm-sched-grid">
     <div class="adm-stack">
         <form asp-action="SaveShifts" asp-route-id="@Model.GroomerId" method="post" class="adm-card">
@@ -143,6 +145,7 @@
     </div>
 
     <div class="adm-stack">
+        @* Thêm ngày nghỉ: chỉ chọn từ hôm nay (giờ Việt Nam) trở đi *@
         <section class="adm-card adm-card-pad">
             <h2 class="adm-card-title">Thêm ngày nghỉ riêng</h2>
             <form asp-action="AddDayOff" asp-route-id="@Model.GroomerId" method="post" class="grm-dayoff-form">
@@ -204,6 +207,7 @@
 @section Scripts {
     <script>
         (function () {
+            // Ngày không làm việc thì khóa các ô giờ của ngày đó
             document.querySelectorAll('.shift-row').forEach(row => {
                 const toggle = row.querySelector('.shift-toggle');
                 const inputs = row.querySelectorAll('.shift-input');

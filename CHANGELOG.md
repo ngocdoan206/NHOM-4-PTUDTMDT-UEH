@@ -1,0 +1,106 @@
+# Lịch sử thay đổi
+
+Ghi theo kiểu [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Ngày lấy theo lịch sử Git; số sau dấu `#` là số Pull Request.
+
+## Điểm nhóm bổ sung so với kế hoạch ban đầu
+
+| Bổ sung | Vấn đề | Lý do |
+|---|---|---|
+| Xác thực email bằng OTP | Tài khoản rác | Mã được lưu dạng băm và giới hạn số lần gửi |
+| Giữ chỗ 10 phút và khóa dòng | Hai khách cùng chọn một giờ | 66,7% người khảo sát phải nhắn tin chờ biết giờ trống, nên giờ đã hiện trên web phải đặt được |
+| Đặt cọc chỉ áp với khách từng không đến | Khách giữ giờ rồi không đến | Chỉ 29,4% người khảo sát muốn trả trực tuyến khi đặt lịch, nên không buộc mọi khách đặt cọc |
+| Đặt 1–3 bé, cùng lúc hoặc nối tiếp | Mỗi lần chỉ đặt được cho một bé | 13,7% người khảo sát nuôi cả chó và mèo |
+| Chặn chọn trùng phần dịch vụ | Chọn cả combo lẫn dịch vụ lẻ nằm trong combo | Tránh tính tiền hai lần |
+| Lấy tại tiệm, giữ hàng 3 ngày | Khách muốn xem hàng trước khi nhận | 62,7% người khảo sát lo hàng giả |
+| Gợi ý mã giảm giá kèm lý do | Khách không biết mã nào dùng được | Mỗi mã không dùng được đều ghi rõ lý do |
+| Khách xác nhận giá mới sau check-in | Giá thực tế khác giá đã báo | Khách đồng ý thì mới áp giá mới |
+| Trợ lý theo kịch bản, không dùng AI | Khách có câu hỏi lặp lại | Không tốn phí API và chỉ trả lời từ dữ liệu thật của hệ thống |
+| Màu nút #C93F2A | Chữ trắng trên nút cam khó đọc | Độ tương phản 4,97:1, so với 2,75:1 của màu #FC7060 |
+| Tự áp migration và giảm dung lượng tải | Không cập nhật được CSDL Somee từ máy; trang chủ tải nặng | Ứng dụng tự cập nhật CSDL khi khởi động; trang chủ giảm từ 3.374 KB còn 593 KB |
+
+## [1.0.0] – 13/12/2026
+
+Bản triển khai trên Somee.
+
+### Thêm
+
+- Gợi ý mã giảm giá khi thanh toán và trạng thái "Hết lượt". (#170)
+- Video giới thiệu phát qua YouTube. (#172)
+
+### Thay đổi
+
+- Ứng dụng tự áp migration khi khởi động ở môi trường Production. (#171)
+- Nén ảnh và phản hồi, tải lười ảnh và video; đẩy nút Trợ lý và thanh đặt lịch lên trên quảng cáo Somee. (#172)
+- Bật lại quảng cáo Somee bằng cách không nén HTML. (#173)
+
+### Sửa
+
+- Thông báo bị lặp, email ở chân trang, chuyển hướng trang Privacy; dọn mã không dùng. (#170)
+- Ô nhập mã OTP gõ bị lặp số. (#173)
+
+## [0.9.0] – 12/12 đến 13/12/2026
+
+Bổ sung và hoàn thiện sau bản MVC đầu tiên.
+
+### Thêm
+
+- Hiệu ứng, responsive và trang trí giao diện. (#139)
+- Danh sách yêu thích và đã xem gần đây. (#134)
+- Video giới thiệu có chương ở trang Giới thiệu, favicon PawCare, ảnh groomer. (#154, #155, #159)
+- Đặt lịch cho 1–3 bé, cùng lúc hoặc nối tiếp; chặn chọn trùng phần dịch vụ; chuyển báo giá sang đặt lịch không phải nhập lại. (#162)
+- Đặt cọc 20% theo số lần lỡ hẹn, hoàn 100% hoặc 50% khi hủy, tự nhả lịch sau 15 phút, lịch Admin kéo thả, danh sách chờ tại quầy. (#165)
+- Xác thực email bằng mã OTP khi đăng ký. (#164)
+- Thẻ sản phẩm mới, flash sale, thêm giỏ không tải lại trang, bộ lọc tự động, thanh toán một trang, lấy tại tiệm. (#163)
+- Trang Hỏi đáp, 7 trang chính sách, groomer ở trang Giới thiệu, chân trang mới. (#166)
+- Trợ lý PawCare trả lời theo kịch bản. (#167)
+- Trang chủ mới, trang trí toàn website, khách xác nhận giá mới. (#168)
+
+### Thay đổi
+
+- Giới hạn cân nặng thống nhất 1–70 kg. (#153)
+- Giao diện quản trị và trang đăng nhập Admin. (#157, #161)
+- Đặt lịch và lịch tại quầy dùng chung cách tính giá theo phụ thu; phụ thu cho mèo cố định 50.000 ₫ mỗi dịch vụ có phụ thu. (#160)
+- Thống nhất định dạng số điện thoại, quy tắc mật khẩu và thông báo biểu mẫu bằng tiếng Việt. (#160)
+- Lộ trình chăm sóc hiện dạng dòng thời gian, đánh giá dạng thẻ, dùng chung danh sách giống. (#169)
+- Gia hạn các đợt flash sale mẫu. (#168)
+
+### Sửa
+
+- Lỗi hiển thị ở trang sản phẩm. (#156)
+- Thiếu khóa VNPay thì ẩn lựa chọn VNPay thay vì làm sập trang. (#158)
+- Tràn khung ở màn hình 375 px và 320 px. (#166, #168)
+- Bộ lọc danh mục rỗng, chọn lại cách thanh toán sau khi hủy VNPay, ghi nhận kết quả VNPay đến muộn, liên kết gợi ý sản phẩm. (#169)
+
+## [0.5.0] – 08/12 đến 09/12/2026
+
+Chuyển từ frontend tĩnh sang ASP.NET Core MVC với các chức năng F01–F23. Phần nền (model, CSDL, VNPay) được chuẩn bị từ 27/11 đến 07/12.
+
+### Thêm
+
+- Khung dự án, Codespaces kèm SQL Server, model và dữ liệu mẫu. (#82, #83, #84, #85, #122)
+- Thanh toán VNPay (F11). (#124)
+- Đăng ký, đăng nhập, hồ sơ bé, giữ chỗ, phiếu kết quả (F01–F03, F08, F21). (#114, #119, #121, #117, #118)
+- Danh sách, chi tiết, tìm kiếm và lọc (F04–F06). (#115)
+- Giỏ hàng, đặt hàng, theo dõi và hủy đơn, lộ trình chăm sóc (F09, F10, F12, F22). (#131, #132)
+- Mã giảm giá và phí giao hàng (F16, F17). (#144)
+- Báo giá, quản lý dịch vụ, sản phẩm, groomer, đơn hàng và Dashboard (F07, F13–F15, F20). (#145)
+- Trang chủ động và đánh giá (F19, F18). (#146, #147)
+
+### Thay đổi
+
+- Chuyển giao diện frontend sang Razor View. (#116)
+- Đầu trang một hàng với menu tài khoản thả xuống. (#148)
+
+### Sửa
+
+- Khối lặp trong `Program.cs`, giờ Việt Nam ở VNPay, nạp Bootstrap, hiển thị số lượng giỏ hàng, giới hạn cân nặng. (#137, #138, #140–#143)
+
+## [0.1.0] – 10/11/2026
+
+Bản frontend tĩnh (HTML, CSS, JavaScript), đăng trên GitHub Pages.
+
+### Thêm
+
+- Trang chủ, danh sách, chi tiết, giới thiệu.
+- Tìm kiếm, lọc, giỏ hàng lưu bằng `localStorage`, tính giá dịch vụ.
+- Luồng đặt lịch mô phỏng, trang nhân viên, trạng thái mở cửa. (#79)

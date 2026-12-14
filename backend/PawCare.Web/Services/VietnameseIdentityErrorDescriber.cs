@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace PawCare.Web.Services;
 
+// Thông báo lỗi của ASP.NET Core Identity (email, mật khẩu, vai trò) bằng tiếng Việt
 public class VietnameseIdentityErrorDescriber : IdentityErrorDescriber
 {
     public override IdentityError DefaultError()

@@ -1,3 +1,4 @@
+@* F13: danh sách dùng chung cho Dịch vụ và Sản phẩm, phân biệt bằng Model.Type *@
 @model PawCare.Web.ViewModels.AdminProductListViewModel
 @{
     bool isProduct = Model.Type == ItemType.SanPham;
@@ -37,6 +38,7 @@
 }
 
 <div class="adm-card">
+    @* Tab trạng thái; riêng dịch vụ không có tab Sắp hết hàng *@
     <nav class="adm-tabs" aria-label="Trạng thái hiển thị">
         @foreach (var tab in tabs)
         {
@@ -167,6 +169,7 @@
                                 </td>
                             }
                             <td>
+                                @* Ẩn mặt hàng thay cho xóa để giữ lịch sử đơn *@
                                 <form asp-action="ToggleActive" asp-route-id="@item.Id" method="post" class="prd-toggle"
                                       onsubmit="return confirm('@(item.IsActive ? $"Ẩn mặt hàng {item.Name}? Khách sẽ không thấy trên website nhưng lịch sử đơn vẫn giữ nguyên." : $"Hiển thị lại mặt hàng {item.Name}?")');">
                                     <button type="submit" class="adm-switch adm-switch-btn @(item.IsActive ? "is-on" : "")" role="switch"
@@ -180,6 +183,7 @@
                             <td class="adm-num">
                                 <div class="prd-actions">
                                     <a asp-action="Edit" asp-route-id="@item.Id" class="adm-btn adm-btn-sm">Sửa</a>
+                                    @* Chỉ xóa hẳn được mặt hàng chưa từng xuất hiện trong đơn hay lịch hẹn *@
                                     @if (!item.HasHistory)
                                     {
                                         <form asp-action="Delete" asp-route-id="@item.Id" method="post"

@@ -6,6 +6,7 @@ using PawCare.Web.ViewModels;
 
 namespace PawCare.Web.Controllers
 {
+    // F23: danh sách yêu thích và các mặt hàng đã xem gần đây
     [Authorize]
     public class FavoritesController : Controller
     {
@@ -18,6 +19,7 @@ namespace PawCare.Web.Controllers
             _catalogService = catalogService;
         }
 
+        // Hiện mục đã lưu và tối đa 8 mục xem gần nhất
         [HttpGet("/Favorites")]
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
@@ -35,6 +37,7 @@ namespace PawCare.Web.Controllers
             return View(vm);
         }
 
+        // Bật hoặc tắt yêu thích. Gọi bằng JavaScript thì trả JSON; không có JavaScript thì quay về trang cũ (chỉ nhận đường dẫn nội bộ).
         [HttpPost("/Favorites/Toggle")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Toggle(int productId, string? returnUrl)

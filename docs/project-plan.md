@@ -1,6 +1,6 @@
 # Project Plan – PawCare
 
-> Website spa và grooming thú cưng tại TP.HCM: đặt lịch theo giờ trống của từng groomer, báo giá tự động, lộ trình chăm sóc theo hồ sơ bé, dịch vụ và sản phẩm chung một giỏ hàng.
+> Website spa và grooming thú cưng tại TP.HCM: đặt lịch theo giờ trống của từng groomer, báo giá tự động, lộ trình chăm sóc theo hồ sơ bé, giỏ hàng cho sản phẩm và luồng đặt lịch riêng cho dịch vụ.
 
 **Thời gian dự án:** 15/10 – 15/12/2026. Sản phẩm và nội dung báo cáo hoàn thành trước **10/12**; từ 11/12 đến 15/12 dành cho format, hoàn thiện báo cáo và chuẩn bị slide thuyết trình.
 
@@ -14,7 +14,7 @@ Vai trò là vai trò chính, không giới hạn công việc. Các thành viê
  
 | STT | Họ tên | Phần code (cập nhật 30/11/2026) | Việc khác |
 |---:|---|---|---|
-| 1 | Ngọc Đoàn | Model, CSDL, dữ liệu mẫu; F01, F02; F11 VNPay, F16 Voucher, F12 Theo dõi và hủy đơn | Trưởng nhóm, điều phối, tổng hợp báo cáo |
+| 1 | Ngọc Đoàn | Model, CSDL, dữ liệu mẫu; F01, F02; F11 VNPay, F16 Voucher, F12 Theo dõi và hủy đơn; F24, F25, F26 (bổ sung 13/12/2026) | Trưởng nhóm, điều phối, tổng hợp báo cáo |
 | 2 | Hà | F03 Hồ sơ bé, F07 Báo giá, F21 Phiếu kết quả, F22 Lộ trình chăm sóc | Giao diện, responsive, hiệu ứng; slide |
 | 3 | Hạnh | F04, F05, F06, F19, F18 (danh mục, chi tiết, tìm kiếm, trang chủ, đánh giá) | |
 | 4 | Ngọc Phạm | F09 Giỏ hàng, F10 Đặt hàng, F17 Phí giao hàng | Format báo cáo |
@@ -22,7 +22,7 @@ Vai trò là vai trò chính, không giới hạn công việc. Các thành viê
 | 6 | Giao | F13 Quản lý dịch vụ, sản phẩm; F15 Quản lý đơn, lịch hẹn; F20 Dashboard | |
 | 7 | Nghi | F23 Yêu thích, đã xem gần đây; triển khai Somee | Kiểm thử tích hợp, bảo mật (Chương IV) |
 
-> Vai trò ban đầu (19/10) đã điều chỉnh ngày 30/11/2026 theo [biên bản họp](meetings/2026-11-30.md). Người viết mục Chương III là người code chức năng đó.
+> Vai trò ban đầu (19/10) đã điều chỉnh ngày 30/11/2026. Tiến độ thực tế và các PR tương ứng ghi ở cuối file. Người viết mục Chương III là người code chức năng đó.
  
 ### Quy ước làm việc
  
@@ -156,3 +156,21 @@ Các bảng Giai đoạn 3 đến 6 bên dưới là kế hoạch ban đầu, gi
 | Đóng góp không đều hoặc khó chứng minh | Mỗi việc là một Issue có tên người phụ trách, cập nhật trạng thái hằng tuần |
 | Trễ tiến độ do trùng lịch các môn khác | Hoàn thành sản phẩm trước 10/12 để còn thời gian hoàn thiện; họp tuần để phát hiện trễ sớm |
 | Báo cáo dồn vào cuối kỳ, thiếu hình ảnh trước/sau | Mỗi người ghi chú và chụp ảnh ngay khi hoàn thành phần việc |
+
+---
+
+## 5. Tiến độ thực tế (30/11 – 15/12)
+
+Ngày là ngày PR được gộp vào `main` theo lịch sử Git. Người thực hiện thực tế của từng PR xem trong lịch sử Git; một số chức năng đã đổi người so với bảng ở mục 1.
+
+| Ngày | Việc | PR | Trạng thái |
+|---|---|---|---|
+| 30/11 | Model, CSDL và dữ liệu mẫu | #85 | Hoàn thành |
+| 06/12 | Thêm SQL Server cho Codespaces; ghi yêu cầu giao việc F01–F23 | #122, #123 | Hoàn thành |
+| 07/12 | F11 thanh toán VNPay | #124 | Hoàn thành |
+| 08/12 | Chuyển giao diện sang MVC; F01, F02, F03, F08, F21 | #114, #116–#119, #121, #137, #138 | Hoàn thành |
+| 09/12 | F04–F07, F12–F16, F18–F20, F22; sửa giao diện chung và giới hạn cân nặng | #115, #131, #132, #140–#148 | Hoàn thành |
+| 12/12 | Hiệu ứng, responsive, F23; video giới thiệu, giao diện quản trị; tính giá theo phụ thu; đặt lịch nhiều bé | #134, #139, #153–#162 | Hoàn thành |
+| 13/12 | Cọc và lỡ hẹn, OTP email, mua hàng, trang nội dung, Trợ lý PawCare, trang chủ mới | #163–#169 | Hoàn thành |
+| 13/12 | Gợi ý mã giảm giá, triển khai Somee, tối ưu tải trang | #170–#173 | Hoàn thành |
+| 14/12 – 15/12 | Tài liệu repo, báo cáo, slide và tập dượt | | Đang làm |

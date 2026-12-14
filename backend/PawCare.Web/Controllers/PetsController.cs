@@ -7,6 +7,7 @@ using PawCare.Web.Models;
 
 namespace PawCare.Web.Controllers;
 
+// F03: hồ sơ bé. Mọi truy vấn lọc theo chủ tài khoản nên khách không xem hay sửa được bé của người khác.
 [Authorize]
 public class PetsController : Controller
 {
@@ -21,6 +22,7 @@ public class PetsController : Controller
 
     private string CurrentUserId => _userManager.GetUserId(User) ?? string.Empty;
 
+    // Chỉ hiện bé chưa bị xóa, mới thêm xếp trước
     public async Task<IActionResult> Index()
     {
         var pets = await _db.Pets
@@ -35,6 +37,7 @@ public class PetsController : Controller
         return View(new Pet { Species = PetSpecies.Cho, Coat = CoatLength.Ngan });
     }
 
+    // Thêm bé: chủ sở hữu lấy từ tài khoản đang đăng nhập, không nhận từ biểu mẫu
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Pet pet)
@@ -66,6 +69,7 @@ public class PetsController : Controller
         return View(pet);
     }
 
+    // Chỉ chép các trường được phép sửa sang bản ghi đang có
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Pet form)
@@ -100,6 +104,7 @@ public class PetsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    // Xóa mềm: lịch hẹn và phiếu kết quả cũ vẫn trỏ tới bé này
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
@@ -117,6 +122,7 @@ public class PetsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    // Quy tắc nhập: có tên, cân nặng 1–70 kg, ngày sinh không ở tương lai
     private void ValidatePetBusinessRules(Pet pet)
     {
         if (string.IsNullOrWhiteSpace(pet.Name))
