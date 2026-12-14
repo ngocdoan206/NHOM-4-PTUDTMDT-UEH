@@ -42,7 +42,7 @@ Vai trò là vai trò chính, không giới hạn công việc. Các thành viê
 | 4. Phát triển backend và cơ sở dữ liệu | 09/11 – 29/11 | Các nghiệp vụ chính hoạt động và kết nối được với giao diện |
 | 5. Tích hợp và kiểm thử | 23/11 – 06/12 | Các luồng chính chạy từ đầu đến cuối; có kết quả kiểm thử và lỗi đã xử lý |
 | 6. Triển khai và hoàn thiện | 30/11 – 10/12 | Website chạy công khai, repo gọn gàng, nội dung báo cáo hoàn thành |
-| Hoàn tất báo cáo và thuyết trình | 11/12 – 15/12 | Báo cáo đã format, slide và phần tập dượt sẵn sàng |
+| Hoàn tất báo cáo và thuyết trình | 11/12 – 15/12 | Báo cáo đã format |
  
 Giai đoạn 3 và 4 chỉ bắt đầu sau khi thiết kế giao diện, cơ sở dữ liệu và API được chốt (T14, 08/11), rồi chạy song song. Giai đoạn 5 bắt đầu khi các chức năng chính đã tích hợp được.
  
@@ -63,7 +63,7 @@ Các bảng Giai đoạn 3 đến 6 bên dưới là kế hoạch ban đầu, gi
 | 08/12 | Đóng băng mã nguồn | Cả nhóm | Chỉ sửa lỗi, không thêm chức năng |
 | 10/12 | Xong nội dung báo cáo | Cả nhóm | Chương I–V, phụ lục |
 | 11/12 – 13/12 | Format, kiểm tra link, nộp LMS | Ngọc Phạm (phối hợp Giao) | Báo cáo nộp LMS |
-| 13/12 – 15/12 | Slide, tập dượt, chuẩn bị sửa code trực tiếp | Hà, cả nhóm | Slide, kịch bản demo |
+| 13/12 – 15/12 | Chuẩn bị sửa code trực tiếp | Hà, cả nhóm | Kịch bản demo |
 
 ## 3. Công việc
  
@@ -136,9 +136,8 @@ Các bảng Giai đoạn 3 đến 6 bên dưới là kế hoạch ban đầu, gi
 | Mã | Công việc | Người phụ trách | Kết quả cần đạt | Thời hạn | Trạng thái |
 |---|---|---|---|---|---|
 | T35 | Format và finalize báo cáo | Ngọc Phạm (phối hợp Giao) | Báo cáo hoàn chỉnh theo chuẩn môn học | 13/12 | Đang làm |
-| T36 | Chuẩn bị slide thuyết trình | Hà (phối hợp cả nhóm) | Bộ slide hoàn chỉnh | 14/12 | Đang làm |
-| T37 | Tập dượt bảo vệ | Cả nhóm | Mỗi thành viên giải thích được phần mình phụ trách | 15/12 | Chưa bắt đầu |
-| T38 | Triển khai bản cập nhật 14/12 lên Somee, kiểm thử trên điện thoại | Hà | Bản mới chạy trên Somee, đã thử trên điện thoại | 14/12 | Đang làm |
+| T36 | Tập dượt bảo vệ | Cả nhóm | Mỗi thành viên giải thích được phần mình phụ trách | 15/12 | Chưa bắt đầu |
+| T37 | Triển khai bản cập nhật 14/12 lên Somee, kiểm thử trên điện thoại | Hà | Bản mới chạy trên Somee, đã thử trên điện thoại | 14/12 | Đang làm |
  
 ---
  
