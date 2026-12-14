@@ -210,19 +210,19 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 
 **Điều kiện:** Không cần đăng nhập.
 
-1. Gõ từ khóa vào ô **Tìm dịch vụ, sản phẩm** rồi nhấn Enter.
+1. Bấm biểu tượng kính lúp trên đầu trang, gõ từ khóa vào ô **Tìm dịch vụ, sản phẩm** rồi nhấn Enter.
 
    Khi gõ từ 2 ký tự, ô tìm kiếm gợi ý tối đa 6 mục, kể cả khi gõ không dấu. Bấm một gợi ý để mở ngay mục đó mà không cần nhấn Enter.
 
 ![Bước 1 – Ô tìm kiếm trên đầu trang](images/hdsd/kh08-1.png)
 <!-- CHỤP: /, khổ 1280, khoanh đỏ Ô Tìm dịch vụ, sản phẩm -->
 
-2. Trong **Bộ lọc**, chọn loại, danh mục, loài, đánh giá hoặc khoảng giá; bấm **Áp dụng bộ lọc** nếu danh sách chưa tự cập nhật.
+2. Trong **Bộ lọc**, chọn loại, danh mục, loài, đánh giá hoặc khoảng giá; danh sách tự cập nhật.
 3. Đổi thứ tự ở ô **Sắp xếp**.
-4. Bấm **Xóa bộ lọc** để xem lại tất cả.
+4. Bấm **Xóa tất cả** để xem lại tất cả.
 
 ![Bước 2–4 – Bộ lọc](images/hdsd/kh08-2.png)
-<!-- CHỤP: /Products, khổ 1280, khoanh đỏ Khung Bộ lọc, nút Áp dụng bộ lọc, ô Sắp xếp -->
+<!-- CHỤP: /Products, khổ 1280, khoanh đỏ Khung Bộ lọc, ô Sắp xếp -->
 
 **Kết quả:** Danh sách chỉ còn mặt hàng khớp điều kiện.
 
@@ -373,7 +373,7 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 
 **Điều kiện:** Lịch ở trạng thái Đã xác nhận.
 
-1. Bấm **Lịch hẹn** ở menu trái, chọn ngày; lọc bằng **Tất cả groomer**, **Mọi trạng thái** rồi bấm **Áp dụng**.
+1. Bấm **Lịch hẹn** ở menu trái, chọn ngày; lọc bằng **Tất cả groomer**, **Mọi trạng thái**; chọn xong là lịch tự lọc.
 2. Kéo khối lịch sang giờ mới hoặc sang cột groomer khác rồi thả.
 
 ![Bước 1–2 – Lịch theo cột groomer](images/hdsd/qt02-1.png)
@@ -407,7 +407,7 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 ![Bước 3–5 – Form điều chỉnh giá](images/hdsd/qt03-3.png)
 <!-- CHỤP: /Admin/Orders/Details, khổ 1280, khoanh đỏ Giá mới, Lý do điều chỉnh, ô Khách ký tại quầy, nút Lưu giá mới -->
 
-6. Lần lượt bấm **Bắt đầu thực hiện**, **Báo sẵn sàng đón** rồi **Hoàn tất đơn**.
+6. Bấm **Bắt đầu thực hiện**. Lập phiếu kết quả cho buổi làm (mục [B9](#b9-lập-phiếu-kết-quả-grooming)), rồi mở lại đơn, bấm **Báo sẵn sàng đón** và **Hoàn tất đơn**. Chưa có phiếu thì chưa báo sẵn sàng đón được.
 
 ![Bước 6 – Tiến trình đơn](images/hdsd/qt03-6.png)
 <!-- CHỤP: /Admin/Orders/Details, khổ 1280, khoanh đỏ Nút Bắt đầu thực hiện, Báo sẵn sàng đón, Hoàn tất đơn -->
@@ -424,7 +424,7 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 
 1. Ở trang Lịch hẹn, bấm **Tạo lịch tại quầy**.
 2. Điền phần **1. Thông tin khách và thú cưng**.
-3. Ở phần **2. Chọn dịch vụ, groomer và giờ trống**, chọn dịch vụ, groomer, ngày và giờ.
+3. Ở phần **2. Chọn dịch vụ, groomer và giờ trống**, chọn dịch vụ, groomer, ngày và giờ. Khi đổi loài, cân nặng, dịch vụ hoặc groomer, trang tải lại và xóa tên, số điện thoại đã gõ, nên chọn các mục này trước rồi mới nhập thông tin khách.
 4. Bấm **Xác nhận tạo lịch tại quầy**.
 
 ![Bước 1–4 – Tạo lịch tại quầy](images/hdsd/qt04-1.png)
@@ -447,7 +447,7 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 **Điều kiện:** Đăng nhập Admin.
 
 1. Bấm **Đơn hàng** ở menu trái.
-2. Chọn tab **Tất cả**, **Đặt lịch**, **Mua hàng** hoặc **Tại quầy**; nhập mã đơn, tên, số điện thoại hoặc email rồi bấm **Lọc**.
+2. Chọn tab **Tất cả**, **Đặt lịch**, **Mua hàng** hoặc **Tại quầy**; nhập mã đơn, tên, số điện thoại hoặc email rồi nhấn Enter.
 
 ![Bước 1–2 – Danh sách đơn](images/hdsd/qt05-1.png)
 <!-- CHỤP: /Admin/Orders, khổ 1280, khoanh đỏ Tab loại đơn, ô tìm, ô Mọi trạng thái, nút Lọc -->
@@ -544,7 +544,7 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 
 **Mục đích:** Ghi tình trạng bé sau khi làm để chủ xem lại.
 
-**Điều kiện:** Dịch vụ cuối của buổi ở trạng thái Chờ đón hoặc Hoàn tất.
+**Điều kiện:** Dịch vụ cuối của buổi đang làm, chờ đón hoặc hoàn tất.
 
 1. Bấm **Phiếu kết quả** ở menu trái.
 2. Bấm **Lập phiếu** ở lịch trong **Chờ lập phiếu**.
@@ -560,7 +560,7 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 
 **Kết quả:** Khách xem được phiếu ở Hồ sơ bé → Lịch sử làm đẹp.
 
-**Lưu ý:** Mỗi lịch hẹn chỉ có một phiếu.
+**Lưu ý:** Mỗi lịch hẹn chỉ có một phiếu. Buổi có nhiều bé hoặc nhiều dịch vụ nối tiếp thì phiếu lập ở dịch vụ cuối.
 
 ## C. Câu hỏi và lỗi thường gặp
 
