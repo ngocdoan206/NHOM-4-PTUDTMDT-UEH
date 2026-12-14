@@ -23,19 +23,19 @@ Mục tiêu của đồ án là hoàn thành 26 chức năng [F01–F26](docs/re
 
 | Họ tên | Vai trò | GitHub |
 |---|---|---|
-| Đoàn Thị Thu Ngọc | Trưởng nhóm; khung dự án, CSDL, thanh toán, mã giảm giá, đặt lịch, cọc và lỡ hẹn, đánh giá, trang chủ, trang nội dung, Trợ lý PawCare, triển khai, tài liệu | [ngocdoan206](https://github.com/ngocdoan206) |
+| Đoàn Thị Thu Ngọc | CSDL, thanh toán, mã giảm giá, đặt lịch, cọc và lỡ hẹn, đánh giá, trang chủ, trang nội dung, Trợ lý PawCare, triển khai | [ngocdoan206](https://github.com/ngocdoan206) |
 | Dương Thành Đạt | Quy trình nghiệp vụ; trang giới thiệu, luồng đặt lịch và báo cáo kiểm thử bản frontend; chuyển giao diện sang MVC, giữ chỗ, phiếu kết quả, giao diện quản trị, mua hàng | [Dat-906](https://github.com/Dat-906) |
 | Nguyễn Hoàng Bảo Nghi | Phân tích đối thủ cạnh tranh; trang danh sách, giỏ hàng và hiệu ứng hover bản frontend; đăng ký, đăng nhập, xác thực email, hồ sơ bé, yêu thích; unit test OTP và gửi email | [Nghii1506](https://github.com/Nghii1506) |
 | Nguyễn Hồng Hạnh | Kế hoạch dự án; trang chủ, header, footer và giỏ hàng bản frontend; giỏ hàng, đặt hàng, theo dõi đơn, lộ trình chăm sóc | [nguyenhanh131](https://github.com/nguyenhanh131) |
-| Nguyễn Thanh Hà | Hệ thống nhận diện UI (bảng màu, logo, font, khoảng cách – docs/ui-design.md); hàm tính giá dịch vụ bản frontend (price-calculator.js); phản biện bằng AI (lần 2); hiệu ứng giao diện, hình trang trí (mép gợn sóng, nền dấu chân), kiểm thử responsive và giảm chuyển động (#112, #139); triển khai bản cập nhật 14/12 lên Somee và kiểm thử trên điện thoại; slide thuyết trình | [hanguyen31241027418-tech](https://github.com/hanguyen31241027418-tech) |
-| Phạm Bảo Ngọc | Phân tích yêu cầu bằng AI (lần 1); trang danh sách, tìm kiếm và lọc bản frontend; danh sách, chi tiết, tìm kiếm và lọc | [Ngoc-Pham-0212](https://github.com/Ngoc-Pham-0212) |
+| Nguyễn Thanh Hà | Hệ thống nhận diện UI (bảng màu, logo, font, khoảng cách – docs/ui-design.md); tính giá dịch vụ; hiệu ứng giao diện, hình trang trí (mép gợn sóng, nền dấu chân), kiểm thử responsive và giảm chuyển động (#112, #139); kiểm thử trên điện thoại | [hanguyen31241027418-tech](https://github.com/hanguyen31241027418-tech) |
+| Phạm Bảo Ngọc | Phân tích yêu cầu bằng AI (lần 1); danh sách dịch vụ và sản phẩm (F04); xem chi tiết (F05); tìm kiếm và lọc (F06); kiểm thử | [Ngoc-Pham-0212](https://github.com/Ngoc-Pham-0212) |
 | Nguyễn Thị Huỳnh Giao | Vai trò người dùng và chức năng; kho ảnh, dữ liệu sản phẩm và kiểm tra kích thước bản frontend; báo giá, quản lý dịch vụ, sản phẩm, groomer, đơn hàng, Dashboard | [huynhgiao305](https://github.com/huynhgiao305) |
 
 Cột vai trò ghi theo lịch sử commit; kế hoạch phân công ban đầu nằm ở [docs/project-plan.md](docs/project-plan.md).
 
 ## Kiến thức áp dụng
 
-- ASP.NET Core MVC: Controller, Service, Razor View, Area, View Component, tiêm phụ thuộc.
+- ASP.NET Core MVC: Controller, Service, Razor View, Area, View Component.
 - Entity Framework Core theo hướng code-first: model, migration, dữ liệu mẫu.
 - ASP.NET Core Identity: tài khoản, phân quyền Chủ nuôi và Admin, xác thực email bằng OTP.
 - Giao dịch CSDL và khóa dòng để chống đặt trùng lịch, bán quá tồn kho, dùng quá lượt mã giảm giá.
@@ -104,14 +104,11 @@ Góp ý hoặc báo lỗi tại [GitHub Issues](https://github.com/ngocdoan206/N
 
 ## Lời cảm ơn
 
-Nhóm cảm ơn TS. Nguyễn Mạnh Tuấn đã hướng dẫn và góp ý trong suốt học phần, đặc biệt là góp ý chọn mẫu khảo sát bằng công cụ kiểm chứng được.
+Nhóm cảm ơn thầy Nguyễn Mạnh Tuấn đã hướng dẫn và góp ý trong suốt học phần.
 
 ## Danh sách lỗi và hạn chế đã biết
 
 - `dotnet build` còn cảnh báo bảo mật NU1902 của gói Identity.
 - Hoàn tiền làm thủ công vì dùng VNPay sandbox: hệ thống chỉ ghi trạng thái "Chờ hoàn" và "Đã hoàn".
-- Trang ca làm của groomer: ở bề rộng 1280 px, thẻ ngày nghỉ đè lên bảng ca.
-- Form lịch tại quầy xóa tên, số điện thoại đã nhập khi đổi loài, cân nặng, dịch vụ hoặc groomer.
-- Thông báo lỗi phiếu kết quả không nhắc trạng thái "Đang thực hiện", dù trạng thái này đã lập được phiếu.
 - Buổi nhiều bé hoặc nhiều dịch vụ chỉ lập được một phiếu kết quả ở dịch vụ cuối.
 - Trang chi tiết chưa có nội dung quy trình spa và thành phần sản phẩm.
