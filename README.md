@@ -51,6 +51,8 @@ Website chạy tại **http://pawcarenhom04.somee.com**.
 
 Tài khoản khách dùng thử: `khachdemo@pawcare.vn` / `Khach@Local2026`. Thanh toán trực tuyến dùng VNPay sandbox nên không phát sinh tiền thật.
 
+Tài khoản admin dùng thử: `quantri@pawcare.vn` / `PawCare@Local2026`. 
+
 ## Nền tảng xây dựng
 
 | Phần | Công nghệ | Dùng để |
