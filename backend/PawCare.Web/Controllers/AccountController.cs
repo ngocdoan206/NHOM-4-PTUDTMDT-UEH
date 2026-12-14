@@ -19,15 +19,18 @@ public class AccountController : Controller
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly EmailOtpService _otp;
+    private readonly KhoaDangNhap _khoa;
 
     public AccountController(
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
-        EmailOtpService otp)
+        EmailOtpService otp,
+        KhoaDangNhap khoa)
     {
         _signInManager = signInManager;
         _userManager = userManager;
         _otp = otp;
+        _khoa = khoa;
     }
 
     [HttpGet]
@@ -60,19 +63,19 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var user = await _userManager.FindByEmailAsync(model.Email);
-        if (user == null)
-        {
-            return LoiDangNhapChung(model);
-        }
-
         // Chỉ so mật khẩu, chưa xét xác thực email. (CheckPasswordSignInAsync không dùng được ở đây:
         // với RequireConfirmedAccount nó trả về NotAllowed trước khi so mật khẩu.)
-        // Sai mật khẩu thì không lộ trạng thái tài khoản.
-        if (!await _userManager.CheckPasswordAsync(user, model.Password))
+        // Sai mật khẩu thì không lộ trạng thái tài khoản. Sai 5 lần thì tạm khóa.
+        var ketQua = await _khoa.KiemTraAsync(model.Email, model.Password);
+        if (ketQua.BiKhoa)
+        {
+            return LoiBiKhoa(model, ketQua.SoPhutConLai);
+        }
+        if (!ketQua.Dung)
         {
             return LoiDangNhapChung(model);
         }
+        var user = ketQua.User;
 
         // Đúng mật khẩu nhưng chưa xác thực email: gửi mã (có tính giới hạn) rồi chuyển sang trang nhập mã
         if (!user.EmailConfirmed)
@@ -84,7 +87,11 @@ public class AccountController : Controller
         }
 
         // Đã xác thực và đúng mật khẩu: đăng nhập bình thường (kiểm tra mật khẩu lần nữa bên trong PasswordSignInAsync)
-        var dangNhap = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: false);
+        var dangNhap = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: true);
+        if (dangNhap.IsLockedOut)
+        {
+            return LoiBiKhoa(model, (await _khoa.BiKhoaAsync(user)).SoPhutConLai);
+        }
         if (!dangNhap.Succeeded)
         {
             return LoiDangNhapChung(model);
@@ -113,6 +120,12 @@ public class AccountController : Controller
     private IActionResult LoiDangNhapChung(LoginInputModel model)
     {
         ModelState.AddModelError(nameof(LoginInputModel.Password), "Email hoặc mật khẩu chưa đúng.");
+        return View(model);
+    }
+
+    private IActionResult LoiBiKhoa(LoginInputModel model, int soPhut)
+    {
+        ModelState.AddModelError(nameof(LoginInputModel.Password), KhoaDangNhap.ThongBao(soPhut));
         return View(model);
     }
 

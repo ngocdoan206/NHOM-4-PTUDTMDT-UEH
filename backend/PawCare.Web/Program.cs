@@ -31,6 +31,9 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     options.Password.RequireLowercase = false;
     options.Password.RequireUppercase = false;
     options.Password.RequireNonAlphanumeric = false;
+
+    // Tạm khóa 15 phút sau 5 lần nhập sai mật khẩu
+    PawCare.Web.Services.KhoaDangNhap.CauHinh(options.Lockout);
 })
     .AddPasswordValidator<PawCare.Web.Services.LetterPasswordValidator>()
     .AddRoles<IdentityRole>()
@@ -64,6 +67,7 @@ builder.Services.AddControllersWithViews(o =>
     m.SetAttemptedValueIsInvalidAccessor((v, f) => $"Giá trị '{v}' của {f} không hợp lệ.");
 });
 builder.Services.AddSession();
+builder.Services.AddScoped<PawCare.Web.Services.KhoaDangNhap>();
 
 // Nén file chữ (Brotli, Gzip) vì băng thông Somee thấp. CSS/JS đã nén sẵn khi publish thì được giữ nguyên.
 // KHÔNG nén text/html: Somee chèn quảng cáo vào trang HTML, HTML đã nén thì không chèn được.
@@ -156,8 +160,9 @@ app.UseHttpsRedirection();
 // Trang 404 có linh vật và nút về trang chủ thay cho trang trắng của trình duyệt (Bước 6b)
 app.UseStatusCodePagesWithReExecute("/loi/{0}");
 // Link cũ tới trang đăng nhập mặc định tiếng Anh của Identity → trang tiếng Việt; giữ nguyên query (ReturnUrl).
-// Có $ ở cuối để không bắt nhầm LoginWith2fa, LoginWithRecoveryCode.
-app.UseRewriter(new RewriteOptions().AddRedirect("(?i)^Identity/Account/Login$", "Account/Login"));
+// Có $ ở cuối để không bắt nhầm LoginWith2fa, LoginWithRecoveryCode. Bắt cả địa chỉ có dấu / ở cuối,
+// nếu không trang mặc định (không khóa khi sai mật khẩu) vẫn đăng nhập được.
+app.UseRewriter(new RewriteOptions().AddRedirect("(?i)^Identity/Account/Login/?$", "Account/Login"));
 
 // Video/ảnh trong wwwroot/media đi qua StaticFiles (hỗ trợ đúng Range, trả 206 đúng đoạn được hỏi).
 // Khi chạy local (Development), MapStaticAssets trả về CẢ FILE cho mỗi yêu cầu Range dù báo 206,

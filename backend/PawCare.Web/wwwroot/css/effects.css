@@ -21,6 +21,16 @@
   cursor: not-allowed;
 }
 
+/* Điện thoại: nút ‹ › nằm ở góc trên (home.css) nên nút tạm dừng lùi sang trái nút ›, không che nhau */
+@media (max-width: 599px) {
+  .hero-slider .hero-slider-pause {
+    top: var(--space-1, 8px);
+    right: calc(var(--space-1, 8px) + 48px);
+    width: 40px;
+    height: 40px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-slider .hero-slide {
     animation: none !important;

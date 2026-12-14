@@ -102,7 +102,7 @@
                 </nav>
 
                 @* Ô tìm kiếm: từ 1280px là bảng mở bằng nút 🔍 ngay dưới header; dưới 1280px nằm trong menu ☰ *@
-                <form class="search" id="header-search" role="search" method="get" action="~/Products">
+                <form class="search" id="header-search" role="search" method="get" action="~/Products" data-goi-y="@Url.Action("GoiY", "Products")">
                     <label for="search-input">Tìm kiếm</label>
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                         <circle cx="11" cy="11" r="8"></circle>
@@ -204,6 +204,7 @@
     <script src="~/js/site.js" asp-append-version="true" defer></script>
     <script src="~/js/effects.js" asp-append-version="true" defer></script>
     <script src="~/js/shop.js" asp-append-version="true" defer></script>
+    <script src="~/js/goi-y.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
