@@ -3549,6 +3549,7 @@ Mã của giai đoạn này có dạng `B3-<chữ viết tắt>-<số>`. Các m�
 | B3-TN-05 | 13/12 | Ngọc | | Sửa lỗi và gợi ý mã giảm giá | #169, #170 |
 | B3-TN-06 | 13/12 | Ngọc | Claude (chẩn đoán, chốt phương án) → Claude Code (đóng gói, tối ưu) | Triển khai Somee và tối ưu tải | #171, #172, #173 |
 | B3-TN-07 | 14/12 | Ngọc | Claude Code | Giỏ hàng trên điện thoại, khóa tài khoản, gợi ý tìm kiếm | |
+| B3-TN-08 | 14/12 | Ngọc | Copilot SDK trong VS Code | Đối chiếu source code và sửa tài liệu thiết kế CSDL | |
 | B4-TD-01 | 05–06/12 | Đạt | Claude Code | Khung giao diện MVC, F08, F21 (mục đã ghi ở trên) | #116, #117, #118 |
 | B3-TD-02 | 12/12 | Đạt | | Giao diện quản trị, ảnh groomer | #156, #157, #159, #161 |
 | B3-TD-03 | 12–13/12 | Đạt | | Mua hàng (Bước 5) | #163 |
@@ -3643,6 +3644,20 @@ Người thực hiện: Đoàn Thị Thu Ngọc · Thời gian: 14/12/2026 · C�
 **Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** Sửa lỗi giỏ hàng trên điện thoại; khóa tài khoản 15 phút sau 5 lần đăng nhập sai liên tiếp; gợi ý khi gõ ở ô tìm kiếm, tối đa 6 mục, từ 2 ký tự, tìm được khi không dấu.
 
 **Cách nhóm kiểm chứng:** Build 0 lỗi, 25/25 unit test, kiểm tra 5 khổ màn hình, TC19 đạt.
+
+### B3-TN-08 – Đồng bộ tài liệu thiết kế CSDL với source code
+Người thực hiện: Đoàn Thị Thu Ngọc · Thời gian: 14/12/2026 · Công cụ: Copilot SDK trong VS Code
+
+**Mục đích:** Xác định nội dung cần cập nhật trong `docs/database-design.md` để mô tả đúng hai nguồn dữ liệu và cách tính lộ trình chăm sóc hiện tại.
+
+**Yêu cầu gửi AI (tóm lược, đã biên tập cho rõ):** So sánh tài liệu CSDL với model `BreedCareCycle`, seed `breed-care.json`, `CareBreeds.cs`, `CareService.cs` và luồng nạp dữ liệu; đề xuất và áp dụng sửa đổi chỉ trong tài liệu CSDL.
+
+| AI đề xuất | Nhóm quyết định | Lý do |
+|---|---|---|
+| Ghi rõ bảng `BreedCareCycles` chỉ seed Poodle và chưa phải nguồn tính lộ trình hiện tại | Đồng ý sửa tài liệu | Phản ánh đúng trạng thái code, không giả định bảng đang được `CareService` sử dụng |
+| Ghi rõ danh sách giống và chu kỳ theo nhóm lông nằm trong `CareBreeds.cs`, cách tính lộ trình nằm trong `CareService.cs` | Đồng ý sửa tài liệu | Tránh hiểu nhầm rằng rất nhiều giống trên giao diện đều có chu kỳ riêng trong seed |
+
+**Cách nhóm kiểm chứng:** Đối chiếu trực tiếp `breed-care.json`, `SeedData.cs`, `Models/Pet.cs`, `Services/CareBreeds.cs` và `Services/CareService.cs`; xác nhận phần mô tả bảng và dữ liệu seed đã nêu đúng nguồn dữ liệu thực tế.
 
 ## Dương Thành Đạt
 
