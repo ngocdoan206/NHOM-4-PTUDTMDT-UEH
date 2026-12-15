@@ -108,18 +108,34 @@ public class CartService(ApplicationDbContext db)
         return new(true, $"Đã thêm \"{p.Name}\" vào giỏ hàng.");
     }
 
-    // Đặt lại số lượng một dòng (1–99, không vượt tồn kho)
+    // Đặt lại số lượng một dòng (0 xóa dòng, 1–99 và không vượt tồn kho)
     public async Task<CartResult> UpdateAsync(string userId, int productId, int quantity)
     {
-        if (quantity < 1 || quantity > MaxQuantity)
-            return new(false, "Số lượng phải từ 1 đến 99.");
-
         var item = await db.CartItems.Include(c => c.Product)
             .FirstOrDefaultAsync(c => c.UserId == userId && c.ProductId == productId);
         if (item == null)
             return new(false, "Sản phẩm không có trong giỏ.");
+
+        if (quantity < 0)
+            return new(false, "Số lượng phải từ 1 đến 99.");
+
+        if (quantity == 0)
+        {
+            db.CartItems.Remove(item);
+            await db.SaveChangesAsync();
+            return new(true, "Đã xóa sản phẩm khỏi giỏ.");
+        }
+
         if (quantity > (item.Product.Stock ?? 0))
-            return new(false, $"Chỉ còn {item.Product.Stock ?? 0} sản phẩm trong kho.");
+        {
+            item.Quantity = 1;
+            await db.SaveChangesAsync();
+            var stock = item.Product.Stock ?? 0;
+            return new(false, $"Quá số lượng tồn kho, còn {stock} sản phẩm.");
+        }
+
+        if (quantity > MaxQuantity)
+            return new(false, "Mỗi sản phẩm tối đa 99 trong giỏ.");
 
         item.Quantity = quantity;
         await db.SaveChangesAsync();

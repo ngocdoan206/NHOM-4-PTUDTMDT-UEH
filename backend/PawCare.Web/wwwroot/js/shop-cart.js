@@ -12,16 +12,58 @@
     if (window.PawShop) window.PawShop.showToast(text, { error: !!isError });
   }
 
-  // Dựng lại hai nút -/+ theo số lượng và tồn kho mới
+  // Dựng lại ô số lượng và hai nút -/+ theo số lượng và tồn kho mới
   function syncRow(row, quantity) {
     var stock = Number(row.getAttribute('data-stock')) || 0;
-    row.querySelector('.qty-value').textContent = String(quantity);
+    var quantityInput = row.querySelector('.qty-input');
+    if (quantityInput) {
+      quantityInput.value = String(quantity);
+      quantityInput.setAttribute('data-original', String(quantity));
+      quantityInput.max = String(Math.min(99, stock));
+      quantityInput.disabled = stock <= 0;
+      quantityInput.readOnly = false;
+    }
     row.querySelectorAll('form[data-step]').forEach(function (form) {
       var step = Number(form.getAttribute('data-step'));
       form.querySelector('input[name="quantity"]').value = String(quantity + step);
       var btn = form.querySelector('button');
       btn.disabled = step < 0 ? quantity <= 1 : (quantity >= 99 || quantity >= stock);
     });
+  }
+
+  // Cho phép nhập số lượng trực tiếp; Enter hoặc rời ô sẽ gửi cập nhật.
+  content.addEventListener('change', function (e) {
+    if (e.target.matches && e.target.matches('.qty-input')) submitQuantity(e.target);
+  });
+  content.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('.qty-input')) {
+      e.preventDefault();
+      submitQuantity(e.target);
+    }
+  });
+
+  function submitQuantity(input) {
+    var row = input.closest('[data-line]');
+    var parsed = Number.parseInt(input.value, 10);
+    var original = Number.parseInt(input.getAttribute('data-original'), 10);
+
+    if (!Number.isFinite(parsed)) {
+      input.value = String(Number.isFinite(original) ? original : 1);
+      toast('Số lượng không hợp lệ.', true);
+      return;
+    }
+
+    if (parsed < 0) {
+      input.value = String(Number.isFinite(original) ? original : 1);
+      toast('Số lượng không hợp lệ. Số lượng tối thiểu là 1.', true);
+      return;
+    }
+
+    input.value = String(parsed);
+
+    if (parsed === original) return;
+    var form = input.closest('form[data-quantity]');
+    if (form) form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   }
 
   // Hết dòng cuối: tải lại để máy chủ dựng khối "Giỏ đang trống"
@@ -36,7 +78,9 @@
 
     var row = form.closest('[data-line]');
     var btn = form.querySelector('button');
+    var quantityInput = form.querySelector('.qty-input');
     if (btn) btn.disabled = true;
+    if (quantityInput) quantityInput.readOnly = true;
 
     fetch(form.action, {
       method: 'POST',
@@ -54,7 +98,8 @@
 
       if (!data.ok) {
         toast(data.message, true);
-        if (row) syncRow(row, data.quantity || Number(row.querySelector('.qty-value').textContent));
+        var currentQuantity = row ? row.querySelector('.qty-input').getAttribute('data-original') : '0';
+        if (row) syncRow(row, data.quantity || Number(currentQuantity));
         return;
       }
 
@@ -64,6 +109,8 @@
       if (data.lines === 0) { showEmpty(); return; }
 
       if (form.hasAttribute('data-remove')) {
+        if (row) row.remove();
+      } else if (data.quantity === 0) {
         if (row) row.remove();
       } else if (row) {
         syncRow(row, data.quantity);
@@ -75,6 +122,7 @@
     }).catch(function () {
       toast('Không cập nhật được giỏ hàng. Vui lòng thử lại.', true);
       if (btn) btn.disabled = false;
+      if (quantityInput) quantityInput.readOnly = false;
     }).then(function () {
       if (btn && document.contains(btn)) {
         // Nút -/+ do syncRow đặt lại; riêng nút Xóa cần mở lại

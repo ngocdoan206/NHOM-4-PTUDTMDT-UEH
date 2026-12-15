@@ -64,7 +64,12 @@ else
                             <input type="hidden" name="quantity" value="@(line.Quantity - 1)" />
                             <button type="submit" class="btn-qty" aria-label="Giảm số lượng" disabled="@(line.Quantity <= 1)">-</button>
                         </form>
-                        <span class="qty-value">@line.Quantity</span>
+                        <form asp-controller="Cart" asp-action="Update" method="post" data-cart-form data-quantity>
+                            <input type="hidden" name="productId" value="@line.ProductId" />
+                            <input class="qty-input" type="number" name="quantity" min="0" max="@Math.Min(99, line.Stock)" value="@line.Quantity"
+                                   aria-label="Số lượng @line.Name" data-original="@line.Quantity"
+                                   @(line.Stock <= 0 ? "disabled" : null) />
+                        </form>
                         <form asp-controller="Cart" asp-action="Update" method="post" data-cart-form data-step="1">
                             <input type="hidden" name="productId" value="@line.ProductId" />
                             <input type="hidden" name="quantity" value="@(line.Quantity + 1)" />

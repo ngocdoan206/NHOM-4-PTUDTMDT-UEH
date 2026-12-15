@@ -3852,3 +3852,22 @@ Người thực hiện: Nguyễn Thị Huỳnh Giao · Thời gian: 07–09/12/2
 - Đảm bảo các chỉ số thống kê phản ánh dữ liệu thực tế của hệ thống.
 
 **Cách nhóm kiểm chứng:** PR #145 giữ nguyên 10 commit của Giao và do Ngọc gộp; khi gộp đã xử lý xung đột, chuyển sang giờ Việt Nam, thay thư viện biểu đồ tự viết bằng Chart.js và chỉnh luồng phiếu kết quả (commit 9949a46).
+
+### B3-HH-05 – Cho phép nhập số lượng trực tiếp trong giỏ hàng
+Người thực hiện: Nguyễn Hồng Hạnh · Thời gian: 15/12/2026 · Công cụ: Copilot SDK trong VS Code
+
+**Mục đích:** Bổ sung ô nhập số lượng trực tiếp trong giỏ hàng F09, giữ đồng thời hai nút +/- và cập nhật tổng tiền, số lượng trên header bằng luồng fetch hiện có.
+
+**Yêu cầu gửi AI (tóm lược):** Thêm ô nhập `<input type="number">` giữa hai nút +/-; gửi số lượng mới khi nhập xong hoặc nhấn Enter; không tính tổng ở trình duyệt; tiếp tục dùng `CartController.Update` và `CartService.UpdateAsync` để kiểm tra 1–99 và tồn kho.
+
+| AI đề xuất | Thành viên quyết định | Lý do |
+|---|---|---|
+| Thay hoàn toàn cụm +/- bằng ô nhập | Không áp dụng | Giữ hành vi tăng/giảm hiện tại để tương thích |
+| Nhận số lượng và tính tổng ở JavaScript | Không áp dụng | Vi phạm quy định máy chủ tính tổng và kiểm tra tồn kho |
+| Giới hạn giao diện theo số lượng 1–99 và tồn kho | Áp dụng | Số nhập vượt giới hạn được điều chỉnh theo tồn kho/99, máy chủ vẫn xác thực lại |
+
+**Cập nhật quy tắc số lượng:** Nhập `0` được máy chủ xử lý như yêu cầu xóa dòng khỏi giỏ; nhập số âm được trả về số lượng cũ; nhập số lớn hơn tồn kho được đặt về `1`, lưu trên máy chủ và trả thông báo “Quá số lượng tồn kho, còn X sản phẩm.” Nếu tồn kho lớn hơn 99 thì số lượng vẫn bị giới hạn tối đa 99.
+
+**Sửa lỗi sau kiểm thử:** Khi ô nhập số lượng được `disabled` trước khi tạo `FormData`, ô không được gửi kèm yêu cầu và số lượng mặc định trở thành `0`, làm dòng bị xóa. Đã chuyển sang `readOnly` trong lúc gửi để giữ giá trị nhập và mở lại ô ngay sau kết quả.
+
+**Cách nhóm kiểm chứng:** Chạy `dotnet build backend/PawCare.slnx`: build thành công với 0 lỗi; các cảnh báo hiện có gồm cảnh báo gói Identity NU1902 và cảnh báo nullable tại các file khác. Chạy `dotnet test backend/PawCare.Tests/PawCare.Tests.csproj --no-build`: 25/25 test đạt. Chưa có kiểm thử trình duyệt tự động riêng cho ô nhập số lượng trong phiên làm việc này.
