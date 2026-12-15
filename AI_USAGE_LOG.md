@@ -3792,4 +3792,63 @@ Người thực hiện: Nguyễn Thị Huỳnh Giao · Thời gian: 07–09/12/2
 
 **Mục đích:** Làm F07, F13, F14, F15 và F20.
 
+**Nội dung AI hỗ trợ**
+
+**F07 – Xem báo giá tự động**
+- Phân tích yêu cầu xây dựng chức năng báo giá dịch vụ tại `/BaoGia`.
+- Hỗ trợ thiết kế logic tính giá dựa trên dịch vụ, loài thú cưng, cân nặng và độ dài lông.
+- Đề xuất xây dựng `PricingService` để tập trung xử lý công thức tính giá.
+- Hỗ trợ xử lý giá khuyến mãi, phụ thu cân nặng, độ dài lông, phụ thu mèo và hệ số dịch vụ combo.
+- Đề xuất truy vấn phụ thu từ bảng `SurchargeRule`, không viết cứng dữ liệu trong code.
+- Hỗ trợ xây dựng API `/BaoGia/Tinh` trả về kết quả báo giá dạng JSON.
+- Hỗ trợ cập nhật giá tức thì bằng JavaScript và hiển thị chi tiết các khoản cấu thành giá.
+- Đề xuất khối báo giá nhanh tại trang chủ và khả năng tái sử dụng `PricingService` khi đặt lịch.
+
+**F13 – Quản lý sản phẩm và dịch vụ**
+- Phân tích nghiệp vụ quản lý sản phẩm và dịch vụ dành cho Admin.
+- Hỗ trợ xây dựng chức năng thêm, xem, chỉnh sửa và ẩn/hiện sản phẩm, dịch vụ.
+- Đề xuất xử lý thông tin SKU, tên, danh mục, giá bán, giá khuyến mãi, mô tả và hình ảnh.
+- Hỗ trợ xây dựng quy tắc giá dịch vụ: giá cố định, giá cơ bản kèm phụ thu và dịch vụ combo.
+- Đề xuất kiểm tra dữ liệu đầu vào, SKU trùng lặp, thời lượng dịch vụ và định dạng hình ảnh.
+- Hỗ trợ xử lý tồn kho và cảnh báo sản phẩm sắp hết hàng.
+- Quy định xóa bằng cách chuyển `IsActive = false`, không xóa cứng để bảo toàn dữ liệu lịch sử.
+- Định hướng tích hợp dữ liệu danh mục với các chức năng báo giá, đặt lịch và Dashboard.
+
+**F14 – Quản lý Groomer và lịch làm việc**
+- Phân tích nghiệp vụ quản lý thông tin Groomer, ca làm việc và ngày nghỉ.
+- Hỗ trợ xây dựng chức năng quản lý thông tin Groomer và dịch vụ đảm nhận.
+- Đề xuất kiểm tra thời gian làm việc, thời lượng ca, thời gian nghỉ giữa ca và các mốc thời gian hợp lệ.
+- Hỗ trợ kiểm tra ca làm việc trùng lặp và ngày nghỉ không hợp lệ.
+- Đề xuất ngăn thay đổi lịch làm việc nếu gây ảnh hưởng đến các lịch hẹn đã được xác nhận.
+- Hỗ trợ cung cấp khung giờ trống cho chức năng đặt lịch F08.
+- Đảm bảo không đặt lịch ngoài ca làm việc, trong giờ nghỉ hoặc vào ngày Groomer nghỉ.
+- Xác định Groomer không phải tài khoản đăng nhập; Admin là người quản lý thông tin và lịch làm việc.
+
+**F15 – Quản lý đơn hàng và lịch hẹn**
+- Phân tích nghiệp vụ quản lý đơn hàng và lịch hẹn tại `/Admin/Orders`.
+- Hỗ trợ xây dựng chức năng danh sách, tìm kiếm và lọc đơn hàng theo trạng thái, ngày đặt, loại đơn và thông tin khách hàng.
+- Đề xuất quy trình chuyển trạng thái lịch hẹn: Đã xác nhận → Đã check-in → Đang thực hiện → Sẵn sàng đón → Hoàn tất.
+- Hỗ trợ xử lý các trạng thái Không đến và Đã hủy.
+- Đề xuất kiểm tra thứ tự chuyển trạng thái ở máy chủ và hạn chế cập nhật đồng thời gây sai lệch dữ liệu.
+- Hỗ trợ nghiệp vụ điều chỉnh giá dịch vụ khi tình trạng thực tế của thú cưng khác thông tin khai báo, yêu cầu khách hàng xác nhận trước khi thực hiện.
+- Hỗ trợ xử lý quy trình giao hàng đối với đơn sản phẩm.
+- Đề xuất giao diện lịch làm việc theo ngày/tuần và chức năng tạo lịch hẹn trực tiếp tại cửa hàng (Walk-in).
+- Định hướng tái sử dụng quy trình đặt lịch hiện có, kiểm tra trùng khung giờ và xử lý dữ liệu an toàn bằng transaction.
+- Đảm bảo việc hủy đơn xử lý đồng bộ khung giờ, tồn kho và mã giảm giá liên quan.
+
+**F20 – Dashboard quản trị**
+- Phân tích yêu cầu xây dựng Dashboard tổng quan dành cho Admin.
+- Hỗ trợ xác định và hiển thị 5 chỉ số chính:
+  1. Tổng doanh thu.
+  2. Tổng số đơn hàng.
+  3. Sản phẩm bán chạy nhất.
+  4. Sản phẩm đang chờ giao.
+  5. Tổng số khách hàng.
+- Đề xuất xây dựng biểu đồ doanh thu bằng Chart.js.
+- Hỗ trợ lọc và thống kê doanh thu theo ngày, tuần và tháng.
+- Quy định doanh thu chỉ tính từ các đơn hàng đã hoàn tất, dựa trên ngày hoàn tất đơn.
+- Đề xuất xây dựng `DashboardService` để tập trung truy vấn và tổng hợp dữ liệu thống kê.
+- Hỗ trợ tối ưu truy vấn database và hiển thị dữ liệu trực quan.
+- Đảm bảo các chỉ số thống kê phản ánh dữ liệu thực tế của hệ thống.
+
 **Cách nhóm kiểm chứng:** PR #145 giữ nguyên 10 commit của Giao và do Ngọc gộp; khi gộp đã xử lý xung đột, chuyển sang giờ Việt Nam, thay thư viện biểu đồ tự viết bằng Chart.js và chỉnh luồng phiếu kết quả (commit 9949a46).
