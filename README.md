@@ -47,7 +47,7 @@ Cột vai trò ghi theo lịch sử commit; kế hoạch phân công ban đầu 
 
 ## Triển khai
 
-Website chạy tại **http://pawcarenhom04.somee.com**.
+Website chạy tại **https://pawcarenhom04.somee.com**.
 
 Tài khoản khách dùng thử: `khachdemo@pawcare.vn` / `Khach@Local2026`. Thanh toán trực tuyến dùng VNPay sandbox nên không phát sinh tiền thật.
 
