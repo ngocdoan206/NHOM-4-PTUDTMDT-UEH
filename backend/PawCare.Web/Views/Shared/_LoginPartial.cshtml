@@ -19,6 +19,7 @@
             <li><a href="~/Pets" aria-current="@Cur(ctrl == "Pets")">Hồ sơ bé</a></li>
             <li><a href="~/Favorites" aria-current="@Cur(ctrl == "Favorites")">Yêu thích</a></li>
             <li><a href="~/Orders" aria-current="@Cur(ctrl == "Orders")">Đơn hàng &amp; lịch hẹn</a></li>
+            <li><a href="~/ThanhVien" aria-current="@Cur(ctrl == "ThanhVien")">Thành viên</a></li>
             @if (User.IsInRole("Admin"))
             {
                 <li><a href="~/Admin" aria-current="@Cur(ctrl.StartsWith("Admin"))">Quản trị</a></li>
@@ -44,6 +45,7 @@
                 <li><a href="~/Pets" aria-current="@Cur(ctrl == "Pets")">Hồ sơ bé</a></li>
                 <li><a href="~/Favorites" aria-current="@Cur(ctrl == "Favorites")">Yêu thích</a></li>
                 <li><a href="~/Orders" aria-current="@Cur(ctrl == "Orders")">Đơn hàng &amp; lịch hẹn</a></li>
+            <li><a href="~/ThanhVien" aria-current="@Cur(ctrl == "ThanhVien")">Thành viên</a></li>
                 @if (User.IsInRole("Admin"))
                 {
                     <li><a href="~/Admin" aria-current="@Cur(ctrl.StartsWith("Admin"))">Quản trị</a></li>

@@ -1,0 +1,181 @@
+@using PawCare.Web.Services
+@model PawCare.Web.ViewModels.LoyaltyPageViewModel
+@{
+    ViewData["Title"] = "Thành viên thân thiết";
+    var hang = Model.Hang;
+    var now = PawCare.Web.Services.BookingRules.Now();
+}
+@functions {
+    static string Vnd(decimal d) => d.ToString("N0") + " ₫";
+}
+
+@* Nền cả trang đổi màu theo hạng thành viên (lớp tv-thanh-vien, tv-bac, tv-vang) *@
+<div class="tv-page @hang.LopCss">
+<div class="container page">
+
+    @if (TempData["TvThongBao"] is string ok)
+    {
+        <div class="alert alert-success" role="status">@ok</div>
+    }
+    @if (TempData["TvLoi"] is string loi)
+    {
+        <div class="alert alert-danger" role="alert">@loi</div>
+    }
+
+    <section class="tv-hero" aria-label="Hạng thành viên">
+        <div class="tv-hero-main">
+            <p class="tv-hero-nhan">Hạng thành viên</p>
+            <h1 class="tv-hero-hang">@hang.Ten</h1>
+            <p class="tv-hero-sub">Chi tiêu 12 tháng gần nhất: <strong>@Vnd(Model.ChiTieu12Thang)</strong></p>
+        </div>
+        <div class="tv-hero-diem">
+            <span class="tv-diem-so">@Model.DiemDungDuoc.ToString("N0")</span>
+            <span class="tv-diem-nhan">điểm dùng được</span>
+            <span class="tv-diem-doi">≈ @Vnd(LoyaltyRules.GiaTriVoucher(Model.DiemDungDuoc)) khi đổi voucher</span>
+            @if (Model.DiemDangCho > 0)
+            {
+                <span class="tv-diem-doi">+ @Model.DiemDangCho.ToString("N0") điểm đang chờ (@LoyaltyRules.ChoDiemNgay ngày đổi trả)</span>
+            }
+            @if (Model.DiemSapHetHan > 0)
+            {
+                <span class="tv-diem-doi">@Model.DiemSapHetHan.ToString("N0") điểm hết hạn ngày @Model.NgaySapHetHan.Value.ToString("dd/MM/yyyy")</span>
+            }
+        </div>
+    </section>
+
+    @if (Model.DiemNo > 0)
+    {
+        <div class="alert alert-warning" role="alert">Bạn đang nợ <strong>@Model.DiemNo.ToString("N0") điểm</strong> do thu hồi điểm của đơn đã hoàn tiền. Điểm nợ sẽ được trừ vào lần cộng điểm tiếp theo; trong thời gian này chưa đổi điểm được.</div>
+    }
+    @if (Model.AnHanDen != null)
+    {
+        <div class="alert alert-warning" role="alert">Chi tiêu 12 tháng của bạn chưa đủ giữ hạng @hang.Ten. Bạn còn ân hạn đến <strong>@Model.AnHanDen.Value.ToString("dd/MM/yyyy")</strong> để chi tiêu thêm trước khi xuống hạng.</div>
+    }
+
+    <section class="tv-card" aria-label="Tiến độ lên hạng">
+        @if (Model.HangTiep != null)
+        {
+            <p class="mb-2">Chi tiêu thêm <strong>@Vnd(Model.ConThieu)</strong> trong 12 tháng gần nhất để lên hạng <strong>@Model.HangTiep.Ten</strong>. Lên hạng ngay khi đạt ngưỡng.</p>
+            <div class="tv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Model.TienDoPhanTram">
+                <span class="tv-bar-fill" style="width:@(Model.TienDoPhanTram)%"></span>
+            </div>
+            <p class="small tv-muted mt-1 mb-0">@hang.Ten · @Vnd(hang.NguongChiTieu) &nbsp;→&nbsp; @Model.HangTiep.Ten · @Vnd(Model.HangTiep.NguongChiTieu)</p>
+        }
+        else
+        {
+            <p class="mb-0">Bạn đang ở hạng cao nhất. Cảm ơn bạn đã đồng hành cùng PawCare!</p>
+        }
+    </section>
+
+    <section class="tv-card" aria-label="Cách tích và dùng điểm">
+        <h2 class="tv-h2">Cách tích và dùng điểm</h2>
+        <ul class="tv-rules">
+            <li>Mỗi đơn hoàn tất được <strong>1 điểm cho mỗi 1.000 ₫</strong> tiền hàng sau giảm giá, nhân hệ số theo hạng và làm tròn xuống. Phí giao hàng không tính điểm. Áp dụng cho đơn sản phẩm và lịch hẹn dịch vụ khi bạn đăng nhập.</li>
+            <li>Điểm vào <strong>trạng thái chờ @LoyaltyRules.ChoDiemNgay ngày</strong> (thời hạn đổi trả) rồi mới dùng được. Hạng áp cho đơn là hạng trước khi đơn đó được ghi nhận.</li>
+            <li><strong>100 điểm = 10.000 ₫.</strong> Đổi điểm lấy voucher: tối thiểu 100 điểm, bội số của 100, tối đa 5.000 điểm mỗi lần. Voucher dùng cho đơn từ 5 lần giá trị mã (mức giảm không quá 20% đơn), một lượt, hiệu lực @LoyaltyRules.HanVoucherNgay ngày.</li>
+            <li>Điểm dùng <strong>lô cũ trước</strong>, hết hạn sau <strong>12 tháng</strong> kể từ ngày ghi. Điểm không chuyển nhượng và không đổi thành tiền mặt.</li>
+            <li>Hủy đơn đang giữ mã điểm thì mã được trả lại và dùng lại được trong hạn, nhưng <strong>không hoàn điểm</strong>. Mã hết hạn chưa dùng cũng không hoàn điểm.</li>
+            <li>Giới hạn: tối đa @LoyaltyRules.MaChuaDungToiDa mã điểm chưa dùng cùng lúc và @LoyaltyRules.LanDoiToiDaMoiThang lần đổi mỗi tháng.</li>
+        </ul>
+    </section>
+
+    <section class="tv-card" aria-label="Quyền lợi theo hạng">
+        <h2 class="tv-h2">Quyền lợi theo hạng</h2>
+        <div class="tv-table-wrap">
+            <table class="tv-table">
+                <thead>
+                    <tr><th>Hạng</th><th>Chi tiêu 12 tháng từ</th><th>Hệ số điểm</th><th>Giao hàng tận nơi</th><th>Quà tặng</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in LoyaltyRules.CacHang)
+                    {
+                        <tr class="@(h.Hang == hang.Hang ? "tv-hien-tai" : "")">
+                            <td><span class="tv-chip @h.LopCss">@h.Ten</span>@(h.Hang == hang.Hang ? " (của bạn)" : "")</td>
+                            <td>@(h.NguongChiTieu == 0 ? "Mặc định" : Vnd(h.NguongChiTieu))</td>
+                            <td>×@((h.HeSoMuoi / 10m).ToString("0.0"))</td>
+                            <td>@(h.MienPhiGiao ? "Miễn phí" : "Theo khu vực")</td>
+                            <td>@(h.QuaVang ? "1 mã giảm 10% mỗi năm" : "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="small tv-muted mt-2 mb-0">Xuống hạng được xét mỗi ngày, có ân hạn @LoyaltyRules.AnHanXuongHangNgay ngày. Mã quà đã tặng vẫn dùng được đến hết hạn.</p>
+    </section>
+
+    <section class="tv-card" aria-label="Đổi điểm lấy voucher">
+        <h2 class="tv-h2">Đổi điểm lấy voucher</h2>
+        <p class="tv-muted">Bạn đã đổi @Model.LanDoiThangNay/@LoyaltyRules.LanDoiToiDaMoiThang lần trong tháng này và đang có @Model.MaChuaDung/@LoyaltyRules.MaChuaDungToiDa mã chưa dùng.</p>
+        <form method="post" asp-controller="ThanhVien" asp-action="DoiDiem" class="tv-doi"
+              onsubmit="return confirm('Đổi ' + this.diem.value + ' điểm lấy voucher? Voucher hết hạn mà chưa dùng thì không được hoàn điểm.');">
+            <label for="diem" class="form-label">Số điểm muốn đổi</label>
+            <div class="tv-doi-row">
+                <input id="diem" name="diem" type="number" class="form-control" min="100" max="5000" step="100" value="100" required
+                       oninput="document.getElementById('tv-xem').textContent = (Number(this.value) * 100).toLocaleString('vi-VN') + ' ₫ cho đơn từ ' + (Number(this.value) * 500).toLocaleString('vi-VN') + ' ₫';" />
+                <button type="submit" class="btn btn-primary" disabled="@(Model.DiemDungDuoc < 100 || Model.DiemNo > 0)">Đổi voucher</button>
+            </div>
+            <p class="small mt-1 mb-0">Voucher nhận được: <strong id="tv-xem">10.000 ₫ cho đơn từ 50.000 ₫</strong></p>
+            <p class="small tv-muted mt-1 mb-0">Lưu ý: voucher hết hạn chưa dùng không được hoàn điểm.</p>
+        </form>
+    </section>
+
+    <section class="tv-card" aria-label="Voucher của tôi">
+        <h2 class="tv-h2">Voucher của tôi</h2>
+        @if (Model.VoucherCuaToi.Count == 0)
+        {
+            <p class="tv-muted mb-0">Bạn chưa có voucher từ điểm thân thiết.</p>
+        }
+        else
+        {
+            <ul class="tv-vc-ds">
+                @foreach (var v in Model.VoucherCuaToi)
+                {
+                    var daDung = v.UsedCount > 0;
+                    var hetHan = v.EndAt < now;
+                    <li class="tv-vc @(daDung || hetHan ? "tv-vc-het" : "")">
+                        <div>
+                            <strong class="tv-vc-ma">@v.Code</strong>
+                            <span class="tv-vc-giam">
+                                @(v.DiscountType == PawCare.Web.Models.DiscountType.PhanTram
+                                    ? $"Giảm {v.Value:0}%" + (v.MaxDiscount != null ? $", tối đa {Vnd(v.MaxDiscount.Value)}" : "")
+                                    : $"Giảm {Vnd(v.Value)}")
+                            </span>
+                            <span class="small tv-muted d-block">Đơn từ @Vnd(v.MinOrder) · Hạn @v.EndAt.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        <span class="tv-vc-tt">@(daDung ? "Đã dùng" : hetHan ? "Hết hạn" : "Dùng được")</span>
+                    </li>
+                }
+            </ul>
+            <p class="small tv-muted mb-0">Nhập mã ở ô "Mã giảm giá" khi đặt hàng hoặc đặt lịch. Mã chỉ dùng được cho tài khoản của bạn.</p>
+        }
+    </section>
+
+    <section class="tv-card" aria-label="Lịch sử điểm">
+        <h2 class="tv-h2">Lịch sử điểm</h2>
+        @if (Model.LichSu.Count == 0)
+        {
+            <p class="tv-muted mb-0">Chưa có biến động điểm. Điểm được cộng khi đơn của bạn hoàn tất.</p>
+        }
+        else
+        {
+            <div class="tv-table-wrap">
+                <table class="tv-table">
+                    <thead><tr><th>Ngày</th><th>Nội dung</th><th>Trạng thái</th><th class="text-end">Điểm</th></tr></thead>
+                    <tbody>
+                        @foreach (var l in Model.LichSu)
+                        {
+                            <tr>
+                                <td>@l.Ngay.ToString("dd/MM/yyyy")</td>
+                                <td>@l.MoTa</td>
+                                <td>@(l.Diem > 0 && l.ChoDen != null && l.ChoDen > now ? "Chờ đến " + l.ChoDen.Value.ToString("dd/MM/yyyy") : l.Diem > 0 && l.HetHan != null ? "Hạn " + l.HetHan.Value.ToString("dd/MM/yyyy") : "")</td>
+                                <td class="text-end @(l.Diem > 0 ? "tv-cong" : "tv-tru")">@(l.Diem > 0 ? "+" : "")@l.Diem.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+</div>
+</div>

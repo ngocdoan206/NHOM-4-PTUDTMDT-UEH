@@ -32,6 +32,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<ProductView> ProductViews => Set<ProductView>();
     public DbSet<EmailOtp> EmailOtps => Set<EmailOtp>();
     public DbSet<WaitlistEntry> WaitlistEntries => Set<WaitlistEntry>();
+    public DbSet<LoyaltyAccount> LoyaltyAccounts => Set<LoyaltyAccount>();
+    public DbSet<LoyaltyTransaction> LoyaltyTransactions => Set<LoyaltyTransaction>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -59,6 +61,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<CartItem>().HasIndex(c => new { c.UserId, c.ProductId }).IsUnique();
         builder.Entity<Review>().HasIndex(r => new { r.UserId, r.ProductId, r.OrderId }).IsUnique();
         builder.Entity<WishlistItem>().HasIndex(w => new { w.UserId, w.ProductId }).IsUnique();
+
+        // Khách hàng thân thiết: mỗi đơn chỉ được cộng điểm một lần, mỗi năm hạng chỉ tặng một mã quà Vàng
+        builder.Entity<LoyaltyTransaction>().HasIndex(t => new { t.OrderId, t.Type }).IsUnique().HasFilter("[Type] = 1");
+        builder.Entity<LoyaltyTransaction>().HasIndex(t => new { t.UserId, t.NamHang }).IsUnique().HasFilter("[Type] = 6");
         builder.Entity<ProductView>().HasIndex(v => new { v.UserId, v.ProductId }).IsUnique();
 
         // Danh mục cha - con (nhóm sản phẩm)

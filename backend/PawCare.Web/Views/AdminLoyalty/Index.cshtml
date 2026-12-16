@@ -1,0 +1,56 @@
+@model PawCare.Web.ViewModels.AdminDiemIndexViewModel
+@{
+    ViewData["Title"] = "Điểm thân thiết";
+}
+
+<div class="adm-stack">
+    <section class="adm-card adm-card-pad">
+        <h2 class="adm-card-title">Tìm khách</h2>
+        <form method="get" class="adm-form-grid mt-3">
+            <div>
+                <label for="q" class="adm-label">Email, họ tên hoặc số điện thoại</label>
+                <input id="q" name="q" value="@Model.Q" class="adm-input" placeholder="Bỏ trống để xem khách có điểm gần đây" />
+            </div>
+            <div>
+                <button type="submit" class="adm-btn adm-btn-primary">Tìm</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="adm-card">
+        <div class="adm-table-wrap">
+            <table class="adm-table">
+                <thead>
+                    <tr>
+                        <th>Khách</th>
+                        <th>Hạng</th>
+                        <th class="adm-num">Dùng được</th>
+                        <th class="adm-num">Đang chờ</th>
+                        <th class="adm-num">Điểm nợ</th>
+                        <th class="adm-num">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Rows.Count == 0)
+                    {
+                        <tr><td colspan="6" class="adm-empty">Không có khách phù hợp.</td></tr>
+                    }
+                    @foreach (var r in Model.Rows)
+                    {
+                        <tr>
+                            <td>
+                                <span class="adm-cell-main">@r.HoTen</span>
+                                <span class="adm-cell-sub">@r.Email</span>
+                            </td>
+                            <td><span class="adm-badge b-ok">@r.Hang.Ten</span></td>
+                            <td class="adm-num">@r.DungDuoc.ToString("N0")</td>
+                            <td class="adm-num">@r.DangCho.ToString("N0")</td>
+                            <td class="adm-num">@r.DiemNo.ToString("N0")</td>
+                            <td class="adm-num"><a class="adm-btn adm-btn-sm" asp-action="Details" asp-route-userId="@r.UserId">Mở sổ cái</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

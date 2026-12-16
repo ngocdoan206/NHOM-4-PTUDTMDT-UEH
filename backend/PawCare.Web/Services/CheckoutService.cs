@@ -33,10 +33,11 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
             form = new CheckoutForm { ReceiverName = user?.FullName, ReceiverPhone = user?.PhoneNumber };
         }
         vm.Form = form;
+        vm.Hang = await LoyaltyService.HangHienTaiAsync(db, userId);
         // Lấy tại tiệm thì miễn phí giao
         vm.ShippingFee = form.FulfillmentMethod == FulfillmentMethod.LayTaiTiem
             ? 0
-            : vm.Zones.FirstOrDefault(z => z.Id == form.ShippingZoneId)?.Fee ?? 0;
+            : PhiGiao(vm.Zones.FirstOrDefault(z => z.Id == form.ShippingZoneId)?.Fee ?? 0, vm.Hang);
 
         // Khách đã nhập mã: xem trước mức giảm trên tạm tính (chưa gồm phí giao)
         if (!string.IsNullOrWhiteSpace(form.VoucherCode))
@@ -57,7 +58,7 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
         FulfillmentMethod method = FulfillmentMethod.GiaoTanNoi)
     {
         var zone = method == FulfillmentMethod.LayTaiTiem ? null : await db.ShippingZones.FindAsync(zoneId);
-        var fee = zone?.Fee ?? 0;
+        var fee = PhiGiao(zone?.Fee ?? 0, await LoyaltyService.HangHienTaiAsync(db, userId));
         var cart = await carts.GetAsync(userId);
 
         decimal discount = 0;
@@ -97,6 +98,8 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
 
         var now = BookingRules.Now();
         await using var tx = await db.Database.BeginTransactionAsync();
+        var hang = await LoyaltyService.HangHienTaiAsync(db, userId);
+        var phiGoc = zone?.Fee ?? 0;
 
         var cartItems = await db.CartItems.Include(c => c.Product)
             .Where(c => c.UserId == userId).ToListAsync();
@@ -114,7 +117,8 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
             PickupDueAt = pickup ? now.AddDays(PickupHoldDays) : null,
             PaymentMethod = form.PaymentMethod,
             Note = form.Note?.Trim(),
-            ShippingFee = zone?.Fee ?? 0,
+            ShippingFee = PhiGiao(phiGoc, hang),          // Hạng Bạc trở lên được miễn phí giao tận nơi
+            PhiGiaoDuocMien = phiGoc - PhiGiao(phiGoc, hang),
             DeliveryStatus = DeliveryStatus.ChoLayHang,   // Lấy tại tiệm: hiển thị là "Chờ lấy"
             CreatedAt = now
         };
@@ -185,6 +189,9 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
             if (!await db.Orders.AnyAsync(o => o.Code == code)) return code;
         }
     }
+
+    // Phí giao sau ưu đãi theo hạng thành viên, dùng chung cho trang đặt hàng, báo giá và đặt hàng
+    private static decimal PhiGiao(decimal phiGoc, ThongTinHang hang) => LoyaltyRules.PhiGiaoSauUuDai(phiGoc, hang);
 
     private static PlaceResult Fail(string message) => new(false, message, null);
 }

@@ -390,6 +390,7 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
 
             order.Status = targetStatus;
             order.UpdatedAt = now;
+            if (targetStatus == OrderStatus.HoanTat) await LoyaltyService.GhiNhanHoanTatAsync(db, order);   // Khách hàng thân thiết: cộng điểm
             if (targetStatus == OrderStatus.KhongDen) QuyTacHuy.CapNhatKhiHetBeKhongDen(order, now);   // Bước 3: mất cọc, tính 1 lần lỡ hẹn
 
             await db.SaveChangesAsync();
@@ -639,7 +640,10 @@ public class AdminOrderService(ApplicationDbContext db, IGroomerAdminService gro
             {
                 order.DeliveredAt = now;
                 if (!order.Appointments.Any() || order.Appointments.All(a => a.Status == OrderStatus.HoanTat))
+                {
                     order.Status = OrderStatus.HoanTat;
+                    await LoyaltyService.GhiNhanHoanTatAsync(db, order);   // Khách hàng thân thiết: cộng điểm
+                }
             }
 
             await db.SaveChangesAsync();

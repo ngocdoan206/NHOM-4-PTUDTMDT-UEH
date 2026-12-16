@@ -155,6 +155,10 @@
                 <div><dt>Tạm tính</dt><dd class="co-money">@Vnd(Model.Cart.Subtotal)</dd></div>
                 <div><dt>Giảm giá</dt><dd id="discount" class="co-money">@(Model.Discount > 0 ? "−" : "")@Vnd(Model.Discount)</dd></div>
                 <div><dt>Phí giao</dt><dd id="fee" class="co-money">@(pickup ? "Miễn phí" : Vnd(Model.ShippingFee))</dd></div>
+                @if (!pickup && Model.Hang.MienPhiGiao)
+                {
+                    <div><dt class="small">Hạng @Model.Hang.Ten</dt><dd class="small">Miễn phí giao hàng</dd></div>
+                }
                 <div class="co-grand"><dt>Tổng cộng</dt><dd id="total" class="co-money">@Vnd(Model.Total)</dd></div>
             </dl>
         </aside>

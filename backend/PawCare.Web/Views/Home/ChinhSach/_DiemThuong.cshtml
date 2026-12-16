@@ -1,0 +1,23 @@
+@using PawCare.Web.ViewModels
+@model BangGiaViewModel
+
+<h2>Tích điểm</h2>
+<p>Khi đăng nhập và mua hàng hoặc đặt lịch, mỗi đơn hoàn tất được <strong>1 điểm cho mỗi 1.000 ₫</strong> tiền hàng và dịch vụ sau khi trừ mã giảm giá. Phí giao hàng không tính điểm. Điểm nhân theo hạng thành viên và làm tròn xuống. Đơn mua không đăng nhập (đơn vãng lai tại quầy) không có điểm.</p>
+<p>Điểm vào trạng thái chờ 7 ngày, bằng thời hạn đổi trả sản phẩm, rồi mới dùng được. Điểm dùng lô cũ trước và hết hạn sau 12 tháng kể từ ngày ghi.</p>
+
+<h2>Đổi điểm lấy voucher</h2>
+<p>100 điểm đổi được mã giảm 10.000 ₫. Mỗi lần đổi tối thiểu 100 điểm, là bội số của 100 và tối đa 5.000 điểm. Mã chỉ dùng được cho tài khoản đã đổi, một lượt, hiệu lực 30 ngày, dùng cho đơn từ 5 lần giá trị mã. Tối đa 3 mã điểm chưa dùng cùng lúc và 5 lần đổi mỗi tháng.</p>
+<p>Hủy đơn đang dùng mã thì mã được trả lại và dùng lại được trong hạn, nhưng điểm không được hoàn. Mã hết hạn chưa dùng cũng không hoàn điểm. Điểm không chuyển nhượng và không đổi thành tiền mặt.</p>
+
+<h2>Hạng thành viên</h2>
+<div class="table-wrap">
+    <table class="price-table nd-bang">
+        <thead><tr><th scope="col">Hạng</th><th scope="col">Chi tiêu 12 tháng</th><th scope="col">Quyền lợi</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">Thành viên</th><td>Từ 0 ₫</td><td>1.000 ₫ = 1 điểm</td></tr>
+            <tr><th scope="row">Bạc</th><td>Từ 5.000.000 ₫</td><td>Điểm nhân 1,2 và miễn phí giao hàng tận nơi</td></tr>
+            <tr><th scope="row">Vàng</th><td>Từ 10.000.000 ₫</td><td>Điểm nhân 1,5, miễn phí giao hàng tận nơi và 1 mã giảm 10% mỗi năm (tối đa 150.000 ₫)</td></tr>
+        </tbody>
+    </table>
+</div>
+<p>Lên hạng ngay khi đạt ngưỡng. Xuống hạng được xét mỗi ngày và có ân hạn 30 ngày. Hạng áp cho một đơn là hạng trước khi đơn đó được ghi nhận. Đơn bị hoàn tiền sau khi đã cộng điểm sẽ bị thu hồi điểm tương ứng.</p>

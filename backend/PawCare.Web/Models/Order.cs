@@ -42,6 +42,7 @@ public class Order
     [Precision(18, 0)] public decimal Subtotal { get; set; }
     [Precision(18, 0)] public decimal Discount { get; set; }
     [Precision(18, 0)] public decimal ShippingFee { get; set; }
+    [Precision(18, 0)] public decimal PhiGiaoDuocMien { get; set; }   // Phí giao được miễn theo hạng thành viên, để đối soát
     [Precision(18, 0)] public decimal Total { get; set; }
 
     // Số tiền phải thanh toán qua VNPay: số cọc nếu đơn phải cọc (không vượt tổng đơn sau giảm), ngược lại là cả đơn

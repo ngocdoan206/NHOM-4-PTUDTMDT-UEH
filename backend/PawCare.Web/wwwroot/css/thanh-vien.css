@@ -1,0 +1,92 @@
+/* Trang Thành viên (khách hàng thân thiết): nền và màu nhấn đổi theo hạng.
+   Mỗi lớp hạng (tv-thanh-vien, tv-bac, tv-vang) chỉ khai báo bộ biến màu, phần còn lại dùng chung. */
+
+.tv-thanh-vien { --tv-a: #e9b98a; --tv-b: #f6dcc0; --tv-nen: #fbf3ec; --tv-nhan: #9a5b27; --tv-ink: #3a2412; }
+.tv-bac       { --tv-a: #c5ced6; --tv-b: #eef1f4; --tv-nen: #f3f5f7; --tv-nhan: #5d6b78; --tv-ink: #1f2933; }
+.tv-vang      { --tv-a: #f2c94c; --tv-b: #fbe8a6; --tv-nen: #fff8e1; --tv-nhan: #a77a00; --tv-ink: #3b2f05; }
+
+.tv-page {
+  background: linear-gradient(180deg, var(--tv-nen) 0%, #ffffff 70%);
+  min-height: 60vh;
+}
+
+.tv-hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.75rem 2rem;
+  margin-bottom: 1.25rem;
+  border-radius: 16px;
+  color: var(--tv-ink);
+  background: linear-gradient(135deg, var(--tv-a), var(--tv-b));
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .08);
+}
+.tv-hero-nhan { margin: 0; font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; opacity: .8; }
+.tv-hero-hang { margin: .1rem 0 .4rem; font-size: 2.4rem; font-weight: 800; line-height: 1.1; }
+.tv-hero-sub { margin: 0; }
+.tv-hero-diem { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.tv-diem-so { font-size: 3rem; font-weight: 800; line-height: 1; }
+.tv-diem-nhan { font-weight: 600; }
+.tv-diem-doi { font-size: .9rem; opacity: .8; }
+
+.tv-card {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, .06);
+  border-top: 4px solid var(--tv-nhan);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
+}
+.tv-h2 { font-size: 1.15rem; font-weight: 700; margin: 0 0 .75rem; color: var(--tv-ink); }
+.tv-muted { color: #6b7280; }
+
+.tv-bar { height: 12px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
+.tv-bar-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--tv-a), var(--tv-nhan)); }
+
+.tv-rules { margin: 0; padding-left: 1.2rem; }
+.tv-rules li { margin-bottom: .4rem; }
+
+.tv-table-wrap { overflow-x: auto; }
+.tv-table { width: 100%; border-collapse: collapse; }
+.tv-table th, .tv-table td { padding: .55rem .75rem; border-bottom: 1px solid #eef0f2; text-align: left; white-space: nowrap; }
+.tv-table th.text-end, .tv-table td.text-end { text-align: right; }
+.tv-table th { font-size: .85rem; color: #6b7280; font-weight: 600; }
+.tv-table tr.tv-hien-tai td { background: var(--tv-nen); font-weight: 600; }
+.tv-cong { color: #15803d; font-weight: 600; }
+.tv-tru { color: #b91c1c; font-weight: 600; }
+
+.tv-chip {
+  display: inline-block;
+  padding: .1rem .7rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: .85rem;
+  color: var(--tv-ink);
+  background: linear-gradient(135deg, var(--tv-a), var(--tv-b));
+}
+
+.tv-qua-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+.tv-qua { border: 1px dashed var(--tv-nhan); border-radius: 12px; padding: 1rem; background: var(--tv-nen); }
+.tv-qua-khoa { opacity: .65; }
+.tv-qua-ten { font-weight: 700; margin: 0 0 .15rem; color: var(--tv-ink); }
+.tv-qua-dk { margin: 0 0 .4rem; font-size: .85rem; color: #6b7280; }
+.tv-qua-diem { margin: 0 0 .6rem; font-size: 1.25rem; font-weight: 800; color: var(--tv-nhan); }
+
+.tv-vc-ds { list-style: none; margin: 0 0 .75rem; padding: 0; display: grid; gap: .6rem; }
+.tv-vc { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem 1rem; border: 1px solid #e5e7eb; border-left: 4px solid var(--tv-nhan); border-radius: 8px; }
+.tv-vc-het { opacity: .55; border-left-color: #9ca3af; }
+.tv-vc-ma { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; margin-right: .6rem; }
+.tv-vc-tt { font-size: .85rem; font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 576px) {
+  .tv-hero { padding: 1.25rem; }
+  .tv-hero-diem { align-items: flex-start; text-align: left; }
+  .tv-hero-hang { font-size: 2rem; }
+}
+
+.tv-doi { max-width: 460px; }
+.tv-doi-row { display: flex; gap: .5rem; }
+.tv-doi-row .form-control { max-width: 160px; }

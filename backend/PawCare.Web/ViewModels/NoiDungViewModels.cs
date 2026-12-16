@@ -13,6 +13,7 @@ public record TrangChinhSach(string Slug, string TieuDe, string Partial)
         new("doi-tra", "Đổi trả", "ChinhSach/_DoiTra"),
         new("van-chuyen", "Vận chuyển và lấy tại tiệm", "ChinhSach/_VanChuyen"),
         new("thanh-toan", "Thanh toán", "ChinhSach/_ThanhToan"),
+        new("diem-thuong", "Điểm thưởng thành viên", "ChinhSach/_DiemThuong"),
         new("bao-mat", "Bảo mật thông tin", "ChinhSach/_BaoMat"),
         new("dieu-khoan", "Điều khoản sử dụng", "ChinhSach/_DieuKhoan"),
         new("tiep-nhan-thu-cung", "Quy định tiếp nhận thú cưng", "ChinhSach/_TiepNhan")
