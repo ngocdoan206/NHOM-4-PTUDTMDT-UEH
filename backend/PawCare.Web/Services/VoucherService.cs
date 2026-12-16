@@ -180,6 +180,7 @@ public class VoucherService(ApplicationDbContext db)
     private async Task<VoucherCheck> EvaluateAsync(Voucher v, string userId, decimal subtotal, DateTime now, int? excludeOrderId)
     {
         if (v == null) return Fail("Mã giảm giá không tồn tại.", VoucherLoi.KhongTonTai);
+        if (v.OwnerUserId != null && v.OwnerUserId != userId) return Fail("Mã giảm giá không tồn tại.", VoucherLoi.KhongTonTai);
         if (!v.IsActive) return Fail("Mã giảm giá đã bị tắt.", VoucherLoi.DaTat);
         if (now < v.StartAt) return Fail($"Mã giảm giá chỉ dùng được từ {v.StartAt:dd/MM/yyyy}.", VoucherLoi.ChuaToiNgay);
         if (now > v.EndAt) return Fail("Mã giảm giá đã hết hạn.", VoucherLoi.HetHan);
@@ -212,7 +213,7 @@ public class VoucherService(ApplicationDbContext db)
     // ---------------------------------------------------------------- Admin
 
     public Task<List<Voucher>> ListAsync() =>
-        db.Vouchers.AsNoTracking().OrderByDescending(v => v.IsActive).ThenByDescending(v => v.Id).ToListAsync();
+        db.Vouchers.AsNoTracking().Where(v => v.OwnerUserId == null).OrderByDescending(v => v.IsActive).ThenByDescending(v => v.Id).ToListAsync();
 
     // Tạo mã: chuẩn hóa rồi mới kiểm tra trùng; hiệu lực từ 00:00 ngày bắt đầu đến 23:59:59 ngày kết thúc
     public async Task<CartResult> CreateAsync(VoucherForm form)

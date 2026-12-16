@@ -95,6 +95,7 @@ else
 
         <div class="cart-summary">
             <p class="cart-total-line">Tạm tính: <span id="cart-total" class="pc-money">@Vnd(Model.Subtotal)</span></p>
+            <p class="small text-muted">Thành viên hạng Bạc trở lên được miễn phí giao hàng tận nơi.</p>
             @if (Model.MinShippingFee.HasValue)
             {
                 <p class="cart-ship-note">Phí giao từ <span class="nowrap">@Vnd(Model.MinShippingFee.Value)</span> · Lấy tại tiệm miễn phí</p>

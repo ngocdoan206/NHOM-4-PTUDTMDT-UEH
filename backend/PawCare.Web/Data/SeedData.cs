@@ -33,7 +33,7 @@ public static class SeedData
         await SeedSimpleTableAsync<SurchargeRule>(db, seedDir, "surcharges.json");
         await SeedSimpleTableAsync<ShippingZone>(db, seedDir, "shipping-zones.json");
         await SeedSimpleTableAsync<BreedCareCycle>(db, seedDir, "breed-care.json");
-        await SeedSimpleTableAsync<Voucher>(db, seedDir, "vouchers.json");
+        await SeedVouchersAsync(db, seedDir);
         await SeedSimpleTableAsync<Banner>(db, seedDir, "banners.json");
         await SeedAdminAsync(services, config, logger);
         await SeedDemoReviewsAsync(services, db, config, logger);
@@ -145,6 +145,16 @@ public static class SeedData
     }
 
     // Bảng đơn giản: tên trường trong JSON trùng tên thuộc tính trong Model nên đọc thẳng
+    // Thêm các mã trong vouchers.json chưa có trong CSDL (so theo Code), nên thêm mã mới vào file là có ngay
+    private static async Task SeedVouchersAsync(ApplicationDbContext db, string seedDir)
+    {
+        var coSan = await db.Vouchers.Select(v => v.Code).ToListAsync();
+        var moi = Read<List<Voucher>>(seedDir, "vouchers.json").Where(v => !coSan.Contains(v.Code)).ToList();
+        if (moi.Count == 0) return;
+        db.Vouchers.AddRange(moi);
+        await db.SaveChangesAsync();
+    }
+
     private static async Task SeedSimpleTableAsync<T>(ApplicationDbContext db, string seedDir, string file)
         where T : class
     {

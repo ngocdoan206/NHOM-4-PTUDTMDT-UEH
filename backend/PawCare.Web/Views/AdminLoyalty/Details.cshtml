@@ -1,0 +1,104 @@
+@using PawCare.Web.Models
+@model PawCare.Web.ViewModels.AdminDiemDetailViewModel
+@{
+    ViewData["Title"] = "Sổ cái điểm";
+    string Loai(LoyaltyTxType t) => t switch
+    {
+        LoyaltyTxType.Cong => "Cộng điểm",
+        LoyaltyTxType.DoiVoucher => "Đổi voucher",
+        LoyaltyTxType.HetHan => "Hết hạn",
+        LoyaltyTxType.ThuHoi => "Thu hồi",
+        LoyaltyTxType.DieuChinh => "Điều chỉnh",
+        LoyaltyTxType.QuaVang => "Quà hạng Vàng",
+        _ => t.ToString()
+    };
+}
+
+<div class="adm-stack">
+    <section class="adm-card adm-card-pad">
+        <h2 class="adm-card-title">@Model.HoTen <span class="adm-muted">@Model.Email</span></h2>
+        <p class="mt-2">
+            Hạng <strong>@Model.Hang.Ten</strong>
+            · Dùng được <strong>@Model.DungDuoc.ToString("N0")</strong> điểm
+            · Đang chờ <strong>@Model.DangCho.ToString("N0")</strong> điểm
+            · Điểm nợ <strong>@Model.DiemNo.ToString("N0")</strong>
+            · Chi tiêu 12 tháng <strong>@Model.ChiTieu12Thang.ToString("N0") ₫</strong>
+            @if (Model.AnHanDen != null)
+            {
+                <span class="adm-badge b-ready">Ân hạn xuống hạng đến @Model.AnHanDen.Value.ToString("dd/MM/yyyy")</span>
+            }
+        </p>
+        <p><a asp-action="Index">← Danh sách khách</a></p>
+    </section>
+
+    <section class="adm-card adm-card-pad">
+        <h2 class="adm-card-title">Điều chỉnh điểm</h2>
+        <p class="adm-muted">Tối đa ±5.000 điểm mỗi lần, bắt buộc có lý do, hệ thống ghi tên người làm. Không sửa hay xóa bản ghi cũ; muốn sửa thì điều chỉnh ngược lại.</p>
+        <form method="post" asp-action="DieuChinh" class="adm-form-grid mt-3">
+            <input type="hidden" name="userId" value="@Model.UserId" />
+            <div>
+                <label for="diem" class="adm-label">Số điểm (âm để trừ)</label>
+                <input id="diem" name="diem" type="number" min="-5000" max="5000" step="1" class="adm-input" required />
+            </div>
+            <div>
+                <label for="lyDo" class="adm-label">Lý do</label>
+                <input id="lyDo" name="lyDo" maxlength="200" class="adm-input" required />
+            </div>
+            <div><button type="submit" class="adm-btn adm-btn-primary">Ghi điều chỉnh</button></div>
+        </form>
+    </section>
+
+    <section class="adm-card adm-card-pad">
+        <h2 class="adm-card-title">Thu hồi điểm của đơn bị hoàn tiền</h2>
+        <p class="adm-muted">Thu theo thứ tự điểm chờ của đơn đó, rồi điểm dùng được. Không đủ thì phần thiếu ghi thành điểm nợ và khóa đổi điểm cho đến khi trừ hết.</p>
+        <form method="post" asp-action="ThuHoi" class="adm-form-grid mt-3">
+            <input type="hidden" name="userId" value="@Model.UserId" />
+            <div>
+                <label for="maDon" class="adm-label">Mã đơn</label>
+                <input id="maDon" name="maDon" maxlength="30" class="adm-input" required />
+            </div>
+            <div>
+                <label for="lyDoThuHoi" class="adm-label">Lý do</label>
+                <input id="lyDoThuHoi" name="lyDo" maxlength="200" class="adm-input" required />
+            </div>
+            <div><button type="submit" class="adm-btn adm-btn-danger">Thu hồi</button></div>
+        </form>
+    </section>
+
+    <section class="adm-card">
+        <h2 class="adm-card-title">Sổ cái (100 dòng gần nhất)</h2>
+        <div class="adm-table-wrap">
+            <table class="adm-table">
+                <thead>
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Loại</th>
+                        <th>Nội dung</th>
+                        <th>Người làm</th>
+                        <th class="adm-num">Điểm</th>
+                        <th class="adm-num">Còn lại</th>
+                        <th>Dùng từ / hạn</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.SoCai.Count == 0)
+                    {
+                        <tr><td colspan="7" class="adm-empty">Chưa có bút toán nào.</td></tr>
+                    }
+                    @foreach (var t in Model.SoCai)
+                    {
+                        <tr>
+                            <td>@t.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@Loai(t.Type)</td>
+                            <td>@t.Note</td>
+                            <td>@t.CreatedBy</td>
+                            <td class="adm-num">@(t.Points > 0 ? "+" : "")@t.Points.ToString("N0")</td>
+                            <td class="adm-num">@(t.Points > 0 ? t.ConLai.ToString("N0") : "")</td>
+                            <td>@(t.AvailableAt != null ? t.AvailableAt.Value.ToString("dd/MM/yyyy") : "") @(t.ExpiresAt != null ? "→ " + t.ExpiresAt.Value.ToString("dd/MM/yyyy") : "")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

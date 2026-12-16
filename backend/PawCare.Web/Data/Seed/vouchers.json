@@ -22,5 +22,53 @@
     "audience": "KhachMoi",
     "startAt": "2026-12-01T00:00:00",
     "endAt": "2026-12-31T23:59:59"
+  },
+  {
+    "code": "SPA20K",
+    "discountType": "SoTien",
+    "value": 20000,
+    "maxDiscount": null,
+    "minOrder": 150000,
+    "usageLimit": 300,
+    "perUserLimit": 2,
+    "audience": "TatCa",
+    "startAt": "2026-12-16T00:00:00",
+    "endAt": "2027-01-14T23:59:59"
+  },
+  {
+    "code": "THANTHIET15",
+    "discountType": "PhanTram",
+    "value": 15,
+    "maxDiscount": 100000,
+    "minOrder": 500000,
+    "usageLimit": 100,
+    "perUserLimit": 1,
+    "audience": "TatCa",
+    "startAt": "2026-12-16T00:00:00",
+    "endAt": "2027-01-14T23:59:59"
+  },
+  {
+    "code": "CUOITUAN50",
+    "discountType": "SoTien",
+    "value": 50000,
+    "maxDiscount": null,
+    "minOrder": 400000,
+    "usageLimit": 150,
+    "perUserLimit": 1,
+    "audience": "TatCa",
+    "startAt": "2026-12-16T00:00:00",
+    "endAt": "2027-01-14T23:59:59"
+  },
+  {
+    "code": "NAMMOI2027",
+    "discountType": "PhanTram",
+    "value": 8,
+    "maxDiscount": 80000,
+    "minOrder": 250000,
+    "usageLimit": 500,
+    "perUserLimit": 1,
+    "audience": "TatCa",
+    "startAt": "2026-12-20T00:00:00",
+    "endAt": "2027-01-18T23:59:59"
   }
 ]

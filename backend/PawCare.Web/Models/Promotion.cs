@@ -24,6 +24,11 @@ public class Voucher
     public DateTime StartAt { get; set; }
     public DateTime EndAt { get; set; }
     public bool IsActive { get; set; } = true;
+
+    // Voucher đổi bằng điểm thân thiết: chỉ tài khoản này dùng được; để trống = mã chung
+    [StringLength(450)]
+    public string OwnerUserId { get; set; }
+    public VoucherSource Source { get; set; } = VoucherSource.Admin;
 }
 
 // Khu vực giao hàng và phí cố định (F17): Nội thành, Ngoại thành TP.HCM
