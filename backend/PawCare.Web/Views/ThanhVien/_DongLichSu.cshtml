@@ -1,0 +1,14 @@
+@* Một dòng trong lịch sử điểm của trang Thành viên *@
+@model PawCare.Web.ViewModels.LichSuDiem
+@{
+    var now = PawCare.Web.Services.BookingRules.Now();
+    var l = Model;
+    var tt = l.Diem > 0 && l.ChoDen != null && l.ChoDen > now ? "Chờ đến " + l.ChoDen.Value.ToString("dd/MM/yyyy")
+        : l.Diem > 0 && l.HetHan != null ? "Hạn " + l.HetHan.Value.ToString("dd/MM/yyyy")
+        : "";
+}
+<li class="tv-ls__dong">
+    <span class="tv-ls__ngay">@l.Ngay.ToString("dd/MM/yyyy")</span>
+    <span class="tv-ls__mo-ta">@l.MoTa@if (tt != "") {<span class="tv-ls__tt">@tt</span>}</span>
+    <strong class="@(l.Diem > 0 ? "tv-cong" : "tv-tru")">@(l.Diem > 0 ? "+" : "−")@Math.Abs(l.Diem).ToString("N0")</strong>
+</li>
