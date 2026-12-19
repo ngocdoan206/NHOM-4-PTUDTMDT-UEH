@@ -48,6 +48,7 @@
 .lt-tong-bo { margin: 0; font-size: 1rem; color: #3F4A52; }
 .lt-tong-bo strong { margin-left: 6px; font-size: 1.875rem; color: #00665C; }
 .lt-chu-ky { margin: 0; color: #3F4A52; }
+.lt-khoang { margin: 4px 0 0; font-size: 0.9375rem; color: #5C6570; }
 .lt-ghi-chu { margin: 8px 0 0; font-size: 0.875rem; color: #5C6570; }
 @media (max-width: 575px) { .lt-dau-kq h2 { font-size: 1.5rem; } }
 
@@ -143,3 +144,31 @@
     .lt-be img, .lt-lap-lanh span, .lt-bong-bong span, .lt-map.is-live [data-node].is-reached .medal { animation: none; }
     .medal { transition: none; }
 }
+
+/* Lỗi từng ô và gợi ý cân nặng (chữ gợi ý #5C6570 đạt 5,9:1; lỗi #B3261E đạt 6,5:1 trên nền trắng) */
+.lt-truong .form-error { margin-top: 6px; font-size: 0.875rem; }
+.lt-truong .form-control.is-invalid { border-color: #B3261E; }
+.lt-truong .form-control::placeholder { color: #5C6570; font-weight: 400; opacity: 1; }
+.lt-truong .form-control { color: #212529; font-weight: 600; }
+.lt-truong select.form-control { padding-right: 32px; }
+.lt-form__luoi { grid-template-columns: 200px minmax(0, 1fr) minmax(0, 200px) 170px 200px; }
+@media (max-width: 1199px) { .lt-form__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575px) { .lt-form__luoi { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Nguồn tham khảo (khối thu gọn, cùng kiểu .faq-item) ---------- */
+.lt-nguon { margin: 0; padding: 0; overflow: hidden; }
+.lt-nguon > summary { position: relative; display: flex; align-items: center; min-height: 56px; padding: 8px 56px 8px 24px; list-style: none; cursor: pointer; }
+.lt-nguon > summary::-webkit-details-marker { display: none; }
+.lt-nguon > summary::after { content: ""; position: absolute; right: 24px; top: 50%; width: 10px; height: 10px; margin-top: -8px;
+  border-right: 2px solid #3F4A52; border-bottom: 2px solid #3F4A52; transform: rotate(45deg); transition: transform .2s ease; }
+.lt-nguon[open] > summary::after { margin-top: -3px; transform: rotate(-135deg); }
+.lt-nguon > summary:focus-visible { outline: 3px solid #00665C; outline-offset: -3px; }
+.lt-nguon__loi { margin: 0; padding: 0 24px 16px; color: #3F4A52; }
+.lt-nguon__ds { margin: 0; padding: 0; list-style: none; }
+.lt-nguon__ds li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; padding: 8px 24px; border-top: 1px solid #E6EEEC; }
+.lt-nguon__ds a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; color: #00665C; text-decoration: underline; }
+.lt-nguon__ds a:focus-visible { outline: 3px solid #00665C; outline-offset: 2px; border-radius: 4px; }
+.lt-nguon__ds .ti { width: 16px; height: 16px; flex: none; }
+.lt-nguon__chu-de { color: #5C6570; font-size: 0.9375rem; }
+@media (max-width: 575px) { .lt-nguon__ds li { flex-direction: column; align-items: flex-start; } .lt-nguon__chu-de { padding-bottom: 8px; } }
+@media (prefers-reduced-motion: reduce) { .lt-nguon > summary::after { transition: none; } }

@@ -77,12 +77,13 @@ public class LoyaltyService(ApplicationDbContext db)
     // Ghi nhận khi đơn chuyển sang Hoàn tất. Là hàm duy nhất cho cả hai đường Hoàn tất của AdminOrderService.
     // Gọi trước SaveChanges của lần đổi trạng thái để điểm và đơn nằm chung một transaction.
     // Chỉ đơn có tài khoản mới có điểm. Chỉ mục duy nhất (OrderId, Cộng) là khóa cuối chống cộng đôi.
-    public static async Task GhiNhanHoanTatAsync(ApplicationDbContext ctx, Order order)
+    // hoanTatLuc: thời điểm hoàn tất; để trống = bây giờ. Chỉ dữ liệu demo truyền mốc quá khứ, luồng thật luôn dùng giờ hiện tại.
+    public static async Task GhiNhanHoanTatAsync(ApplicationDbContext ctx, Order order, DateTime? hoanTatLuc = null)
     {
         if (string.IsNullOrEmpty(order.UserId)) return;
         if (await ctx.LoyaltyTransactions.AnyAsync(t => t.OrderId == order.Id && t.Type == LoyaltyTxType.Cong)) return;
 
-        var now = BookingRules.Now();
+        var now = hoanTatLuc ?? BookingRules.Now();
         // Khóa dòng tài khoản (nếu đã có) trong transaction của lần đổi trạng thái: hoàn tất đơn, đổi điểm, thu hồi
         // của cùng một khách chạy nối tiếp nhau, không ghi đè điểm nợ của nhau
         await ctx.LoyaltyAccounts.Where(a => a.UserId == order.UserId)

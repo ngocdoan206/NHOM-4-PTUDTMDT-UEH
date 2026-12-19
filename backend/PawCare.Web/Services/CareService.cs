@@ -17,17 +17,28 @@ public class CareService(ApplicationDbContext db, IPricingService pricing)
     {
         var vm = new CareResultViewModel { Submitted = true };
 
-        // ---- Kiểm tra dữ liệu nhập ----
-        if (!TryParseWeight(f.WeightText, out var kg) || kg < 1m || kg > 70m) vm.Errors.Add("Cân nặng phải từ 1 đến 70 kg.");
-        if (f.LastDate > today) vm.Errors.Add("Ngày làm đẹp gần nhất không được ở tương lai.");
-        if (!Enum.IsDefined(f.Species) || !Enum.IsDefined(f.Coat)) vm.Errors.Add("Loài hoặc độ dài lông không hợp lệ.");
-        if (vm.Errors.Count > 0) return vm;
+        // ---- Kiểm tra dữ liệu nhập (máy chủ là chốt chặn; mỗi ô lỗi có thông báo riêng) ----
+        var speciesOk = Enum.IsDefined(f.Species);
+        if (!speciesOk || !Enum.IsDefined(f.Coat)) vm.Errors.Add("Loài hoặc độ dài lông không hợp lệ.");
+        if (!TryParseWeight(f.WeightText, out var kg) || kg < 1m || kg > 70m)
+            vm.FieldErrors["WeightText"] = "Nhập cân nặng từ 1 đến 70 kg.";
+        if (f.LastDate > today) vm.FieldErrors["LastDate"] = "Ngày làm đẹp gần nhất không được ở tương lai.";
 
-        // ---- Nhóm lông: theo giống, không rõ giống thì theo loài và độ dài lông ----
-        var breed = CareBreeds.Find(f.Species, f.Breed);
-        vm.UnknownBreed = breed == null;
+        // Giống bắt buộc và phải nằm trong danh sách; "Giống khác" thì bắt buộc chọn nhóm lông
+        CoatGroup group = null;
+        BreedInfo breed = null;
+        if (speciesOk)
+        {
+            if (string.IsNullOrWhiteSpace(f.Breed) || (!CareBreeds.IsOtherBreed(f.Breed) && (breed = CareBreeds.Find(f.Species, f.Breed)) == null))
+                vm.FieldErrors["Breed"] = string.IsNullOrWhiteSpace(f.Breed) ? "Chọn giống để xem lộ trình." : "Chọn giống trong danh sách.";
+            else if (breed != null) group = breed.Group;
+            else if ((group = CareBreeds.FindGroup(f.Species, f.Group)) == null)
+                vm.FieldErrors["Group"] = "Chọn nhóm lông.";
+        }
+        if (vm.Errors.Count > 0 || vm.FieldErrors.Count > 0) return vm;
+
         vm.PetLabel = breed?.Name ?? (f.Species == PetSpecies.Meo ? "mèo" : "chó");
-        vm.Group = breed?.Group ?? CareBreeds.GroupFor(f.Species, f.Coat);
+        vm.Group = group;
         vm.WeightKg = kg;
 
         // ---- Dịch vụ và giá (cùng cách tính với trang Báo giá) ----
@@ -56,13 +67,7 @@ public class CareService(ApplicationDbContext db, IPricingService pricing)
         var end = start.AddDays(HorizonDays);
         var g = vm.Group;
 
-        // Ngày cắt tỉa đã gồm tắm nên không lặp mốc tắm cùng ngày
-        var dates = new SortedDictionary<DateOnly, bool>();
-        for (var d = start.AddDays(vm.Restarted ? 0 : g.BathDays); d <= end.AddDays(g.BathDays); d = d.AddDays(g.BathDays))
-            dates[d] = false;
-        if (g.TrimDays > 0)
-            for (var d = start.AddDays(g.TrimDays); d <= end.AddDays(g.TrimDays); d = d.AddDays(g.TrimDays))
-                dates[d] = true;
+        var dates = SinhNgay(g, start, vm.Restarted);
 
         var daChonMocKe = false;
         foreach (var (date, grooming) in dates)
@@ -80,9 +85,7 @@ public class CareService(ApplicationDbContext db, IPricingService pricing)
                 Past = date < today,
                 Next = next,
                 Outside = date > end,
-                BookUrl = "/Booking?serviceIds=" + quote.ServiceId + "&species=" + f.Species
-                          + "&weightKg=" + kg.ToString("0.##", CultureInfo.InvariantCulture)
-                          + "&coat=" + f.Coat + "&ngay=" + date.ToString("yyyy-MM-dd")
+                BookUrl = DungUrlDatLich(f, quote.ServiceId, kg, date)
             });
             // Chỉ giữ thêm một mốc ngoài khung 90 ngày (nét đứt)
             if (date > end) break;
@@ -97,7 +100,39 @@ public class CareService(ApplicationDbContext db, IPricingService pricing)
         return vm;
     }
 
+    // Đường dẫn sang Đặt lịch, mang đúng dịch vụ đã tính giá trên mốc.
+    // Có petId (bé của hồ sơ, controller đã kiểm tra) thì chỉ cần petId; nhập tay thì mang loài, giống, cân nặng, lông.
+    public static string DungUrlDatLich(CareForm f, int serviceId, decimal kg, DateOnly date)
+    {
+        var q = new List<string> { "serviceIds=" + serviceId };
+        if (f.PetId != null) q.Add("petId=" + f.PetId);
+        else
+        {
+            q.Add("species=" + (int)f.Species);
+            q.Add("weightKg=" + kg.ToString("0.##", CultureInfo.InvariantCulture));
+            q.Add("coat=" + (int)f.Coat);
+            if (!string.IsNullOrWhiteSpace(f.Breed)) q.Add("breed=" + Uri.EscapeDataString(f.Breed.Trim()));
+            if (CareBreeds.IsOtherBreed(f.Breed) && !string.IsNullOrEmpty(f.Group)) q.Add("group=" + Uri.EscapeDataString(f.Group));
+        }
+        q.Add("ngay=" + date.ToString("yyyy-MM-dd"));
+        return "/Booking?" + string.Join("&", q);
+    }
+
+    // Ngày các mốc (true = cắt tỉa). Ngày cắt tỉa đã gồm tắm nên không lặp mốc tắm cùng ngày.
+    // Tính lại từ hôm nay (restarted) thì mốc tắm đầu tiên là chính ngày bắt đầu.
+    public static SortedDictionary<DateOnly, bool> SinhNgay(CoatGroup g, DateOnly start, bool restarted)
+    {
+        var end = start.AddDays(HorizonDays);
+        var dates = new SortedDictionary<DateOnly, bool>();
+        for (var d = start.AddDays(restarted ? 0 : g.BathDays); d <= end.AddDays(g.BathDays); d = d.AddDays(g.BathDays))
+            dates[d] = false;
+        if (g.TrimDays > 0)
+            for (var d = start.AddDays(g.TrimDays); d <= end.AddDays(g.TrimDays); d = d.AddDays(g.TrimDays))
+                dates[d] = true;
+        return dates;
+    }
+
     // Đọc "6.5" hoặc "6,5" như nhau
-    private static bool TryParseWeight(string text, out decimal kg) =>
-        decimal.TryParse(text?.Trim().Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out kg);
+    public static bool TryParseWeight(string text, out decimal kg) =>
+        decimal.TryParse(text?.Trim().Replace(',', '.'), NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out kg);
 }

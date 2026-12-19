@@ -42,6 +42,10 @@
         {
             <p class="bk-alert bk-alert--error" role="alert"><svg class="ti" aria-hidden="true"><use href="#ti-alert-triangle" /></svg><span>@Model.Error</span></p>
         }
+        @if (!string.IsNullOrEmpty(Model.Prefill.ThongBaoNgay))
+        {
+            <p class="bk-alert bk-alert--warn" role="status"><svg class="ti" aria-hidden="true"><use href="#ti-info-circle" /></svg><span>@Model.Prefill.ThongBaoNgay</span></p>
+        }
         @if (!string.IsNullOrEmpty(Model.GioiHanLoi))
         {
             <p class="bk-alert bk-alert--warn" role="status"><svg class="ti" aria-hidden="true"><use href="#ti-info-circle" /></svg>

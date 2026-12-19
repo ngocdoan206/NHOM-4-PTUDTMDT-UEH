@@ -3871,3 +3871,23 @@ Người thực hiện: Nguyễn Hồng Hạnh · Thời gian: 15/12/2026 · Cô
 **Sửa lỗi sau kiểm thử:** Khi ô nhập số lượng được `disabled` trước khi tạo `FormData`, ô không được gửi kèm yêu cầu và số lượng mặc định trở thành `0`, làm dòng bị xóa. Đã chuyển sang `readOnly` trong lúc gửi để giữ giá trị nhập và mở lại ô ngay sau kết quả.
 
 **Cách nhóm kiểm chứng:** Chạy `dotnet build backend/PawCare.slnx`: build thành công với 0 lỗi; các cảnh báo hiện có gồm cảnh báo gói Identity NU1902 và cảnh báo nullable tại các file khác. Chạy `dotnet test backend/PawCare.Tests/PawCare.Tests.csproj --no-build`: 25/25 test đạt. Chưa có kiểm thử trình duyệt tự động riêng cho ô nhập số lượng trong phiên làm việc này.
+
+### Lộ trình: tra nguồn và soạn chu kỳ chăm sóc bằng AI (19/12/2026)
+
+**Công cụ:** Claude Code. **Người duyệt:** nhóm (nhóm trưởng xác nhận kế hoạch ngày 19/12/2026).
+
+**Mục đích:** Tra nguồn cho chu kỳ tắm và cắt tỉa, cập nhật số ngày theo bảng nhóm thống nhất, thêm mục "Nguồn tham khảo" trên trang Lộ trình.
+
+**Kết quả:** Mở được 3 nguồn (AKC, VCA Animal Hospitals, Cats Protection) và đưa vào `Services/CareSources.cs`. Rover, Adoptapet, Catster trả lỗi 403 và Chewy chuyển hướng sang trang chung nên bỏ. Các trang giống của AKC không đọc được phần chăm sóc lông nên không ghi ngoại lệ theo giống nào. Số ngày của nhóm lông do nhóm chọn làm mức tham khảo; chỉ chó xoăn có AKC nêu tắm và cắt tỉa mỗi 4 đến 8 tuần.
+
+**Quyết định của nhóm:** Giữ số theo bảng của nhóm, không thêm ngoại lệ theo giống khi chưa kiểm chứng được.
+
+### Lộ trình và Đặt lịch: kiểm thử, dữ liệu demo, chạy thử thật (19/12/2026)
+
+**Công cụ:** Claude Code. **Người duyệt:** nhóm (nhóm trưởng duyệt báo cáo và phạm vi ngày 19/12/2026).
+
+**Mục đích:** Tìm nguyên nhân cảnh báo model khi Migrate, viết test tích hợp (giá, quyền sở hữu, đua giờ, hết hạn giữ giờ), dữ liệu demo có lịch sử và điểm, chạy thử thật bằng Playwright và axe.
+
+**Kết quả:** Cảnh báo model do test dựng DbContext không qua DI (độ dài khóa Identity khác snapshot), production không bị; đã sửa test và thêm test Migrate trên database trống và có dữ liệu cũ. Chạy thử thật bắt được một lỗi cú pháp trong `booking-wizard.js` do chính lần sửa của AI (test đơn vị không chạy JavaScript), đã sửa.
+
+**Quyết định của nhóm:** Cho phép chèn trực tiếp dữ liệu lịch sử demo (điểm vẫn do `LoyaltyService` tính); bỏ chia hai nhóm ở mục nguồn tham khảo; chờ nhóm tự mở và báo lại các nguồn bị chặn.
