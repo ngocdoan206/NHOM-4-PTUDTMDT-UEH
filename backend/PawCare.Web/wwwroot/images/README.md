@@ -7,7 +7,7 @@
 - Biến thể của cùng một thứ thì thêm số (ví dụ `tam-say-chitiet-2.jpg`).
 - Cập nhật ảnh: **ghi đè đúng tên tệp cũ**, không đặt `-final`, `-v2`, không đưa kích thước hay ngày vào tên.
 - Đã chốt tên thì **không đổi**. Đổi tên sản phẩm trên trang không bắt buộc đổi tên tệp ảnh.
-- Dung lượng mỗi ảnh dưới khoảng 300 KB. Ảnh dùng `.jpg`, logo dùng `.png` hoặc `.svg`.
+- Dung lượng mỗi ảnh dưới khoảng 300 KB. Ảnh dùng `.jpg`, logo dùng `.png` hoặc `.svg`; ảnh linh vật, cảnh nền và biểu tượng minh họa dùng `.webp` (thư mục `mascot`, `lo-trinh`).
 - Mọi thẻ ảnh trong HTML phải có thuộc tính `alt`. Đường dẫn trong HTML ghi đầy đủ, ví dụ `images/products/pate-meo.jpg`.
 - Cột **Nguồn** ghi nhóm tác giả hoặc địa chỉ lấy ảnh.
 
@@ -37,3 +37,16 @@ Cột "Trạng thái": `tạm` là ảnh xám giữ chỗ, `thật` là ảnh ch
 | `products/vongco-daydat.jpg` | Danh sách | 400×400 | Vòng cổ và dây dắt | | Nguyễn Thị Huỳnh Giao | |
 | `products/bat-an.jpg` | Danh sách | 400×400 | Bát ăn | | Nguyễn Thị Huỳnh Giao | |
 | `products/luoc-chai-long.jpg` | Danh sách | 400×400 | Lược chải lông | | Nguyễn Thị Huỳnh Giao | |
+| `mascot/pawcare-dog.webp` | Thành viên, Hồ sơ bé, Lộ trình | 765×902 | Linh vật chó | Nhóm 4 | Dương Thành Đạt | thật |
+| `mascot/pawcare-cat.webp` | Thành viên, Hồ sơ bé, Lộ trình | 830×944 | Linh vật mèo | Nhóm 4 | Dương Thành Đạt | thật |
+| `mascot/scene-thanh-vien.webp` | Thành viên (hạng Thành viên) | 2000×800 | Cảnh nền banner hạng Thành viên | Nhóm 4 | Dương Thành Đạt | thật |
+| `mascot/scene-bac.webp` | Thành viên (hạng Bạc) | 2000×800 | Cảnh nền banner hạng Bạc | Nhóm 4 | Dương Thành Đạt | thật |
+| `mascot/scene-vang.webp` | Thành viên (hạng Vàng) | 2000×800 | Cảnh nền banner hạng Vàng | Nhóm 4 | Dương Thành Đạt | thật |
+| `lo-trinh/stage-chang-1.webp` | Lộ trình | 2100×700 | Cảnh nền chặng 1 | Nhóm 4 | Dương Thành Đạt | thật |
+| `lo-trinh/stage-chang-2.webp` | Lộ trình | 2100×700 | Cảnh nền chặng 2 | Nhóm 4 | Dương Thành Đạt | thật |
+| `lo-trinh/stage-chang-3.webp` | Lộ trình | 2100×700 | Cảnh nền chặng 3 | Nhóm 4 | Dương Thành Đạt | thật |
+| `lo-trinh/icon-tam-cho.webp` | Lộ trình | 379×372 | Biểu tượng mốc tắm (chó) | Nhóm 4 | Dương Thành Đạt | thật |
+| `lo-trinh/icon-tam-meo.webp` | Lộ trình | 379×372 | Biểu tượng mốc tắm (mèo) | Nhóm 4 | Dương Thành Đạt | thật |
+| `lo-trinh/icon-keo.webp` | Lộ trình | 369×380 | Biểu tượng mốc cắt tỉa | Nhóm 4 | Dương Thành Đạt | thật |
+| `lo-trinh/icon-co.webp` | Lộ trình | 192×380 | Biểu tượng điểm xuất phát | Nhóm 4 | Dương Thành Đạt | thật |
+| `lo-trinh/icon-qua.webp` | Lộ trình | 366×336 | Biểu tượng điểm kết thúc | Nhóm 4 | Dương Thành Đạt | thật |
