@@ -24,8 +24,15 @@ Ghi theo kiểu [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Ngày 
 
 - Gợi ý khi gõ ở ô tìm kiếm đầu trang: tối đa 6 mục, từ 2 ký tự, tìm được khi không dấu.
 
+### Thay đổi
+
+- Trang Thành viên thiết kế lại: banner theo hạng, thanh tiến độ có chú chó, đổi điểm bằng nút −/+, thanh kéo và vé xem trước (xác nhận ngay trên trang), voucher có nút chép mã, lịch sử 6 dòng kèm "Xem tất cả". Tệp `thanh-vien.css` chỉ nạp ở trang này.
+- Trang Lộ trình chăm sóc thiết kế lại: bản đồ 3 chặng 30 ngày có đường đi, linh vật đi theo cuộn trang, thẻ mốc kế tiếp có nút "Đặt lịch ngày này"; màn hình hẹp hiện danh sách dọc. Công thức lộ trình không đổi. Khách đã đăng nhập chọn nhanh thông tin từ hồ sơ bé.
+- Hồ sơ bé: nhập tuổi theo năm và tháng (hoặc "chưa rõ tuổi") thay cho ngày sinh; tuổi tự tăng theo thời gian. Thẻ bé có nút "Đặt lịch cho bé", "Xem lộ trình", form có thẻ xem trước. Có migration `PetTuoiThayNgaySinh` đổi ngày sinh cũ thành tuổi.
+
 ### Bảo mật
 
+- Điểm thành viên: quà hạng Vàng chỉ tặng sau thời gian chờ đổi trả; thu hồi điểm theo số tiền hoàn một phần và không trừ điểm nợ hai lần; điều chỉnh tay của admin giới hạn theo lần và theo 24 giờ, bắt buộc có lý do, không tự chỉnh cho mình. Trang chi tiết đơn của admin có khung "Điểm thành viên" để thu hồi điểm.
 - Khóa tài khoản 15 phút sau 5 lần đăng nhập sai liên tiếp.
 
 ### Sửa
