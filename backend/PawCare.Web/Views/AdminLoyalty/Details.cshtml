@@ -33,7 +33,7 @@
 
     <section class="adm-card adm-card-pad">
         <h2 class="adm-card-title">Điều chỉnh điểm</h2>
-        <p class="adm-muted">Tối đa ±5.000 điểm mỗi lần, bắt buộc có lý do, hệ thống ghi tên người làm. Không sửa hay xóa bản ghi cũ; muốn sửa thì điều chỉnh ngược lại.</p>
+        <p class="adm-muted">Tối đa ±5.000 điểm mỗi lần và 10.000 điểm mỗi 24 giờ, lý do từ 10 ký tự, không chỉnh cho chính tài khoản của mình. Điểm cộng tay dùng được ngay; mọi điều chỉnh được ghi tên người làm. Không sửa hay xóa bản ghi cũ; muốn sửa thì điều chỉnh ngược lại.</p>
         <form method="post" asp-action="DieuChinh" class="adm-form-grid mt-3">
             <input type="hidden" name="userId" value="@Model.UserId" />
             <div>
@@ -42,7 +42,7 @@
             </div>
             <div>
                 <label for="lyDo" class="adm-label">Lý do</label>
-                <input id="lyDo" name="lyDo" maxlength="200" class="adm-input" required />
+                <input id="lyDo" name="lyDo" minlength="10" maxlength="200" class="adm-input" required />
             </div>
             <div><button type="submit" class="adm-btn adm-btn-primary">Ghi điều chỉnh</button></div>
         </form>
@@ -50,12 +50,16 @@
 
     <section class="adm-card adm-card-pad">
         <h2 class="adm-card-title">Thu hồi điểm của đơn bị hoàn tiền</h2>
-        <p class="adm-muted">Thu theo thứ tự điểm chờ của đơn đó, rồi điểm dùng được. Không đủ thì phần thiếu ghi thành điểm nợ và khóa đổi điểm cho đến khi trừ hết.</p>
+        <p class="adm-muted">Thu theo thứ tự điểm chờ của đơn đó, rồi điểm dùng được. Không đủ thì phần thiếu ghi thành điểm nợ và khóa đổi điểm cho đến khi trừ hết. Để trống số tiền trả lại là trả cả đơn; trả một phần thì điểm thu theo tỉ lệ. Cũng thao tác được ở trang chi tiết đơn.</p>
         <form method="post" asp-action="ThuHoi" class="adm-form-grid mt-3">
             <input type="hidden" name="userId" value="@Model.UserId" />
             <div>
                 <label for="maDon" class="adm-label">Mã đơn</label>
                 <input id="maDon" name="maDon" maxlength="30" class="adm-input" required />
+            </div>
+            <div>
+                <label for="soTienTraLai" class="adm-label">Số tiền trả lại (₫, tùy chọn)</label>
+                <input id="soTienTraLai" name="soTienTraLai" type="number" min="1" step="1" class="adm-input" />
             </div>
             <div>
                 <label for="lyDoThuHoi" class="adm-label">Lý do</label>

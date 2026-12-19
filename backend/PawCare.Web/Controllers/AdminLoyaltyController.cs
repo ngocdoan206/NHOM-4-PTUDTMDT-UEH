@@ -12,6 +12,7 @@ namespace PawCare.Web.Controllers;
 public class AdminLoyaltyController(LoyaltyService loyalty) : Controller
 {
     private string NguoiLam => User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name ?? "admin";
+    private string NguoiLamId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
     [HttpGet("")]
     public async Task<IActionResult> Index(string q) => View(await loyalty.TimKhachAsync(q));
@@ -26,15 +27,15 @@ public class AdminLoyaltyController(LoyaltyService loyalty) : Controller
     [HttpPost("DieuChinh"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DieuChinh(string userId, int diem, string lyDo)
     {
-        var r = await loyalty.DieuChinhAsync(userId, diem, lyDo, NguoiLam);
+        var r = await loyalty.DieuChinhAsync(userId, diem, lyDo, NguoiLam, NguoiLamId);
         TempData[r.Ok ? "Success" : "Error"] = r.Message;
         return RedirectToAction(nameof(Details), new { userId });
     }
 
     [HttpPost("ThuHoi"), ValidateAntiForgeryToken]
-    public async Task<IActionResult> ThuHoi(string userId, string maDon, string lyDo)
+    public async Task<IActionResult> ThuHoi(string userId, string maDon, string lyDo, decimal? soTienTraLai)
     {
-        var r = await loyalty.ThuHoiDonAsync(userId, maDon, lyDo, NguoiLam);
+        var r = await loyalty.ThuHoiDonAsync(userId, maDon, lyDo, NguoiLam, soTienTraLai);
         TempData[r.Ok ? "Success" : "Error"] = r.Message;
         return RedirectToAction(nameof(Details), new { userId });
     }

@@ -22,6 +22,7 @@ public class LoyaltyPageViewModel
     public DateTime? NgaySapHetHan { get; set; }
     public int MaChuaDung { get; set; }                 // Số mã điểm chưa dùng (tối đa 3)
     public int LanDoiThangNay { get; set; }             // Số lần đổi trong tháng (tối đa 5)
+    public DateTime? QuaVangTu { get; set; }            // Ngày được tặng quà hạng Vàng, chỉ có khi chưa tới ngày đó
     public List<LichSuDiem> LichSu { get; set; } = new();
     public List<Voucher> VoucherCuaToi { get; set; } = new();
 }
@@ -49,3 +50,6 @@ public class AdminDiemDetailViewModel
     public DateTime? AnHanDen { get; set; }
     public List<LoyaltyTransaction> SoCai { get; set; } = new();
 }
+
+// Điểm của một đơn đã hoàn tất, hiện ở khung "Điểm thành viên" trên trang chi tiết đơn của Admin
+public record AdminOrderDiem(int DiemDaCong, decimal TienTinhDiem, decimal TienDaTraLai, decimal ConThuHoiDuoc, int DiemDaThuHoi);
