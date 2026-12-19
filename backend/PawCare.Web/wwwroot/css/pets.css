@@ -1,0 +1,110 @@
+/* Trang Hồ sơ bé (F03): danh sách thẻ, biểu mẫu thêm/sửa và thẻ xem trước. Dùng màu và khoảng cách của base.css. */
+.hb-tieu-de { margin-bottom: 24px; font-size: 1.75rem; }
+
+/* ---------- Đầu danh sách ---------- */
+.hb-dau { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 24px; }
+.hb-dau__so { font-size: 1.125rem; }
+.hb-dau__trong { flex: 1 1 0; }
+.hb-chip { display: inline-block; padding: 2px 12px; font-size: 0.875rem; font-weight: 700; color: #3F4A52; background: #F1F4F6; border-radius: 999px; }
+.hb-chip--cho { background: #FFF1E3; }
+.hb-chip--meo { background: #E9EEF7; }
+.hb-chip--tuoi { color: #00665C; background: #E8F5F3; }
+
+/* ---------- Lưới thẻ ---------- */
+.hb-luoi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+@media (min-width: 768px) { .hb-luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hb-them { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 136px; font-size: 1.0625rem; font-weight: 800; color: #00665C; text-decoration: none; background: #F3FAF9; border: 2px dashed #7FB8B0; border-radius: 16px; transition: transform .2s, box-shadow .2s; }
+.hb-them:hover { color: #00665C; transform: translateY(-3px); box-shadow: 0 12px 26px rgba(33, 37, 41, .12); }
+.hb-them:focus-visible { outline: 3px solid #00665C; outline-offset: 2px; }
+.hb-them__dau { display: grid; place-items: center; width: 44px; height: 44px; font-size: 1.75rem; line-height: 1; color: #FFFFFF; background: #00665C; border-radius: 50%; }
+
+/* ---------- Thẻ bé ---------- */
+.hb-the { --hb-nen: #FFF1E3; --hb-vien: #F6C79A; display: flex; flex-direction: column; overflow: hidden; background: #FFFFFF; border: 2px solid #DDE3E6; border-radius: 16px; transition: transform .2s, box-shadow .2s; }
+.hb-the--meo { --hb-nen: #E9EEF7; --hb-vien: #BFCCE3; }
+.hb-luoi .hb-the:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(33, 37, 41, .12); }
+.hb-the__dau { display: flex; align-items: center; gap: 18px; padding: 20px 22px 12px; background: linear-gradient(135deg, var(--hb-nen), #FFFFFF 70%); }
+.hb-anh { flex: none; width: 92px; height: 92px; overflow: hidden; background: var(--hb-nen); border: 3px solid var(--hb-vien); border-radius: 50%; }
+.hb-anh img { display: block; width: 132px; height: auto; max-width: none; margin: -2px 0 0 -20px; }
+.hb-the__ten-bo { min-width: 0; }
+.hb-the__hang { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.hb-the__ten { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.hb-nhan { padding: 2px 10px; font-size: 0.8125rem; font-weight: 800; color: #3A2412; background: var(--hb-vien); border-radius: 999px; }
+.hb-the__giong { margin: 2px 0 0; font-size: 0.9375rem; color: #5C6570; overflow-wrap: anywhere; }
+.hb-the__than { display: flex; flex-direction: column; gap: 12px; padding: 4px 22px 16px; }
+.hb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hb-luu-y { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 0.875rem; color: #5C6570; overflow-wrap: anywhere; }
+.hb-luu-y .ti { flex: none; width: 18px; height: 18px; margin-top: 2px; color: #B23A28; }
+.hb-the__chan { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: auto; padding: 14px 22px 18px; border-top: 1px solid #EEF1F3; }
+.hb-the__chan .btn { min-height: 44px; }
+.hb-lien-ket { padding: 0; font: inherit; font-size: 0.875rem; font-weight: 700; color: #007A6E; background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.hb-lien-ket:hover { color: #00665C; }
+.hb-lien-ket:focus-visible { outline: 3px solid #00665C; outline-offset: 2px; border-radius: 4px; }
+.hb-lien-ket--xoa { color: #B23A28; }
+.hb-lien-ket--xoa:hover { color: #8F2D1F; }
+.hb-the__lk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-left: auto; }
+.hb-xoa { margin: 0; }
+
+/* ---------- Biểu mẫu ---------- */
+.hb-form-bo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (min-width: 992px) { .hb-form-bo { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
+.hb-form-bo > .text-danger:empty { display: none; }
+.hb-form { display: flex; flex-direction: column; gap: 20px; padding: 28px; background: #FFFFFF; border: 2px solid #DDE3E6; border-radius: 16px; }
+.hb-form .req-note { margin: 0; }
+.hb-truong { min-width: 0; margin: 0; padding: 0; border: 0; }
+.hb-nhan-truong { display: block; float: none; width: auto; margin: 0 0 6px; padding: 0; font-size: 0.9375rem; font-weight: 800; line-height: 1.5; }
+.hb-hai-cot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 576px) { .hb-hai-cot { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hb-form .form-control { min-height: 48px; border: 2px solid #C9D1D6; border-radius: 10px; }
+.hb-form textarea.form-control { min-height: 0; }
+.hb-form .form-control:focus { border-color: #007A6E; }
+
+/* Chọn loài: hai thẻ có ảnh linh vật. Ô radio nằm ngoài màn hình nhưng vẫn nhận bàn phím. */
+.hb-loai { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hb-chon { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 14px; font-size: 1.0625rem; font-weight: 800; background: #FFFFFF; border: 2px solid #C9D1D6; border-radius: 14px; cursor: pointer; }
+.hb-chon input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.hb-chon__anh { flex: none; width: 56px; height: 56px; overflow: hidden; background: #FFF1E3; border-radius: 50%; }
+.hb-chon--meo .hb-chon__anh { background: #E9EEF7; }
+.hb-chon__anh img { display: block; width: 80px; height: auto; max-width: none; margin: 0 0 0 -12px; }
+.hb-chon:has(input:checked) { background: #E8F5F3; border-color: #007A6E; }
+.hb-chon:has(input:focus-visible) { outline: 3px solid #00665C; outline-offset: 2px; }
+
+/* Độ dài lông: hai nút liền nhau */
+.hb-doan { display: inline-flex; overflow: hidden; border: 2px solid #00665C; border-radius: 12px; }
+.hb-doan label { position: relative; margin: 0; }
+.hb-doan input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.hb-doan span { display: flex; align-items: center; min-height: 44px; padding: 0 22px; font-weight: 800; color: #00665C; background: #FFFFFF; }
+.hb-doan input:checked + span { color: #FFFFFF; background: #00665C; }
+.hb-doan input:focus-visible + span { outline: 3px solid #00665C; outline-offset: -5px; }
+
+/* Tuổi: hai ô tăng giảm Năm và Tháng */
+.hb-tuoi { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.hb-tuoi--tat { opacity: .45; }
+.hb-buoc { display: flex; align-items: center; overflow: hidden; border: 2px solid #C9D1D6; border-radius: 12px; }
+.hb-buoc__nut { width: 44px; height: 48px; font-size: 1.375rem; font-weight: 700; color: #212529; background: #F1F4F6; border: 0; cursor: pointer; }
+.hb-buoc__nut:hover:not(:disabled) { background: #E3E8EC; }
+.hb-buoc__nut:disabled { cursor: not-allowed; }
+.hb-buoc__nut:focus-visible, .hb-buoc__so:focus-visible { outline: 3px solid #00665C; outline-offset: -3px; }
+.hb-buoc__so { width: 56px; height: 48px; padding: 0; font: inherit; font-size: 1.125rem; font-weight: 800; text-align: center; border: 0; -moz-appearance: textfield; appearance: textfield; }
+.hb-buoc__so::-webkit-outer-spin-button, .hb-buoc__so::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
+.hb-buoc__dv { padding-right: 4px; font-size: 0.875rem; font-weight: 700; color: #5C6570; }
+.hb-chua-ro { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+.hb-chua-ro input { width: 20px; height: 20px; margin: 0; accent-color: #007A6E; }
+.hb-nut { display: flex; flex-wrap: wrap; gap: 12px; }
+.hb-nut .btn { min-height: 48px; }
+
+/* ---------- Thẻ xem trước ---------- */
+.hb-xem-truoc { display: flex; flex-direction: column; gap: 16px; }
+@media (min-width: 992px) { .hb-xem-truoc { position: sticky; top: 16px; } }
+.hb-xem-truoc__tieu-de { margin: 0; font-size: 0.875rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #5C6570; }
+.hb-xem-truoc .hb-the__dau { padding: 20px 22px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .hb-the, .hb-them { transition: none; }
+    .hb-luoi .hb-the:hover, .hb-them:hover { transform: none; }
+}
+@media (max-width: 479px) {
+    .hb-form { padding: 20px 16px; }
+    .hb-the__dau { gap: 14px; padding: 16px 16px 12px; }
+    .hb-the__than, .hb-the__chan { padding-left: 16px; padding-right: 16px; }
+    .hb-the__chan .btn { flex: 1 1 100%; }
+}

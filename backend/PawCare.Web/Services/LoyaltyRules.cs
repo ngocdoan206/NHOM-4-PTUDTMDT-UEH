@@ -34,6 +34,9 @@ public static class LoyaltyRules
     public const int MaChuaDungToiDa = 3;              // Tối đa 3 mã điểm chưa dùng cùng lúc
     public const int LanDoiToiDaMoiThang = 5;          // Tối đa 5 lần đổi mỗi tháng
     public const int DiemDieuChinhToiDa = 5000;        // Admin chỉnh tối đa ±5.000 điểm mỗi lần
+    public const int DiemDieuChinhToiDa24h = 10_000;   // Một admin chỉnh tối đa 10.000 điểm (cộng giá trị tuyệt đối) trong 24 giờ
+    public const int LyDoDieuChinhToiThieu = 10;       // Lý do điều chỉnh tối thiểu 10 ký tự
+    public const int DiemCongTayChoNgay = 0;           // Điểm admin cộng tay dùng được ngay; đổi số này nếu muốn có thời gian chờ
     public const int QuaVangPhanTram = 10;
     public const decimal QuaVangGiamToiDa = 150_000m;
     public const decimal QuaVangDonToiThieu = 200_000m;
@@ -82,6 +85,37 @@ public static class LoyaltyRules
         var nam = now.Year - tierSince.Year;
         if (now < tierSince.AddYears(nam)) nam--;
         return Math.Max(0, nam) + 1;
+    }
+
+    // Ngày sớm nhất được tặng quà hạng Vàng: sau thời gian chờ đổi trả kể từ khi lên hạng,
+    // để đơn lớn vừa lên hạng rồi trả hàng không giữ được mã quà
+    public static DateTime NgayTangQuaVang(DateTime tierSince) => tierSince.AddDays(ChoDiemNgay);
+
+    // Số điểm thu hồi cho một lần trả hàng. diemRong là số điểm đơn đã thực nhận (đã trừ phần điểm nợ trả ngay từ đơn đó).
+    // Tính theo mốc tích lũy (làm tròn lên) để nhiều lần trả một phần cộng lại không lệch: trả đủ tiền thì thu đủ điểm.
+    public static int DiemThuHoi(int diemRong, decimal tienTinhDiem, decimal daTra, decimal traLan)
+    {
+        if (diemRong <= 0 || tienTinhDiem <= 0 || traLan <= 0) return 0;
+        var truoc = Math.Min(daTra, tienTinhDiem);
+        var sau = Math.Min(tienTinhDiem, daTra + traLan);
+        return MocThuHoi(diemRong, tienTinhDiem, sau) - MocThuHoi(diemRong, tienTinhDiem, truoc);
+    }
+
+    private static int MocThuHoi(int diemRong, decimal tienTinhDiem, decimal daTra) =>
+        daTra <= 0 ? 0 : daTra >= tienTinhDiem ? diemRong : (int)Math.Ceiling(diemRong * daTra / tienTinhDiem);
+
+    // Kiểm tra một lần admin điều chỉnh điểm; trả thông báo lỗi hoặc null nếu hợp lệ.
+    // daChinh24h là tổng |điểm| mà chính admin này đã chỉnh trong 24 giờ qua.
+    public static string KiemTraDieuChinh(int diem, string lyDo, int daChinh24h, bool tuChinhChoMinh)
+    {
+        if (tuChinhChoMinh) return "Không được tự điều chỉnh điểm của chính tài khoản mình.";
+        if (diem == 0 || Math.Abs(diem) > DiemDieuChinhToiDa)
+            return $"Số điểm điều chỉnh phải khác 0 và không quá ±{DiemDieuChinhToiDa:N0}.";
+        if (string.IsNullOrWhiteSpace(lyDo) || lyDo.Trim().Length < LyDoDieuChinhToiThieu)
+            return $"Vui lòng nhập lý do (ít nhất {LyDoDieuChinhToiThieu} ký tự).";
+        if (daChinh24h + Math.Abs(diem) > DiemDieuChinhToiDa24h)
+            return $"Trong 24 giờ qua bạn đã điều chỉnh {daChinh24h:N0} điểm; mỗi 24 giờ tối đa {DiemDieuChinhToiDa24h:N0} điểm (còn {Math.Max(0, DiemDieuChinhToiDa24h - daChinh24h):N0}).";
+        return null;
     }
 
     // Mã voucher ngẫu nhiên 10 ký tự, bỏ các ký tự dễ nhầm (0, O, 1, I)

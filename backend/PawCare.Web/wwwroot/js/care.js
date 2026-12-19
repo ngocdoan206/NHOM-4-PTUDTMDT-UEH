@@ -5,8 +5,15 @@
   var input = document.getElementById('Breed');
   var list = document.getElementById('breed-list');
   var species = document.getElementById('Species');
+  var radios = document.querySelectorAll('input[type="radio"][name="Species"]');
   var data = document.getElementById('breed-data');
-  if (!input || !list || !species || !data) return;
+  if (!input || !list || (!species && !radios.length) || !data) return;
+
+  // Loài đang chọn: ô radio (trang Lộ trình) hoặc ô #Species (Hồ sơ bé)
+  function loai() {
+    var r = document.querySelector('input[type="radio"][name="Species"]:checked');
+    return r ? r.value : species.value;
+  }
 
   var breeds = JSON.parse(data.textContent);
   var KHONG_RO = 'Không rõ giống';
@@ -49,7 +56,7 @@
     if (key === chuan(KHONG_RO)) key = '';
     list.textContent = '';
     breeds.forEach(function (b) {
-      if (String(b.l) !== species.value) return;
+      if (String(b.l) !== loai()) return;
       if (key && ![b.n].concat(b.a).some(function (t) { return chuan(t).indexOf(key) >= 0; })) return;
       themMuc(b.n, b.n, b.g);
     });
@@ -98,10 +105,12 @@
   });
   input.addEventListener('blur', dong);
   // Đổi loài: bỏ giống của loài kia; chữ khách tự gõ (ngoài danh sách) thì giữ
-  species.addEventListener('change', function () {
+  function doiLoai() {
     var key = chuan(input.value);
     var trung = breeds.filter(function (b) { return [b.n].concat(b.a).some(function (t) { return chuan(t) === key; }); });
-    if (trung.length && !trung.some(function (b) { return String(b.l) === species.value; })) input.value = '';
+    if (trung.length && !trung.some(function (b) { return String(b.l) === loai(); })) input.value = '';
     dong();
-  });
+  }
+  if (species) species.addEventListener('change', doiLoai);
+  radios.forEach(function (r) { r.addEventListener('change', doiLoai); });
 })();

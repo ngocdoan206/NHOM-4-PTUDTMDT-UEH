@@ -1,55 +1,115 @@
-@* Các ô nhập hồ sơ bé, dùng chung cho trang thêm và trang sửa. Loài và độ dài lông quyết định phụ thu khi tính giá. *@
-@model PawCare.Web.Models.Pet
+@* Các ô nhập hồ sơ bé, dùng chung cho trang thêm và trang sửa, kèm thẻ xem trước. Loài và độ dài lông quyết định phụ thu khi tính giá. *@
+@using PawCare.Web.Models
+@model PawCare.Web.ViewModels.PetFormViewModel
+@{
+    var laCho = Model.Species != PetSpecies.Meo;
+    var dai = Model.Coat == CoatLength.Dai;
+    var nhapTuoi = !Model.AgeUnknown;
+}
 
-<div class="mb-3">
-    <label asp-for="Name" class="form-label fw-semibold">Tên thú cưng <span class="req" aria-hidden="true">*</span></label>
-    <input asp-for="Name" class="form-control" placeholder="Ví dụ: Bông, Mochi..." required aria-required="true" />
-    <span asp-validation-for="Name" class="text-danger small"></span>
-</div>
+<div class="hb-form">
+    <p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
 
-<div class="row">
-    <div class="col-md-6 mb-3">
-        <label asp-for="Species" class="form-label fw-semibold">Loài <span class="req" aria-hidden="true">*</span></label>
-        <select asp-for="Species" class="form-select" required aria-required="true">
-            <option value="1">Chó</option>
-            <option value="2">Mèo</option>
-        </select>
-        <span asp-validation-for="Species" class="text-danger small"></span>
+    <div class="hb-truong">
+        <label asp-for="Name" class="hb-nhan-truong">Tên thú cưng <span class="req" aria-hidden="true">*</span></label>
+        <input asp-for="Name" class="form-control" placeholder="Ví dụ: Bông, Mochi..." maxlength="50" required aria-required="true" autocomplete="off" data-xem="ten" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
     </div>
-    <div class="col-md-6 mb-3">
-        <label asp-for="Breed" class="form-label fw-semibold">Giống</label>
-        <div class="lt-tim">
-            <input asp-for="Breed" class="form-control" placeholder="Gõ để tìm, ví dụ Poodle" autocomplete="off" />
-            <partial name="_GoiYGiong" />
+
+    <fieldset class="hb-truong">
+        <legend class="hb-nhan-truong">Loài <span class="req" aria-hidden="true">*</span></legend>
+        @* Giá trị thật nằm ở ô ẩn #Species (care.js đọc ô này để lọc gợi ý giống); hai ô chọn bên dưới chỉ là giao diện *@
+        <input type="hidden" id="Species" name="Species" value="@(laCho ? 1 : 2)" />
+        <div class="hb-loai">
+            <label class="hb-chon hb-chon--cho">
+                <input type="radio" name="LoaiChon" value="1" checked="@laCho" data-xem="loai" />
+                <span class="hb-chon__anh"><img src="~/images/mascot/pawcare-dog.webp" alt="" width="80" height="94" loading="lazy" /></span>
+                <span>Chó</span>
+            </label>
+            <label class="hb-chon hb-chon--meo">
+                <input type="radio" name="LoaiChon" value="2" checked="@(!laCho)" data-xem="loai" />
+                <span class="hb-chon__anh"><img src="~/images/mascot/pawcare-cat.webp" alt="" width="80" height="91" loading="lazy" /></span>
+                <span>Mèo</span>
+            </label>
         </div>
-        <span asp-validation-for="Breed" class="text-danger small"></span>
-    </div>
-</div>
+        <span asp-validation-for="Species" class="text-danger small"></span>
+    </fieldset>
 
-<div class="row">
-    <div class="col-md-6 mb-3">
-        <label asp-for="WeightKg" class="form-label fw-semibold">Cân nặng (kg) <span class="req" aria-hidden="true">*</span></label>
-       <input asp-for="WeightKg" type="number" step="0.1" min="1" max="70" class="form-control" required aria-required="true" />
-        <span asp-validation-for="WeightKg" class="text-danger small"></span>
+    <div class="hb-hai-cot">
+        <div class="hb-truong">
+            <label asp-for="Breed" class="hb-nhan-truong">Giống</label>
+            <div class="lt-tim">
+                <input asp-for="Breed" class="form-control" placeholder="Gõ để tìm, ví dụ Poodle" maxlength="50" autocomplete="off" data-xem="giong" />
+                <partial name="_GoiYGiong" />
+            </div>
+            <span asp-validation-for="Breed" class="text-danger small"></span>
+        </div>
+        <div class="hb-truong">
+            <label asp-for="WeightKg" class="hb-nhan-truong">Cân nặng (kg) <span class="req" aria-hidden="true">*</span></label>
+            <input asp-for="WeightKg" type="number" step="0.1" min="1" max="70" inputmode="decimal" class="form-control" required aria-required="true" data-xem="can" />
+            <span asp-validation-for="WeightKg" class="text-danger small"></span>
+        </div>
     </div>
-    <div class="col-md-6 mb-3">
-        <label asp-for="Coat" class="form-label fw-semibold">Độ dài lông <span class="req" aria-hidden="true">*</span></label>
-        <select asp-for="Coat" class="form-select" required aria-required="true">
-            <option value="1">Lông ngắn</option>
-            <option value="2">Lông dài</option>
-        </select>
+
+    <fieldset class="hb-truong">
+        <legend class="hb-nhan-truong">Độ dài lông <span class="req" aria-hidden="true">*</span></legend>
+        <div class="hb-doan">
+            <label><input type="radio" name="Coat" value="1" checked="@(!dai)" data-xem="long" /><span>Lông ngắn</span></label>
+            <label><input type="radio" name="Coat" value="2" checked="@dai" data-xem="long" /><span>Lông dài</span></label>
+        </div>
         <span asp-validation-for="Coat" class="text-danger small"></span>
+    </fieldset>
+
+    <fieldset class="hb-truong" data-tuoi>
+        <legend class="hb-nhan-truong">Tuổi của bé</legend>
+        <div class="hb-tuoi @(nhapTuoi ? "" : "hb-tuoi--tat")">
+            <div class="hb-buoc">
+                <button type="button" class="hb-buoc__nut" data-buoc="-1" data-o="AgeYears" aria-label="Giảm số năm" disabled="@(!nhapTuoi)">−</button>
+                <input asp-for="AgeYears" type="number" min="0" max="30" inputmode="numeric" class="hb-buoc__so" aria-label="Số năm tuổi" placeholder="0" disabled="@(!nhapTuoi)" data-xem="nam" />
+                <span class="hb-buoc__dv">năm</span>
+                <button type="button" class="hb-buoc__nut" data-buoc="1" data-o="AgeYears" aria-label="Tăng số năm" disabled="@(!nhapTuoi)">+</button>
+            </div>
+            <div class="hb-buoc">
+                <button type="button" class="hb-buoc__nut" data-buoc="-1" data-o="AgeMonths" aria-label="Giảm số tháng" disabled="@(!nhapTuoi)">−</button>
+                <input asp-for="AgeMonths" type="number" min="0" max="11" inputmode="numeric" class="hb-buoc__so" aria-label="Số tháng tuổi" placeholder="0" disabled="@(!nhapTuoi)" data-xem="thang" />
+                <span class="hb-buoc__dv">tháng</span>
+                <button type="button" class="hb-buoc__nut" data-buoc="1" data-o="AgeMonths" aria-label="Tăng số tháng" disabled="@(!nhapTuoi)">+</button>
+            </div>
+        </div>
+        <span asp-validation-for="AgeYears" class="text-danger small"></span>
+        <span asp-validation-for="AgeMonths" class="text-danger small"></span>
+        <label class="hb-chua-ro">
+            <input asp-for="AgeUnknown" data-xem="chuaro" />
+            Mình chưa rõ tuổi của bé
+        </label>
+    </fieldset>
+
+    <div class="hb-truong">
+        <label asp-for="Note" class="hb-nhan-truong">Lưu ý chăm sóc</label>
+        <textarea asp-for="Note" class="form-control" rows="3" maxlength="500" placeholder="Dị ứng, tính cách, lưu ý riêng khi tắm/cắt tỉa..."></textarea>
+        <span asp-validation-for="Note" class="text-danger small"></span>
+    </div>
+
+    <div class="hb-nut">
+        <button type="submit" class="btn btn-primary">@ViewData["NutLuu"]</button>
+        <a asp-action="Index" class="btn btn-outline">@ViewData["NutHuy"]</a>
     </div>
 </div>
 
-<div class="mb-3">
-    <label asp-for="BirthDate" class="form-label fw-semibold">Ngày sinh</label>
-    <input asp-for="BirthDate" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
-    <span asp-validation-for="BirthDate" class="text-danger small"></span>
-</div>
-
-<div class="mb-3">
-    <label asp-for="Note" class="form-label fw-semibold">Lưu ý chăm sóc</label>
-    <textarea asp-for="Note" class="form-control" rows="3" placeholder="Dị ứng, tính cách, lưu ý riêng khi tắm/cắt tỉa..."></textarea>
-    <span asp-validation-for="Note" class="text-danger small"></span>
-</div>
+<aside class="hb-xem-truoc" aria-label="Xem trước thẻ hồ sơ">
+    <p class="hb-xem-truoc__tieu-de">Xem trước thẻ hồ sơ</p>
+    <div class="hb-the @(laCho ? "hb-the--cho" : "hb-the--meo")" data-the>
+        <div class="hb-the__dau">
+            <div class="hb-anh" aria-hidden="true">
+                <img src="~/images/mascot/@(laCho ? "pawcare-dog" : "pawcare-cat").webp" alt="" width="132" height="156" data-anh-cho="@Url.Content("~/images/mascot/pawcare-dog.webp")" data-anh-meo="@Url.Content("~/images/mascot/pawcare-cat.webp")" />
+            </div>
+            <div class="hb-the__ten-bo">
+                <div class="hb-the__hang">
+                    <p class="hb-the__ten" data-o-ten>@(string.IsNullOrWhiteSpace(Model.Name) ? "Tên bé" : Model.Name)</p>
+                    <span class="hb-nhan" data-o-loai>@(laCho ? "Chó" : "Mèo")</span>
+                </div>
+                <p class="hb-the__giong" data-o-tom></p>
+            </div>
+        </div>
+    </div>
+</aside>

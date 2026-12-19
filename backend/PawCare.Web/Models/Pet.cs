@@ -24,7 +24,11 @@ public class Pet
     public decimal WeightKg { get; set; }
 
     public CoatLength Coat { get; set; }
-    public DateOnly? BirthDate { get; set; }
+
+    // Tuổi lúc ghi hồ sơ (tháng, 0–360) và ngày ghi; tuổi hiện tại = số tháng này + số tháng đã trôi qua kể từ ngày ghi
+    [Range(0, 360)]
+    public int? AgeMonthsAtRecord { get; set; }
+    public DateOnly? AgeRecordedOn { get; set; }
 
     [StringLength(500)]
     public string Note { get; set; }          // Lưu ý của chủ: dị ứng, nhát người...

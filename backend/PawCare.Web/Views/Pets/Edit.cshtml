@@ -1,27 +1,23 @@
-@model PawCare.Web.Models.Pet
+@model PawCare.Web.ViewModels.PetFormViewModel
 @{
     ViewData["Title"] = "Cập nhật hồ sơ bé";
 }
 
-<link rel="stylesheet" href="~/css/care.css" asp-append-version="true" />
-<div class="container page" style="max-width: 680px;">
-    <h2 class="mb-3">Cập nhật hồ sơ bé: @Model.Name</h2>
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <form asp-action="Edit" method="post" class="pc-form">
-                <input type="hidden" asp-for="Id" />
-                <p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                <partial name="_PetFormFields" model="Model" />
-                <div class="pc-nut-doi mt-4">
-                    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
-                    <a asp-action="Index" class="btn btn-outline">Quay lại</a>
-                </div>
-            </form>
-        </div>
-    </div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/care.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pets.css" asp-append-version="true" />
+}
+
+<div class="container page hb">
+    <h1 class="hb-tieu-de">Cập nhật hồ sơ bé: @Model.Name</h1>
+    <form asp-action="Edit" method="post" class="hb-form-bo pc-form" data-pet-form>
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <partial name="_PetFormFields" model="Model" view-data='new ViewDataDictionary(ViewData) { { "NutLuu", "Lưu thay đổi" }, { "NutHuy", "Quay lại" } }' />
+    </form>
 </div>
 
 @section Scripts {
     <script src="~/js/care.js" asp-append-version="true" defer></script>
+    <script src="~/js/pets.js" asp-append-version="true" defer></script>
 }

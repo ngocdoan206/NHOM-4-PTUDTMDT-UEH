@@ -83,6 +83,10 @@ public class LoyaltyService(ApplicationDbContext db)
         if (await ctx.LoyaltyTransactions.AnyAsync(t => t.OrderId == order.Id && t.Type == LoyaltyTxType.Cong)) return;
 
         var now = BookingRules.Now();
+        // Khóa dòng tài khoản (nếu đã có) trong transaction của lần đổi trạng thái: hoàn tất đơn, đổi điểm, thu hồi
+        // của cùng một khách chạy nối tiếp nhau, không ghi đè điểm nợ của nhau
+        await ctx.LoyaltyAccounts.Where(a => a.UserId == order.UserId)
+            .ExecuteUpdateAsync(x => x.SetProperty(a => a.UpdatedAt, now));
         var acc = await LayTaiKhoanAsync(ctx, order.UserId, now);
 
         // Hạng áp cho đơn là hạng trước khi ghi nhận đơn này
@@ -148,8 +152,14 @@ public class LoyaltyService(ApplicationDbContext db)
             vm.TienDoPhanTram = khoang <= 0 ? 100 : (int)Math.Clamp((chiTieu - hang.NguongChiTieu) * 100 / khoang, 0, 100);
         }
 
-        // Quà hằng năm của hạng Vàng: cấp ngay khi khách mở trang nếu năm hạng này chưa nhận (tác vụ nền cũng làm việc này)
-        if (acc != null && hang.QuaVang) await CapQuaVangNeuChuaAsync(acc, now);
+        // Quà hằng năm của hạng Vàng: cấp khi khách mở trang nếu năm hạng này chưa nhận và đã qua thời gian chờ đổi trả
+        // kể từ khi lên hạng (tác vụ nền cũng làm việc này). Chưa tới ngày thì báo ngày được tặng.
+        if (acc != null && hang.QuaVang)
+        {
+            await CapQuaVangNeuChuaAsync(acc, now);
+            var tu = LoyaltyRules.NgayTangQuaVang(acc.TierSince);
+            if (tu > now) vm.QuaVangTu = tu;
+        }
 
         var han = now.AddDays(30);
         var sap = await db.LoyaltyTransactions.AsNoTracking()
@@ -277,16 +287,20 @@ public class LoyaltyService(ApplicationDbContext db)
         };
     }
 
-    // Điều chỉnh tay: bắt buộc lý do, ghi người làm, tối đa ±5.000 điểm mỗi lần. Không sửa bản ghi cũ; muốn sửa thì điều chỉnh ngược lại.
-    public async Task<KetQuaDiem> DieuChinhAsync(string userId, int diem, string lyDo, string nguoiLam)
+    // Điều chỉnh tay: bắt buộc lý do (từ 10 ký tự), ghi người làm, tối đa ±5.000 điểm mỗi lần và 10.000 điểm mỗi 24 giờ cho một admin,
+    // không được chỉnh cho chính tài khoản mình. Không sửa bản ghi cũ; muốn sửa thì điều chỉnh ngược lại.
+    // nguoiLamId là Id tài khoản admin đang đăng nhập, dùng để chặn tự chỉnh cho mình.
+    public async Task<KetQuaDiem> DieuChinhAsync(string userId, int diem, string lyDo, string nguoiLam, string nguoiLamId = null)
     {
-        if (diem == 0 || Math.Abs(diem) > LoyaltyRules.DiemDieuChinhToiDa)
-            return new(false, $"Số điểm điều chỉnh phải khác 0 và không quá ±{LoyaltyRules.DiemDieuChinhToiDa:N0}.");
-        if (string.IsNullOrWhiteSpace(lyDo) || lyDo.Trim().Length < 5)
-            return new(false, "Vui lòng nhập lý do (ít nhất 5 ký tự).");
+        var now = BookingRules.Now();
+        var tu = now.AddHours(-24);
+        var daChinh24h = await db.LoyaltyTransactions
+            .Where(t => t.Type == LoyaltyTxType.DieuChinh && t.CreatedBy == nguoiLam && t.CreatedAt >= tu)
+            .SumAsync(t => (int?)Math.Abs(t.Points)) ?? 0;
+        var loi = LoyaltyRules.KiemTraDieuChinh(diem, lyDo, daChinh24h, nguoiLamId != null && nguoiLamId == userId);
+        if (loi != null) return new(false, loi);
         if (!await db.Users.AnyAsync(u => u.Id == userId)) return new(false, "Không tìm thấy khách.");
 
-        var now = BookingRules.Now();
         lyDo = lyDo.Trim();
         await using var tx = await db.Database.BeginTransactionAsync();
 
@@ -300,7 +314,7 @@ public class LoyaltyService(ApplicationDbContext db)
             db.LoyaltyTransactions.Add(new LoyaltyTransaction
             {
                 UserId = userId, Type = LoyaltyTxType.DieuChinh, Points = diem, ConLai = diem,
-                AvailableAt = now, ExpiresAt = now.AddMonths(LoyaltyRules.HanDiemThang),
+                AvailableAt = now.AddDays(LoyaltyRules.DiemCongTayChoNgay), ExpiresAt = now.AddMonths(LoyaltyRules.HanDiemThang),
                 CreatedAt = now, CreatedBy = nguoiLam, Note = $"Admin cộng điểm: {lyDo}"
             });
         }
@@ -321,12 +335,14 @@ public class LoyaltyService(ApplicationDbContext db)
         return new(true, $"Đã điều chỉnh {diem:+#,0;-#,0} điểm.");
     }
 
-    // Thu hồi điểm của một đơn bị hoàn tiền sau khi đã cộng điểm. Thu theo thứ tự: điểm của chính đơn đó (đang chờ),
-    // rồi điểm dùng được. Không đủ thì phần thiếu ghi thành điểm nợ, số dư không bao giờ âm.
-    public async Task<KetQuaDiem> ThuHoiDonAsync(string userId, string maDon, string lyDo, string nguoiLam)
+    // Thu hồi điểm khi đơn bị trả hàng hoặc hoàn tiền. soTienTraLai bỏ trống là trả hết phần còn lại của đơn.
+    // Một đơn thu hồi được nhiều lần cho tới khi tổng tiền trả lại bằng tiền tính điểm ban đầu. Số điểm lấy theo tỉ lệ
+    // tiền trả lại trên số điểm đơn đã thực nhận (đã trừ phần điểm nợ trả ngay từ đơn đó, để khách không bị trừ hai lần).
+    public async Task<KetQuaDiem> ThuHoiDonAsync(string userId, string maDon, string lyDo, string nguoiLam, decimal? soTienTraLai = null)
     {
         if (string.IsNullOrWhiteSpace(lyDo) || lyDo.Trim().Length < 5)
             return new(false, "Vui lòng nhập lý do (ít nhất 5 ký tự).");
+        if (soTienTraLai.HasValue && soTienTraLai.Value <= 0) return new(false, "Số tiền trả lại phải lớn hơn 0.");
         maDon = maDon?.Trim() ?? "";
         var order = await db.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.Code == maDon && o.UserId == userId);
         if (order == null) return new(false, "Không tìm thấy đơn này của khách.");
@@ -338,31 +354,106 @@ public class LoyaltyService(ApplicationDbContext db)
             .ExecuteUpdateAsync(s => s.SetProperty(a => a.UpdatedAt, now));
         var cong = await db.LoyaltyTransactions.FirstOrDefaultAsync(t => t.OrderId == order.Id && t.Type == LoyaltyTxType.Cong);
         if (cong == null) return new(false, "Đơn này chưa được cộng điểm.");
-        if (await db.LoyaltyTransactions.AnyAsync(t => t.OrderId == order.Id && t.Type == LoyaltyTxType.ThuHoi && t.SoTienTinhDiem < 0))
-            return new(false, "Đơn này đã được thu hồi điểm trước đó.");
+        if (cong.SoTienTinhDiem <= 0 || cong.Points <= 0) return new(false, "Đơn này không có điểm để thu hồi.");
+
+        var daTra = -(await db.LoyaltyTransactions
+            .Where(t => t.OrderId == order.Id && t.Type == LoyaltyTxType.ThuHoi && t.SoTienTinhDiem < 0)
+            .SumAsync(t => (decimal?)t.SoTienTinhDiem) ?? 0m);
+        var conLai = cong.SoTienTinhDiem - daTra;
+        if (conLai <= 0) return new(false, "Đơn này đã được thu hồi hết điểm trước đó.");
+        var traLan = soTienTraLai ?? conLai;
+        if (traLan > conLai) return new(false, $"Số tiền trả lại vượt phần còn thu hồi được của đơn ({conLai:N0} ₫).");
+
+        // Điểm nợ đã trừ ngay lúc cộng điểm của đơn này nằm sẵn trong sổ cái: không thu lại lần nữa
+        var traNo = -(await db.LoyaltyTransactions
+            .Where(t => t.OrderId == order.Id && t.Type == LoyaltyTxType.ThuHoi && t.SoTienTinhDiem == 0 && t.Points < 0)
+            .SumAsync(t => (int?)t.Points) ?? 0);
+        var can = LoyaltyRules.DiemThuHoi(Math.Max(0, cong.Points - traNo), cong.SoTienTinhDiem, daTra, traLan);
 
         var acc = await LayTaiKhoanAsync(db, userId, now);
-        var can = cong.Points;
+        var chiTieuTruoc = await ChiTieu12ThangAsync(db, userId, now);
+        var trongKy = cong.ThoiDiemHoanTat >= now.AddMonths(-LoyaltyRules.ThangTinhHang);
+        var chiTieuSau = trongKy ? Math.Max(0m, chiTieuTruoc - traLan) : chiTieuTruoc;
+
         var tuLoDon = Math.Min(cong.ConLai, can);
         cong.ConLai -= tuLoDon;
-        can -= tuLoDon;
-        if (can > 0) can = await TruLoAsync(db, userId, can, now, gomCaDiemCho: false);
-        acc.DiemNo += can;
+        var thieu = can - tuLoDon;
+        if (thieu > 0) thieu = await TruLoAsync(db, userId, thieu, now, gomCaDiemCho: false);
+        acc.DiemNo += thieu;
         acc.UpdatedAt = now;
+        var lay = can - thieu;
+
+        var ghiChu = $"Thu hồi điểm đơn {order.Code}: {lyDo.Trim()}";
+        if (traLan < cong.SoTienTinhDiem) ghiChu += $" (trả lại {traLan:N0} ₫)";
+        if (thieu > 0) ghiChu += $" (còn nợ {thieu:N0} điểm)";
+        // Rơi xuống dưới ngưỡng hạng hiện tại thì không hạ hạng ngay: chỉ ghi chú, việc xét hạng đã có ân hạn
+        var hangNay = LoyaltyRules.ThongTin(acc.Tier);
+        var duoiNguong = chiTieuSau < hangNay.NguongChiTieu;
+        if (duoiNguong) ghiChu += $". Chi tiêu 12 tháng còn {chiTieuSau:N0} ₫, dưới ngưỡng hạng {hangNay.Ten}, hạng xét lại theo ân hạn {LoyaltyRules.AnHanXuongHangNgay} ngày";
 
         db.LoyaltyTransactions.Add(new LoyaltyTransaction
         {
-            UserId = userId, Type = LoyaltyTxType.ThuHoi, Points = -(cong.Points - can), OrderId = order.Id,
-            SoTienTinhDiem = -cong.SoTienTinhDiem, ThoiDiemHoanTat = cong.ThoiDiemHoanTat,
-            CreatedAt = now, CreatedBy = nguoiLam,
-            Note = $"Thu hồi điểm đơn {order.Code}: {lyDo.Trim()}" + (can > 0 ? $" (còn nợ {can:N0} điểm)" : "")
+            UserId = userId, Type = LoyaltyTxType.ThuHoi, Points = -lay, OrderId = order.Id,
+            SoTienTinhDiem = -traLan, ThoiDiemHoanTat = cong.ThoiDiemHoanTat,
+            CreatedAt = now, CreatedBy = nguoiLam, Note = GhiChuNgan(ghiChu)
         });
+        var maQua = await VoHieuQuaVangAsync(acc, chiTieuSau, now, nguoiLam);
         await db.SaveChangesAsync();
         await tx.CommitAsync();
-        return new(true, can > 0
-            ? $"Đã thu hồi điểm đơn {order.Code}, khách còn nợ {can:N0} điểm."
-            : $"Đã thu hồi {cong.Points:N0} điểm của đơn {order.Code}.");
+
+        var kq = $"Đã thu hồi {lay:N0} điểm của đơn {order.Code}.";
+        if (thieu > 0) kq += $" Khách còn nợ {thieu:N0} điểm.";
+        if (duoiNguong) kq += $" Chi tiêu 12 tháng còn {chiTieuSau:N0} ₫, hạng sẽ được xét lại theo ân hạn {LoyaltyRules.AnHanXuongHangNgay} ngày.";
+        if (maQua != null) kq += $" Đã vô hiệu mã quà hạng Vàng {maQua} (chưa dùng).";
+        return new(true, kq);
     }
+
+    // Thu hồi theo Id đơn, dùng cho nút ở trang chi tiết đơn của Admin
+    public async Task<KetQuaDiem> ThuHoiTheoIdDonAsync(int orderId, string lyDo, string nguoiLam, decimal? soTienTraLai)
+    {
+        var o = await db.Orders.AsNoTracking().Where(x => x.Id == orderId)
+            .Select(x => new { x.UserId, x.Code }).FirstOrDefaultAsync();
+        if (o == null || o.UserId == null) return new(false, "Đơn này không thuộc tài khoản thành viên nên không có điểm.");
+        return await ThuHoiDonAsync(o.UserId, o.Code, lyDo, nguoiLam, soTienTraLai);
+    }
+
+    // Điểm của một đơn, cho khung "Điểm thành viên" ở trang chi tiết đơn; null nếu đơn chưa được cộng điểm
+    public async Task<AdminOrderDiem> ThongTinDiemDonAsync(int orderId)
+    {
+        var cong = await db.LoyaltyTransactions.AsNoTracking()
+            .FirstOrDefaultAsync(t => t.OrderId == orderId && t.Type == LoyaltyTxType.Cong);
+        if (cong == null || cong.SoTienTinhDiem <= 0) return null;
+        var thuHoi = db.LoyaltyTransactions.AsNoTracking()
+            .Where(t => t.OrderId == orderId && t.Type == LoyaltyTxType.ThuHoi && t.SoTienTinhDiem < 0);
+        var daTra = -(await thuHoi.SumAsync(t => (decimal?)t.SoTienTinhDiem) ?? 0m);
+        var daThu = -(await thuHoi.SumAsync(t => (int?)t.Points) ?? 0);
+        return new AdminOrderDiem(cong.Points, cong.SoTienTinhDiem, daTra, Math.Max(0m, cong.SoTienTinhDiem - daTra), daThu);
+    }
+
+    // Quà Vàng của năm hạng hiện tại chưa dùng mà chi tiêu 12 tháng (sau thu hồi) không còn đạt hạng Vàng: vô hiệu mã đó.
+    // Trả về mã đã vô hiệu, hoặc null. Ghi một dòng sổ cái (0 điểm) để giải thích.
+    private async Task<string> VoHieuQuaVangAsync(LoyaltyAccount acc, decimal chiTieuSau, DateTime now, string nguoiLam)
+    {
+        if (acc.Tier != HangThanhVien.Vang) return null;
+        if (chiTieuSau >= LoyaltyRules.ThongTin(HangThanhVien.Vang).NguongChiTieu) return null;
+        var nam = LoyaltyRules.NamHang(acc.TierSince, now);
+        var voucherId = await db.LoyaltyTransactions
+            .Where(t => t.UserId == acc.UserId && t.Type == LoyaltyTxType.QuaVang && t.NamHang == nam)
+            .Select(t => t.VoucherId).FirstOrDefaultAsync();
+        if (voucherId == null) return null;
+        var v = await db.Vouchers.FirstOrDefaultAsync(x => x.Id == voucherId && x.IsActive && x.UsedCount == 0 && x.EndAt > now);
+        if (v == null) return null;
+        v.IsActive = false;
+        db.LoyaltyTransactions.Add(new LoyaltyTransaction
+        {
+            UserId = acc.UserId, Type = LoyaltyTxType.DieuChinh, Points = 0, VoucherId = v.Id, CreatedAt = now, CreatedBy = nguoiLam,
+            Note = GhiChuNgan($"Vô hiệu mã quà hạng Vàng {v.Code}: chi tiêu 12 tháng sau thu hồi còn {chiTieuSau:N0} ₫, không còn đạt hạng Vàng")
+        });
+        return v.Code;
+    }
+
+    // Cột Note tối đa 250 ký tự: cắt bớt để không lỗi khi lý do dài
+    private static string GhiChuNgan(string note) => note.Length <= 250 ? note : note[..247] + "...";
 
     // ================================================================ Tác vụ định kỳ
 
@@ -416,11 +507,13 @@ public class LoyaltyService(ApplicationDbContext db)
         foreach (var acc in vang) await CapQuaVangNeuChuaAsync(acc, now, ct);
     }
 
-    // Mỗi năm hạng tặng đúng một mã giảm 10% (tối đa 150.000 ₫). Chỉ mục duy nhất (UserId, NamHang) chặn tặng hai lần.
+    // Mỗi năm hạng tặng đúng một mã giảm 10% (tối đa 150.000 ₫), sau thời gian chờ đổi trả kể từ khi lên hạng.
+    // Chỉ mục duy nhất (UserId, NamHang) chặn tặng hai lần.
     // Xuống hạng thì mã đã tặng vẫn dùng được đến hết hạn.
     public async Task<Voucher> CapQuaVangNeuChuaAsync(LoyaltyAccount acc, DateTime now, CancellationToken ct = default)
     {
         if (acc.Tier != HangThanhVien.Vang) return null;
+        if (now < LoyaltyRules.NgayTangQuaVang(acc.TierSince)) return null;   // Chưa hết thời gian chờ đổi trả sau khi lên hạng
         var nam = LoyaltyRules.NamHang(acc.TierSince, now);
         if (await db.LoyaltyTransactions.AnyAsync(t => t.UserId == acc.UserId && t.Type == LoyaltyTxType.QuaVang && t.NamHang == nam, ct))
             return null;

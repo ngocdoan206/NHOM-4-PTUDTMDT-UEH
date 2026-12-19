@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PawCare.Web.Data;
@@ -11,7 +12,7 @@ namespace PawCare.Web.Controllers;
 [Authorize(Roles = SeedData.AdminRole)]
 [Route("Admin/Orders")]
 public class AdminOrdersController(IAdminOrderService orderService, HuyLichService huy, LichKeoThaService keoTha,
-                                   WaitlistService waitlist) : Controller
+                                   WaitlistService waitlist, LoyaltyService loyalty) : Controller
 {
     // GET: /Admin/Orders
     [HttpGet("")]
@@ -28,7 +29,19 @@ public class AdminOrdersController(IAdminOrderService orderService, HuyLichServi
     {
         var vm = await orderService.GetOrderDetailAsync(id);
         if (vm == null) return NotFound();
+        if (vm.Status == OrderStatus.HoanTat && vm.UserId != null) vm.DiemThanhVien = await loyalty.ThongTinDiemDonAsync(id);
         return View(vm);
+    }
+
+    // POST: /Admin/Orders/ThuHoiDiem/5 — ghi nhận trả hàng/hoàn tiền và thu hồi điểm thành viên của đơn
+    [HttpPost("ThuHoiDiem/{id:int}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ThuHoiDiem(int id, string lyDo, decimal? soTienTraLai)
+    {
+        var nguoiLam = User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name ?? "admin";
+        var r = await loyalty.ThuHoiTheoIdDonAsync(id, lyDo, nguoiLam, soTienTraLai);
+        TempData[r.Ok ? "SuccessMessage" : "ErrorMessage"] = r.Message;
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     // POST: /Admin/Orders/AdvanceStatus/5

@@ -397,6 +397,7 @@ public class AdminOrderDetailViewModel
 
     public List<AdminOrderProductLine> Products { get; set; } = new();
     public List<AdminOrderAppointmentLine> Appointments { get; set; } = new();
+    public AdminOrderDiem DiemThanhVien { get; set; }   // Điểm thành viên của đơn; null nếu đơn chưa được cộng điểm
 
     // Các hành động hợp lệ tiếp theo cho trạng thái đơn/lịch hẹn
     public bool CanCheckIn { get; set; }

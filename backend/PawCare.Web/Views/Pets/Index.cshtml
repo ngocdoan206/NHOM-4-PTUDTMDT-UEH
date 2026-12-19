@@ -1,25 +1,19 @@
 @* F03: thẻ hồ sơ các bé của khách đang đăng nhập *@
-@model IEnumerable<PawCare.Web.Models.Pet>
+@using PawCare.Web.Models
+@model List<PawCare.Web.ViewModels.PetListItemViewModel>
 @{
     ViewData["Title"] = "Hồ sơ bé";
-    // Dưới 1 tuổi hiện theo tháng, từ 1 tuổi hiện năm kèm số tháng lẻ
-    string FormatAge(DateOnly? birthDate)
-    {
-        if (!birthDate.HasValue) return "Chưa rõ tuổi";
-        var today = DateOnly.FromDateTime(DateTime.Today);
-        var months = (today.Year - birthDate.Value.Year) * 12 + today.Month - birthDate.Value.Month;
-        if (today.Day < birthDate.Value.Day) months--;
-        if (months < 0) return "Mới sinh";
-        if (months < 12) return $"{months} tháng tuổi";
-        var years = months / 12;
-        var remMonths = months % 12;
-        return remMonths > 0 ? $"{years} tuổi {remMonths} tháng" : $"{years} tuổi";
-    }
+    var soCho = Model.Count(p => p.Species == PetSpecies.Cho);
+    var soMeo = Model.Count(p => p.Species == PetSpecies.Meo);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pets.css" asp-append-version="true" />
 }
 
 <partial name="_PageHero" model='new PawCare.Web.Models.PageHero("Hồ sơ bé của tôi", null, "/images/illust/ho-so.svg", "Tranh vẽ thẻ hồ sơ của bé cún", null, true)' />
 
-<div class="container page">
+<div class="container page hb">
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -34,41 +28,67 @@
     }
     else
     {
-        <div class="d-flex justify-content-end mb-3">
+        <div class="hb-dau">
+            <strong class="hb-dau__so">@Model.Count bé</strong>
+            @if (soCho > 0) { <span class="hb-chip hb-chip--cho">@soCho chó</span> }
+            @if (soMeo > 0) { <span class="hb-chip hb-chip--meo">@soMeo mèo</span> }
+            <span class="hb-dau__trong"></span>
             <a asp-action="Create" class="btn btn-primary">+ Thêm hồ sơ bé</a>
         </div>
-        <div class="row g-4">
+
+        <div class="hb-luoi">
             @foreach (var pet in Model)
             {
-                <div class="col-lg-6">
-                    <article class="pc-be">
-                        <div class="pc-be__dau">
-                            <span class="pc-be__icon"><svg class="ti ti-32" aria-hidden="true"><use href="#@(pet.Species == PetSpecies.Meo ? "ti-cat" : "ti-dog")" /></svg></span>
-                            <div>
-                                <h2 class="pc-be__ten">@pet.Name</h2>
-                                <p class="pc-be__tom">@(pet.Species == PetSpecies.Cho ? "Chó" : "Mèo") · <span class="nowrap">@pet.WeightKg.ToString("0.##") kg</span> · <span class="nowrap">@(pet.Coat == CoatLength.Dai ? "Lông dài" : "Lông ngắn")</span></p>
-                                <p class="pc-be__tuoi">@FormatAge(pet.BirthDate)</p>
-                            </div>
+                var laCho = pet.Species == PetSpecies.Cho;
+                var canNang = pet.WeightKg.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                <article class="hb-the @(laCho ? "hb-the--cho" : "hb-the--meo")">
+                    <div class="hb-the__dau">
+                        <div class="hb-anh" aria-hidden="true">
+                            <img src="~/images/mascot/@(laCho ? "pawcare-dog" : "pawcare-cat").webp" alt="" width="132" height="156" loading="lazy" />
                         </div>
-                        @if (!string.IsNullOrWhiteSpace(pet.Breed))
-                        {
-                            <p class="pc-be__them">Giống: @pet.Breed</p>
-                        }
+                        <div class="hb-the__ten-bo">
+                            <div class="hb-the__hang">
+                                <h2 class="hb-the__ten">@pet.Name</h2>
+                                <span class="hb-nhan">@(laCho ? "Chó" : "Mèo")</span>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(pet.Breed))
+                            {
+                                <p class="hb-the__giong">@pet.Breed</p>
+                            }
+                        </div>
+                    </div>
+                    <div class="hb-the__than">
+                        <div class="hb-chips">
+                            <span class="hb-chip">@canNang.Replace('.', ',') kg</span>
+                            <span class="hb-chip">@(pet.Coat == CoatLength.Dai ? "Lông dài" : "Lông ngắn")</span>
+                            <span class="hb-chip hb-chip--tuoi">@pet.AgeDisplay</span>
+                        </div>
                         @if (!string.IsNullOrWhiteSpace(pet.Note))
                         {
-                            <p class="pc-be__them">Lưu ý: @pet.Note</p>
+                            <p class="hb-luu-y">
+                                <svg class="ti" aria-hidden="true"><use href="#ti-alert-triangle" /></svg>
+                                <span>@pet.Note</span>
+                            </p>
                         }
-                        <div class="pc-be__nut">
-                            <a asp-action="Edit" asp-route-id="@pet.Id" class="btn btn-soft">Cập nhật</a>
-                            <a asp-controller="GroomingHistory" asp-action="Pet" asp-route-id="@pet.Id" class="btn btn-outline">Lịch sử làm đẹp</a>
-                            <form asp-action="Delete" asp-route-id="@pet.Id" method="post"
+                    </div>
+                    <div class="hb-the__chan">
+                        <a asp-controller="Booking" asp-action="Index" asp-route-petId="@pet.Id" class="btn btn-primary">Đặt lịch cho bé</a>
+                        <a href="@Url.Action("Index", "Care", new { go = 1, Species = (int)pet.Species, Breed = pet.Breed, WeightText = canNang, Coat = (int)pet.Coat })" class="btn btn-outline">Xem lộ trình</a>
+                        <div class="hb-the__lk">
+                            <a asp-controller="GroomingHistory" asp-action="Pet" asp-route-id="@pet.Id" class="hb-lien-ket">Lịch sử làm đẹp</a>
+                            <a asp-action="Edit" asp-route-id="@pet.Id" class="hb-lien-ket">Cập nhật</a>
+                            <form asp-action="Delete" asp-route-id="@pet.Id" method="post" class="hb-xoa"
                                   onsubmit="return confirm('Bạn có chắc muốn xóa hồ sơ bé này?');">
-                                <button type="submit" class="btn btn-danger-outline">Xóa</button>
+                                <button type="submit" class="hb-lien-ket hb-lien-ket--xoa">Xóa<span class="visually-hidden"> hồ sơ bé @pet.Name</span></button>
                             </form>
                         </div>
-                    </article>
-                </div>
+                    </div>
+                </article>
             }
+            <a asp-action="Create" class="hb-them">
+                <span class="hb-them__dau" aria-hidden="true">+</span>
+                Thêm bé mới
+            </a>
         </div>
     }
 </div>

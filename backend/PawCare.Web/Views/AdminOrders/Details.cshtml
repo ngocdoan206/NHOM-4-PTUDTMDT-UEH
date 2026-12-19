@@ -457,6 +457,38 @@
                     </form>
                 }
             </section>
+
+            @if (Model.DiemThanhVien != null)
+            {
+                var diem = Model.DiemThanhVien;
+                <section class="adm-card adm-card-pad" id="ad-diem-thanh-vien">
+                    <h2 class="adm-card-title">Điểm thành viên</h2>
+                    <dl class="ord-pay">
+                        <div><dt>Điểm đơn này đã cộng</dt><dd>@diem.DiemDaCong.ToString("N0")</dd></div>
+                        <div><dt>Tiền tính điểm</dt><dd>@AdminDisplay.Money(diem.TienTinhDiem)</dd></div>
+                        @if (diem.TienDaTraLai > 0)
+                        {
+                            <div><dt>Đã thu hồi (tiền trả lại)</dt><dd>@AdminDisplay.Money(diem.TienDaTraLai)</dd></div>
+                            <div><dt>Điểm đã thu hồi</dt><dd>@diem.DiemDaThuHoi.ToString("N0")</dd></div>
+                        }
+                    </dl>
+                    @if (diem.ConThuHoiDuoc > 0)
+                    {
+                        <form asp-action="ThuHoiDiem" asp-route-id="@Model.Id" method="post" class="mt-2">
+                            @Html.AntiForgeryToken()
+                            <label for="td-tien" class="adm-label">Số tiền trả lại (để trống nếu trả cả đơn)</label>
+                            <input id="td-tien" name="soTienTraLai" type="number" min="1" max="@((long)diem.ConThuHoiDuoc)" step="1" class="adm-input" />
+                            <label for="td-lydo" class="adm-label mt-2">Lý do</label>
+                            <input id="td-lydo" name="lyDo" maxlength="200" minlength="5" class="adm-input" required />
+                            <button type="submit" class="adm-btn adm-btn-danger mt-2" id="thu-hoi-diem">Ghi nhận trả hàng/hoàn tiền và thu hồi điểm</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="adm-muted mt-2">Đã thu hồi hết điểm của đơn này.</p>
+                    }
+                </section>
+            }
         </div>
     </div>
 </div>
