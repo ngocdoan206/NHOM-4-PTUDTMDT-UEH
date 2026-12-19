@@ -1,26 +1,22 @@
-@model PawCare.Web.Models.Pet
+@model PawCare.Web.ViewModels.PetFormViewModel
 @{
     ViewData["Title"] = "Thêm hồ sơ bé";
 }
 
-<link rel="stylesheet" href="~/css/care.css" asp-append-version="true" />
-<div class="container page" style="max-width: 680px;">
-    <h2 class="mb-3">Thêm hồ sơ bé mới</h2>
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <form asp-action="Create" method="post" class="pc-form">
-                <p class="req-note">Trường có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                <partial name="_PetFormFields" model="Model" />
-                <div class="pc-nut-doi mt-4">
-                    <button type="submit" class="btn btn-primary">Lưu hồ sơ</button>
-                    <a asp-action="Index" class="btn btn-outline">Hủy</a>
-                </div>
-            </form>
-        </div>
-    </div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/care.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pets.css" asp-append-version="true" />
+}
+
+<div class="container page hb">
+    <h1 class="hb-tieu-de">Thêm hồ sơ bé</h1>
+    <form asp-action="Create" method="post" class="hb-form-bo pc-form" data-pet-form>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <partial name="_PetFormFields" model="Model" view-data='new ViewDataDictionary(ViewData) { { "NutLuu", "Lưu hồ sơ" }, { "NutHuy", "Hủy" } }' />
+    </form>
 </div>
 
 @section Scripts {
     <script src="~/js/care.js" asp-append-version="true" defer></script>
+    <script src="~/js/pets.js" asp-append-version="true" defer></script>
 }

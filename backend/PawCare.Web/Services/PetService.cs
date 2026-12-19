@@ -38,8 +38,7 @@ public class PetService(ApplicationDbContext db) : IPetService
             Breed = p.Breed,
             WeightKg = p.WeightKg,
             Coat = p.Coat,
-            BirthDate = p.BirthDate,
-            AgeDisplay = CalculateAgeDisplay(p.BirthDate),
+            AgeDisplay = TinhTuoi(p.AgeMonthsAtRecord, p.AgeRecordedOn, HomNay()),
             Note = p.Note
         }).ToList();
     }
@@ -68,6 +67,7 @@ public class PetService(ApplicationDbContext db) : IPetService
         if (pet == null)
             return null;
 
+        var thang = TinhSoThang(pet.AgeMonthsAtRecord, pet.AgeRecordedOn, HomNay());
         return new PetFormViewModel
         {
             Id = pet.Id,
@@ -76,7 +76,9 @@ public class PetService(ApplicationDbContext db) : IPetService
             Breed = pet.Breed,
             WeightKg = pet.WeightKg,
             Coat = pet.Coat,
-            BirthDate = pet.BirthDate,
+            AgeUnknown = thang == null,
+            AgeYears = thang / 12,
+            AgeMonths = thang % 12,
             Note = pet.Note,
             SuggestedBreeds = await GetSuggestedBreedsAsync()
         };
@@ -92,11 +94,11 @@ public class PetService(ApplicationDbContext db) : IPetService
             Breed = string.IsNullOrWhiteSpace(model.Breed) ? null : model.Breed.Trim(),
             WeightKg = Math.Round(model.WeightKg!.Value, 2),
             Coat = model.Coat,
-            BirthDate = model.BirthDate,
             Note = string.IsNullOrWhiteSpace(model.Note) ? null : model.Note.Trim(),
             IsActive = true,
             CreatedAt = DateTime.Now
         };
+        GhiTuoi(pet, model, HomNay());
 
         db.Pets.Add(pet);
         await db.SaveChangesAsync();
@@ -116,7 +118,7 @@ public class PetService(ApplicationDbContext db) : IPetService
         pet.Breed = string.IsNullOrWhiteSpace(model.Breed) ? null : model.Breed.Trim();
         pet.WeightKg = Math.Round(model.WeightKg!.Value, 2);
         pet.Coat = model.Coat;
-        pet.BirthDate = model.BirthDate;
+        GhiTuoi(pet, model, HomNay());
         pet.Note = string.IsNullOrWhiteSpace(model.Note) ? null : model.Note.Trim();
 
         await db.SaveChangesAsync();
@@ -147,26 +149,54 @@ public class PetService(ApplicationDbContext db) : IPetService
             .ToListAsync();
     }
 
-    public static string CalculateAgeDisplay(DateOnly? birthDate)
+    private static DateOnly HomNay() => DateOnly.FromDateTime(BookingRules.Now());
+
+    // Số tháng tuổi hiện tại = tuổi lúc ghi + số tháng tròn đã trôi qua kể từ ngày ghi. Chưa ghi tuổi thì trả về null.
+    public static int? TinhSoThang(int? thangLucGhi, DateOnly? ngayGhi, DateOnly homNay)
     {
-        if (!birthDate.HasValue)
-            return "Chưa rõ";
+        if (!thangLucGhi.HasValue)
+            return null;
+        if (!ngayGhi.HasValue || ngayGhi.Value >= homNay)
+            return thangLucGhi.Value;
 
-        var today = DateOnly.FromDateTime(DateTime.Today);
-        if (birthDate.Value > today)
-            return "Chưa rõ";
+        int troiQua = (homNay.Year - ngayGhi.Value.Year) * 12 + (homNay.Month - ngayGhi.Value.Month);
+        if (homNay.Day < ngayGhi.Value.Day)
+            troiQua--;
+        return thangLucGhi.Value + Math.Max(troiQua, 0);
+    }
 
-        int months = (today.Year - birthDate.Value.Year) * 12 + (today.Month - birthDate.Value.Month);
-        if (today.Day < birthDate.Value.Day)
-            months--;
-
-        if (months < 1)
+    // Hàm tính tuổi duy nhất của hệ thống: dưới 12 tháng hiện "N tháng tuổi", từ 12 tháng hiện "X tuổi" hoặc "X tuổi Y tháng"
+    public static string TinhTuoi(int? thangLucGhi, DateOnly? ngayGhi, DateOnly homNay)
+    {
+        var thang = TinhSoThang(thangLucGhi, ngayGhi, homNay);
+        if (thang == null)
+            return "Chưa rõ tuổi";
+        if (thang < 1)
             return "Dưới 1 tháng tuổi";
-        if (months < 12)
-            return $"{months} tháng tuổi";
+        if (thang < 12)
+            return $"{thang} tháng tuổi";
 
-        int years = months / 12;
-        int remMonths = months % 12;
-        return remMonths == 0 ? $"{years} tuổi" : $"{years} tuổi {remMonths} tháng";
+        int nam = thang.Value / 12;
+        int le = thang.Value % 12;
+        return le == 0 ? $"{nam} tuổi" : $"{nam} tuổi {le} tháng";
+    }
+
+    // Ghi tuổi từ biểu mẫu. Tuổi nhập khác tuổi đang hiển thị thì mới đặt lại mốc ghi; giữ nguyên thì không đụng tới.
+    public static void GhiTuoi(Pet pet, PetFormViewModel model, DateOnly homNay)
+    {
+        if (model.AgeUnknown || (model.AgeYears == null && model.AgeMonths == null))
+        {
+            pet.AgeMonthsAtRecord = null;
+            pet.AgeRecordedOn = null;
+            return;
+        }
+
+        int nhap = (model.AgeYears ?? 0) * 12 + (model.AgeMonths ?? 0);
+        var dangHien = TinhSoThang(pet.AgeMonthsAtRecord, pet.AgeRecordedOn, homNay);
+        if (dangHien == nhap && pet.AgeRecordedOn.HasValue)
+            return;
+
+        pet.AgeMonthsAtRecord = nhap;
+        pet.AgeRecordedOn = homNay;
     }
 }

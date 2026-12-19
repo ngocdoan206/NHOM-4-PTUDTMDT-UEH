@@ -272,7 +272,13 @@ public static class SeedData
             var pet = pets.FirstOrDefault(p => p.Name == m.Be);
             if (pet == null)
             {
-                pet = new Pet { OwnerId = user.Id, Name = m.Be, Species = m.Loai, Breed = m.Giong, WeightKg = m.Kg, Coat = m.Long };
+                pet = new Pet
+                {
+                    OwnerId = user.Id, Name = m.Be, Species = m.Loai, Breed = m.Giong, WeightKg = m.Kg, Coat = m.Long,
+                    // Tuổi mẫu (tháng) để hồ sơ bé có sẵn tuổi khi xem thử
+                    AgeMonthsAtRecord = m.Be switch { "Mochi" => 28, "Xám" => 40, "Bơ" => 18, "Miu" => 60, _ => 27 },
+                    AgeRecordedOn = DateOnly.FromDateTime(now)
+                };
                 db.Pets.Add(pet);
                 pets.Add(pet);
             }

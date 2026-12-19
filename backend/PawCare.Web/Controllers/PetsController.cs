@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PawCare.Web.Data;
 using PawCare.Web.Models;
+using PawCare.Web.Services;
+using PawCare.Web.ViewModels;
 
 namespace PawCare.Web.Controllers;
 
@@ -11,12 +11,12 @@ namespace PawCare.Web.Controllers;
 [Authorize]
 public class PetsController : Controller
 {
-    private readonly ApplicationDbContext _db;
+    private readonly IPetService _petService;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public PetsController(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
+    public PetsController(IPetService petService, UserManager<ApplicationUser> userManager)
     {
-        _db = db;
+        _petService = petService;
         _userManager = userManager;
     }
 
@@ -25,82 +25,57 @@ public class PetsController : Controller
     // Chỉ hiện bé chưa bị xóa, mới thêm xếp trước
     public async Task<IActionResult> Index()
     {
-        var pets = await _db.Pets
-            .Where(p => p.OwnerId == CurrentUserId && p.IsActive)
-            .OrderByDescending(p => p.Id)
-            .ToListAsync();
-        return View(pets);
+        return View(await _petService.GetUserPetsAsync(CurrentUserId));
     }
 
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-        return View(new Pet { Species = PetSpecies.Cho, Coat = CoatLength.Ngan });
+        return View(await _petService.BuildCreateFormAsync());
     }
 
     // Thêm bé: chủ sở hữu lấy từ tài khoản đang đăng nhập, không nhận từ biểu mẫu
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Pet pet)
+    public async Task<IActionResult> Create(PetFormViewModel model)
     {
-        ModelState.Remove(nameof(Pet.OwnerId));
-        ModelState.Remove(nameof(Pet.Owner));
-        ValidatePetBusinessRules(pet);
-
         if (!ModelState.IsValid)
-            return View(pet);
+        {
+            model.SuggestedBreeds = await _petService.GetSuggestedBreedsAsync();
+            return View(model);
+        }
 
-        pet.OwnerId = CurrentUserId;
-        pet.IsActive = true;
-        _db.Pets.Add(pet);
-        await _db.SaveChangesAsync();
+        await _petService.CreateAsync(CurrentUserId, model);
 
-        TempData["SuccessMessage"] = $"Đã thêm hồ sơ cho bé {pet.Name}.";
+        TempData["SuccessMessage"] = $"Đã thêm hồ sơ cho bé {model.Name.Trim()}.";
         return RedirectToAction(nameof(Index));
     }
 
     public async Task<IActionResult> Edit(int id)
     {
-        var pet = await _db.Pets
-            .FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == CurrentUserId && p.IsActive);
-
-        if (pet == null)
+        var model = await _petService.BuildEditFormAsync(id, CurrentUserId);
+        if (model == null)
             return NotFound();
 
-        return View(pet);
+        return View(model);
     }
 
-    // Chỉ chép các trường được phép sửa sang bản ghi đang có
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, Pet form)
+    public async Task<IActionResult> Edit(int id, PetFormViewModel model)
     {
-        if (id != form.Id)
+        if (id != model.Id)
             return NotFound();
-
-        var pet = await _db.Pets
-            .FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == CurrentUserId && p.IsActive);
-
-        if (pet == null)
-            return NotFound();
-
-        ModelState.Remove(nameof(Pet.OwnerId));
-        ModelState.Remove(nameof(Pet.Owner));
-        ValidatePetBusinessRules(form);
 
         if (!ModelState.IsValid)
-            return View(form);
+        {
+            model.SuggestedBreeds = await _petService.GetSuggestedBreedsAsync();
+            return View(model);
+        }
 
-        pet.Name = form.Name.Trim();
-        pet.Species = form.Species;
-        pet.Breed = string.IsNullOrWhiteSpace(form.Breed) ? null : form.Breed.Trim();
-        pet.WeightKg = form.WeightKg;
-        pet.Coat = form.Coat;
-        pet.BirthDate = form.BirthDate;
-        pet.Note = string.IsNullOrWhiteSpace(form.Note) ? null : form.Note.Trim();
+        if (!await _petService.UpdateAsync(id, CurrentUserId, model))
+            return NotFound();
 
-        await _db.SaveChangesAsync();
-
-        TempData["SuccessMessage"] = $"Đã cập nhật hồ sơ bé {pet.Name}.";
+        TempData["SuccessMessage"] = $"Đã cập nhật hồ sơ bé {model.Name.Trim()}.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -109,29 +84,11 @@ public class PetsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
-        var pet = await _db.Pets
-            .FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == CurrentUserId && p.IsActive);
-
-        if (pet == null)
+        var pet = await _petService.GetActiveOwnedPetAsync(id, CurrentUserId);
+        if (pet == null || !await _petService.SoftDeleteAsync(id, CurrentUserId))
             return NotFound();
-
-        pet.IsActive = false;
-        await _db.SaveChangesAsync();
 
         TempData["SuccessMessage"] = $"Đã xóa hồ sơ bé {pet.Name}.";
         return RedirectToAction(nameof(Index));
-    }
-
-    // Quy tắc nhập: có tên, cân nặng 1–70 kg, ngày sinh không ở tương lai
-    private void ValidatePetBusinessRules(Pet pet)
-    {
-        if (string.IsNullOrWhiteSpace(pet.Name))
-            ModelState.AddModelError(nameof(Pet.Name), "Vui lòng nhập tên thú cưng.");
-
-        if (pet.WeightKg < 1m || pet.WeightKg > 70m)
-            ModelState.AddModelError(nameof(Pet.WeightKg), "Cân nặng phải từ 1 kg đến 70 kg.");
-
-        if (pet.BirthDate.HasValue && pet.BirthDate.Value > DateOnly.FromDateTime(DateTime.Today))
-            ModelState.AddModelError(nameof(Pet.BirthDate), "Ngày sinh không được ở tương lai.");
     }
 }

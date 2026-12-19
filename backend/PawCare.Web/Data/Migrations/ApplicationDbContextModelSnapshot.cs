@@ -929,7 +929,10 @@ namespace PawCare.Web.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateOnly?>("BirthDate")
+                    b.Property<int?>("AgeMonthsAtRecord")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly?>("AgeRecordedOn")
                         .HasColumnType("date");
 
                     b.Property<string>("Breed")

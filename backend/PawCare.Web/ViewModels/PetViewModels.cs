@@ -13,7 +13,6 @@ public class PetListItemViewModel
     public string Breed { get; set; }
     public decimal WeightKg { get; set; }
     public CoatLength Coat { get; set; }
-    public DateOnly? BirthDate { get; set; }
     public string AgeDisplay { get; set; }
     public string Note { get; set; }
 }
@@ -44,8 +43,17 @@ public class PetFormViewModel : IValidatableObject
     [Display(Name = "Độ dài lông")]
     public CoatLength Coat { get; set; } = CoatLength.Ngan;
 
-    [Display(Name = "Ngày sinh")]
-    public DateOnly? BirthDate { get; set; }
+    [Range(0, 30, ErrorMessage = "Số năm tuổi từ 0 đến 30.")]
+    [Display(Name = "Năm")]
+    public int? AgeYears { get; set; }
+
+    [Range(0, 11, ErrorMessage = "Số tháng tuổi từ 0 đến 11.")]
+    [Display(Name = "Tháng")]
+    public int? AgeMonths { get; set; }
+
+    // Chủ chưa rõ tuổi của bé: không lưu tuổi
+    [Display(Name = "Mình chưa rõ tuổi của bé")]
+    public bool AgeUnknown { get; set; }
 
     [StringLength(500, ErrorMessage = "Lưu ý tối đa 500 ký tự.")]
     [Display(Name = "Lưu ý chăm sóc")]
@@ -65,9 +73,10 @@ public class PetFormViewModel : IValidatableObject
             yield return new ValidationResult("Độ dài lông không hợp lệ.", [nameof(Coat)]);
         }
 
-        if (BirthDate.HasValue && BirthDate.Value > DateOnly.FromDateTime(DateTime.Today))
+        // Tổng tuổi tối đa 30 năm (360 tháng); bỏ qua khi chủ chọn "chưa rõ tuổi"
+        if (!AgeUnknown && (AgeYears ?? 0) * 12 + (AgeMonths ?? 0) > 360)
         {
-            yield return new ValidationResult("Ngày sinh không được lớn hơn ngày hiện tại.", [nameof(BirthDate)]);
+            yield return new ValidationResult("Tuổi của bé tối đa 30 năm.", [nameof(AgeYears)]);
         }
     }
 }

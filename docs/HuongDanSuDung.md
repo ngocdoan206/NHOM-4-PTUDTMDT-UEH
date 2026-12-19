@@ -96,7 +96,7 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 <!-- CHỤP: /Pets, khổ 1280, khoanh đỏ Mục Hồ sơ bé, nút + Thêm hồ sơ bé -->
 
 3. Nhập **Tên thú cưng**, chọn **Loài** và **Độ dài lông**, nhập **Cân nặng (kg)**.
-4. Điền thêm **Giống**, **Ngày sinh**, **Lưu ý chăm sóc** nếu muốn.
+4. Điền thêm **Giống**, **Tuổi** (số năm và số tháng, hoặc chọn "Mình chưa rõ tuổi của bé"), **Lưu ý chăm sóc** nếu muốn.
 5. Bấm **Lưu hồ sơ**.
 
 ![Bước 3–5 – Form hồ sơ bé](images/hdsd/kh03-3.png)
