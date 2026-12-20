@@ -13,6 +13,8 @@ Tài liệu này hướng dẫn cài đặt, cấu hình, chạy, kiểm thử v
 
 Máy không cài được .NET 10 có thể dùng GitHub Codespaces: trên trang repo chọn **Code → Codespaces → Create codespace on main**. Thư mục `.devcontainer/` dựng sẵn .NET 10, `dotnet-ef`, SQL Server và chuỗi kết nối, nên chỉ cần làm tiếp từ bước cấu hình bí mật. Xong việc thì dừng Codespace để không tốn giờ miễn phí.
 
+Mật khẩu tài khoản `sa` của SQL Server trong Codespaces đọc từ biến môi trường `MSSQL_SA_PASSWORD`. Nếu không đặt biến, `.devcontainer/docker-compose.yml` dùng giá trị mặc định dành riêng cho môi trường phát triển (cơ sở dữ liệu chỉ chạy trong container, không mở ra ngoài); muốn đổi, đặt biến này trước khi dựng container. Không dùng giá trị mặc định này cho bất kỳ máy chủ thật nào. Chưa kiểm chạy lại cấu hình này trên Docker ở đợt cập nhật 20/12/2026.
+
 ## Lấy mã nguồn
 
 ```bash
@@ -27,7 +29,11 @@ Khóa bí mật và mật khẩu đặt bằng `dotnet user-secrets`, không ghi
 | Tên khóa | Dùng để | Khi để trống |
 |---|---|---|
 | `Seed:AdminEmail`, `Seed:AdminPassword` | Tạo tài khoản Admin lúc nạp dữ liệu mẫu | Không có tài khoản Admin |
-| `Seed:DemoCustomerPassword` | Tạo tài khoản khách demo và các đánh giá mẫu | Bỏ qua phần này |
+| `Seed:DemoCustomerPassword` | Tạo tài khoản khách demo và các đánh giá mẫu; từ 12/2026 còn nạp các tài khoản `@pawcare.test` (xem [DEMO.md](DEMO.md)) | Bỏ qua phần này |
+| `Seed:Demo:Enabled` (bổ sung 12/2026) | Đặt `true` để chạy dữ liệu demo ngoài Development; ở Development dữ liệu demo luôn được phép chạy | Production không chạy dữ liệu demo |
+| `ConnectionStrings:DefaultConnection` (bổ sung 12/2026) | Chuỗi kết nối CSDL; trong repo chỉ có giá trị giữ chỗ | Web không kết nối được CSDL |
+| `Smtp:Host`, `Smtp:Port`, `Smtp:FromName` (bổ sung 12/2026) | Máy chủ, cổng và tên người gửi của email OTP; `appsettings.json` có giá trị mẫu cho Gmail | Dùng giá trị mẫu |
+| `VnPay:BaseUrl`, `VnPay:ReturnPath`, `VnPay:Version` (bổ sung 12/2026) | Địa chỉ cổng sandbox, đường dẫn nhận kết quả, phiên bản API; `appsettings.json` có giá trị mẫu | Dùng giá trị mẫu |
 | `VnPay:TmnCode`, `VnPay:HashSecret` | Thanh toán VNPay sandbox | Ẩn lựa chọn VNPay |
 | `Smtp:User`, `Smtp:Password` | Gửi mã OTP qua Gmail (dùng App Password) | Ở Development, mã in ra cửa sổ chạy web |
 | `Media:IntroVideoYouTubeId` | Video giới thiệu trên YouTube | Không bắt buộc |
@@ -38,7 +44,7 @@ Cách đặt một khóa:
 dotnet user-secrets set "Seed:AdminEmail" "<email>"
 ```
 
-Mật khẩu cần tối thiểu 8 ký tự, có chữ và số. Chuỗi kết nối mặc định trong `appsettings.json` trỏ tới LocalDB; muốn dùng máy chủ khác thì đặt `ConnectionStrings:DefaultConnection` trong user-secrets.
+Mật khẩu cần tối thiểu 8 ký tự, có chữ và số. Bản ngày 15/12/2026: chuỗi kết nối mặc định trong `appsettings.json` trỏ tới LocalDB; muốn dùng máy chủ khác thì đặt `ConnectionStrings:DefaultConnection` trong user-secrets. Từ 16/12/2026 `appsettings.json` chỉ chứa giá trị giữ chỗ (`YOUR_...`), nên mọi máy đều phải đặt `ConnectionStrings:DefaultConnection` trong user-secrets, ví dụ với LocalDB: `dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\MSSQLLocalDB;Database=<tên CSDL>;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"`.
 
 ## Tạo CSDL và dữ liệu mẫu
 
@@ -48,7 +54,9 @@ dotnet ef database update
 
 Dữ liệu mẫu trong `Data/Seed/*.json` được nạp khi web khởi động. Mỗi phần chỉ nạp vào bảng còn trống, nên khởi động lại nhiều lần không bị nhân đôi. Muốn làm lại từ đầu trên máy mình: `dotnet ef database drop -f` rồi `dotnet ef database update`. Lệnh này xóa toàn bộ dữ liệu LocalDB của dự án.
 
-CSDL tạo trước đợt gia hạn flash sale có thể chạy một lần duy nhất file `backend/db/flash-sale-gia-han-4-ngay.sql`; cách chạy ghi ở đầu file.
+**Mỗi lần `git pull`** (bổ sung 12/2026): chạy `git pull`, rồi `dotnet ef database update`, rồi `dotnet run`. Môi trường Development không tự áp migration; quên bước giữa thì web báo lỗi `Invalid column name` hoặc `Invalid object name`.
+
+**Dữ liệu demo** (bổ sung 12/2026): đặt `Seed:DemoCustomerPassword` để nạp tài khoản `@pawcare.test`, bé, đơn và điểm mẫu. Dữ liệu này chỉ chạy ở Development hoặc khi `Seed:Demo:Enabled = true`.
 
 ## Chạy web
 
@@ -60,13 +68,15 @@ Web mở tại `http://localhost:5211`. Cấu hình `https` trong `Properties/la
 
 ## Kiểm thử
 
-Phạm vi, mức ưu tiên và danh sách test case nằm ở [TEST_PLAN.md](../TEST_PLAN.md).
+Phạm vi, mức ưu tiên và danh sách test case nằm ở [TEST_PLAN.md](../TEST_PLAN.md). Cách chạy test, bộ test tích hợp và kịch bản Playwright mới (bổ sung 12/2026) ghi ở [KIEM_THU.md](KIEM_THU.md).
 
 **Unit test** (chạy từ thư mục gốc repo):
 
 ```bash
 dotnet test backend/PawCare.Tests
 ```
+
+Từ 12/2026 bộ test có thêm test tích hợp dựng ứng dụng thật trên LocalDB riêng, tự tạo và tự xóa CSDL `PawCareTest_<mã ngẫu nhiên>`, nên cần SQL Server LocalDB; chạy toàn bộ bằng `dotnet test backend/PawCare.slnx` (216 ca ở bản ngày 19/12/2026; bản ngày 15/12/2026 có 25 test).
 
 **Kịch bản Playwright** `tests/e2e/f16-f17.js` kiểm thử mã giảm giá và phí giao hàng. Script cần web đang chạy ở cổng 5211, CSDL LocalDB còn sạch, biến môi trường `ADMIN_EMAIL` và `ADMIN_PASSWORD` trùng với tài khoản Admin đã seed.
 
@@ -95,7 +105,6 @@ backend/
     Data/             ApplicationDbContext, Migrations, SeedData, Seed/*.json
     wwwroot/          CSS, JavaScript, ảnh
   PawCare.Tests/      Unit test xUnit
-  db/                 Script SQL
   PawCare.slnx
 tests/e2e/            Kịch bản Playwright
 docs/                 Tài liệu
@@ -125,19 +134,6 @@ Quy ước nhánh và commit ghi ở [README](../README.md); quy ước viết m
 3. Trong thư mục publish, chỉ giữ các runtime Windows (`runtimes/win`, `runtimes/win-x64`, `runtimes/win-x86`), xóa các thư mục runtime còn lại để giảm dung lượng.
 4. Tải thư mục publish lên Somee.
 
-Ở môi trường Production, ứng dụng tự áp migration khi khởi động, vì mạng của nhóm chặn cổng 1433 nên không chạy được lệnh từ máy tới CSDL Somee. Nếu áp migration lỗi, ứng dụng ghi log và dừng, không nạp dữ liệu vào CSDL thiếu bảng. Script `backend/db/deploy.sql` chỉ chứa các bảng Identity của bản khung đầu tiên, giữ để tham khảo.
+Ở môi trường Production, ứng dụng tự áp migration khi khởi động, vì mạng của nhóm chặn cổng 1433 nên không chạy được lệnh từ máy tới CSDL Somee. Nếu áp migration lỗi, ứng dụng ghi log và dừng, không nạp dữ liệu vào CSDL thiếu bảng.
 
 Ứng dụng nén phản hồi nhưng không nén HTML, vì nén HTML làm Somee không chèn được mã quảng cáo của gói miễn phí.
-
----
-
-## Cập nhật sau 16/12/2026
-
-> Phần trên giữ nguyên như bản nộp ngày 15/12/2026; phần này chỉ bổ sung điều thay đổi sau đó. Tổng hợp: [CAP_NHAT_SAU_16_12.md](CAP_NHAT_SAU_16_12.md).
-
-Phần này bổ sung cho các mục cài đặt ở trên (đối chiếu với mã ngày 19/12/2026).
-
-- **Cấu hình:** `appsettings.json` chỉ chứa giá trị giữ chỗ, không trỏ sẵn tới LocalDB. Đặt chuỗi kết nối thật bằng `dotnet user-secrets set "ConnectionStrings:DefaultConnection" "..."` (trong thư mục `backend/PawCare.Web`). Các khóa khác: `Smtp:Host`, `Smtp:Port`, `Smtp:User`, `Smtp:Password`, `Smtp:FromName`; `VnPay:BaseUrl`, `VnPay:ReturnPath`, `VnPay:Version`, `VnPay:TmnCode`, `VnPay:HashSecret`; `Seed:AdminEmail`, `Seed:AdminPassword`, `Seed:DemoCustomerPassword`, `Seed:Demo:Enabled`; `Media:IntroVideoYouTubeId`. Không ghi giá trị bí mật vào tài liệu hay mã nguồn.
-- **Mỗi lần `git pull`:** `git pull`, rồi `dotnet ef database update` (Development không tự migrate), rồi `dotnet run`. Quên bước giữa thì gặp lỗi `Invalid column name` hoặc `Invalid object name`.
-- **Dữ liệu demo:** đặt `Seed:DemoCustomerPassword` để nạp tài khoản `@pawcare.test`; chỉ chạy ở Development hoặc khi `Seed:Demo:Enabled = true` (xem [DEMO.md](DEMO.md)).
-- **Kiểm thử:** `dotnet test backend/PawCare.slnx` (216 ca, cần SQL Server LocalDB vì test tích hợp tự tạo CSDL riêng rồi xóa); kịch bản Playwright ở `tests/e2e`. Chi tiết: [KIEM_THU.md](KIEM_THU.md).

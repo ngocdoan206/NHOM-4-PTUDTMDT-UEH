@@ -33,7 +33,7 @@ Một lần hẹn gồm **1–3 bé**, mỗi bé **1–4 dịch vụ**. Khách x
 2. **Chọn dịch vụ cho từng bé** – Trong một bé không được chọn trùng thành phần (Tắm, Cắt tỉa, Tai, Móng). Ví dụ đã chọn combo Tắm sấy + Vệ sinh tai + Cắt móng thì không chọn thêm Tắm sấy, Vệ sinh tai, Cắt móng, nhưng vẫn chọn được Cắt tỉa tạo kiểu. Ô bị khóa ghi rõ lý do.
 3. **Xem giá tạm tính** – Máy chủ tính giá và thời lượng theo từng bé. Khi bé chọn từ 2 dịch vụ trở lên mà Trọn gói không đắt hơn, hệ thống gợi ý Trọn gói.
 
-Khách đi từ trang Báo giá sang Đặt lịch giữ nguyên dịch vụ và thông tin bé, không phải nhập lại.
+Khách đi từ trang Báo giá sang Đặt lịch giữ nguyên dịch vụ và thông tin bé, không phải nhập lại. Từ 12/2026 khách cũng đi từ Lộ trình chăm sóc sang Đặt lịch theo cách tương tự (xem mục Lộ trình chăm sóc).
 
 ### Bước 2 – Chọn groomer và giờ
 
@@ -176,6 +176,42 @@ flowchart TD
     L -->|Đã trả VNPay| M["Chờ hoàn, hoàn thủ công"]
 ```
 
+## Hồ sơ bé (bổ sung 12/2026)
+
+- Mỗi tài khoản có tối đa **10 bé** đang dùng và tối đa **5 bé được tạo trong 1 phút** (tính cả bé đã xóa, để chặn vòng tạo rồi xóa). Giới hạn áp dụng cho cả trang Hồ sơ bé và "Thêm nhanh bé" ở trang Đặt lịch.
+- Bắt buộc: tên (tối đa 50 ký tự), loài, cân nặng từ 1 đến 70 kg, độ dài lông. Giống, tuổi và lưu ý (tối đa 500 ký tự) không bắt buộc; riêng trang Lộ trình bắt buộc chọn giống.
+- Tuổi lưu theo năm và tháng (hoặc "chưa rõ tuổi") thay cho ngày sinh và tự tăng theo thời gian: tuổi hiện tại bằng tuổi lúc ghi cộng số tháng tròn đã trôi qua kể từ ngày ghi.
+- "Xóa" hồ sơ là ẩn; lịch sử lịch hẹn cũ được giữ.
+
+## Lộ trình chăm sóc (bổ sung 12/2026)
+
+Trang Lộ trình (`/LoTrinh`) cho khách, không cần đăng nhập, biết khi nào nên tắm và cắt tỉa trong 90 ngày tới kèm giá từng mốc. Chu kỳ chỉ là mức **tham khảo** do nhóm chọn, không phải tiêu chuẩn thú y.
+
+- **Đầu vào:** loài, độ dài lông, cân nặng (1 đến 70 kg), **giống (bắt buộc)** và ngày làm đẹp gần nhất (không được ở tương lai). Giống ngoài danh sách thì chọn "Giống khác / giống lai" rồi chọn nhóm lông. Khách đã đăng nhập có thể lấy thông tin từ hồ sơ bé.
+- **Chu kỳ theo nhóm lông** (ghi cả hai mốc; ví dụ Poodle thuộc nhóm lông xoăn):
+
+| Nhóm lông | Bản ngày 15/12/2026: tắm / cắt tỉa | Từ 19/12/2026: tắm / cắt tỉa |
+|---|---|---|
+| Chó lông ngắn mượt | 28 ngày / không đặt mốc | 28 ngày / không đặt mốc |
+| Chó lông xoăn | 14 ngày / 28 ngày | 28 ngày / 42 ngày |
+| Chó lông dài | 14 ngày / 42 ngày | 28 ngày / 42 ngày |
+| Chó lông kép | 28 ngày / không đặt mốc | 35 ngày / không đặt mốc |
+| Mèo lông ngắn | 42 ngày / không đặt mốc | 42 ngày / không đặt mốc |
+| Mèo lông dài | 28 ngày / 56 ngày | 35 ngày / 56 ngày |
+
+- **Kết quả:** bản đồ 3 chặng, mỗi chặng 30 ngày, có mốc "Hôm nay" và "Việc tiếp theo", khối chi phí dự kiến và mục "Nguồn tham khảo" (AKC, VCA Animal Hospitals, Cats Protection, đọc ngày 19/12/2026).
+- **Nối sang Đặt lịch:** nút "Đặt lịch ngày này" (mốc kế tiếp) và "Đặt lịch cho bé ..." (khối chi phí) mở trang Đặt lịch với dịch vụ và ngày của mốc. Nếu lấy từ hồ sơ bé thì bé được chọn sẵn (máy chủ kiểm tra bé thuộc tài khoản); nếu nhập tay thì bước 1 mở sẵn "Thêm nhanh bé" đã điền loài, giống, cân nặng, độ dài lông.
+
+## Thành viên thân thiết (bổ sung 12/2026)
+
+- **Tích điểm:** 1.000 ₫ tiền hàng sau giảm (không gồm phí giao) được 1 điểm, nhân hệ số hạng: Thành viên ×1,0; Bạc (chi tiêu 12 tháng từ 5 triệu ₫) ×1,2; Vàng (từ 10 triệu ₫) ×1,5. Điểm cộng khi đơn Hoàn tất, **chờ 7 ngày** (bằng thời hạn đổi trả) mới dùng được và hết hạn sau 12 tháng.
+- **Đổi voucher:** 1 điểm = 100 ₫; mỗi lần đổi 100 đến 5.000 điểm (bội của 100); voucher hiệu lực 30 ngày, đơn tối thiểu bằng 5 lần giá trị mã; tối đa 3 mã chưa dùng và 5 lần đổi mỗi tháng. Voucher hết hạn mà chưa dùng thì không hoàn lại điểm. Hạng Vàng có quà mỗi năm hạng (giảm 10% tối đa 150.000 ₫, đơn từ 200.000 ₫).
+- **Hoàn trả:** khi hoàn tiền, Admin thu hồi điểm theo số tiền trả lại; thiếu điểm thì ghi điểm nợ và trừ vào lần cộng sau. Admin điều chỉnh tay tối đa ±5.000 điểm mỗi lần và 10.000 điểm trong 24 giờ, bắt buộc có lý do từ 10 ký tự.
+
+## Đăng nhập
+
+Sai mật khẩu 5 lần liên tiếp thì tài khoản bị khóa 15 phút.
+
 ## Quy trình phía tiệm
 
 Khách đến trực tiếp chưa đặt lịch thì Admin tạo lịch nhanh tại quầy để giữ đúng giờ trống, hoặc ghi vào danh sách chờ. Admin đổi giờ hoặc groomer của một lịch bằng cách kéo thả trên lịch. Khi khách đưa bé đến, Admin check-in từng bé (không check-in trước ngày hẹn) và đánh giá tình trạng thực tế; nếu khác khai báo ban đầu, Admin đề nghị giá mới kèm lý do. Khách bấm "Đồng ý giá mới" hoặc "Giữ giá cũ" trong trang đơn, hoặc Admin ghi nhận khách đã đồng ý tại quầy; còn đề nghị chưa được trả lời thì chưa bắt đầu thực hiện. Groomer thực hiện dịch vụ. Sau khi xong, Admin lập phiếu kết quả gồm các mục da, lông, tai, móng, răng kèm ghi chú và lưu vào hồ sơ bé, rồi báo khách đến đón.
@@ -201,26 +237,3 @@ Khách đến trực tiếp chưa đặt lịch thì Admin tạo lịch nhanh t�
 - **Lấy tại tiệm:** Chờ lấy → Đã lấy, do Admin cập nhật. Quá 3 ngày chưa lấy, Admin thấy nhãn "Quá hạn lấy" và được hủy đơn, trả hàng về kho; đơn đã trả VNPay thì ghi "Chờ hoàn" và hoàn thủ công.
 
 Đơn chỉ có dịch vụ thì phí giao bằng 0.
-
----
-
-## Cập nhật sau 16/12/2026
-
-> Phần trên giữ nguyên như bản nộp ngày 15/12/2026; phần này chỉ bổ sung điều thay đổi sau đó. Tổng hợp: [CAP_NHAT_SAU_16_12.md](CAP_NHAT_SAU_16_12.md).
-
-- **Hồ sơ bé:** tuổi lưu theo năm và tháng (hoặc "chưa rõ tuổi") thay cho ngày sinh; tối đa 10 bé đang dùng mỗi tài khoản và 5 bé tạo trong 1 phút, áp dụng cả cho "Thêm nhanh bé" khi đặt lịch.
-- **Lộ trình chăm sóc:** chu kỳ tính theo 6 nhóm lông (bảng dưới); giống là bắt buộc ở trang Lộ trình (chọn "Giống khác / giống lai" rồi chọn nhóm lông nếu giống ngoài danh sách). Lộ trình 90 ngày hiển thị dạng bản đồ 3 chặng 30 ngày; nút "Đặt lịch ngày này" mở trang Đặt lịch với dịch vụ và ngày của mốc, bước 1 chọn sẵn bé (từ hồ sơ) hoặc mở sẵn "Thêm nhanh bé" đã điền loài, giống, cân nặng, độ dài lông. Trang có mục "Nguồn tham khảo" (AKC, VCA Animal Hospitals, Cats Protection; đọc ngày 19/12/2026).
-
-| Nhóm lông | Tắm mỗi | Cắt tỉa mỗi |
-|---|---|---|
-| Chó lông ngắn mượt | 28 ngày | Không đặt mốc |
-| Chó lông xoăn (Poodle, Bichon...) | 28 ngày | 42 ngày |
-| Chó lông dài | 28 ngày | 42 ngày |
-| Chó lông kép | 35 ngày | Không đặt mốc |
-| Mèo lông ngắn | 42 ngày | Không đặt mốc |
-| Mèo lông dài | 35 ngày | 56 ngày |
-
-- **Thành viên thân thiết:** 1.000 ₫ (tiền hàng sau giảm, không gồm phí giao) = 1 điểm, nhân hệ số hạng (Thành viên ×1,0; Bạc từ 5 triệu ₫ chi tiêu 12 tháng ×1,2; Vàng từ 10 triệu ₫ ×1,5). Điểm cộng khi đơn Hoàn tất, chờ 7 ngày mới dùng được, hết hạn sau 12 tháng. Đổi điểm lấy voucher: 1 điểm = 100 ₫, mỗi lần 100 đến 5.000 điểm (bội của 100), voucher hiệu lực 30 ngày, đơn tối thiểu bằng 5 lần giá trị mã, tối đa 3 mã chưa dùng và 5 lần đổi mỗi tháng. Voucher hết hạn mà chưa dùng không hoàn lại điểm. Hạng Vàng có quà mỗi năm hạng (10% đơn, tối đa 150.000 ₫, đơn từ 200.000 ₫).
-- **Hoàn trả điểm:** khi hoàn tiền, Admin thu hồi điểm theo số tiền trả lại (nhiều lần trả một phần cộng lại vẫn khớp); thiếu điểm thì ghi điểm nợ trừ vào lần cộng sau. Admin điều chỉnh tay tối đa ±5.000 điểm mỗi lần, 10.000 điểm trong 24 giờ, bắt buộc lý do từ 10 ký tự.
-- **Hủy đơn:** lịch hẹn hoàn 100% nếu hủy từ 24 giờ trước giờ hẹn, 50% khi còn từ 2 đến 24 giờ, 0% khi dưới 2 giờ (tính thêm một lần không đến); hủy đơn trả lại lượt dùng mã giảm giá.
-- **Đăng nhập:** sai mật khẩu 5 lần liên tiếp thì khóa 15 phút.

@@ -21,6 +21,7 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 - [A11. Theo dõi đơn](#a11-theo-dõi-đơn)
 - [A12. Xem lộ trình chăm sóc](#a12-xem-lộ-trình-chăm-sóc)
 - [A13. Dùng Trợ lý PawCare](#a13-dùng-trợ-lý-pawcare)
+- [A14. Thành viên thân thiết](#a14-thành-viên-thân-thiết)
 
 **[B. Quản trị](#b-quản-trị)**
 
@@ -33,6 +34,7 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 - [B7. Quản lý groomer và ca làm](#b7-quản-lý-groomer-và-ca-làm)
 - [B8. Quản lý mã giảm giá và banner](#b8-quản-lý-mã-giảm-giá-và-banner)
 - [B9. Lập phiếu kết quả grooming](#b9-lập-phiếu-kết-quả-grooming)
+- [B10. Quản lý điểm thành viên](#b10-quản-lý-điểm-thành-viên)
 
 **[C. Câu hỏi và lỗi thường gặp](#c-câu-hỏi-và-lỗi-thường-gặp)**
 
@@ -104,7 +106,7 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 
 **Kết quả:** Hồ sơ mới hiện trong trang Hồ sơ bé.
 
-**Lưu ý:** Cân nặng từ 1 đến 70 kg. Sửa bằng nút **Cập nhật**, xóa bằng nút **Xóa**; lịch sử đơn cũ vẫn được giữ.
+**Lưu ý:** Cân nặng từ 1 đến 70 kg. Tuổi nhập theo số năm và số tháng (bấm −/+ hoặc gõ số), không nhập ngày sinh; tuổi hiển thị tự tăng theo thời gian. Mỗi tài khoản có tối đa 10 bé; đủ 10 bé thì xóa hồ sơ không dùng nữa trước khi thêm. Sửa bằng nút **Cập nhật**, xóa bằng nút **Xóa**; lịch sử đơn cũ vẫn được giữ.
 
 ### A4. Xem báo giá
 
@@ -134,6 +136,8 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 **Mục đích:** Giữ giờ grooming còn trống, chọn được groomer.
 
 **Điều kiện:** Đã đăng nhập; có hồ sơ bé hoặc thêm nhanh ngay khi đặt.
+
+Có thể đi từ trang **Lộ trình chăm sóc** (xem [A12](#a12-xem-lộ-trình-chăm-sóc)): nút **Đặt lịch ngày này** hoặc **Đặt lịch cho bé …** mở sẵn bước 1 với dịch vụ và bé đã chọn.
 
 1. Bấm **Đặt lịch** ở đầu trang.
 2. Ở **Chọn bé**, tích bé cần làm (tối đa 3 bé). Chưa có hồ sơ thì bấm **Thêm nhanh bé**, điền **Tên bé**, **Cân nặng (kg)**, loài, độ dài lông rồi bấm **Lưu và chọn bé**.
@@ -310,21 +314,43 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 
 ### A12. Xem lộ trình chăm sóc
 
-**Mục đích:** Biết khi nào nên tắm, cắt tỉa và chi phí 90 ngày.
+**Mục đích:** Biết khi nào nên tắm, cắt tỉa, chi phí dự kiến 90 ngày, và đặt lịch ngay từ lộ trình.
 
-**Điều kiện:** Không cần đăng nhập.
+**Điều kiện:** Xem lộ trình không cần đăng nhập; đặt lịch cần đăng nhập.
 
 1. Bấm **Lộ trình chăm sóc** trên menu.
-2. Chọn **Loài**, **Độ dài lông**, nhập **Cân nặng (kg)**; thêm **Giống** và **Làm đẹp gần nhất** nếu biết.
+2. Chọn **Loài**, **Độ dài lông**, nhập **Cân nặng (kg)** và chọn **Giống** (bắt buộc). Khách đã đăng nhập có thể mở **Lấy từ hồ sơ bé** rồi bấm tên bé để điền sẵn. Nhập **Làm đẹp gần nhất** nếu biết.
 3. Bấm **Xem lộ trình**.
-4. Ở mốc kế tiếp, bấm **Đặt lịch** nếu muốn đặt ngay.
 
-![Bước 1–4 – Trang Lộ trình chăm sóc](images/hdsd/kh12-1.png)
-<!-- CHỤP: /LoTrinh, khổ 1280, khoanh đỏ Các ô nhập, nút Xem lộ trình, dòng thời gian, nút Đặt lịch -->
+![Bước 1–3 – Trang Lộ trình chăm sóc](images/hdsd/kh12-1.png)
 
-**Kết quả:** Hiện dòng thời gian 90 ngày, giá từng mốc và hai mẹo chăm sóc.
+4. Xem khối tổng quan ở đầu bản đồ, rồi các chặng của hành trình, mỗi mốc có giá riêng.
+5. Ở mốc **Việc tiếp theo**, bấm **Đặt lịch ngày này** nếu muốn đặt ngay.
 
-**Lưu ý:** Chu kỳ chỉ để tham khảo. Nếu lần làm gần nhất đã quá 90 ngày, lộ trình tính lại từ hôm nay.
+![Bước 4–5 – Bản đồ lộ trình](images/hdsd/kh12-4.png)
+
+6. Kéo xuống khối **Chi phí dự kiến**. Nút **Đặt lịch cho bé …** (kèm tên giống, ví dụ "Đặt lịch cho bé Poodle") đặt lịch với dịch vụ của lộ trình.
+7. Bấm **Nguồn tham khảo** để xem lộ trình được tính dựa trên căn cứ nào.
+
+![Bước 6–7 – Chi phí dự kiến và nguồn tham khảo](images/hdsd/kh12-6.png)
+
+8. Trang Đặt lịch mở ở bước 1, bé đã được chọn sẵn nếu bạn đi từ **Lấy từ hồ sơ bé**.
+9. Dịch vụ của mốc đã được tích sẵn; kiểm tra rồi tiếp tục đặt lịch như [A5](#a5-đặt-lịch-cho-13-bé).
+
+![Bước 8–9 – Đặt lịch từ lộ trình](images/hdsd/kh12-8.png)
+
+10. Nếu giống của bé không có trong danh sách, chọn mục cuối **Giống khác / giống lai**, rồi chọn **Nhóm lông** (chó: Ngắn, Xoăn, Dài, Lông kép; mèo: Ngắn, Dài).
+11. Bấm **Xem lộ trình**.
+
+![Bước 10–11 – Giống khác / giống lai](images/hdsd/kh12-10.png)
+
+12. Khi đặt lịch từ lộ trình mà bạn nhập thông tin bé bằng tay, bấm **Thêm nhanh bé**: các ô đã được điền sẵn từ lộ trình, kiểm tra rồi bấm **Lưu và chọn bé**.
+
+![Bước 12 – Thêm nhanh bé điền sẵn](images/hdsd/kh12-12.png)
+
+**Kết quả:** Hiện bản đồ lộ trình theo chặng, giá từng mốc, khối chi phí và nguồn tham khảo; nút đặt lịch mở trang Đặt lịch với dịch vụ và ngày đã chọn sẵn.
+
+**Lưu ý:** Chu kỳ chỉ để tham khảo, thay đổi theo từng bé và theo nhóm lông; lộ trình hiển thị khoảng (ví dụ "Tắm mỗi 4 đến 8 tuần"). Nếu lần làm gần nhất đã quá 90 ngày, lộ trình tính lại từ hôm nay. Chưa chọn giống thì trang báo "Chọn giống để xem lộ trình."
 
 ### A13. Dùng Trợ lý PawCare
 
@@ -342,6 +368,35 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 **Kết quả:** Trợ lý trả lời theo giá và lịch thật, kèm liên kết tới trang liên quan.
 
 **Lưu ý:** Đây là trợ lý trả lời theo kịch bản; câu nằm ngoài phạm vi sẽ được báo là chưa hiểu. Trợ lý ẩn ở trang đặt hàng, thanh toán và giữ chỗ.
+
+### A14. Thành viên thân thiết
+
+**Mục đích:** Xem hạng và điểm tích lũy, đổi điểm lấy voucher.
+
+**Điều kiện:** Đã đăng nhập.
+
+1. Mở menu tài khoản ("Xin chào, …"), bấm **Thành viên**.
+2. Xem banner hạng và số điểm dùng được.
+3. Xem thanh tiến độ lên hạng kế tiếp.
+
+![Bước 1–3 – Trang Thành viên](images/hdsd/kh14-1.png)
+
+4. Ở phần đổi điểm, chọn số điểm bằng nút −/+, thanh kéo hoặc các chip gợi ý (100, 300, 500, số tối đa); xem trước giá trị voucher rồi bấm **Đổi voucher**.
+5. Hộp xác nhận hiện "Đổi N điểm lấy X ₫?", bấm **Xác nhận** (hoặc **Hủy**).
+
+![Bước 4–5 – Chọn điểm và xác nhận](images/hdsd/kh14-4.png)
+
+6. Voucher vừa đổi nằm ở **Voucher của tôi**; bấm **Chép mã** để dùng khi đặt hàng hoặc đặt lịch.
+
+![Bước 6 – Voucher của tôi](images/hdsd/kh14-6.png)
+
+7. Kéo xuống cuối trang để xem **Lịch sử điểm**.
+
+![Bước 7 – Lịch sử điểm](images/hdsd/kh14-7.png)
+
+**Kết quả:** Điểm bị trừ, voucher xuất hiện trong **Voucher của tôi** và lịch sử ghi lại lần đổi.
+
+**Lưu ý:** Voucher hết hạn mà chưa dùng thì không được hoàn điểm. Mỗi tài khoản giữ tối đa 3 mã chưa dùng. Điểm từ đơn mới có thời gian chờ trước khi dùng được; số điểm đang chờ hiện ngay trên trang.
 
 ## B. Quản trị
 
@@ -562,6 +617,31 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 
 **Lưu ý:** Mỗi lịch hẹn chỉ có một phiếu. Buổi có nhiều bé hoặc nhiều dịch vụ nối tiếp thì phiếu lập ở dịch vụ cuối.
 
+### B10. Quản lý điểm thành viên
+
+**Mục đích:** Tra sổ điểm của khách, điều chỉnh có lý do và thu hồi điểm khi đơn bị hoàn tiền.
+
+**Điều kiện:** Đăng nhập bằng tài khoản quản trị.
+
+1. Bấm **Điểm thân thiết** ở nhóm MARKETING của menu trái.
+2. Nhập email, họ tên hoặc số điện thoại vào ô **Tìm khách** rồi bấm **Tìm** (bỏ trống để xem khách có điểm gần đây).
+3. Bấm **Mở sổ cái** ở khách cần xem.
+
+![Bước 1–3 – Danh sách khách và tìm kiếm](images/hdsd/qt10-1.png)
+
+4. Để cộng hoặc trừ điểm, ở thẻ **Điều chỉnh điểm** nhập **Số điểm** (số âm để trừ) và **Lý do** (từ 10 ký tự), bấm **Ghi điều chỉnh**.
+5. Để thu hồi điểm của đơn đã hoàn tiền, ở thẻ **Thu hồi điểm của đơn bị hoàn tiền** nhập **Mã đơn**, **Số tiền trả lại** (tùy chọn) và **Lý do**, bấm **Thu hồi**.
+
+![Bước 4–5 – Điều chỉnh và thu hồi điểm](images/hdsd/qt10-4.png)
+
+6. Cách khác: ở trang chi tiết đơn, khối **Điểm thành viên** cho phép nhập **Số tiền trả lại** (để trống nếu trả cả đơn) và **Lý do** (từ 5 ký tự), rồi bấm **Ghi nhận trả hàng/hoàn tiền và thu hồi điểm**.
+
+![Bước 6 – Khối Điểm thành viên ở chi tiết đơn](images/hdsd/qt10-6.png)
+
+**Kết quả:** Bút toán mới hiện trong sổ điểm của khách kèm lý do.
+
+**Lưu ý:** Mọi điều chỉnh đều lưu lại trong sổ điểm và không sửa được; nhập sai thì ghi một điều chỉnh bù.
+
 ## C. Câu hỏi và lỗi thường gặp
 
 **Không nhận được mã xác thực.** Kiểm tra thư rác, chờ đủ 60 giây rồi bấm **Gửi lại mã**. Nếu gõ sai email, mở **Đổi email**.
@@ -582,33 +662,14 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 
 **Không áp được mã giảm giá.** Mở **Chọn mã** để xem lý do, ví dụ hết hạn, hết lượt, chưa đủ giá trị tối thiểu hoặc chỉ dành cho khách mới.
 
+**Không thêm được hồ sơ bé.** Mỗi tài khoản có tối đa 10 bé; xóa hồ sơ không dùng nữa rồi thêm lại. Nếu thấy "Bạn thêm bé quá nhanh", chờ vài phút rồi thử lại.
+
+**Lộ trình báo "Chọn giống để xem lộ trình."** Giống là bắt buộc; chọn một giống trong danh sách, hoặc **Giống khác / giống lai** rồi chọn **Nhóm lông**.
+
+**Không đổi được điểm.** Cần có điểm dùng được; tài khoản đang có điểm âm (điểm nợ), chưa đủ số điểm muốn đổi, hoặc đã giữ 3 mã chưa dùng thì chưa đổi thêm được.
+
 **Không đánh giá được.** Chỉ đơn đã hoàn tất mới đánh giá được, mỗi mặt hàng một lần cho mỗi đơn.
 
 ---
 
-## Cập nhật sau 16/12/2026
-
-> Phần trên giữ nguyên như bản nộp ngày 15/12/2026; phần này chỉ bổ sung điều thay đổi sau đó. Tổng hợp: [CAP_NHAT_SAU_16_12.md](CAP_NHAT_SAU_16_12.md).
-
-Các màn hình dưới đây thay đổi hoặc được thêm sau bản nộp ngày 15/12/2026. Ảnh nằm trong `docs/images`.
-
-**Hồ sơ bé: nhập tuổi.** Ở form thêm hoặc sửa bé, nhập tuổi theo số năm và số tháng, hoặc chọn "chưa rõ tuổi" (không còn nhập ngày sinh). Tuổi hiển thị tự tăng theo thời gian. Mỗi tài khoản có tối đa 10 bé đang dùng.
-
-![Hồ sơ bé](images/ho-so-be.webp)
-![Thêm bé](images/ho-so-be-them.webp)
-
-**Lộ trình chăm sóc.** Vào **Lộ trình** ở menu, chọn loài, độ dài lông, cân nặng và **giống** (bắt buộc; giống ngoài danh sách thì chọn "Giống khác / giống lai" rồi chọn nhóm lông). Khách đã đăng nhập có thể bấm "Lấy từ hồ sơ bé". Bấm "Xem lộ trình" để thấy bản đồ 3 chặng và giá từng mốc; mỗi mốc có nút **Đặt lịch ngày này** để sang trang Đặt lịch với dịch vụ và ngày đã chọn sẵn.
-
-![Biểu mẫu lộ trình](images/lo-trinh-form.webp)
-![Bản đồ lộ trình](images/lo-trinh-ban-do.webp)
-![Đặt lịch bước 1](images/dat-lich-buoc-1.webp)
-![Đặt lịch bước 2](images/dat-lich-buoc-2.webp)
-
-**Thành viên thân thiết.** Đăng nhập, vào **Thành viên** để xem hạng, điểm dùng được, điểm đang chờ 7 ngày và lịch sử. Kéo thanh hoặc bấm −/+ để chọn số điểm đổi, xem trước voucher rồi xác nhận; mã nhận được nhập ở bước xác nhận khi đặt hàng hoặc đặt lịch.
-
-![Thành viên](images/thanh-vien.webp)
-![Đổi điểm](images/thanh-vien-doi-diem.webp)
-
-**Quản trị: điểm thành viên.** Admin vào mục **Điểm thành viên** để tìm khách, xem sổ điểm và điều chỉnh có lý do. Khi hoàn tiền một đơn, dùng nút "Ghi nhận trả hàng/hoàn tiền và thu hồi điểm" ở trang chi tiết đơn.
-
-![Quản lý điểm](images/quan-tri-diem.webp)
+Cập nhật: 20/12/2026. Tổng hợp thay đổi sau 16/12/2026: [CAP_NHAT_SAU_16_12.md](CAP_NHAT_SAU_16_12.md).

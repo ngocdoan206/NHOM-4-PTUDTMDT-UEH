@@ -36,10 +36,17 @@ Báo cáo nộp ngày 15/12/2026 là bản tham chiếu; mục này chỉ bổ s
 ### Bảo mật
 
 - Dữ liệu demo cũ không còn chạy ở production theo mặc định.
+- `.devcontainer/docker-compose.yml` đọc mật khẩu SQL Server dev từ biến môi trường `MSSQL_SA_PASSWORD` (có giá trị mặc định dành riêng cho dev); tài liệu không còn ghi tài khoản quản trị.
 
 ### Tài liệu
 
-- Bổ sung mục cập nhật cuối các tài liệu thiết kế; thêm `docs/KIEM_THU.md`, `docs/RA_SOAT_WEB.md`, `docs/DON_REPO.md`, `docs/CAP_NHAT_SAU_16_12.md`.
+- Đưa nội dung cập nhật vào đúng mục của các tài liệu thiết kế, bỏ mục "Cập nhật sau 16/12/2026" ở cuối từng file; thêm `docs/KIEM_THU.md`, `docs/RA_SOAT_WEB.md`, `docs/CAP_NHAT_SAU_16_12.md`.
+- Viết lại `docs/HuongDanSuDung.md` (A3, A5, A12; thêm A14 Thành viên thân thiết, B10 Quản lý điểm thành viên) kèm ảnh mới trong `docs/images/hdsd`.
+- Thêm skill `skills/lam-web-thuong-mai-dien-tu/SKILL.md`.
+
+### Xóa
+
+- `docs/giao-viec/`, `backend/db/` (script SQL chạy một lần, ứng dụng tự áp dụng migration) và 13 ảnh `.webp` ở `docs/images/` không còn được tài liệu nào dùng.
 
 ## [Chưa phát hành]
 

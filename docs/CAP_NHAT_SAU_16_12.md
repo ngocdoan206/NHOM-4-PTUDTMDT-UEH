@@ -5,7 +5,7 @@ Cập nhật: 20/12/2026. Báo cáo nộp ngày 15/12/2026 là bản tham chiế
 ## Mục lục
 
 - [A. Đã vào main sau 16/12/2026](#a-đã-vào-main-sau-16122026)
-- [B. Cải tiến bổ sung trên nhánh chờ hợp nhất](#b-cải-tiến-bổ-sung-trên-nhánh-chờ-hợp-nhất)
+- [B. Cải tiến Lộ trình, demo và kiểm thử (đã vào main ngày 20/12/2026)](#b-cải-tiến-lộ-trình-demo-và-kiểm-thử-đã-vào-main-ngày-20122026)
 - [C. Báo cáo ghi gì và hiện tại là gì](#c-báo-cáo-ghi-gì-và-hiện-tại-là-gì)
 - [D. Hạn chế còn lại](#d-hạn-chế-còn-lại)
 
@@ -25,9 +25,9 @@ Cập nhật: 20/12/2026. Báo cáo nộp ngày 15/12/2026 là bản tham chiế
 | 19/12 | Dat-906 | `6aac816` | Cập nhật CHANGELOG |
 | 19/12 | ngocdoan206 | PR #193 (`dbacace`) | Gộp các thay đổi giao diện, tuổi, điểm ở trên vào main |
 
-## B. Cải tiến bổ sung trên nhánh chờ hợp nhất
+## B. Cải tiến Lộ trình, demo và kiểm thử (đã vào main ngày 20/12/2026)
 
-Nhánh `fix/lo-trinh-dat-lich-giong-chu-ky` (chưa gộp vào main), commit `9b5fe08` ngày 19/12/2026 của Đoàn Thị Thu Ngọc "fix bổ sung lộ trình":
+Nhánh `fix/lo-trinh-dat-lich-giong-chu-ky`, commit `9b5fe08` ngày 19/12/2026 của Đoàn Thị Thu Ngọc "fix bổ sung lộ trình", đã gộp vào main ngày 20/12/2026 (PR #194, `120a9e6`):
 
 - Lộ trình tính chu kỳ theo nhóm lông (`CareBreeds`) và có mục nguồn tham khảo (`CareSources`); giống là bắt buộc ở trang Lộ trình.
 - Nút "Đặt lịch ngày này" mang dịch vụ và ngày sang Đặt lịch; "Thêm nhanh bé" được điền sẵn; bé lấy từ hồ sơ được kiểm tra thuộc tài khoản.
@@ -35,24 +35,26 @@ Nhánh `fix/lo-trinh-dat-lich-giong-chu-ky` (chưa gộp vào main), commit `9b5
 - Giới hạn bé trong `PetService`; test tích hợp (`TestApp`, LocalDB riêng), `MigrateTests`, `TestDbOptions`; kịch bản Playwright `tests/e2e/f4-lo-trinh-dat-lich.js` và kết quả `docs/testing/f4-lo-trinh-dat-lich-ket-qua.json`.
 - Tài liệu `docs/DEMO.md` và `docs/RA_SOAT_WEB.md`.
 
-Nhánh `docs/cap-nhat-tai-lieu-don-repo` (chưa commit): bổ sung mục cập nhật cuối các tài liệu thiết kế, thêm `docs/KIEM_THU.md`, `docs/DON_REPO.md`, ảnh hướng dẫn trong `docs/images`.
+Nhánh `docs/cap-nhat-tai-lieu-don-repo` đã gộp vào main ngày 20/12/2026 (PR #195, `d184bf3`): bổ sung mục cập nhật cuối các tài liệu thiết kế và thêm `docs/KIEM_THU.md`.
+
+Nhánh `docs/cap-nhat-lien-mach` (đang làm, chưa gộp): đưa nội dung cập nhật vào đúng mục của từng tài liệu, bỏ các mục "Cập nhật sau 16/12/2026" ở cuối file, viết lại hướng dẫn sử dụng kèm ảnh mới, dọn các file không còn dùng.
 
 ## C. Báo cáo ghi gì và hiện tại là gì
 
 | Nội dung | Báo cáo ghi / bản ngày 15/12 | Hiện tại |
 |---|---|---|
-| Chu kỳ Poodle | Tắm 14 ngày, cắt tỉa 28 ngày (`TEST_PLAN.md`, F22) | Tắm 28 ngày, cắt tỉa 42 ngày (nhóm lông xoăn); trên nhánh chờ hợp nhất (mục B) |
-| Chu kỳ các nhóm khác | Chó lông dài tắm 14 ngày; chó lông kép 28 ngày; mèo lông dài tắm 28 ngày | Chó lông dài 28; chó lông kép 35; mèo lông dài 35, cắt tỉa không đổi; trên nhánh chờ hợp nhất (mục B) |
+| Chu kỳ Poodle | Tắm 14 ngày, cắt tỉa 28 ngày (`TEST_PLAN.md`, F22) | Tắm 28 ngày, cắt tỉa 42 ngày (nhóm lông xoăn); đã vào main (mục B) |
+| Chu kỳ các nhóm khác | Chó lông dài tắm 14 ngày; chó lông kép 28 ngày; mèo lông dài tắm 28 ngày | Chó lông dài 28; chó lông kép 35; mèo lông dài 35, cắt tỉa không đổi; đã vào main (mục B) |
 | Tuổi của bé | Lưu ngày sinh (`Pets.BirthDate`) | Lưu tuổi theo tháng và ngày ghi (`AgeMonthsAtRecord`, `AgeRecordedOn`), tự tăng theo thời gian; đã vào main (mục A) |
-| Giống ở Lộ trình | Không bắt buộc | Bắt buộc chọn giống ở trang Lộ trình; trên nhánh chờ hợp nhất (mục B). Bản main chỉ nhắc, giống không rõ thì tính theo loài và độ dài lông |
-| Lộ trình | Danh sách mốc 90 ngày | Bản đồ 3 chặng (đã vào main, mục A); mỗi mốc có "Đặt lịch ngày này" nối sang Đặt lịch, bé và dịch vụ được mang sang trên nhánh chờ hợp nhất (mục B) |
+| Giống ở Lộ trình | Không bắt buộc | Bắt buộc chọn giống ở trang Lộ trình; đã vào main (mục B) |
+| Lộ trình | Danh sách mốc 90 ngày | Bản đồ 3 chặng (đã vào main, mục A); mỗi mốc có "Đặt lịch ngày này" nối sang Đặt lịch, bé và dịch vụ được mang sang; đã vào main (mục B) |
 | Khách hàng thân thiết | Chưa có | Điểm, hạng Bạc và Vàng, đổi điểm lấy voucher, Admin thu hồi và điều chỉnh điểm; đã vào main (mục A) |
-| Số test | 25 test (`TEST_PLAN.md`) | 133 phương thức kiểm thử, 216 ca (đếm trên nhánh chờ hợp nhất, gồm test tích hợp ở mục B) |
-| Số bé mỗi tài khoản | Không giới hạn | Tối đa 10 bé đang dùng, 5 bé tạo trong 1 phút (`PetLimits`, nhánh chờ hợp nhất) |
-| Dữ liệu demo | Tài khoản `khachdemo@pawcare.vn` kèm đánh giá mẫu | Thêm tài khoản `@pawcare.test` (nhánh chờ hợp nhất); chỉ chạy ở Development hoặc khi `Seed:Demo:Enabled = true` |
+| Số test | 25 test (`TEST_PLAN.md`) | 133 phương thức kiểm thử, 216 ca (đã chạy ngày 20/12/2026, đạt 216/216; gồm test tích hợp ở mục B) |
+| Số bé mỗi tài khoản | Không giới hạn | Tối đa 10 bé đang dùng, 5 bé tạo trong 1 phút (`PetLimits`, đã vào main, mục B) |
+| Dữ liệu demo | Tài khoản `khachdemo@pawcare.vn` kèm đánh giá mẫu | Thêm tài khoản `@pawcare.test` (đã vào main, mục B); chỉ chạy ở Development hoặc khi `Seed:Demo:Enabled = true` |
 | Cấu hình | `appsettings.json` bị xóa rồi thêm lại (16/12) | Chỉ có giá trị giữ chỗ; khóa thật đặt bằng user-secrets hoặc biến môi trường |
 
-Cột "Báo cáo ghi / bản ngày 15/12" đối chiếu từ `TEST_PLAN.md` và mã nguồn trước commit `9b5fe08`; các nội dung của nhánh chờ hợp nhất chỉ có hiệu lực khi nhánh được gộp.
+Cột "Báo cáo ghi / bản ngày 15/12" đối chiếu từ `TEST_PLAN.md` và mã nguồn trước commit `9b5fe08`.
 
 ## D. Hạn chế còn lại
 

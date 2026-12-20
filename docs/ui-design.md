@@ -39,6 +39,11 @@ Các màu dưới đây được khai báo trong `:root` của `backend/PawCare.
 - Màu `#C93F2A` được ưu tiên sử dụng cho các nút hành động chính, nhãn Flash sale và các điểm nhấn cần thu hút sự chú ý, chẳng hạn gợi ý trong luồng đặt lịch và mốc chăm sóc tiếp theo. Màu `#B23624` được sử dụng cho trạng thái hover của nút CTA.
 - Màu `#C93F2A` có độ tương phản với chữ trắng tốt hơn màu trang trí `#FC7060`, giúp cải thiện khả năng đọc nội dung trên nút hành động.
 - Màu `#FC7060` chỉ dùng trang trí (nét gạch dưới tiêu đề, huy hiệu số giỏ hàng, nền đồng hồ flash sale với chữ tối), không dùng cho chữ, nút hành động chính hay vòng focus.
+- **Quy tắc tương phản (bổ sung 12/2026), đo trên nền trắng:**
+    - Nút hành động chính: chữ trắng trên `#C93F2A` đạt 4,97:1 (màu trang trí `#FC7060` chỉ 2,75:1 nên không dùng làm nền nút có chữ).
+    - Chữ phụ, chữ gợi ý (placeholder) và ghi chú dùng `#5C6570`, đạt 5,9:1.
+    - Viền ô nhập ở trang Lộ trình dày `2px`, màu `#6B7A80` (4,45:1, vượt mức 3:1 cho thành phần giao diện); khi focus đổi sang `#00665C` kèm vòng sáng `#BFDEDB`.
+    - Báo lỗi từng ô dùng `#B3261E` (6,5:1), hiện dưới ô nhập, không chỉ báo bằng màu.
 
 ### 1.5. Nhãn (Badge)
 
