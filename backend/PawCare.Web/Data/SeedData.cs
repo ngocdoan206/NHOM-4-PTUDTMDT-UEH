@@ -42,6 +42,8 @@ public static class SeedData
             await SeedDemoReviewsAsync(services, db, config, logger);
             await SeedDemo.ChayAsync(services, config, logger);
         }
+        // Production: chỉ bổ sung dữ liệu cho khachdemo đã có sẵn khi bật cờ Seed:KhachDemo:Enabled (mặc định tắt)
+        await SeedKhachDemo.ChayAsync(services, config, logger);
     }
 
     // Danh mục và mặt hàng: danh mục con lấy từ cột "category", nhóm (danh mục cha) lấy từ cột "group" trong products.json
@@ -212,7 +214,8 @@ public static class SeedData
     // Chỉ chạy khi cấu hình có Seed:DemoCustomerPassword (user-secrets hoặc biến môi trường); không ghi mật khẩu vào code.
     // Mỗi đánh giá gắn một bé và một lịch hẹn mẫu (đã hoàn tất, 0 đồng, trong quá khứ) thuộc một đơn mã "DEMO-",
     // nên không tính vào doanh thu, lịch groomer và xếp hạng dịch vụ. Chạy lại nhiều lần không nhân đôi dữ liệu.
-    private static async Task SeedDemoReviewsAsync(IServiceProvider services, ApplicationDbContext db,
+    // public để SeedDemoTests dựng tài khoản khachdemo trước khi chạy dữ liệu demo
+    public static async Task SeedDemoReviewsAsync(IServiceProvider services, ApplicationDbContext db,
         IConfiguration config, ILogger logger)
     {
         var password = config["Seed:DemoCustomerPassword"];

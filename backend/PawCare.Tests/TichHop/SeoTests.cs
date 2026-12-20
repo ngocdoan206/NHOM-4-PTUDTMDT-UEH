@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace PawCare.Tests.TichHop;
 
@@ -29,10 +30,8 @@ public class SeoTests(TestApp app)
     [Fact]
     public void TrangXacThucEmail_CoDungMotH1()
     {
-        var thuMuc = AppContext.BaseDirectory;
-        while (thuMuc != null && !File.Exists(Path.Combine(thuMuc, "PawCare.slnx"))) thuMuc = Path.GetDirectoryName(thuMuc);
-        Assert.NotNull(thuMuc);
-        var view = File.ReadAllText(Path.Combine(thuMuc!, "PawCare.Web", "Views", "Account", "XacThucEmail.cshtml"));
+        var goc = app.Services.GetRequiredService<IWebHostEnvironment>().ContentRootPath;   // thư mục PawCare.Web
+        var view = File.ReadAllText(Path.Combine(goc, "Views", "Account", "XacThucEmail.cshtml"));
         Assert.Equal(1, DemH1(view));
     }
 

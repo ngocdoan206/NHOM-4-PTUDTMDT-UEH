@@ -18,6 +18,15 @@ Ghi theo kiểu [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Ngày 
 | Màu nút #C93F2A | Chữ trắng trên nút cam khó đọc | Độ tương phản 4,97:1, so với 2,75:1 của màu #FC7060 |
 | Tự áp migration và giảm dung lượng tải | Không cập nhật được CSDL Somee từ máy; trang chủ tải nặng | Ứng dụng tự cập nhật CSDL khi khởi động; trang chủ giảm từ 3.374 KB còn 593 KB |
 
+## 20/12/2026: khách demo chính và mã giảm giá demo
+
+### Thêm
+
+- Mã giảm giá công khai cho demo cục bộ (`DEMO10`, `DEMO50K`, `DEMODON500`, `DEMOHETHAN`, `DEMOHETLUOT`), hạn tính từ ngày chạy; chỉ nạp ở Development hoặc khi `Seed:Demo:Enabled = true`.
+- `khachdemo@pawcare.vn` được bổ sung 2 bé, hạng Bạc, điểm dùng được và điểm chờ, một lần thu hồi, một voucher đổi sẵn, đơn hàng đã giao, lịch đã hoàn thành và lịch sắp tới. Hạng Bạc nhờ một bút toán Cộng có tiền tính điểm đúng ngưỡng (hạng tính theo chi tiêu 12 tháng, không theo điểm), nên không tụt khi tính lại.
+- Cờ `Seed:KhachDemo:Enabled` (mặc định tắt, không có trong `appsettings*.json`): ở môi trường thật chỉ bổ sung bé, điểm, hạng Bạc, voucher đổi sẵn cho `khachdemo@pawcare.vn` nếu tài khoản đã có; không tạo tài khoản, không nạp đơn, lịch hay mã công khai.
+- 12 ca test mới (tổng 240 ca, đạt hết).
+
 ## 20/12/2026: rà soát web, SEO và dọn tài liệu
 
 ### Thêm

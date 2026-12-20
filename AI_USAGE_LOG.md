@@ -3919,3 +3919,12 @@ Người thực hiện: Nguyễn Hồng Hạnh · Thời gian: 15/12/2026 · Cô
 **Kết quả:** Thêm `SiteSeo`, `SeoController` và các thẻ SEO ở layout; địa chỉ gốc lấy từ khóa `Site:BaseUrl`, không dùng header Host. Lỗi tương phản thật là nhãn Flash sale (chữ trắng trên `#FC7060`), đổi sang `#C93F2A`; lỗi này chỉ hiện khi có sản phẩm đang flash sale nên bản rà soát cũ không chỉ ra được phần tử. Thêm 12 ca test (tổng 228 ca, đạt hết); axe 0 lỗi ở 20 trang công khai ở khổ 1280 và 390 px kể cả khi có flash sale; kịch bản `f4` đạt 32/32. Không sửa: nâng gói NU1902, ý tưởng 3D, nhóm lông giống lai (cần migration), dọn dữ liệu demo trên production.
 
 **Quyết định của nhóm:** Giữ nguyên cỡ chữ của tiêu đề trang tài khoản khi đổi thành h1 (thêm lớp CSS riêng thay vì dùng lớp `h3` của Bootstrap, vì lớp này làm chữ to hơn). `robots.txt` không chặn đường dẫn nào, trang riêng tư dùng `noindex` để không lộ danh sách đường dẫn quản trị.
+### Khách demo chính, mã giảm giá demo, cờ Seed:KhachDemo (20/12/2026)
+
+**Công cụ:** Claude Code. **Người duyệt:** nhóm.
+
+**Mục đích:** Để `khachdemo@pawcare.vn` chạy demo đầy đủ (mã giảm giá áp được, 2 bé, hạng Bạc ổn định, điểm, voucher đổi sẵn) trên máy local và, qua một cờ riêng, trên môi trường thật.
+
+**Kết quả:** Thêm `Data/SeedKhachDemo.cs`, mở rộng `SeedDemo.cs`, gọi từ `SeedData.cs`; thêm `SeedKhachDemoTests` và bốn ca trong `SeedDemoTests`; cập nhật `TaiLieuChoNhaPhatTrien.md`, `CHANGELOG.md`, `TEST_PLAN.md`. Không đổi Model, không migration, không đổi quy tắc nghiệp vụ. `dotnet test` 240/240.
+
+**Quyết định của nhóm:** Hạng Bạc dựa trên chi tiêu 12 tháng nên dùng một bút toán Cộng không gắn đơn thay vì đơn giả; nhóm xem diff rồi mới commit.
