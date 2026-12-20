@@ -16,7 +16,8 @@
   }
 
   var breeds = JSON.parse(data.textContent);
-  var KHONG_RO = 'Không rõ giống';
+  var KHAC = input.dataset.khac === '1';   // Trang Lộ trình: mục cuối là "Giống khác / giống lai"
+  var KHONG_RO = KHAC ? 'Giống khác / giống lai' : 'Không rõ giống';
   var active = -1;
 
   function chuan(s) {
@@ -60,7 +61,7 @@
       if (key && ![b.n].concat(b.a).some(function (t) { return chuan(t).indexOf(key) >= 0; })) return;
       themMuc(b.n, b.n, b.g);
     });
-    themMuc(KHONG_RO, KHONG_RO + ' → tính theo lông');
+    themMuc(KHONG_RO, KHAC ? KHONG_RO : KHONG_RO + ' → tính theo lông');
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
     // Đang gõ mà có giống khớp thì chọn sẵn để Enter lấy được ngay; không khớp thì giữ nguyên chữ khách gõ
@@ -79,6 +80,7 @@
   function chon(li) {
     input.value = li.dataset.value;
     dong();
+    input.dispatchEvent(new Event('change'));
   }
 
   input.addEventListener('input', function () { mo(true); });
@@ -113,4 +115,69 @@
   }
   if (species) species.addEventListener('change', doiLoai);
   radios.forEach(function (r) { r.addEventListener('change', doiLoai); });
+})();
+
+// Biểu mẫu Lộ trình: giống bắt buộc chọn trong danh sách, "Giống khác" thì hiện ô Nhóm lông, báo lỗi từng ô.
+// Máy chủ vẫn kiểm tra lại toàn bộ; đoạn này chỉ giúp khách sửa nhanh.
+(function () {
+  'use strict';
+  var form = document.querySelector('form.lt-form');
+  var input = document.getElementById('Breed');
+  var data = document.getElementById('breed-data');
+  var nhom = document.getElementById('Group');
+  var khungNhom = document.getElementById('lt-nhom');
+  var kg = document.getElementById('WeightText');
+  if (!form || !input || !data || !nhom) return;
+  var breeds = JSON.parse(data.textContent);
+  var KHAC = 'giong khac / giong lai';
+  function chuan(s) {
+    return (s || '').toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function loai() { return document.querySelector('input[name="Species"]:checked').value; }
+  function laKhac() { return chuan(input.value) === KHAC; }
+
+  // Chỉ hiện các nhóm đúng loài (mỗi <option> có data-loai)
+  function capNhatNhom() {
+    khungNhom.hidden = !laKhac();
+    Array.prototype.forEach.call(nhom.options, function (o) {
+      if (!o.value) return;
+      o.hidden = o.disabled = o.dataset.loai !== loai();
+      if (o.disabled && o.selected) nhom.value = '';
+    });
+  }
+  function loi(id, text) {
+    var p = document.getElementById(id);
+    p.textContent = text || '';
+    p.hidden = !text;
+    var o = document.getElementById(id.replace('-err', ''));
+    if (o) o.setAttribute('aria-invalid', text ? 'true' : 'false');
+  }
+  function hopLe() {
+    var key = chuan(input.value);
+    if (!key) return 'Chọn giống để xem lộ trình.';
+    if (key === KHAC) return '';
+    var ok = breeds.some(function (b) {
+      return String(b.l) === loai() && [b.n].concat(b.a).some(function (t) { return chuan(t) === key; });
+    });
+    return ok ? '' : 'Chọn giống trong danh sách.';
+  }
+  input.addEventListener('change', function () { capNhatNhom(); loi('Breed-err', ''); });
+  document.querySelectorAll('input[name="Species"]').forEach(function (r) { r.addEventListener('change', capNhatNhom); });
+  capNhatNhom();
+
+  form.addEventListener('submit', function (e) {
+    var sai = false;
+    var l = hopLe();
+    loi('Breed-err', l); if (l) sai = true;
+    var g = laKhac() && !nhom.value ? 'Chọn nhóm lông.' : '';
+    loi('Group-err', g); if (g) sai = true;
+    var n = parseFloat((kg.value || '').replace(',', '.'));
+    var k = isNaN(n) || n < 1 || n > 70 ? 'Nhập cân nặng từ 1 đến 70 kg.' : '';
+    loi('WeightText-err', k); if (k) sai = true;
+    if (sai) {
+      e.preventDefault();
+      var dau = form.querySelector('[aria-invalid="true"]');
+      if (dau) dau.focus();
+    }
+  });
 })();

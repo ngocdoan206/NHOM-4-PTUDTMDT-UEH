@@ -15,8 +15,7 @@ public class GoiYTimKiemTests : IDisposable
     {
         var goc = Environment.GetEnvironmentVariable("PAWCARE_TEST_CHUOI_KET_NOI")
                   ?? "Server=(localdb)\\mssqllocaldb;Trusted_Connection=True;TrustServerCertificate=True";
-        _db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlServer($"{goc};Database=PawCare_Test_{Guid.NewGuid():N}").Options);
+        _db = new ApplicationDbContext(TestDbOptions.Tao($"{goc};Database=PawCare_Test_{Guid.NewGuid():N}"));
         _db.Database.EnsureCreated();
 
         var nhom = new Category { Name = "Thức ăn", Type = ItemType.SanPham };

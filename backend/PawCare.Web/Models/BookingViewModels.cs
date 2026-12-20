@@ -37,6 +37,7 @@ public class BookingPrefill
     public QuickAddPrefill ThemNhanh { get; set; }       // Mở sẵn ô "Thêm nhanh bé" (từ trang Báo giá, chưa có hồ sơ bé)
     public List<int> DichVuCho { get; set; } = new();    // Dịch vụ chọn sẵn cho bé thêm nhanh
     public bool ManHai { get; set; }                     // Mở thẳng màn 2 (Đổi giờ)
+    public string ThongBaoNgay { get; set; }             // Ngày mang sang không hợp lệ nên không chọn sẵn
 }
 
 public class BeChon
@@ -46,7 +47,7 @@ public class BeChon
     public int GroomerId { get; set; }
 }
 
-public record QuickAddPrefill(int Species, decimal? WeightKg, int Coat);
+public record QuickAddPrefill(int Species, decimal? WeightKg, int Coat, string Breed = null, string Group = null);
 
 // Dữ liệu khách gửi khi bấm "Giữ chỗ 10 phút". Chỉ nhận lựa chọn; giá, thời lượng và groomer do máy chủ quyết định.
 // Chon: mỗi bé một chuỗi "petId-dv1.dv2-groomerId" (groomerId chỉ dùng khi Cùng lúc, 0 = bất kỳ)
@@ -65,6 +66,8 @@ public class QuickPetForm
     public PetSpecies Species { get; set; }
     public decimal WeightKg { get; set; }
     public CoatLength Coat { get; set; }
+    public string Breed { get; set; }     // Không bắt buộc; nếu có phải nằm trong danh sách CareBreeds (hoặc "Giống khác / giống lai")
+    public string Group { get; set; }     // Nhóm lông khi Breed là "Giống khác / giống lai"
 }
 
 // Dải tiêu đề có tranh minh họa (_PageHero). Highlight: cụm chữ trong tiêu đề được gạch chân kiểu nét cọ (.u-brush).

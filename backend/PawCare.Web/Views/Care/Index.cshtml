@@ -10,6 +10,8 @@
     var cho = f.Species != PetSpecies.Meo;
     var inv = System.Globalization.CultureInfo.InvariantCulture;
     string Px(double v) => Math.Round(v, 1).ToString("0.#", inv);
+    var nhacGiong = ViewBag.NhacGiong == true;
+    string loi(string k) => Model.FieldErrors.TryGetValue(k, out var m) ? m : null;
 }
 @functions {
     static string Vnd(decimal d) => CareMapLayout.Vnd(d);
@@ -25,7 +27,7 @@
 
 @* Gửi bằng GET để đường dẫn kết quả mở lại được; go=1 báo là đã bấm xem *@
 <section aria-labelledby="lt-form-tieu-de">
-<form method="get" asp-controller="Care" asp-action="Index" class="lt-form pc-form">
+<form method="get" asp-controller="Care" asp-action="Index" class="lt-form pc-form" novalidate>
     <input type="hidden" name="go" value="1" />
     <div class="lt-form__dau">
         <h2 id="lt-form-tieu-de">Thông tin bé</h2>
@@ -38,7 +40,10 @@
                     <ul>
                         @foreach (var p in pets)
                         {
-                            <li><a href="@Url.Action("Index", "Care", new { go = 1, Species = (int)p.Species, Breed = p.Breed, WeightText = p.WeightKg.ToString("0.##", inv), Coat = (int)p.Coat })">@p.Name <span>· @(p.Species == PetSpecies.Meo ? "mèo" : "chó"), @p.WeightKg.ToString("0.##", inv) kg</span></a></li>
+                            var coGiong = CareBreeds.Find(p.Species, p.Breed) != null;
+                            <li><a href="@(coGiong
+                                ? Url.Action("Index", "Care", new { go = 1, PetId = p.Id, Species = (int)p.Species, Breed = CareBreeds.Find(p.Species, p.Breed).Name, WeightText = p.WeightKg.ToString("0.##", inv), Coat = (int)p.Coat })
+                                : Url.Action("Index", "Care", new { hs = 1, PetId = p.Id, Species = (int)p.Species, WeightText = p.WeightKg.ToString("0.##", inv), Coat = (int)p.Coat, Group = CareBreeds.SuggestGroupKey(p.Species, p.Coat) }))">@p.Name <span>· @(p.Species == PetSpecies.Meo ? "mèo" : "chó"), @p.WeightKg.ToString("0.##", inv) kg</span></a></li>
                         }
                     </ul>
                 </details>
@@ -59,18 +64,36 @@
             </div>
         </fieldset>
         <div class="lt-truong">
-            <label for="Breed">Giống</label>
+            <label for="Breed">Giống <span class="req" aria-hidden="true">*</span></label>
             <div class="lt-tim">
-                <input id="Breed" name="Breed" class="form-control" value="@f.Breed" placeholder="Gõ để tìm, ví dụ Poodle" autocomplete="off" maxlength="50" />
+                <input id="Breed" name="Breed" class="form-control@(loi("Breed") != null ? " is-invalid" : "")" value="@f.Breed" placeholder="Gõ để tìm, ví dụ Poodle" autocomplete="off" maxlength="50" data-khac="1" required aria-required="true"
+                       aria-describedby="Breed-err" aria-invalid="@(loi("Breed") != null ? "true" : "false")" />
                 <partial name="_GoiYGiong" />
             </div>
+            <p class="form-error" id="Breed-err" @(loi("Breed") == null && !nhacGiong ? "hidden" : null)>@(loi("Breed") ?? (nhacGiong ? "Chọn giống để xem lộ trình." : null))</p>
+        </div>
+        <div class="lt-truong" id="lt-nhom" @(CareBreeds.IsOtherBreed(f.Breed) ? null : "hidden")>
+            <label for="Group">Nhóm lông <span class="req" aria-hidden="true">*</span></label>
+            <select id="Group" name="Group" class="form-control" aria-required="true" aria-describedby="Group-err" aria-invalid="@(loi("Group") != null ? "true" : "false")">
+                <option value="">Chọn nhóm lông</option>
+                @foreach (var sp in new[] { PetSpecies.Cho, PetSpecies.Meo })
+                {
+                    foreach (var og in CareBreeds.OtherGroups(sp))
+                    {
+                        <option value="@og.Key" data-loai="@((int)sp)" selected="@(f.Group == og.Key)">@og.Label</option>
+                    }
+                }
+            </select>
+            <p class="form-error" id="Group-err" @(loi("Group") == null ? "hidden" : null)>@loi("Group")</p>
         </div>
         <div class="lt-truong">
             <label for="WeightText">Cân nặng <span class="req" aria-hidden="true">*</span></label>
             <div class="lt-kg">
-                <input id="WeightText" name="WeightText" class="form-control" value="@f.WeightText" placeholder="6.5" inputmode="decimal" required aria-required="true" aria-describedby="lt-kg-dv" />
+                <input id="WeightText" name="WeightText" class="form-control lt-kg-in@(loi("WeightText") != null ? " is-invalid" : "")" value="@f.WeightText" placeholder="VD: 6,5" inputmode="decimal" required aria-required="true"
+                       aria-describedby="lt-kg-dv WeightText-err" aria-invalid="@(loi("WeightText") != null ? "true" : "false")" />
                 <span id="lt-kg-dv" aria-hidden="true">kg</span>
             </div>
+            <p class="form-error" id="WeightText-err" @(loi("WeightText") == null ? "hidden" : null)>@loi("WeightText")</p>
         </div>
         <fieldset class="lt-truong">
             <legend>Lông <span class="req" aria-hidden="true">*</span></legend>
@@ -96,7 +119,7 @@
         <ul class="mb-0">@foreach (var e in Model.Errors) { <li>@e</li> }</ul>
     </div>
 }
-else if (Model.Submitted && map != null)
+else if (Model.Submitted && map != null && Model.FieldErrors.Count == 0)
 {
     var g = Model.Group;
     var trongKhung = Model.Milestones.Where(m => !m.Outside).ToList();
@@ -116,6 +139,7 @@ else if (Model.Submitted && map != null)
             <div>
                 <p class="lt-nho-xanh">Hành trình của bé @tenBe · <span class="nowrap">@Model.WeightKg.ToString("0.##") kg</span></p>
                 <h2 id="lt-title">90 ngày tới: @cauTieu</h2>
+                <p class="lt-khoang">Tắm mỗi @g.BathRange@(g.TrimRange != null ? $" · {(g.TrimTitle.StartsWith("Tỉa") ? "Tỉa gọn" : "Cắt tỉa")} mỗi {g.TrimRange}" : "")</p>
             </div>
             <p class="lt-tong-bo" id="lt-tong">Dự kiến <strong>@Vnd(Model.Total)</strong></p>
         </div>
@@ -123,6 +147,7 @@ else if (Model.Submitted && map != null)
             <strong>@g.Name</strong>@(Model.UnknownBreed ? " (chưa rõ giống, tính theo độ dài lông)" : ""):
             tắm mỗi @g.BathDays ngày@(g.TrimDays > 0 ? $", {(g.TrimTitle.StartsWith("Tỉa") ? "tỉa gọn" : "cắt tỉa")} mỗi {g.TrimDays} ngày" : g.Key == "cho-kep" ? ", chỉ tỉa gọn khi cần (không cạo)" : ", không cần cắt tỉa")
             – chu kỳ tham khảo.
+            @if (g.Key.StartsWith("meo-")) { <br /><span>Mèo tự giữ vệ sinh nên không cần tắm dày. Lịch tắm là gợi ý của PawCare; hỏi bác sĩ thú y nếu bé có vấn đề về da.</span> }
         </p>
 
         @if (Model.Restarted)
@@ -221,6 +246,20 @@ else if (Model.Submitted && map != null)
         </div>
     </section>
 }
+
+<details class="faq-item lt-nguon">
+    <summary>Nguồn tham khảo</summary>
+    <p class="lt-nguon__loi">Chu kỳ chỉ để tham khảo, tuỳ từng bé và tư vấn của bác sĩ thú y.</p>
+    <ul class="lt-nguon__ds">
+        @foreach (var s in CareSources.All)
+        {
+            <li>
+                <a href="@s.Url" target="_blank" rel="noopener noreferrer">@s.Name<svg class="ti" aria-hidden="true"><use href="#ti-external-link" /></svg><span class="visually-hidden"> (mở trong tab mới)</span></a>
+                <span class="lt-nguon__chu-de">@s.Topic</span>
+            </li>
+        }
+    </ul>
+</details>
 </div>
 
 @section Scripts {

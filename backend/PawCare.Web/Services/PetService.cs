@@ -200,3 +200,23 @@ public class PetService(ApplicationDbContext db) : IPetService
         pet.AgeRecordedOn = homNay;
     }
 }
+
+// Giới hạn chống lạm dụng khi tạo hồ sơ bé (F1: chặn lạm dụng). Kiểm tra ở máy chủ, dùng cho cả trang Hồ sơ bé và "Thêm nhanh bé".
+public static class PetLimits
+{
+    public const int MaxActivePets = 10;     // Số bé đang dùng tối đa mỗi tài khoản
+    public const int MaxCreatesPerMinute = 5; // Số bé tạo trong 1 phút (tính cả bé đã xóa, chặn vòng tạo rồi xóa)
+
+    // Trả về câu báo lỗi nếu vượt giới hạn, không thì null
+    public static async Task<string> CheckCreateAsync(ApplicationDbContext db, string userId)
+    {
+        var active = await db.Pets.CountAsync(p => p.OwnerId == userId && p.IsActive);
+        if (active >= MaxActivePets)
+            return $"Mỗi tài khoản tối đa {MaxActivePets} bé. Hãy xóa hồ sơ không dùng nữa trước khi thêm.";
+        var tu = DateTime.Now.AddMinutes(-1);
+        var gan = await db.Pets.CountAsync(p => p.OwnerId == userId && p.CreatedAt >= tu);
+        if (gan >= MaxCreatesPerMinute)
+            return "Bạn thêm bé quá nhanh. Vui lòng thử lại sau ít phút.";
+        return null;
+    }
+}

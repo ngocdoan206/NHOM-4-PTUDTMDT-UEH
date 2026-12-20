@@ -2,6 +2,7 @@
     Ô "Thêm nhanh bé" trên trang Đặt lịch: lưu hồ sơ bé tối thiểu (tên, loài, cân nặng, lông) bằng Booking/ThemNhanhBe,
     rồi booking-wizard.js tự chọn bé vừa thêm. Muốn nhập thêm giống, tuổi, lưu ý thì vào trang Hồ sơ bé.
 *@
+@using PawCare.Web.Services
 @model QuickAddPrefill
 <div class="bk-quick" id="quick-add" @(Model == null ? "hidden" : null) data-url="@Url.Action("ThemNhanhBe", "Booking")">
     <div class="bk-quick__head">
@@ -21,6 +22,26 @@
                    value="@(Model?.WeightKg?.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
             <p class="form-error" id="qa-weight-err" hidden></p>
         </div>
+        <div class="field">
+            <label for="qa-breed">Giống <span class="optional">(không bắt buộc)</span></label>
+            <input id="qa-breed" list="qa-breed-list" maxlength="50" autocomplete="off" value="@Model?.Breed" aria-describedby="qa-breed-err" />
+            <datalist id="qa-breed-list"></datalist>
+            <p class="form-error" id="qa-breed-err" hidden></p>
+        </div>
+        <div class="field" id="qa-group-wrap" hidden>
+            <label for="qa-group">Nhóm lông <span class="req" aria-hidden="true">*</span></label>
+            <select id="qa-group" aria-describedby="qa-group-err">
+                <option value="">Chọn nhóm lông</option>
+                @foreach (var sp in new[] { PetSpecies.Cho, PetSpecies.Meo })
+                {
+                    foreach (var og in CareBreeds.OtherGroups(sp))
+                    {
+                        <option value="@og.Key" data-loai="@((int)sp)" selected="@(Model?.Group == og.Key)">@og.Label</option>
+                    }
+                }
+            </select>
+            <p class="form-error" id="qa-group-err" hidden></p>
+        </div>
         <fieldset class="field bk-seg">
             <legend>Loài <span class="req" aria-hidden="true">*</span></legend>
             <label><input type="radio" name="qa-species" value="1" checked="@(Model == null || Model.Species != 2)" /> Chó</label>
@@ -32,6 +53,7 @@
             <label><input type="radio" name="qa-coat" value="2" checked="@(Model != null && Model.Coat == 2)" /> Dài</label>
         </fieldset>
     </div>
+    <script type="application/json" id="qa-breed-data">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(CareBreeds.All.Select(b => new { n = b.Name, l = (int)b.Species })))</script>
     <p class="form-error" id="qa-error" role="alert" hidden></p>
     <div class="bk-row">
         <button type="button" class="btn btn-ghost" id="qa-cancel">Hủy</button>

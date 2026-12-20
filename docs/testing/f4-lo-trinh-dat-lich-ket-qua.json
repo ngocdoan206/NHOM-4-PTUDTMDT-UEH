@@ -1,0 +1,149 @@
+[
+ {
+  "buoc": "Lộ trình: cân nặng để trống, gợi ý \"VD: 6,5\"",
+  "ok": true
+ },
+ {
+  "buoc": "Lộ trình: thiếu giống và cân nặng thì báo lỗi dưới từng ô",
+  "ok": true
+ },
+ {
+  "buoc": "Lộ trình: giống ngoài danh sách bị từ chối",
+  "ok": true
+ },
+ {
+  "buoc": "Lộ trình: giống lai + nhóm xoăn ra bản đồ, có dòng khoảng",
+  "ok": true
+ },
+ {
+  "buoc": "axe Lộ trình (có kết quả): không có lỗi tương phản",
+  "ok": true,
+  "chiTiet": "[]"
+ },
+ {
+  "buoc": "axe Lộ trình (có kết quả): tổng số nhóm lỗi WCAG A/AA",
+  "ok": true,
+  "chiTiet": "[]"
+ },
+ {
+  "buoc": "Nút Đặt lịch mang loài, giống, cân nặng, lông, nhóm, ngày, dịch vụ",
+  "ok": true,
+  "chiTiet": "/Booking?serviceIds=1&species=1&weightKg=6.5&coat=1&breed=Gi%E1%BB%91ng%20kh%C3%A1c%20%2F%20gi%E1%BB%91ng%20lai&group=cho-xoan&ngay=2027-01-16"
+ },
+ {
+  "buoc": "Đặt lịch: \"Thêm nhanh bé\" mở sẵn, điền sẵn cân nặng, giống, nhóm",
+  "ok": true
+ },
+ {
+  "buoc": "axe Đặt lịch bước 1 (thêm nhanh bé): không có lỗi tương phản",
+  "ok": true,
+  "chiTiet": "[]"
+ },
+ {
+  "buoc": "axe Đặt lịch bước 1 (thêm nhanh bé): tổng số nhóm lỗi WCAG A/AA",
+  "ok": true,
+  "chiTiet": "[]"
+ },
+ {
+  "buoc": "Đặt lịch: lưu bé và chọn ngay (có khối dịch vụ của bé)",
+  "ok": true
+ },
+ {
+  "buoc": "Hồ sơ bé lưu Giống khác và cân nặng 6,5",
+  "ok": true,
+  "chiTiet": "Gi?ng kh�c / gi?ng lai|6.50"
+ },
+ {
+  "buoc": "Lấy Miu: nút Đặt lịch mang đúng petId của Miu",
+  "ok": true,
+  "chiTiet": "/Booking?serviceIds=1&petId=7&ngay=2027-01-30"
+ },
+ {
+  "buoc": "Đặt lịch bước 1: Miu đã chọn sẵn và dịch vụ chọn sẵn",
+  "ok": true
+ },
+ {
+  "buoc": "axe Đặt lịch bước 1 (Miu chọn sẵn): không có lỗi tương phản",
+  "ok": true,
+  "chiTiet": "[]"
+ },
+ {
+  "buoc": "axe Đặt lịch bước 1 (Miu chọn sẵn): tổng số nhóm lỗi WCAG A/AA",
+  "ok": true,
+  "chiTiet": "[]"
+ },
+ {
+  "buoc": "Đặt lịch với petId của khách khác: không chọn sẵn",
+  "ok": true
+ },
+ {
+  "buoc": "Đặt lịch với petId của khách khác: không lộ tên bé",
+  "ok": true
+ },
+ {
+  "buoc": "Chưa đăng nhập: chuyển về đăng nhập, giữ nguyên chuỗi truy vấn",
+  "ok": true
+ },
+ {
+  "buoc": "Sau đăng nhập quay lại đúng bước Đặt lịch với dữ liệu",
+  "ok": true
+ },
+ {
+  "buoc": "Voucher chưa dùng của khách Bạc có sẵn trong demo",
+  "ok": true
+ },
+ {
+  "buoc": "Giữ chỗ 10 phút thành công, sang trang xác nhận",
+  "ok": true,
+  "chiTiet": "http://localhost:5199/Booking/Held/12"
+ },
+ {
+  "buoc": "Áp voucher: báo đã áp mã và có dòng giảm giá",
+  "ok": true
+ },
+ {
+  "buoc": "Server tính giảm giá: Tổng = Tạm tính - Giảm",
+  "ok": true,
+  "chiTiet": "PC261219317807 / 180000 / 10000 / 170000"
+ },
+ {
+  "buoc": "Xác nhận trả tại tiệm: đơn Đã xác nhận (Status=2)",
+  "ok": true,
+  "chiTiet": "Status=2"
+ },
+ {
+  "buoc": "Hủy đơn: trạng thái Đã hủy (Status=7)",
+  "ok": true,
+  "chiTiet": "Status=7"
+ },
+ {
+  "buoc": "Hủy đơn trả lại lượt dùng voucher",
+  "ok": true,
+  "chiTiet": "UsedCount=0"
+ },
+ {
+  "buoc": "Liên kết nguồn https://www.akc.org/expert-advice/health/how-to-groom-a-standard-poodle/",
+  "ok": true,
+  "chiTiet": "HTTP 200"
+ },
+ {
+  "buoc": "Liên kết nguồn https://vcahospitals.com/know-your-pet/grooming-and-coat-care-for-your-cat",
+  "ok": true,
+  "chiTiet": "HTTP 200"
+ },
+ {
+  "buoc": "Liên kết nguồn https://www.cats.org.uk/cats-blog/should-i-bathe-my-cat",
+  "ok": true,
+  "chiTiet": "HTTP 200"
+ },
+ {
+  "buoc": "axe Lộ trình (form, khối nguồn mở): không có lỗi tương phản",
+  "ok": true,
+  "chiTiet": "[]"
+ },
+ {
+  "buoc": "axe Lộ trình (form, khối nguồn mở): tổng số nhóm lỗi WCAG A/AA",
+  "ok": true,
+  "chiTiet": "[]"
+ }
+]

@@ -27,6 +27,7 @@ public class KhoaDangNhapTests : IAsyncLifetime
                   ?? "Server=(localdb)\\mssqllocaldb;Trusted_Connection=True;TrustServerCertificate=True";
         var services = new ServiceCollection();
         services.AddLogging();
+        services.Configure<IdentityOptions>(o => o.Stores.MaxLengthForKeys = 128);   // giống ứng dụng thật (xem TestDbOptions)
         services.AddDbContext<ApplicationDbContext>(o => o.UseSqlServer($"{goc};Database=PawCare_Test_{Guid.NewGuid():N}"));
         services.AddIdentityCore<ApplicationUser>(o => KhoaDangNhap.CauHinh(o.Lockout))
             .AddEntityFrameworkStores<ApplicationDbContext>();

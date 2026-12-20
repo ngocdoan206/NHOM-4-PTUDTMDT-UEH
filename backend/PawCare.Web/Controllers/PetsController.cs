@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using PawCare.Web.Data;
 using PawCare.Web.Models;
 using PawCare.Web.Services;
 using PawCare.Web.ViewModels;
@@ -12,10 +13,12 @@ namespace PawCare.Web.Controllers;
 public class PetsController : Controller
 {
     private readonly IPetService _petService;
+    private readonly ApplicationDbContext _db;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public PetsController(IPetService petService, UserManager<ApplicationUser> userManager)
+    public PetsController(IPetService petService, UserManager<ApplicationUser> userManager, ApplicationDbContext db)
     {
+        _db = db;
         _petService = petService;
         _userManager = userManager;
     }
@@ -38,6 +41,8 @@ public class PetsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(PetFormViewModel model)
     {
+        if (ModelState.IsValid && await PetLimits.CheckCreateAsync(_db, CurrentUserId) is { } gioiHan)
+            ModelState.AddModelError(string.Empty, gioiHan);
         if (!ModelState.IsValid)
         {
             model.SuggestedBreeds = await _petService.GetSuggestedBreedsAsync();

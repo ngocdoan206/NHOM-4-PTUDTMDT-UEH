@@ -633,12 +633,43 @@
     if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
   }
 
+  // Giống: gợi ý theo loài bằng datalist; "Giống khác / giống lai" thì hiện ô Nhóm lông
+  const KHAC = 'Giống khác / giống lai';
+  const qaBreeds = JSON.parse($('qa-breed-data').textContent);
+  const qaLoai = function () { return document.querySelector('input[name=qa-species]:checked').value; };
+  function qaCapNhatGiong() {
+    const dl = $('qa-breed-list');
+    dl.textContent = '';
+    qaBreeds.filter(function (b) { return String(b.l) === qaLoai(); }).concat([{ n: KHAC }]).forEach(function (b) {
+      const o = document.createElement('option');
+      o.value = b.n;
+      dl.appendChild(o);
+    });
+    const khac = $('qa-breed').value.trim() === KHAC;
+    $('qa-group-wrap').hidden = !khac;
+    Array.prototype.forEach.call($('qa-group').options, function (o) {
+      if (!o.value) return;
+      o.hidden = o.disabled = o.dataset.loai !== qaLoai();
+      if (o.disabled && o.selected) $('qa-group').value = '';
+    });
+  }
+  $('qa-breed').addEventListener('input', qaCapNhatGiong);
+  document.querySelectorAll('input[name=qa-species]').forEach(function (r) { r.addEventListener('change', qaCapNhatGiong); });
+  qaCapNhatGiong();
+
   $('qa-save').addEventListener('click', function () {
     const name = $('qa-name').value.trim();
     const weight = $('qa-weight').value;
     qaFieldError('qa-name', name ? '' : 'Vui lòng nhập tên bé.');
     const w = parseFloat(weight);
     qaFieldError('qa-weight', w >= 1 && w <= 70 ? '' : 'Cân nặng phải từ 1 kg đến 70 kg.');
+    // Giống nếu có phải nằm trong danh sách; Giống khác thì phải chọn nhóm lông
+    const giong = $('qa-breed').value.trim();
+    const hopLe = !giong || giong === KHAC || qaBreeds.some(function (b) { return String(b.l) === qaLoai() && b.n.toLowerCase() === giong.toLowerCase(); });
+    qaFieldError('qa-breed', hopLe ? '' : 'Chọn giống trong danh sách.');
+    const thieuNhom = giong === KHAC && !$('qa-group').value;
+    qaFieldError('qa-group', thieuNhom ? 'Chọn nhóm lông.' : '');
+    if (!hopLe || thieuNhom) return;
     if (!name || !(w >= 1 && w <= 70)) return;
 
     const fd = new FormData();
@@ -646,6 +677,8 @@
     fd.append('Species', document.querySelector('input[name=qa-species]:checked').value);
     fd.append('WeightKg', String(w));
     fd.append('Coat', document.querySelector('input[name=qa-coat]:checked').value);
+    if (giong) fd.append('Breed', giong);
+    if (giong === KHAC) fd.append('Group', $('qa-group').value);
     fd.append('__RequestVerificationToken', document.querySelector('#hold-form input[name=__RequestVerificationToken]').value);
 
     const save = $('qa-save');

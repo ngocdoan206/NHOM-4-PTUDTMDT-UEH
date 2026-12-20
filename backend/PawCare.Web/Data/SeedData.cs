@@ -36,7 +36,12 @@ public static class SeedData
         await SeedVouchersAsync(db, seedDir);
         await SeedSimpleTableAsync<Banner>(db, seedDir, "banners.json");
         await SeedAdminAsync(services, config, logger);
-        await SeedDemoReviewsAsync(services, db, config, logger);
+        // Dữ liệu demo (đánh giá mẫu, tài khoản @pawcare.test): chỉ chạy ở Development hoặc khi Seed:Demo:Enabled = true
+        if (SeedDemo.DuocPhepChay(env, config))
+        {
+            await SeedDemoReviewsAsync(services, db, config, logger);
+            await SeedDemo.ChayAsync(services, config, logger);
+        }
     }
 
     // Danh mục và mặt hàng: danh mục con lấy từ cột "category", nhóm (danh mục cha) lấy từ cột "group" trong products.json

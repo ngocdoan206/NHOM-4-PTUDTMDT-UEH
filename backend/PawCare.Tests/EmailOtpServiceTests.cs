@@ -26,9 +26,7 @@ public class EmailOtpServiceTests : IDisposable
 
     public EmailOtpServiceTests()
     {
-        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlServer($"{ChuoiKetNoiGoc};Database={_tenCsdl}")
-            .Options;
+        var options = TestDbOptions.Tao($"{ChuoiKetNoiGoc};Database={_tenCsdl}");
         _db = new ApplicationDbContext(options);
         _db.Database.EnsureCreated();
 

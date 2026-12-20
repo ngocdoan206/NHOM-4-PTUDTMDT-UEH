@@ -26,7 +26,7 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
     public async Task<IActionResult> Index(int? serviceId, List<int> serviceIds, int? petId = null, PetSpecies? species = null,
                                            decimal? weightKg = null, CoatLength? coat = null, List<string> chon = null,
                                            CachXep? cach = null, int groomerId = 0, string ngay = null, int? datTiep = null,
-                                           string gio = null)
+                                           string gio = null, string breed = null, string group = null)
     {
         var now = BookingRules.Now();
         var vm = await BuildPageAsync(now);
@@ -35,6 +35,8 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
             .Distinct().Where(id => vm.Services.Any(s => s.Id == id)).Take(BookingRules.MaxServicesPerPet).ToList();
 
         if (DocNgay(ngay) is { } d && d >= vm.MinDate && d <= vm.MaxDate) p.Ngay = d.ToString("yyyy-MM-dd");
+        // Có gửi ngày nhưng không đặt được (quá khứ, quá hạn, không tồn tại): không chọn sẵn, báo một dòng
+        else if (!string.IsNullOrWhiteSpace(ngay)) p.ThongBaoNgay = "Ngày bạn chọn không đặt được. Vui lòng chọn ngày khác.";
         // Trợ lý gửi kèm giờ để chọn sẵn mốc; trang vẫn kiểm tra mốc đó còn trống không
         if (p.Ngay != null && TimeOnly.TryParseExact(gio, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var t))
             p.Gio = t.ToString("HH:mm", CultureInfo.InvariantCulture);
@@ -71,9 +73,15 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
         else if (species != null && Enum.IsDefined(species.Value))
         {
             // Từ Báo giá mà chưa chọn hồ sơ bé: mở ô "Thêm nhanh bé" điền sẵn loài, cân nặng, lông
+            // Giống và nhóm lông chỉ nhận khi nằm trong danh sách CareBreeds, còn lại bỏ qua
+            var breedInfo = CareBreeds.Find(species.Value, breed);
+            var laKhac = CareBreeds.IsOtherBreed(breed);
+            var breedHopLe = breedInfo?.Name ?? (laKhac ? CareBreeds.OtherBreed : null);
+            var groupHopLe = laKhac && CareBreeds.FindGroup(species.Value, group) != null ? group : null;
             p.ThemNhanh = new QuickAddPrefill((int)species.Value,
                 weightKg is >= 1m and <= 70m ? weightKg : null,
-                coat != null && Enum.IsDefined(coat.Value) ? (int)coat.Value : (int)CoatLength.Ngan);
+                coat != null && Enum.IsDefined(coat.Value) ? (int)coat.Value : (int)CoatLength.Ngan,
+                breedHopLe, groupHopLe);
             p.DichVuCho = dichVu;
         }
         else p.DichVuCho = dichVu;
@@ -219,8 +227,25 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
         if (form.WeightKg < 1m || form.WeightKg > 70m)
             return BadRequest(new { ok = false, field = "weight", message = "Cân nặng phải từ 1 kg đến 70 kg." });
         if (!Enum.IsDefined(form.Coat)) return BadRequest(new { ok = false, field = "coat", message = "Vui lòng chọn độ dài lông." });
+        if (await PetLimits.CheckCreateAsync(db, UserId) is { } gioiHan) return BadRequest(new { ok = false, field = "name", message = gioiHan });
+        // Giống không bắt buộc ở đây, nhưng nếu có thì phải nằm trong danh sách; "Giống khác" cần nhóm lông
+        string breed = null;
+        if (!string.IsNullOrWhiteSpace(form.Breed))
+        {
+            if (CareBreeds.IsOtherBreed(form.Breed))
+            {
+                if (CareBreeds.FindGroup(form.Species, form.Group) == null)
+                    return BadRequest(new { ok = false, field = "group", message = "Chọn nhóm lông." });
+                breed = CareBreeds.OtherBreed;
+            }
+            else
+            {
+                breed = CareBreeds.Find(form.Species, form.Breed)?.Name;
+                if (breed == null) return BadRequest(new { ok = false, field = "breed", message = "Chọn giống trong danh sách." });
+            }
+        }
 
-        var pet = new Pet { OwnerId = UserId, Name = name, Species = form.Species, WeightKg = form.WeightKg, Coat = form.Coat, IsActive = true };
+        var pet = new Pet { OwnerId = UserId, Name = name, Species = form.Species, Breed = breed, WeightKg = form.WeightKg, Coat = form.Coat, IsActive = true };
         db.Pets.Add(pet);
         await db.SaveChangesAsync();
         return Json(new { ok = true, pet = new BookingPetItem(pet.Id, pet.Name, pet.Species, pet.WeightKg, pet.Coat) });
