@@ -13,6 +13,16 @@ namespace PawCare.Web.Data;
 public static class SeedDemo
 {
     public const string EmailDuoi = "@pawcare.test";
+    public const string EmailKhachDemo = "khachdemo@pawcare.vn";   // Tài khoản khách demo chính, do SeedData.SeedDemoReviewsAsync tạo
+
+    // Mã giảm giá công khai để trình diễn (không phụ thuộc tài khoản). Mọi mã dùng được cho cả đơn hàng lẫn đặt lịch,
+    // vì hệ thống không giới hạn mã theo loại đơn. Ngày hiệu lực tính từ ngày chạy seed, nên mã còn dùng được khi chạy lại.
+    public const string MaPhanTram = "DEMO10";            // Giảm 10%, tối đa 50.000 ₫, không đòi đơn tối thiểu
+    public const string MaSoTien = "DEMO50K";             // Giảm 50.000 ₫ cho đơn từ 100.000 ₫
+    public const string MaDonToiThieu = "DEMODON500";     // Giảm 15%, tối đa 100.000 ₫, đơn từ 500.000 ₫ (để thấy lỗi chưa đủ đơn)
+    public const string MaHetHan = "DEMOHETHAN";          // Đã hết hạn từ hôm qua (để thấy lỗi hết hạn)
+    public const string MaHetLuot = "DEMOHETLUOT";        // Đã dùng hết lượt (để thấy lỗi hết lượt)
+    public static readonly string[] CacMaDemo = [MaPhanTram, MaSoTien, MaDonToiThieu, MaHetHan, MaHetLuot];
 
     // Seed demo (cũ lẫn mới) chỉ chạy khi môi trường là Development hoặc bật Seed:Demo:Enabled
     public static bool DuocPhepChay(IHostEnvironment env, IConfiguration config) =>
@@ -22,6 +32,9 @@ public static class SeedDemo
 
     public static async Task ChayAsync(IServiceProvider services, IConfiguration config, ILogger logger)
     {
+        // Mã giảm giá demo không cần tài khoản nên đồng bộ trước, kể cả khi chưa đặt mật khẩu demo
+        await DongBoMaGiamGiaAsync(services.GetRequiredService<ApplicationDbContext>());
+
         var password = config["Seed:DemoCustomerPassword"];
         if (string.IsNullOrWhiteSpace(password)) return;
 
@@ -54,6 +67,17 @@ public static class SeedDemo
         var db = services.GetRequiredService<ApplicationDbContext>();
         if (bac != null) await LichSuBacAsync(db, loyalty, bac.Id);
         if (vang != null) await LichSuVangAsync(db, loyalty, vang.Id);
+
+        // Khách demo chính: chỉ bổ sung dữ liệu còn thiếu, không tạo lại tài khoản và không đổi mật khẩu
+        var khachDemo = await users.FindByEmailAsync(EmailKhachDemo);
+        if (khachDemo != null)
+        {
+            await TaoBeAsync(pets, khachDemo.Id, new("Mochi", PetSpecies.Cho, "Poodle", 4m, CoatLength.Dai, 2, 4));
+            await TaoBeAsync(pets, khachDemo.Id, new("Xám", PetSpecies.Meo, "Anh lông ngắn", 5m, CoatLength.Ngan, 3, 4));
+            await LichSuKhachDemoAsync(db, loyalty, khachDemo.Id);
+            // Hạng Bạc ổn định, điểm dùng được, thu hồi điểm và voucher đổi sẵn: dùng chung cơ chế với cờ production Seed:KhachDemo
+            await SeedKhachDemo.NapAsync(services, khachDemo.Id, logger);
+        }
 
         // Quản trị demo: chỉ tạo khi hệ thống chưa có tài khoản Admin nào, không đụng tài khoản hiện có
         if (await roles.RoleExistsAsync(SeedData.AdminRole) && (await users.GetUsersInRoleAsync(SeedData.AdminRole)).Count == 0)
@@ -178,6 +202,68 @@ public static class SeedDemo
 
         // Đổi điểm lấy một voucher chưa dùng (qua service thật, có đủ kiểm tra)
         await loyalty.DoiDiemAsync(userId, LoyaltyRules.DiemToiThieuDoi);
+    }
+
+    // Tạo hoặc cập nhật các mã demo theo khóa Code. Chạy lại không nhân đôi; ngày hiệu lực được tính lại từ hôm nay.
+    // Lượt đã dùng (UsedCount) của mã thường được giữ nguyên, riêng mã "hết lượt" luôn được đặt lại về đủ lượt đã dùng.
+    private static async Task DongBoMaGiamGiaAsync(ApplicationDbContext db)
+    {
+        var homNay = BookingRules.Now().Date;
+        DateTime Cuoi(int ngay) => homNay.AddDays(ngay).AddHours(23).AddMinutes(59).AddSeconds(59);
+        var mau = new[]
+        {
+            new Voucher { Code = MaPhanTram, DiscountType = DiscountType.PhanTram, Value = 10, MaxDiscount = 50_000, MinOrder = 0, StartAt = homNay.AddDays(-1), EndAt = Cuoi(90) },
+            new Voucher { Code = MaSoTien, DiscountType = DiscountType.SoTien, Value = 50_000, MinOrder = 100_000, StartAt = homNay.AddDays(-1), EndAt = Cuoi(90) },
+            new Voucher { Code = MaDonToiThieu, DiscountType = DiscountType.PhanTram, Value = 15, MaxDiscount = 100_000, MinOrder = 500_000, StartAt = homNay.AddDays(-1), EndAt = Cuoi(90) },
+            new Voucher { Code = MaHetHan, DiscountType = DiscountType.PhanTram, Value = 10, MaxDiscount = 50_000, MinOrder = 0, StartAt = homNay.AddDays(-30), EndAt = Cuoi(-1) },
+            new Voucher { Code = MaHetLuot, DiscountType = DiscountType.SoTien, Value = 30_000, MinOrder = 0, StartAt = homNay.AddDays(-1), EndAt = Cuoi(90), UsageLimit = 5, UsedCount = 5 }
+        };
+        var daCo = await db.Vouchers.Where(v => CacMaDemo.Contains(v.Code)).ToDictionaryAsync(v => v.Code);
+        foreach (var m in mau)
+        {
+            if (!daCo.TryGetValue(m.Code, out var v)) { db.Vouchers.Add(m); continue; }
+            v.DiscountType = m.DiscountType; v.Value = m.Value; v.MaxDiscount = m.MaxDiscount; v.MinOrder = m.MinOrder;
+            v.StartAt = m.StartAt; v.EndAt = m.EndAt; v.UsageLimit = m.UsageLimit; v.PerUserLimit = null;
+            v.Audience = VoucherAudience.TatCa; v.IsActive = true; v.OwnerUserId = null; v.Source = VoucherSource.Admin;
+            if (m.Code == MaHetLuot) v.UsedCount = m.UsedCount;
+        }
+        await db.SaveChangesAsync();
+    }
+
+    // Khách demo chính (khachdemo@pawcare.vn): đơn hàng đã giao, lịch đã hoàn thành và sắp tới, điểm dùng được lẫn điểm chờ,
+    // hạng Bạc, thu hồi điểm và voucher đã đổi chưa dùng (hai phần cuối do SeedKhachDemo.NapAsync nạp). Điểm do LoyaltyService tính; mọi đơn cũ hơn 7 ngày nên điểm đã qua thời gian chờ.
+    // Khóa nhận biết là mã đơn DEMO-KD-01 (và bút toán đã có trong sổ điểm), không đếm dòng.
+    private static async Task LichSuKhachDemoAsync(ApplicationDbContext db, LoyaltyService loyalty, string userId)
+    {
+        var groomerId = await db.Groomers.OrderBy(g => g.Id).Select(g => g.Id).FirstOrDefaultAsync();
+        if (groomerId == 0) return;
+
+        if (!await db.Orders.AnyAsync(o => o.Code == "DEMO-KD-01"))
+        {
+            var pets = await db.Pets.Where(p => p.OwnerId == userId && p.IsActive).ToListAsync();
+            var cho = pets.FirstOrDefault(p => p.Name == "Mochi");
+            var meo = pets.FirstOrDefault(p => p.Name == "Xám");
+
+            await using var tx = await db.Database.BeginTransactionAsync();
+            // Ba đơn hàng đã giao cũ hơn 7 ngày (điểm dùng được; đơn 03 sẽ bị hoàn trả) và một đơn 3 ngày trước (điểm đang chờ)
+            foreach (var (ma, ngay, muc) in new[] { ("DEMO-KD-01", 40, 400_000m), ("DEMO-KD-02", 20, 300_000m), ("DEMO-KD-03", 12, 200_000m), ("DEMO-KD-04", 3, 150_000m) })
+            {
+                var luc = Truoc(ngay);
+                var o = await DonSanPhamAsync(db, ma, userId, luc, muc, OrderStatus.HoanTat, DeliveryStatus.DaGiao);
+                await LoyaltyService.GhiNhanHoanTatAsync(db, o, luc);
+                await db.SaveChangesAsync();
+            }
+            if (cho != null)
+            {
+                var xong = await DonLichAsync(db, "DEMO-KD-05", userId, cho, "SPA-006", groomerId, Truoc(30), OrderStatus.HoanTat);   // lịch đã hoàn thành
+                await LoyaltyService.GhiNhanHoanTatAsync(db, xong, Truoc(30));
+            }
+            // Lịch sắp tới: 6 ngày nữa lúc 14:00, khác giờ với lịch demo của khách hạng Bạc để không chồng lịch groomer
+            if (meo != null)
+                await DonLichAsync(db, "DEMO-KD-06", userId, meo, "SPA-001", groomerId, BookingRules.Now().Date.AddDays(6).AddHours(14), OrderStatus.DaXacNhan);
+            await db.SaveChangesAsync();
+            await tx.CommitAsync();
+        }
     }
 
     // Khách hạng Vàng: đạt ngưỡng Vàng từ hơn 7 ngày trước nên có quà Vàng; một đơn bị hoàn trả để thấy điểm bị thu hồi

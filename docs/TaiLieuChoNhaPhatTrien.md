@@ -31,6 +31,7 @@ Khóa bí mật và mật khẩu đặt bằng `dotnet user-secrets`, không ghi
 | `Seed:AdminEmail`, `Seed:AdminPassword` | Tạo tài khoản Admin lúc nạp dữ liệu mẫu | Không có tài khoản Admin |
 | `Seed:DemoCustomerPassword` | Tạo tài khoản khách demo và các đánh giá mẫu; từ 12/2026 còn nạp các tài khoản `@pawcare.test` (xem mục "Dữ liệu demo cục bộ") | Bỏ qua phần này |
 | `Seed:Demo:Enabled` (bổ sung 12/2026) | Đặt `true` để chạy dữ liệu demo ngoài Development; ở Development dữ liệu demo luôn được phép chạy | Production không chạy dữ liệu demo |
+| `Seed:KhachDemo:Enabled` (bổ sung 12/2026) | Đặt `true` để bổ sung dữ liệu cho tài khoản `khachdemo@pawcare.vn` đã có sẵn (xem mục "Dữ liệu demo cục bộ"); bật một lần rồi tắt | Tắt, không nạp gì |
 | `ConnectionStrings:DefaultConnection` (bổ sung 12/2026) | Chuỗi kết nối CSDL; trong repo chỉ có giá trị giữ chỗ | Web không kết nối được CSDL |
 | `Smtp:Host`, `Smtp:Port`, `Smtp:FromName` (bổ sung 12/2026) | Máy chủ, cổng và tên người gửi của email OTP; `appsettings.json` có giá trị mẫu cho Gmail | Dùng giá trị mẫu |
 | `VnPay:BaseUrl`, `VnPay:ReturnPath`, `VnPay:Version` (bổ sung 12/2026) | Địa chỉ cổng sandbox, đường dẫn nhận kết quả, phiên bản API; `appsettings.json` có giá trị mẫu | Dùng giá trị mẫu |
@@ -73,6 +74,22 @@ Bổ sung 12/2026. Dữ liệu demo gồm tài khoản `@pawcare.test` kèm bé,
 | `khachbac@pawcare.test` | Hạng Bạc: 3 bé (Mochi Poodle, Miu mèo lông ngắn, Bơ Corgi), đơn hàng, lịch đã hoàn thành, đã hủy và sắp tới, điểm dùng được và điểm đang chờ 7 ngày, một voucher đổi từ điểm chưa dùng |
 | `khachvang@pawcare.test` | Hạng Vàng: 2 bé (Đậu Shih Tzu, Xám mèo lông dài), một đơn đã hoàn trả để thấy điểm bị thu hồi, có mã quà hạng Vàng |
 
+**Tài khoản khách demo chính `khachdemo@pawcare.vn`** (tài khoản có trong báo cáo đã nộp, do phần đánh giá mẫu tạo). Khi chạy demo cục bộ, tài khoản này được bổ sung: 2 bé (Mochi Poodle, Xám mèo Anh lông ngắn), hạng Bạc, điểm dùng được, điểm đang chờ, một lần thu hồi điểm, một voucher đổi sẵn chưa dùng, 4 đơn hàng đã giao, một lịch đã hoàn thành và một lịch sắp tới. Không đổi mật khẩu, không tạo lại tài khoản đã có.
+
+**Mã giảm giá công khai để trình diễn** (tạo cùng dữ liệu demo, hạn tính từ ngày chạy; mọi mã dùng được cho cả đơn hàng lẫn đặt lịch vì hệ thống không giới hạn mã theo loại đơn):
+
+| Mã | Loại | Điều kiện |
+|---|---|---|
+| `DEMO10` | Giảm 10%, tối đa 50.000 ₫ | Không đòi đơn tối thiểu |
+| `DEMO50K` | Giảm 50.000 ₫ | Đơn từ 100.000 ₫ |
+| `DEMODON500` | Giảm 15%, tối đa 100.000 ₫ | Đơn từ 500.000 ₫ (đơn nhỏ hơn thấy lỗi chưa đủ đơn) |
+| `DEMOHETHAN` | Mã đã hết hạn từ hôm qua | Để thấy lỗi hết hạn |
+| `DEMOHETLUOT` | Mã đã dùng hết lượt | Để thấy lỗi hết lượt |
+
+**Hạng Bạc ổn định.** Hạng tính theo chi tiêu 12 tháng (không theo điểm) và tác vụ định kỳ hạ hạng sau ân hạn 30 ngày nếu chi tiêu không đủ, nên điều chỉnh điểm của quản trị không giữ được hạng Bạc. Dữ liệu demo đưa khachdemo lên Bạc bằng một bút toán Cộng có tiền tính điểm đúng ngưỡng Bạc, không gắn đơn, ghi chú bắt đầu bằng "Dữ liệu demo khachdemo", không chèn đơn giả. Hạng giữ ổn định trong 12 tháng kể từ lần nạp; sau đó tụt theo đúng luật. Chỉ mục duy nhất (đơn, Cộng) chỉ cho một bút toán Cộng không gắn đơn trong cả CSDL, nên cách này chỉ dùng cho một tài khoản.
+
+**Cờ `Seed:KhachDemo:Enabled` (môi trường thật).** Dùng để khachdemo trên máy chủ thật cũng có bé, hạng Bạc, điểm và voucher đổi sẵn mà không bật dữ liệu demo đầy đủ. Mặc định tắt và không có trong `appsettings.json` hay `appsettings.Production.json` của repo. Bật một lần (biến môi trường hoặc cấu hình riêng của máy chủ), khởi động web, kiểm tra rồi tắt. Khi bật: chỉ khi `khachdemo@pawcare.vn` đã tồn tại (không có thì ghi cảnh báo và bỏ qua, không bao giờ tạo tài khoản); chỉ nạp 2 bé, điểm và hạng Bạc, một voucher gắn riêng cho tài khoản này, lịch sử điểm có cộng và thu hồi; không nạp đơn, lịch, mã giảm giá công khai, không đổi mật khẩu, không chạm tài khoản khác. Chạy lại không nhân đôi (khóa là ghi chú cố định trong sổ điểm); dữ liệu đã bị xóa sau lần đầu không được tạo lại. Không bật `Seed:Demo:Enabled` ở môi trường thật.
+
 Dữ liệu demo không có tài khoản quản trị; tài khoản quản trị do người triển khai tự tạo và giữ bí mật. Điểm và hạng do `LoyaltyService` tính (hằng số trong `LoyaltyRules`); các đơn `DEMO-...` không tính vào doanh thu Dashboard. Một số việc thử nhanh: đăng nhập `khachmoi`, vào Lộ trình, chọn "Giống khác / giống lai", xem lộ trình rồi bấm "Đặt lịch ngày này" (bước 1 mở sẵn "Thêm nhanh bé" đã điền); đăng nhập `khachbac`, mở "Lấy từ hồ sơ bé", chọn Miu rồi đặt lịch (bé và dịch vụ chọn sẵn); đăng nhập `khachvang`, vào Thành viên để thấy điểm đã bị thu hồi một phần mà hạng Vàng vẫn giữ.
 
 ## Chạy web
@@ -94,7 +111,7 @@ dotnet test backend/PawCare.slnx
 dotnet test backend/PawCare.slnx --filter "FullyQualifiedName~LoyaltyRulesTests"   # chỉ một nhóm
 ```
 
-Bản ngày 15/12/2026 có 25 test; từ 12/2026 bộ test có 144 phương thức kiểm thử, chạy thành 228 ca (20/12/2026: đạt hết). Đồng hồ giả lập bằng `FakeTimeProvider` nên không phải chờ thật.
+Bản ngày 15/12/2026 có 25 test; từ 12/2026 bộ test có 156 phương thức kiểm thử, chạy thành 240 ca (20/12/2026: đạt hết). Đồng hồ giả lập bằng `FakeTimeProvider` nên không phải chờ thật.
 
 - **Test hàm thuần và dịch vụ:** điểm và hạng thành viên (`LoyaltyRulesTests`, `LoyaltyHardeningTests`), chu kỳ và bản đồ Lộ trình (`CareCycleTests`, `CareFormTests`, `CareMapLayoutTests`), tuổi của bé (`PetTuoiTests`), OTP, gửi email, khóa đăng nhập, gợi ý tìm kiếm.
 - **Test tích hợp** (`backend/PawCare.Tests/TichHop`): bảo mật và quyền sở hữu, đặt lịch và đua giờ, giá và voucher, Lộ trình sang Đặt lịch, Migrate trên CSDL trống và có dữ liệu cũ, dữ liệu demo, SEO (robots, sitemap, noindex, canonical, một thẻ h1 ở trang tài khoản).
