@@ -128,3 +128,16 @@ Quy ước nhánh và commit ghi ở [README](../README.md); quy ước viết m
 Ở môi trường Production, ứng dụng tự áp migration khi khởi động, vì mạng của nhóm chặn cổng 1433 nên không chạy được lệnh từ máy tới CSDL Somee. Nếu áp migration lỗi, ứng dụng ghi log và dừng, không nạp dữ liệu vào CSDL thiếu bảng. Script `backend/db/deploy.sql` chỉ chứa các bảng Identity của bản khung đầu tiên, giữ để tham khảo.
 
 Ứng dụng nén phản hồi nhưng không nén HTML, vì nén HTML làm Somee không chèn được mã quảng cáo của gói miễn phí.
+
+---
+
+## Cập nhật sau 16/12/2026
+
+> Phần trên giữ nguyên như bản nộp ngày 15/12/2026; phần này chỉ bổ sung điều thay đổi sau đó. Tổng hợp: [CAP_NHAT_SAU_16_12.md](CAP_NHAT_SAU_16_12.md).
+
+Phần này bổ sung cho các mục cài đặt ở trên (đối chiếu với mã ngày 19/12/2026).
+
+- **Cấu hình:** `appsettings.json` chỉ chứa giá trị giữ chỗ, không trỏ sẵn tới LocalDB. Đặt chuỗi kết nối thật bằng `dotnet user-secrets set "ConnectionStrings:DefaultConnection" "..."` (trong thư mục `backend/PawCare.Web`). Các khóa khác: `Smtp:Host`, `Smtp:Port`, `Smtp:User`, `Smtp:Password`, `Smtp:FromName`; `VnPay:BaseUrl`, `VnPay:ReturnPath`, `VnPay:Version`, `VnPay:TmnCode`, `VnPay:HashSecret`; `Seed:AdminEmail`, `Seed:AdminPassword`, `Seed:DemoCustomerPassword`, `Seed:Demo:Enabled`; `Media:IntroVideoYouTubeId`. Không ghi giá trị bí mật vào tài liệu hay mã nguồn.
+- **Mỗi lần `git pull`:** `git pull`, rồi `dotnet ef database update` (Development không tự migrate), rồi `dotnet run`. Quên bước giữa thì gặp lỗi `Invalid column name` hoặc `Invalid object name`.
+- **Dữ liệu demo:** đặt `Seed:DemoCustomerPassword` để nạp tài khoản `@pawcare.test`; chỉ chạy ở Development hoặc khi `Seed:Demo:Enabled = true` (xem [DEMO.md](DEMO.md)).
+- **Kiểm thử:** `dotnet test backend/PawCare.slnx` (216 ca, cần SQL Server LocalDB vì test tích hợp tự tạo CSDL riêng rồi xóa); kịch bản Playwright ở `tests/e2e`. Chi tiết: [KIEM_THU.md](KIEM_THU.md).

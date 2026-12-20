@@ -201,3 +201,26 @@ Khách đến trực tiếp chưa đặt lịch thì Admin tạo lịch nhanh t�
 - **Lấy tại tiệm:** Chờ lấy → Đã lấy, do Admin cập nhật. Quá 3 ngày chưa lấy, Admin thấy nhãn "Quá hạn lấy" và được hủy đơn, trả hàng về kho; đơn đã trả VNPay thì ghi "Chờ hoàn" và hoàn thủ công.
 
 Đơn chỉ có dịch vụ thì phí giao bằng 0.
+
+---
+
+## Cập nhật sau 16/12/2026
+
+> Phần trên giữ nguyên như bản nộp ngày 15/12/2026; phần này chỉ bổ sung điều thay đổi sau đó. Tổng hợp: [CAP_NHAT_SAU_16_12.md](CAP_NHAT_SAU_16_12.md).
+
+- **Hồ sơ bé:** tuổi lưu theo năm và tháng (hoặc "chưa rõ tuổi") thay cho ngày sinh; tối đa 10 bé đang dùng mỗi tài khoản và 5 bé tạo trong 1 phút, áp dụng cả cho "Thêm nhanh bé" khi đặt lịch.
+- **Lộ trình chăm sóc:** chu kỳ tính theo 6 nhóm lông (bảng dưới); giống là bắt buộc ở trang Lộ trình (chọn "Giống khác / giống lai" rồi chọn nhóm lông nếu giống ngoài danh sách). Lộ trình 90 ngày hiển thị dạng bản đồ 3 chặng 30 ngày; nút "Đặt lịch ngày này" mở trang Đặt lịch với dịch vụ và ngày của mốc, bước 1 chọn sẵn bé (từ hồ sơ) hoặc mở sẵn "Thêm nhanh bé" đã điền loài, giống, cân nặng, độ dài lông. Trang có mục "Nguồn tham khảo" (AKC, VCA Animal Hospitals, Cats Protection; đọc ngày 19/12/2026).
+
+| Nhóm lông | Tắm mỗi | Cắt tỉa mỗi |
+|---|---|---|
+| Chó lông ngắn mượt | 28 ngày | Không đặt mốc |
+| Chó lông xoăn (Poodle, Bichon...) | 28 ngày | 42 ngày |
+| Chó lông dài | 28 ngày | 42 ngày |
+| Chó lông kép | 35 ngày | Không đặt mốc |
+| Mèo lông ngắn | 42 ngày | Không đặt mốc |
+| Mèo lông dài | 35 ngày | 56 ngày |
+
+- **Thành viên thân thiết:** 1.000 ₫ (tiền hàng sau giảm, không gồm phí giao) = 1 điểm, nhân hệ số hạng (Thành viên ×1,0; Bạc từ 5 triệu ₫ chi tiêu 12 tháng ×1,2; Vàng từ 10 triệu ₫ ×1,5). Điểm cộng khi đơn Hoàn tất, chờ 7 ngày mới dùng được, hết hạn sau 12 tháng. Đổi điểm lấy voucher: 1 điểm = 100 ₫, mỗi lần 100 đến 5.000 điểm (bội của 100), voucher hiệu lực 30 ngày, đơn tối thiểu bằng 5 lần giá trị mã, tối đa 3 mã chưa dùng và 5 lần đổi mỗi tháng. Voucher hết hạn mà chưa dùng không hoàn lại điểm. Hạng Vàng có quà mỗi năm hạng (10% đơn, tối đa 150.000 ₫, đơn từ 200.000 ₫).
+- **Hoàn trả điểm:** khi hoàn tiền, Admin thu hồi điểm theo số tiền trả lại (nhiều lần trả một phần cộng lại vẫn khớp); thiếu điểm thì ghi điểm nợ trừ vào lần cộng sau. Admin điều chỉnh tay tối đa ±5.000 điểm mỗi lần, 10.000 điểm trong 24 giờ, bắt buộc lý do từ 10 ký tự.
+- **Hủy đơn:** lịch hẹn hoàn 100% nếu hủy từ 24 giờ trước giờ hẹn, 50% khi còn từ 2 đến 24 giờ, 0% khi dưới 2 giờ (tính thêm một lần không đến); hủy đơn trả lại lượt dùng mã giảm giá.
+- **Đăng nhập:** sai mật khẩu 5 lần liên tiếp thì khóa 15 phút.

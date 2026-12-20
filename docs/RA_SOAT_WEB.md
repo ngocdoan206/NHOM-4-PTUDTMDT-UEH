@@ -1,5 +1,26 @@
 # Rà soát web PawCare (19/12/2026)
 
+## Trạng thái các phát hiện (cập nhật 19/12/2026)
+
+| # | Phát hiện | Trạng thái |
+|---|---|---|
+| 1 | Seed demo cũ ở production | Đã xử lý trong mã (`SeedDemo.DuocPhepChay`); dọn dữ liệu đã có trên production: hoãn, nhóm tự quyết |
+| 2 | Bí mật production trong file cấu hình máy dev | Chưa xử lý, nhóm tự thực hiện |
+| 3 | Gói Identity NU1902 | Chưa xử lý |
+| 4 | PendingModelChangesWarning khi Migrate | Đã xử lý ở phía test; đề xuất đặt độ dài khóa trong mã chưa làm |
+| 5 | Seed làm sập ứng dụng khi lệch schema | Chưa xử lý |
+| 6 | Giới hạn bé và tạo nhanh chưa khóa dòng | Chưa xử lý |
+| 7 | Nhóm lông giống lai không lưu | Hoãn (cần migration, chờ nhóm) |
+| 8 | Một bé một lịch mỗi ngày chỉ nằm trong mã | Chấp nhận |
+| 9 | Cảnh báo CS8632, CS9113 | Chưa xử lý |
+| 10 | Hủy đơn của người khác | Đã kiểm chứng, không cần sửa |
+| 11 | Transaction nhiều bước (xác nhận trả tại tiệm không khóa) | Chưa xử lý |
+| 12 | SEO cơ bản | Chưa xử lý |
+| 13 | Khả năng truy cập | Chưa xử lý đầy đủ (mới rà hai trang) |
+| 14 | Hiệu năng | Chỉ đo, chưa có thay đổi |
+| 15 | Chính tả "tuỳ" và "tùy" | Chưa xử lý |
+| 16 | Bộ test cần LocalDB | Chưa xử lý; nay có hướng dẫn ở [KIEM_THU.md](KIEM_THU.md) |
+
 Phạm vi đã rà thật: Lộ trình, Đặt lịch, Hồ sơ bé, seed, gói thư viện, cảnh báo build. Chưa rà sâu: hiệu năng đo thực tế, SEO, chính tả toàn web, khả năng truy cập toàn web (chỉ làm trang Lộ trình và Đặt lịch bước 1). Các mục đó cần một lượt riêng, không có bằng chứng thì không ghi ở đây.
 
 ## Cao

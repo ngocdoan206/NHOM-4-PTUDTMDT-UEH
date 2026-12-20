@@ -50,3 +50,7 @@ Cột "Trạng thái": `tạm` là ảnh xám giữ chỗ, `thật` là ảnh ch
 | `lo-trinh/icon-keo.webp` | Lộ trình | 369×380 | Biểu tượng mốc cắt tỉa | Nhóm 4 | Dương Thành Đạt | thật |
 | `lo-trinh/icon-co.webp` | Lộ trình | 192×380 | Biểu tượng điểm xuất phát | Nhóm 4 | Dương Thành Đạt | thật |
 | `lo-trinh/icon-qua.webp` | Lộ trình | 366×336 | Biểu tượng điểm kết thúc | Nhóm 4 | Dương Thành Đạt | thật |
+
+## Cập nhật sau 16/12/2026
+
+Ảnh trong `mascot/` và `lo-trinh/` (linh vật, cảnh nền, biểu tượng lộ trình) do công cụ AI dựng theo yêu cầu của nhóm, nhóm duyệt trước khi dùng; cột "Nguồn" ở bảng trên ghi "Nhóm 4". Việc dùng AI được ghi ở [AI_USAGE_LOG.md](../../../../AI_USAGE_LOG.md).

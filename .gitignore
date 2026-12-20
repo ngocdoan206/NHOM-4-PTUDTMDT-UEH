@@ -15,3 +15,11 @@ publish*/
 *.zip
 *.pubxml
 .env
+.vs/
+*.user
+*.pfx
+*.mdf
+*.ldf
+test-results/
+TestResults/
+playwright-report/

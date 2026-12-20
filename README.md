@@ -112,3 +112,7 @@ Nhóm cảm ơn thầy Nguyễn Mạnh Tuấn đã hướng dẫn và góp ý tr
 - Hoàn tiền làm thủ công vì dùng VNPay sandbox: hệ thống chỉ ghi trạng thái "Chờ hoàn" và "Đã hoàn".
 - Buổi nhiều bé hoặc nhiều dịch vụ chỉ lập được một phiếu kết quả ở dịch vụ cuối.
 - Trang chi tiết chưa có nội dung quy trình spa và thành phần sản phẩm.
+
+## Cập nhật sau 16/12/2026
+
+- Các thay đổi sau ngày nộp báo cáo (16/12/2026 trở đi): [docs/CAP_NHAT_SAU_16_12.md](docs/CAP_NHAT_SAU_16_12.md).

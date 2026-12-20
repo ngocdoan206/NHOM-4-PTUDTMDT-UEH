@@ -105,3 +105,10 @@ Ngày chạy: 14/12/2026. Người chạy: nhóm. Môi trường: localhost, SQL
 | F26 | Trợ lý PawCare | Giá, giờ trống như máy chủ; chỉ trả lời đơn của mình; 30 yêu cầu mỗi phút | Báo giá 180.000 đ khớp trang Báo giá; có giờ trống gần nhất; khách chưa đăng nhập được mời đăng nhập; yêu cầu thứ 31 nhận mã 429 | Đạt | F26-tro-ly-bao-gia-gio-trong.jpg, F26-tro-ly-don-cua-toi.jpg, F26-gioi-han-30-yeu-cau.jpg |
 
 (*) Tình huống quá giờ được dựng bằng cách sửa mốc giờ trong CSDL demo, không chờ thời gian thật.
+
+## Cập nhật sau 16/12/2026
+
+- **Số test:** bộ xUnit hiện có 133 phương thức kiểm thử, 216 ca (con số "25 test" ở trên là của bản nộp). Cách chạy và ma trận: [docs/KIEM_THU.md](docs/KIEM_THU.md).
+- **Kịch bản trình duyệt:** thêm `tests/e2e/f4-lo-trinh-dat-lich.js` (Lộ trình và Đặt lịch, 24 bước, kết quả ở `docs/testing/f4-lo-trinh-dat-lich-ket-qua.json`).
+- **F22:** kết quả "Poodle 7 kg: tắm 14 ngày, cắt tỉa 28 ngày; 90 ngày 2.460.000 đ" là kết quả ngày 14/12/2026. Từ 19/12/2026 chu kỳ tính theo nhóm lông: Poodle thuộc nhóm lông xoăn, tắm 28 ngày, cắt tỉa 42 ngày; con số tiền phải tính lại.
+- **Mới thêm vào phạm vi kiểm thử:** Thành viên thân thiết (điểm, hạng, đổi voucher, thu hồi điểm), tuổi của bé, giới hạn 10 bé.
