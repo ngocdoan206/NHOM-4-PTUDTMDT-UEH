@@ -23,10 +23,10 @@ public class VietnameseIdentityErrorDescriber : IdentityErrorDescriber
     public override IdentityError LoginAlreadyAssociated()
         => new() { Code = nameof(LoginAlreadyAssociated), Description = "Tài khoản liên kết này đã được sử dụng." };
 
-    public override IdentityError InvalidUserName(string? userName)
+    public override IdentityError InvalidUserName(string userName)
         => new() { Code = nameof(InvalidUserName), Description = $"Tên đăng nhập '{userName}' không hợp lệ, chỉ được chứa chữ cái và chữ số." };
 
-    public override IdentityError InvalidEmail(string? email)
+    public override IdentityError InvalidEmail(string email)
         => new() { Code = nameof(InvalidEmail), Description = $"Địa chỉ email '{email}' không hợp lệ." };
 
     public override IdentityError DuplicateUserName(string userName)
@@ -35,7 +35,7 @@ public class VietnameseIdentityErrorDescriber : IdentityErrorDescriber
     public override IdentityError DuplicateEmail(string email)
         => new() { Code = nameof(DuplicateEmail), Description = $"Email '{email}' đã được đăng ký tài khoản." };
 
-    public override IdentityError InvalidRoleName(string? role)
+    public override IdentityError InvalidRoleName(string role)
         => new() { Code = nameof(InvalidRoleName), Description = $"Tên vai trò '{role}' không hợp lệ." };
 
     public override IdentityError DuplicateRoleName(string role)

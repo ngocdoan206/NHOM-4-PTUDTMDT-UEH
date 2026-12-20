@@ -41,18 +41,20 @@ public class PetsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(PetFormViewModel model)
     {
-        if (ModelState.IsValid && await PetLimits.CheckCreateAsync(_db, CurrentUserId) is { } gioiHan)
-            ModelState.AddModelError(string.Empty, gioiHan);
-        if (!ModelState.IsValid)
+        if (ModelState.IsValid)
         {
-            model.SuggestedBreeds = await _petService.GetSuggestedBreedsAsync();
-            return View(model);
+            // Kiểm tra giới hạn và tạo bé dưới cùng một khóa (xem PetLimits.TaoCoGioiHanAsync)
+            var gioiHan = await PetLimits.TaoCoGioiHanAsync(_db, CurrentUserId, () => _petService.CreateAsync(CurrentUserId, model));
+            if (gioiHan == null)
+            {
+                TempData["SuccessMessage"] = $"Đã thêm hồ sơ cho bé {model.Name.Trim()}.";
+                return RedirectToAction(nameof(Index));
+            }
+            ModelState.AddModelError(string.Empty, gioiHan);
         }
 
-        await _petService.CreateAsync(CurrentUserId, model);
-
-        TempData["SuccessMessage"] = $"Đã thêm hồ sơ cho bé {model.Name.Trim()}.";
-        return RedirectToAction(nameof(Index));
+        model.SuggestedBreeds = await _petService.GetSuggestedBreedsAsync();
+        return View(model);
     }
 
     public async Task<IActionResult> Edit(int id)

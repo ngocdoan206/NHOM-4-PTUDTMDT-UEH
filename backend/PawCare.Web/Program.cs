@@ -24,6 +24,9 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     options.SignIn.RequireConfirmedAccount = true;
     options.User.RequireUniqueEmail = true;
 
+    // Độ dài khóa các bảng Identity đặt rõ ràng (khớp snapshot migration), không phụ thuộc Identity UI ngầm đặt giúp
+    options.Stores.MaxLengthForKeys = 128;
+
     // Quy tắc mật khẩu đã chốt: tối thiểu 8 ký tự, có chữ cái (LetterPasswordValidator) và chữ số;
     // không bắt chữ hoa, không bắt ký tự đặc biệt. Chỉ áp khi tạo/đổi mật khẩu, tài khoản cũ vẫn đăng nhập bình thường.
     options.Password.RequiredLength = 8;
@@ -92,6 +95,7 @@ builder.Services.Configure<PawCare.Web.Services.SmtpOptions>(
 builder.Services.AddScoped<PawCare.Web.Services.IEmailSender, PawCare.Web.Services.EmailSender>();
 builder.Services.AddScoped<PawCare.Web.Services.EmailOtpService>();
 builder.Services.AddScoped<PawCare.Web.Services.CareService>();
+builder.Services.AddSingleton<PawCare.Web.Services.SiteSeo>();   // Địa chỉ gốc cho canonical, og:url, sitemap (khóa Site:BaseUrl)
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<PawCare.Web.Services.CartService>();
@@ -141,7 +145,13 @@ if (app.Environment.IsProduction())
 // Chỉ nạp vào bảng còn trống, nên khởi động lại nhiều lần không bị nhân đôi dữ liệu.
 using (var scope = app.Services.CreateScope())
 {
-    await SeedData.InitializeAsync(scope.ServiceProvider);
+    // Development không tự áp migration: còn migration chưa áp thì bảng hoặc cột có thể thiếu, seed sẽ làm sập ứng dụng lúc khởi động.
+    // Trường hợp này chỉ ghi cảnh báo và bỏ qua seed; chạy "dotnet ef database update" rồi khởi động lại.
+    var seedDb = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    if (app.Environment.IsDevelopment() && (await seedDb.Database.GetPendingMigrationsAsync()).Any())
+        app.Logger.LogWarning("Còn migration chưa áp dụng, bỏ qua nạp dữ liệu mẫu. Chạy 'dotnet ef database update' trong backend/PawCare.Web rồi khởi động lại.");
+    else
+        await SeedData.InitializeAsync(scope.ServiceProvider);
 }
 
 // Cấu hình chuỗi xử lý yêu cầu HTTP.

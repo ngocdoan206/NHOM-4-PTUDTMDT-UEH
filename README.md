@@ -84,9 +84,9 @@ Quy ước viết mã và quy ước cho công cụ AI nằm ở [AGENTS.md](AGE
 - [Thiết kế giao diện](docs/ui-design.md)
 - [Quy trình nghiệp vụ](docs/business-workflow.md)
 
-Tài liệu dự án khác: [yêu cầu chức năng](docs/requirements.md), [kế hoạch](docs/project-plan.md), [khảo sát website tương tự](docs/competitor-analytics.md), [lịch sử thay đổi](CHANGELOG.md), [kế hoạch kiểm thử](TEST_PLAN.md), [nhật ký sử dụng AI](AI_USAGE_LOG.md), [kiểm thử](docs/KIEM_THU.md), [dữ liệu demo](docs/DEMO.md), [rà soát web](docs/RA_SOAT_WEB.md).
+Tài liệu dự án khác: [yêu cầu chức năng](docs/requirements.md), [kế hoạch](docs/project-plan.md), [khảo sát website tương tự](docs/competitor-analytics.md), [lịch sử thay đổi](CHANGELOG.md), [kế hoạch kiểm thử](TEST_PLAN.md), [nhật ký sử dụng AI](AI_USAGE_LOG.md).
 
-Các thay đổi sau ngày nộp báo cáo (16/12/2026 trở đi) được tổng hợp ở [docs/CAP_NHAT_SAU_16_12.md](docs/CAP_NHAT_SAU_16_12.md); báo cáo nộp ngày 15/12/2026 vẫn là bản tham chiếu.
+Báo cáo nộp ngày 15/12/2026 là bản tham chiếu; các tài liệu thiết kế đã được cập nhật tại chỗ cho phần bổ sung từ 12/2026.
 
 Skill hướng dẫn làm website thương mại điện tử theo kinh nghiệm của dự án: [skills/lam-web-thuong-mai-dien-tu/SKILL.md](skills/lam-web-thuong-mai-dien-tu/SKILL.md).
 

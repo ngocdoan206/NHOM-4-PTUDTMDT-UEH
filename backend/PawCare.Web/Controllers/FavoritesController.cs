@@ -40,7 +40,7 @@ namespace PawCare.Web.Controllers
         // Bật hoặc tắt yêu thích. Gọi bằng JavaScript thì trả JSON; không có JavaScript thì quay về trang cũ (chỉ nhận đường dẫn nội bộ).
         [HttpPost("/Favorites/Toggle")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Toggle(int productId, string? returnUrl)
+        public async Task<IActionResult> Toggle(int productId, string returnUrl)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
             bool? isFavorited = await _favoriteService.ToggleFavoriteAsync(userId, productId);

@@ -28,7 +28,7 @@ Cách chạy unit test và Playwright ghi ở [tài liệu cho nhà phát triể
 
 ## 4. Các lớp kiểm thử
 
-- **Unit test (xUnit):** ngày 15/12/2026: 25 test trong `backend/PawCare.Tests`; từ 12/2026: 133 phương thức kiểm thử, 216 ca, gồm kiểm thử tích hợp trên LocalDB riêng và kiểm thử Migrate. Cách chạy và ma trận: [docs/KIEM_THU.md](docs/KIEM_THU.md).
+- **Unit test (xUnit):** ngày 15/12/2026: 25 test trong `backend/PawCare.Tests`; từ 12/2026: 144 phương thức kiểm thử, 228 ca, gồm kiểm thử tích hợp trên LocalDB riêng và kiểm thử Migrate. Cách chạy: [docs/TaiLieuChoNhaPhatTrien.md](docs/TaiLieuChoNhaPhatTrien.md), mục Kiểm thử.
 - **Playwright:** thao tác như khách thật, đối chiếu CSDL và lưu ảnh. Gồm kịch bản F01–F02 (kết quả ở `tests/e2e/f01-f02-result.json`) và F16–F17 (`tests/e2e/f16-f17.js`); từ 12/2026 thêm kịch bản Lộ trình và Đặt lịch `tests/e2e/f4-lo-trinh-dat-lich.js`.
 - **Thủ công:** làm theo test case cho các chức năng còn lại, xem thêm ở khổ màn hình 320, 375, 768 và 1280 px.
 
@@ -115,6 +115,10 @@ Các bảng 6.1–6.3 là kết quả ngày 14/12/2026 và giữ nguyên làm l�
 | 20/12/2026 | `dotnet build backend/PawCare.slnx --no-incremental` | 0 lỗi, 16 cảnh báo |
 | 20/12/2026 | `dotnet test backend/PawCare.slnx` (xUnit, môi trường LocalDB) | Đạt 216/216, không ca bị bỏ qua |
 | 19/12/2026 | Kịch bản Playwright `tests/e2e/f4-lo-trinh-dat-lich.js` (Lộ trình và Đặt lịch) | 32 bước đều đạt; kết quả ở `docs/testing/f4-lo-trinh-dat-lich-ket-qua.json` |
+| 20/12/2026 (sau rà soát web) | `dotnet build backend/PawCare.slnx --no-incremental` | 0 lỗi, 4 cảnh báo (đều là NU1902 của gói Identity, chưa nâng gói) |
+| 20/12/2026 (sau rà soát web) | `dotnet test backend/PawCare.slnx` | Đạt 228/228 ca (144 phương thức), thêm 12 ca: SEO, một thẻ h1 ở trang tài khoản, đặt bé song song |
+| 20/12/2026 | axe-core (WCAG 2 A và AA) trên 20 trang công khai, khổ 1280 và 390 px, có sản phẩm đang flash sale | 0 lỗi, gồm 0 lỗi tương phản (trước khi đổi màu nhãn Flash sale: 1 lỗi ở `/Products`) |
+| 20/12/2026 | Kịch bản Playwright `tests/e2e/f4-lo-trinh-dat-lich.js` trên CSDL LocalDB tạm, kèm axe | 32/32 bước đạt |
 
 Thay đổi so với kết quả cũ:
 

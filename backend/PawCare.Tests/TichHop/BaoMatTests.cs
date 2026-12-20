@@ -164,6 +164,21 @@ public class BaoMatTests(TestApp app)
         Assert.Equal(PetLimits.MaxCreatesPerMinute, ok);
     }
 
+    // Rà soát web (mục 6): nhiều yêu cầu song song của cùng tài khoản không được vượt giới hạn bé
+    [Fact]
+    public async Task ThemNhanhBe_SongSong_KhongVuotGioiHan10Be()
+    {
+        var u = await app.TaoKhach("s12@pawcare.test");
+        for (var i = 0; i < PetLimits.MaxActivePets - 2; i++)
+            await app.WithDb(async db => { db.Pets.Add(new Pet { OwnerId = u, Name = "C" + i, Species = PetSpecies.Cho, WeightKg = 5, Coat = CoatLength.Ngan, IsActive = true, CreatedAt = DateTime.Now.AddHours(-1) }); return await db.SaveChangesAsync(); });
+        var c = app.Client(u);
+        var token = await TestApp.LayToken(c, "/Booking");
+        var kq = await Task.WhenAll(Enumerable.Range(0, 6).Select(i =>
+            c.PostAsync("/Booking/ThemNhanhBe", Form(token, ("Name", "Dong" + i), ("Species", "1"), ("WeightKg", "5"), ("Coat", "1")))));
+        Assert.Equal(2, kq.Count(r => r.StatusCode == HttpStatusCode.OK));
+        Assert.Equal(PetLimits.MaxActivePets, await app.SoBeDangHoatDong(u));
+    }
+
     [Theory]
     [InlineData("Con rồng", null, "breed")]
     [InlineData("Giống khác / giống lai", null, "group")]

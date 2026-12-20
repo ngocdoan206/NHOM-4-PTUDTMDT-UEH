@@ -11,7 +11,7 @@ namespace PawCare.Tests.TichHop;
 [Collection("app")]
 public class MigrateTests(TestApp app)
 {
-    private static string Conn() => $"Server=(localdb)\\MSSQLLocalDB;Database=PawCareTest_mig_{Guid.NewGuid():N};Trusted_Connection=True;TrustServerCertificate=True";
+    private static string Conn() => $"{TestDbOptions.GocKetNoi};Database=PawCareTest_mig_{Guid.NewGuid():N}";
 
     [Fact]
     public async Task Migrate_DatabaseTrong_ThanhCongKhongCanhBaoModel()

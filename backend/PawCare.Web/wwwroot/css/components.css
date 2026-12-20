@@ -355,3 +355,10 @@ select, .form-select, .field select { padding-right: 2.25rem; }
 /* Trang xác thực email (Bước 4): 6 ô nhập mã, ô cao 48px, cách nhau 8px; thu nhỏ theo màn hình (375px) */
 .otp-group { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-width: 328px; margin: 0 auto; }
 .otp-box { height: 48px; padding: 0; text-align: center; font-size: 1.25rem; font-weight: 600; }
+
+/* Tiêu đề h1 của trang tài khoản (rà soát web: mỗi trang đúng một h1) giữ nguyên cỡ chữ của h3 và h2 trước đây, nên giao diện không đổi */
+.tieu-de-cap-3 { font-size: 1.25rem; font-weight: 600; }
+.tieu-de-cap-2 { font-size: 1.5rem; font-weight: 700; }
+@media (max-width: 599px) {
+  .tieu-de-cap-2 { font-size: 1.25rem; }
+}

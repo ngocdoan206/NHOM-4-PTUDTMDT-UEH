@@ -29,7 +29,7 @@ Khóa bí mật và mật khẩu đặt bằng `dotnet user-secrets`, không ghi
 | Tên khóa | Dùng để | Khi để trống |
 |---|---|---|
 | `Seed:AdminEmail`, `Seed:AdminPassword` | Tạo tài khoản Admin lúc nạp dữ liệu mẫu | Không có tài khoản Admin |
-| `Seed:DemoCustomerPassword` | Tạo tài khoản khách demo và các đánh giá mẫu; từ 12/2026 còn nạp các tài khoản `@pawcare.test` (xem [DEMO.md](DEMO.md)) | Bỏ qua phần này |
+| `Seed:DemoCustomerPassword` | Tạo tài khoản khách demo và các đánh giá mẫu; từ 12/2026 còn nạp các tài khoản `@pawcare.test` (xem mục "Dữ liệu demo cục bộ") | Bỏ qua phần này |
 | `Seed:Demo:Enabled` (bổ sung 12/2026) | Đặt `true` để chạy dữ liệu demo ngoài Development; ở Development dữ liệu demo luôn được phép chạy | Production không chạy dữ liệu demo |
 | `ConnectionStrings:DefaultConnection` (bổ sung 12/2026) | Chuỗi kết nối CSDL; trong repo chỉ có giá trị giữ chỗ | Web không kết nối được CSDL |
 | `Smtp:Host`, `Smtp:Port`, `Smtp:FromName` (bổ sung 12/2026) | Máy chủ, cổng và tên người gửi của email OTP; `appsettings.json` có giá trị mẫu cho Gmail | Dùng giá trị mẫu |
@@ -56,7 +56,24 @@ Dữ liệu mẫu trong `Data/Seed/*.json` được nạp khi web khởi động
 
 **Mỗi lần `git pull`** (bổ sung 12/2026): chạy `git pull`, rồi `dotnet ef database update`, rồi `dotnet run`. Môi trường Development không tự áp migration; quên bước giữa thì web báo lỗi `Invalid column name` hoặc `Invalid object name`.
 
-**Dữ liệu demo** (bổ sung 12/2026): đặt `Seed:DemoCustomerPassword` để nạp tài khoản `@pawcare.test`, bé, đơn và điểm mẫu. Dữ liệu này chỉ chạy ở Development hoặc khi `Seed:Demo:Enabled = true`.
+### Dữ liệu demo cục bộ
+
+Bổ sung 12/2026. Dữ liệu demo gồm tài khoản `@pawcare.test` kèm bé, đơn, lịch và điểm thành viên để thử Lộ trình, Đặt lịch và Thành viên thân thiết. Chỉ chạy khi môi trường là Development hoặc cấu hình `Seed:Demo:Enabled = true`; Production mặc định không chạy, không bật dữ liệu demo ở môi trường thật.
+
+| Khóa cấu hình | Dùng để |
+|---|---|
+| `Seed:DemoCustomerPassword` | Mật khẩu chung của các tài khoản demo (tự đặt, không ghi vào repo) |
+| `Seed:Demo:Enabled` | Đặt `true` nếu muốn chạy demo ngoài Development |
+
+Đặt bằng `dotnet user-secrets set "Seed:DemoCustomerPassword" "<mật khẩu>"` trong `backend/PawCare.Web`, chạy `dotnet ef database update` rồi khởi động web. Chạy lại nhiều lần không tạo trùng (nhận biết bằng email đuôi `@pawcare.test` và mã đơn `DEMO-...`).
+
+| Email | Có gì |
+|---|---|
+| `khachmoi@pawcare.test` | Khách mới: chưa có bé, chưa có điểm |
+| `khachbac@pawcare.test` | Hạng Bạc: 3 bé (Mochi Poodle, Miu mèo lông ngắn, Bơ Corgi), đơn hàng, lịch đã hoàn thành, đã hủy và sắp tới, điểm dùng được và điểm đang chờ 7 ngày, một voucher đổi từ điểm chưa dùng |
+| `khachvang@pawcare.test` | Hạng Vàng: 2 bé (Đậu Shih Tzu, Xám mèo lông dài), một đơn đã hoàn trả để thấy điểm bị thu hồi, có mã quà hạng Vàng |
+
+Dữ liệu demo không có tài khoản quản trị; tài khoản quản trị do người triển khai tự tạo và giữ bí mật. Điểm và hạng do `LoyaltyService` tính (hằng số trong `LoyaltyRules`); các đơn `DEMO-...` không tính vào doanh thu Dashboard. Một số việc thử nhanh: đăng nhập `khachmoi`, vào Lộ trình, chọn "Giống khác / giống lai", xem lộ trình rồi bấm "Đặt lịch ngày này" (bước 1 mở sẵn "Thêm nhanh bé" đã điền); đăng nhập `khachbac`, mở "Lấy từ hồ sơ bé", chọn Miu rồi đặt lịch (bé và dịch vụ chọn sẵn); đăng nhập `khachvang`, vào Thành viên để thấy điểm đã bị thu hồi một phần mà hạng Vàng vẫn giữ.
 
 ## Chạy web
 
@@ -68,26 +85,40 @@ Web mở tại `http://localhost:5211`. Cấu hình `https` trong `Properties/la
 
 ## Kiểm thử
 
-Phạm vi, mức ưu tiên và danh sách test case nằm ở [TEST_PLAN.md](../TEST_PLAN.md). Cách chạy test, bộ test tích hợp và kịch bản Playwright mới (bổ sung 12/2026) ghi ở [KIEM_THU.md](KIEM_THU.md).
+Phạm vi, mức ưu tiên và danh sách test case nằm ở [TEST_PLAN.md](../TEST_PLAN.md).
 
-**Unit test** (chạy từ thư mục gốc repo):
+**Test tự động (xUnit).** Từ thư mục gốc repo, cần SQL Server LocalDB (instance `MSSQLLocalDB`):
 
 ```bash
-dotnet test backend/PawCare.Tests
+dotnet test backend/PawCare.slnx
+dotnet test backend/PawCare.slnx --filter "FullyQualifiedName~LoyaltyRulesTests"   # chỉ một nhóm
 ```
 
-Từ 12/2026 bộ test có thêm test tích hợp dựng ứng dụng thật trên LocalDB riêng, tự tạo và tự xóa CSDL `PawCareTest_<mã ngẫu nhiên>`, nên cần SQL Server LocalDB; chạy toàn bộ bằng `dotnet test backend/PawCare.slnx` (216 ca ở bản ngày 19/12/2026; bản ngày 15/12/2026 có 25 test).
+Bản ngày 15/12/2026 có 25 test; từ 12/2026 bộ test có 144 phương thức kiểm thử, chạy thành 228 ca (20/12/2026: đạt hết). Đồng hồ giả lập bằng `FakeTimeProvider` nên không phải chờ thật.
 
-**Kịch bản Playwright** `tests/e2e/f16-f17.js` kiểm thử mã giảm giá và phí giao hàng. Script cần web đang chạy ở cổng 5211, CSDL LocalDB còn sạch, biến môi trường `ADMIN_EMAIL` và `ADMIN_PASSWORD` trùng với tài khoản Admin đã seed.
+- **Test hàm thuần và dịch vụ:** điểm và hạng thành viên (`LoyaltyRulesTests`, `LoyaltyHardeningTests`), chu kỳ và bản đồ Lộ trình (`CareCycleTests`, `CareFormTests`, `CareMapLayoutTests`), tuổi của bé (`PetTuoiTests`), OTP, gửi email, khóa đăng nhập, gợi ý tìm kiếm.
+- **Test tích hợp** (`backend/PawCare.Tests/TichHop`): bảo mật và quyền sở hữu, đặt lịch và đua giờ, giá và voucher, Lộ trình sang Đặt lịch, Migrate trên CSDL trống và có dữ liệu cũ, dữ liệu demo, SEO (robots, sitemap, noindex, canonical, một thẻ h1 ở trang tài khoản).
+- **`TestApp`** dựng cả ứng dụng trong bộ nhớ (môi trường Development) trên CSDL riêng `PawCareTest_<mã ngẫu nhiên>`, tự tạo bằng `Migrate()` và tự xóa khi xong, không chạm CSDL phát triển hay triển khai. Đăng nhập giả bằng header `X-Test-User` (thêm `X-Test-Role` để gán vai trò); mật khẩu tài khoản thử sinh ngẫu nhiên mỗi lần chạy. Mọi test dựng `ApplicationDbContext` qua `TestDbOptions` để model giống ứng dụng thật.
+- **Máy chủ SQL khác LocalDB** (ví dụ container khi chạy CI): đặt biến môi trường `PAWCARE_TEST_CHUOI_KET_NOI` là chuỗi kết nối không có `Database=` (chỉ máy chủ và cách đăng nhập); mọi test, kể cả `TestApp`, tự thêm tên CSDL tạm.
+- Chưa có test tự động cho VNPay, tác vụ nền (nhả giữ chỗ, không đến, điểm hết hạn) và hoàn tiền; các phần này kiểm thử thủ công theo TEST_PLAN.md. Không kiểm thử tải lớn và không kiểm thử giao dịch tiền thật.
+
+**Kịch bản Playwright** thao tác như khách thật trên một web đang chạy, đối chiếu CSDL bằng `sqlcmd`. Chuẩn bị chung: Node.js, `sqlcmd`, và trong `tests/e2e`:
 
 ```bash
 cd tests/e2e
 npm install --no-save playwright
 npx playwright install chromium
-node f16-f17.js
 ```
 
-Kết quả ghi vào `tests/e2e/` và `docs/testing/`.
+- **`f4-lo-trinh-dat-lich.js`** (bổ sung 12/2026): luồng Lộ trình sang Đặt lịch bằng tài khoản demo; kịch bản **ghi dữ liệu** nên chỉ chạy trên CSDL riêng. Tạo CSDL (`dotnet ef database update --project backend/PawCare.Web --connection "<chuỗi kết nối tới CSDL mới>"`), chạy web với CSDL đó và `Seed__Demo__Enabled=true`, `Seed__DemoCustomerPassword=<đặt riêng>`, `ASPNETCORE_ENVIRONMENT=Development`, `ASPNETCORE_URLS=http://localhost:5199`, rồi:
+
+  ```bash
+  F4_PASSWORD=<trùng Seed__DemoCustomerPassword> F4_DB=<tên CSDL> OUT_DIR=<thư mục ảnh> node f4-lo-trinh-dat-lich.js
+  ```
+
+  Biến tùy chọn: `BASE` (mặc định `http://localhost:5199`), `AXE_PATH` (đường dẫn `axe.min.js`, nếu có thì chạy thêm kiểm tra WCAG A/AA), `OUT_DIR` (nơi lưu ảnh và `f4-ket-qua.json`). Kết quả mẫu: `docs/testing/f4-lo-trinh-dat-lich-ket-qua.json`.
+- **`f16-f17.js`**: mã giảm giá và phí giao hàng, nhắm `http://localhost:5211` (máy local, không phải Somee). Script cần web đang chạy ở cổng 5211, dùng **CSDL LocalDB chính của dự án** (tên trong hằng `SQL_DB` đầu tệp), giả định CSDL còn sạch, và **ghi đè** ảnh cùng `ket-qua.md` trong `docs/testing/`. Cần `ADMIN_EMAIL`, `ADMIN_PASSWORD` (tài khoản quản trị đã seed, tự đặt) và `WEB_LOG` (đường dẫn `web.log` để đọc mã OTP khi đăng ký; chạy web bằng `dotnet run > web.log 2>&1`, để trống `Smtp__User` và `Smtp__Password`). Ngày 14/12/2026 mới chạy lại các bước TC05, TC08, TC09. Chạy: `node f16-f17.js`; kết quả ghi vào `tests/e2e/f16-f17-result.json` và `docs/testing/`.
+- **Kịch bản chạy tay:** [tests/e2e/kich-ban-dong-thoi-diem.md](../tests/e2e/kich-ban-dong-thoi-diem.md), tranh chấp điểm thành viên bằng hai tab trình duyệt.
 
 ## Cấu trúc thư mục
 
@@ -137,3 +168,16 @@ Quy ước nhánh và commit ghi ở [README](../README.md); quy ước viết m
 Ở môi trường Production, ứng dụng tự áp migration khi khởi động, vì mạng của nhóm chặn cổng 1433 nên không chạy được lệnh từ máy tới CSDL Somee. Nếu áp migration lỗi, ứng dụng ghi log và dừng, không nạp dữ liệu vào CSDL thiếu bảng.
 
 Ứng dụng nén phản hồi nhưng không nén HTML, vì nén HTML làm Somee không chèn được mã quảng cáo của gói miễn phí.
+
+## Hạn chế đã biết
+
+Các việc chưa làm sau đợt rà soát web ngày 19–20/12/2026:
+
+- Cảnh báo gói NU1902 của `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 10.0.15 chưa xử lý: nhóm giữ .NET 10 và không nhảy lên 11.x.
+- Các ý tưởng không gian 3D (bước đặt lịch, trang trống, thẻ sản phẩm, trang chủ) chưa triển khai.
+- Không bật dữ liệu demo ở môi trường production (`Seed:Demo:Enabled` chỉ đặt `true` ở máy phát triển).
+- Dữ liệu demo cũ (tài khoản `khachdemo@pawcare.vn`, đơn `DEMO-DANHGIA`) có thể còn trên production từ trước khi seed bị chặn; nhóm tự quyết định có dọn hay không.
+- Chưa chạy thử `.devcontainer/docker-compose.yml` sau khi đọc mật khẩu SQL từ biến `MSSQL_SA_PASSWORD` vì máy kiểm tra thiếu Docker.
+- Nhóm lông chọn ở Lộ trình ("Giống khác / giống lai") chưa lưu vào hồ sơ bé; cần thêm cột và migration nên chờ nhóm quyết định.
+- Bộ test cần SQL Server (LocalDB hoặc máy chủ khác qua `PAWCARE_TEST_CHUOI_KET_NOI`), chưa chạy được trên CI Linux không có SQL Server.
+- Chưa đo hiệu năng trên Somee và chưa quét khả năng truy cập các trang quản trị cùng bước 2, 3 của Đặt lịch.

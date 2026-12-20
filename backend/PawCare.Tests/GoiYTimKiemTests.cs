@@ -23,7 +23,7 @@ public class GoiYTimKiemTests : IDisposable
             _db.Products.Add(new Product { Sku = $"T{i}", Name = $"Thức ăn hạt {i}", Type = ItemType.SanPham, Category = nhom, Price = 1000 });
         _db.Products.Add(new Product { Sku = "AN", Name = "Thức ăn đã ẩn", Type = ItemType.SanPham, Category = nhom, Price = 1000, IsActive = false });
         _db.SaveChanges();
-        _catalog = new CatalogService(_db, TimeProvider.System);
+        _catalog = new CatalogService(_db);
     }
 
     public void Dispose()

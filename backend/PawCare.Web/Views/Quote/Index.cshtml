@@ -2,6 +2,7 @@
 @using System.Text.Json
 @{
     ViewData["Title"] = "Báo giá dịch vụ tự động";
+    ViewData["Description"] = "Nhập loài, cân nặng và độ dài lông của bé để biết giá dịch vụ spa và grooming tại PawCare, đã gồm phụ thu.";
     // Nút "Đặt lịch với giá này" (Bước 2): gửi loài, cân nặng, lông, dịch vụ và petId (nếu chọn hồ sơ bé); quote.js cập nhật khi khách đổi lựa chọn.
     // Trang Đặt lịch: có petId thì chọn sẵn bé và dịch vụ; không có thì mở ô "Thêm nhanh bé" điền sẵn loài, cân nặng, lông.
     var bookHref = $"/Booking?serviceId={Model.SelectedServiceId}&species={Model.SelectedSpecies}&weightKg={Model.WeightKg.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}&coat={Model.SelectedCoat}"

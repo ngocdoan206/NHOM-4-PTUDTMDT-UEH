@@ -3898,7 +3898,7 @@ Người thực hiện: Nguyễn Hồng Hạnh · Thời gian: 15/12/2026 · Cô
 
 **Mục đích:** Đối chiếu tài liệu với mã nguồn, chụp ảnh hướng dẫn sử dụng, rà các đường dẫn cần giữ nguyên.
 
-**Kết quả:** Mục "Cập nhật sau 16/12/2026" ở cuối các tài liệu thiết kế, `docs/CAP_NHAT_SAU_16_12.md`, `docs/KIEM_THU.md`, `docs/DON_REPO.md`; ảnh hướng dẫn trong `docs/images`. Không đổi mã chạy, không đổi gói; các tài liệu đã nộp giữ nguyên tên và nội dung, chỉ thêm cuối file.
+**Kết quả:** Mục "Cập nhật sau 16/12/2026" ở cuối các tài liệu thiết kế, bản tổng hợp cập nhật, tài liệu kiểm thử, ghi chép dọn repo; ảnh hướng dẫn trong `docs/images`. Không đổi mã chạy, không đổi gói; các tài liệu đã nộp giữ nguyên tên và nội dung, chỉ thêm cuối file.
 
 **Quyết định của nhóm:** Nhóm xem diff rồi mới commit.
 ### Cập nhật tài liệu liền mạch, ảnh hướng dẫn mới, dọn repo (20/12/2026)
@@ -3907,6 +3907,15 @@ Người thực hiện: Nguyễn Hồng Hạnh · Thời gian: 15/12/2026 · Cô
 
 **Mục đích:** Đưa nội dung "Cập nhật sau 16/12/2026" vào đúng mục của từng tài liệu rồi bỏ mục cuối file; viết lại `docs/HuongDanSuDung.md` và chụp lại ảnh bằng Playwright trên LocalDB tạm với dữ liệu `@pawcare.test`; dọn các file không còn dùng; kiểm tra skill `skills/lam-web-thuong-mai-dien-tu/SKILL.md` với mã nguồn.
 
-**Kết quả:** Đã sửa các tài liệu thiết kế, README, AGENTS, TEST_PLAN, CHANGELOG, `docs/CAP_NHAT_SAU_16_12.md`, hướng dẫn sử dụng (thêm A14 và B10), 16 ảnh trong `docs/images/hdsd` (4 ảnh thay cùng tên, 12 ảnh mới); xóa `docs/giao-viec/`, `backend/db/`, 13 ảnh `.webp` ở `docs/images/` và `docs/DON_REPO.md`; `.devcontainer/docker-compose.yml` đọc mật khẩu dev từ biến `MSSQL_SA_PASSWORD`. Không đổi mã chạy, không đổi gói. `dotnet build` 0 lỗi, `dotnet test` 216/216.
+**Kết quả:** Đã sửa các tài liệu thiết kế, README, AGENTS, TEST_PLAN, CHANGELOG, bản tổng hợp cập nhật, hướng dẫn sử dụng (thêm A14 và B10), 16 ảnh trong `docs/images/hdsd` (4 ảnh thay cùng tên, 12 ảnh mới); xóa `docs/giao-viec/`, `backend/db/`, 13 ảnh `.webp` ở `docs/images/` và ghi chép dọn repo; `.devcontainer/docker-compose.yml` đọc mật khẩu dev từ biến `MSSQL_SA_PASSWORD`. Không đổi mã chạy, không đổi gói. `dotnet build` 0 lỗi, `dotnet test` 216/216.
 
-**Quyết định của nhóm:** Không đánh mã F27 cho phần bổ sung mà thêm mục riêng trong `requirements.md`; xóa ba mục dọn repo đã báo; nhóm xem diff rồi mới commit.
+**Quyết định của nhóm:** Không đánh mã F27 cho phần bổ sung mà thêm mục riêng trong `requirements.md`; xóa ba mục dọn repo đã báo; nhóm xem diff rồi mới commit.
+### Sửa các phát hiện rà soát web, SEO, gộp tài liệu (20/12/2026)
+
+**Công cụ:** Claude Code. **Người duyệt:** nhóm (nhóm trưởng chốt phạm vi: không nâng gói, không đổi quy tắc nghiệp vụ, không đổi đường dẫn bất biến).
+
+**Mục đích:** Xử lý các phát hiện trong bản rà soát web ngày 19/12/2026: một thẻ h1 ở trang tài khoản, lỗi tương phản, SEO cơ bản (mô tả, Open Graph, canonical, robots, sitemap, noindex), khóa giới hạn bé, xác nhận trả tại tiệm có điều kiện, cảnh báo biên dịch, chính tả; gộp bốn tài liệu phụ vào tài liệu nhà phát triển.
+
+**Kết quả:** Thêm `SiteSeo`, `SeoController` và các thẻ SEO ở layout; địa chỉ gốc lấy từ khóa `Site:BaseUrl`, không dùng header Host. Lỗi tương phản thật là nhãn Flash sale (chữ trắng trên `#FC7060`), đổi sang `#C93F2A`; lỗi này chỉ hiện khi có sản phẩm đang flash sale nên bản rà soát cũ không chỉ ra được phần tử. Thêm 12 ca test (tổng 228 ca, đạt hết); axe 0 lỗi ở 20 trang công khai ở khổ 1280 và 390 px kể cả khi có flash sale; kịch bản `f4` đạt 32/32. Không sửa: nâng gói NU1902, ý tưởng 3D, nhóm lông giống lai (cần migration), dọn dữ liệu demo trên production.
+
+**Quyết định của nhóm:** Giữ nguyên cỡ chữ của tiêu đề trang tài khoản khi đổi thành h1 (thêm lớp CSS riêng thay vì dùng lớp `h3` của Bootstrap, vì lớp này làm chữ to hơn). `robots.txt` không chặn đường dẫn nào, trang riêng tư dùng `noindex` để không lộ danh sách đường dẫn quản trị.

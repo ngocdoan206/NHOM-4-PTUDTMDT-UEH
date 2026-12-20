@@ -35,7 +35,7 @@ public class AccountController : Controller
 
     [HttpGet]
     [AllowAnonymous]
-    public IActionResult Login(string? returnUrl = null)
+    public IActionResult Login(string returnUrl = null)
     {
         if (User.Identity?.IsAuthenticated == true)
         {
@@ -54,7 +54,7 @@ public class AccountController : Controller
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Login(LoginInputModel model, string? returnUrl = null)
+    public async Task<IActionResult> Login(LoginInputModel model, string returnUrl = null)
     {
         ViewData["ReturnUrl"] = returnUrl;
 

@@ -10,11 +10,9 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using PawCare.Web.Data;
-using PawCare.Web.Models;
 
 namespace PawCare.Tests.TichHop;
 
@@ -27,7 +25,7 @@ public class TestApp : WebApplicationFactory<PawCare.Web.Services.CareService>, 
     // Mật khẩu tài khoản thử: sinh ngẫu nhiên mỗi lần chạy, không có giá trị cố định trong mã
     public static readonly string MatKhauTest = "Mk" + Guid.NewGuid().ToString("N")[..12] + "9";
     private readonly string _dbName = "PawCareTest_" + Guid.NewGuid().ToString("N");
-    public string ConnectionString => $"Server=(localdb)\\MSSQLLocalDB;Database={_dbName};Trusted_Connection=True;TrustServerCertificate=True";
+    public string ConnectionString => $"{TestDbOptions.GocKetNoi};Database={_dbName}";
 
     public TestApp()
     {
@@ -106,7 +104,10 @@ public class TestAuthHandler(IOptionsMonitor<AuthenticationSchemeOptions> o, ILo
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         if (!Request.Headers.TryGetValue("X-Test-User", out var id) || string.IsNullOrEmpty(id)) return Task.FromResult(AuthenticateResult.NoResult());
-        var identity = new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, id.ToString()), new Claim(ClaimTypes.Name, id.ToString()) }, Scheme.Name);
+        var claims = new List<Claim> { new(ClaimTypes.NameIdentifier, id.ToString()), new(ClaimTypes.Name, id.ToString()) };
+        // Header X-Test-Role (tùy chọn) gán vai trò, ví dụ Admin
+        if (Request.Headers.TryGetValue("X-Test-Role", out var role) && !string.IsNullOrEmpty(role)) claims.Add(new Claim(ClaimTypes.Role, role.ToString()));
+        var identity = new ClaimsIdentity(claims, Scheme.Name);
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name)));
     }
 

@@ -2,6 +2,12 @@
 @using PawCare.Web.Services
 @{
     ViewData["Title"] = Model.Card.Name;
+    // Mô tả ngắn cho công cụ tìm kiếm: 155 ký tự đầu của mô tả mặt hàng (không có mô tả thì dùng mô tả chung của layout)
+    if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        var moTaNgan = Model.Description.Trim();
+        ViewData["Description"] = moTaNgan.Length > 155 ? moTaNgan[..155].TrimEnd() + "…" : moTaNgan;
+    }
     var isService = Model.Card.Type == ItemType.DichVu;
     var maxQuantity = Math.Clamp(Model.Stock ?? 99, 1, 99);
 }

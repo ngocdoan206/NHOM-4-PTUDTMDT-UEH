@@ -227,7 +227,6 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
         if (form.WeightKg < 1m || form.WeightKg > 70m)
             return BadRequest(new { ok = false, field = "weight", message = "Cân nặng phải từ 1 kg đến 70 kg." });
         if (!Enum.IsDefined(form.Coat)) return BadRequest(new { ok = false, field = "coat", message = "Vui lòng chọn độ dài lông." });
-        if (await PetLimits.CheckCreateAsync(db, UserId) is { } gioiHan) return BadRequest(new { ok = false, field = "name", message = gioiHan });
         // Giống không bắt buộc ở đây, nhưng nếu có thì phải nằm trong danh sách; "Giống khác" cần nhóm lông
         string breed = null;
         if (!string.IsNullOrWhiteSpace(form.Breed))
@@ -246,8 +245,13 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
         }
 
         var pet = new Pet { OwnerId = UserId, Name = name, Species = form.Species, Breed = breed, WeightKg = form.WeightKg, Coat = form.Coat, IsActive = true };
-        db.Pets.Add(pet);
-        await db.SaveChangesAsync();
+        // Kiểm tra giới hạn bé và thêm dưới cùng một khóa người dùng (xem PetLimits.TaoCoGioiHanAsync)
+        var gioiHan = await PetLimits.TaoCoGioiHanAsync(db, UserId, async () =>
+        {
+            db.Pets.Add(pet);
+            await db.SaveChangesAsync();
+        });
+        if (gioiHan != null) return BadRequest(new { ok = false, field = "name", message = gioiHan });
         return Json(new { ok = true, pet = new BookingPetItem(pet.Id, pet.Name, pet.Species, pet.WeightKg, pet.Coat) });
     }
 
@@ -404,12 +408,25 @@ public class BookingController(ApplicationDbContext db, IBookingService booking,
                 return RedirectToAction(nameof(Held), new { id });
             }
             // Trả tại tiệm: đơn "Đã xác nhận" ngay, bỏ giữ chỗ (tiêu chí F10)
-            order.PaymentMethod = PaymentMethod.TraTaiTiem;
-            order.Status = OrderStatus.DaXacNhan;
-            order.HoldExpiresAt = null;
-            order.UpdatedAt = BookingRules.Now();
-            foreach (var a in order.Appointments) a.Status = OrderStatus.DaXacNhan;
-            await db.SaveChangesAsync();
+            // Cập nhật có điều kiện (còn chờ thanh toán và còn hạn giữ chỗ) trong một transaction: nếu tác vụ nhả giờ
+            // vừa hủy đơn thì không ghi đè lại thành "Đã xác nhận".
+            var bayGio = BookingRules.Now();
+            await using var tx = await db.Database.BeginTransactionAsync();
+            var soDong = await db.Orders
+                .Where(o => o.Id == id && o.Status == OrderStatus.ChoThanhToan && o.HoldExpiresAt > bayGio)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(o => o.PaymentMethod, PaymentMethod.TraTaiTiem)
+                    .SetProperty(o => o.Status, OrderStatus.DaXacNhan)
+                    .SetProperty(o => o.HoldExpiresAt, (DateTime?)null)
+                    .SetProperty(o => o.UpdatedAt, (DateTime?)bayGio));
+            if (soDong == 0)
+            {
+                TempData["Loi"] = "Lịch giữ chỗ đã hết hạn hoặc đã được xử lý.";
+                return RedirectToAction(nameof(Held), new { id });
+            }
+            await db.Appointments.Where(x => x.OrderId == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, OrderStatus.DaXacNhan));
+            await tx.CommitAsync();
             return RedirectToAction(nameof(Held), new { id });
         }
 

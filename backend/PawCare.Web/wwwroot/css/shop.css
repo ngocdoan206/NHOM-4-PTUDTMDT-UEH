@@ -1,12 +1,12 @@
 /* Trải nghiệm mua hàng (Bước 5): thẻ sản phẩm, đồng hồ flash sale, toast, hộp đăng nhập nổi.
-   Màu đã chốt: nút chính #007A6E (hover #00665C); nhãn Flash sale #FC7060; nhãn Bán chạy/Sắp hết #FFF1C7 + #7A5300;
+   Màu đã chốt: nút chính #007A6E (hover #00665C); nhãn Flash sale #C93F2A (chữ trắng đạt 4,97:1; màu cũ #FC7060 chỉ 2,75:1); nhãn Bán chạy/Sắp hết #FFF1C7 + #7A5300;
    nhãn Dịch vụ #E8F5F3 + #00665C; giá #007A6E, giá gốc #5C6570; nút cam đậm #C93F2A chỉ dành cho "Đặt hàng" ở trang Thanh toán.
    Không dùng Bootstrap để các trang dùng CSS riêng của nhóm (Sản phẩm, Trang chủ) cũng hiển thị đúng. */
 
 :root {
   --shop-primary: #007A6E;
   --shop-primary-hover: #00665C;
-  --shop-flash: #FC7060;
+  --shop-flash: #C93F2A;
   --shop-warn-bg: #FFF1C7;
   --shop-warn-text: #7A5300;
   --shop-type-bg: #E8F5F3;
