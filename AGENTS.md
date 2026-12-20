@@ -67,3 +67,8 @@ Git: AI không tự commit, push hay merge. Thành viên tự xem diff rồi com
 ## 6. Communication
 
 Nếu yêu cầu chưa rõ, hãy hỏi lại trước khi triển khai.
+
+## Cập nhật sau 16/12/2026
+
+- Quy tắc ở trên không đổi. Tài liệu bổ sung sau ngày 16/12/2026 nằm ở [docs/CAP_NHAT_SAU_16_12.md](docs/CAP_NHAT_SAU_16_12.md) và [docs/KIEM_THU.md](docs/KIEM_THU.md) (cách chạy test).
+- Cấu hình bí mật chỉ ghi tên khóa trong tài liệu, không ghi giá trị; `appsettings.json` chỉ chứa giá trị giữ chỗ.

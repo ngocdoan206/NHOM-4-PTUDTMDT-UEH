@@ -152,3 +152,15 @@ erDiagram
 | `banners.json` | 2 banner | Ảnh trong `wwwroot/images/pages` |
 
 `SeedData` chỉ nạp vào bảng còn trống. Ngoài các tệp trên, nó tạo tài khoản Admin từ cấu hình `Seed:AdminEmail`, `Seed:AdminPassword`; khi có `Seed:DemoCustomerPassword` thì tạo tài khoản khách demo cùng đánh giá mẫu gắn với đơn có mã bắt đầu bằng `DEMO-`.
+
+---
+
+## Cập nhật sau 16/12/2026
+
+> Phần trên giữ nguyên như bản nộp ngày 15/12/2026; phần này chỉ bổ sung điều thay đổi sau đó. Tổng hợp: [CAP_NHAT_SAU_16_12.md](CAP_NHAT_SAU_16_12.md).
+
+- **Bảng mới (migration `ThanhVienThanThiet`, 16/12/2026):** `LoyaltyAccounts` (mỗi khách một dòng: hạng, mốc vào hạng, ân hạn xuống hạng, điểm nợ) và `LoyaltyTransactions` (sổ cái điểm, chỉ thêm dòng). Thêm cột `Vouchers.OwnerUserId`, `Vouchers.Source` (mã riêng của khách) và `Orders.PhiGiaoDuocMien`.
+- **Chỉ mục duy nhất mới:** `LoyaltyTransactions (OrderId, Type)` khi `Type = 1` để mỗi đơn chỉ cộng điểm một lần; `LoyaltyTransactions (UserId, NamHang)` khi `Type = 6` để mỗi năm hạng chỉ tặng một mã quà Vàng.
+- **Tuổi thay ngày sinh (migration `PetTuoiThayNgaySinh`, 19/12/2026):** bảng `Pets` bỏ cột `BirthDate`, thêm `AgeMonthsAtRecord` (0 đến 360 tháng, có thể trống) và `AgeRecordedOn`. Tuổi hiện tại = tuổi lúc ghi cộng số tháng tròn đã trôi qua kể từ `AgeRecordedOn`; hai cột cùng trống nghĩa là "chưa rõ tuổi".
+- **Quy tắc chỉ nằm trong mã:** tối đa 10 bé đang dùng mỗi tài khoản và 5 bé tạo trong 1 phút (`PetLimits`).
+- **Tổng quan:** `ApplicationDbContext` hiện có 26 `DbSet`; migration mới nhất là `20261219200000_PetTuoiThayNgaySinh`.

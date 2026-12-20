@@ -18,6 +18,29 @@ Ghi theo kiểu [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Ngày 
 | Màu nút #C93F2A | Chữ trắng trên nút cam khó đọc | Độ tương phản 4,97:1, so với 2,75:1 của màu #FC7060 |
 | Tự áp migration và giảm dung lượng tải | Không cập nhật được CSDL Somee từ máy; trang chủ tải nặng | Ứng dụng tự cập nhật CSDL khi khởi động; trang chủ giảm từ 3.374 KB còn 593 KB |
 
+## Cập nhật sau 16/12/2026
+
+Báo cáo nộp ngày 15/12/2026 là bản tham chiếu; mục này chỉ bổ sung. Tổng hợp theo ngày và tác giả: [docs/CAP_NHAT_SAU_16_12.md](docs/CAP_NHAT_SAU_16_12.md).
+
+### Thêm
+
+- Lộ trình chăm sóc tính chu kỳ theo 6 nhóm lông, có mục "Nguồn tham khảo", bản đồ 3 chặng; nút "Đặt lịch ngày này" nối sang Đặt lịch với "Thêm nhanh bé" điền sẵn.
+- Giới hạn 10 bé mỗi tài khoản và 5 bé tạo trong 1 phút.
+- Dữ liệu demo `@pawcare.test`, chỉ chạy ở Development hoặc khi `Seed:Demo:Enabled = true` ([docs/DEMO.md](docs/DEMO.md)).
+- Kiểm thử tích hợp trên LocalDB riêng, kiểm thử Migrate, kịch bản Playwright `f4` ([docs/KIEM_THU.md](docs/KIEM_THU.md)).
+
+### Sửa
+
+- Giống là bắt buộc ở trang Lộ trình; chu kỳ không còn lấy từ bảng cũ chỉ có một giống.
+
+### Bảo mật
+
+- Dữ liệu demo cũ không còn chạy ở production theo mặc định.
+
+### Tài liệu
+
+- Bổ sung mục cập nhật cuối các tài liệu thiết kế; thêm `docs/KIEM_THU.md`, `docs/RA_SOAT_WEB.md`, `docs/DON_REPO.md`, `docs/CAP_NHAT_SAU_16_12.md`.
+
 ## [Chưa phát hành]
 
 ### Thêm
@@ -125,3 +148,5 @@ Bản frontend tĩnh (HTML, CSS, JavaScript), đăng trên GitHub Pages.
 - Trang chủ, danh sách, chi tiết, giới thiệu.
 - Tìm kiếm, lọc, giỏ hàng lưu bằng `localStorage`, tính giá dịch vụ.
 - Luồng đặt lịch mô phỏng, trang nhân viên, trạng thái mở cửa. (#79)
+
+- Các thay đổi sau ngày nộp báo cáo (16/12/2026 trở đi): [docs/CAP_NHAT_SAU_16_12.md](docs/CAP_NHAT_SAU_16_12.md).

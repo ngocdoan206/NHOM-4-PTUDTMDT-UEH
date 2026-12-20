@@ -3891,3 +3891,13 @@ Người thực hiện: Nguyễn Hồng Hạnh · Thời gian: 15/12/2026 · Cô
 **Kết quả:** Cảnh báo model do test dựng DbContext không qua DI (độ dài khóa Identity khác snapshot), production không bị; đã sửa test và thêm test Migrate trên database trống và có dữ liệu cũ. Chạy thử thật bắt được một lỗi cú pháp trong `booking-wizard.js` do chính lần sửa của AI (test đơn vị không chạy JavaScript), đã sửa.
 
 **Quyết định của nhóm:** Cho phép chèn trực tiếp dữ liệu lịch sử demo (điểm vẫn do `LoyaltyService` tính); bỏ chia hai nhóm ở mục nguồn tham khảo; chờ nhóm tự mở và báo lại các nguồn bị chặn.
+
+### Cập nhật tài liệu và dọn repo (19/12/2026)
+
+**Công cụ:** Claude Code. **Người duyệt:** nhóm.
+
+**Mục đích:** Đối chiếu tài liệu với mã nguồn, chụp ảnh hướng dẫn sử dụng, rà các đường dẫn cần giữ nguyên.
+
+**Kết quả:** Mục "Cập nhật sau 16/12/2026" ở cuối các tài liệu thiết kế, `docs/CAP_NHAT_SAU_16_12.md`, `docs/KIEM_THU.md`, `docs/DON_REPO.md`; ảnh hướng dẫn trong `docs/images`. Không đổi mã chạy, không đổi gói; các tài liệu đã nộp giữ nguyên tên và nội dung, chỉ thêm cuối file.
+
+**Quyết định của nhóm:** Nhóm xem diff rồi mới commit.

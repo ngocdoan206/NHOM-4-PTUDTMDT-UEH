@@ -583,3 +583,32 @@ Tài liệu dành cho khách hàng của tiệm và người quản trị. Phầ
 **Không áp được mã giảm giá.** Mở **Chọn mã** để xem lý do, ví dụ hết hạn, hết lượt, chưa đủ giá trị tối thiểu hoặc chỉ dành cho khách mới.
 
 **Không đánh giá được.** Chỉ đơn đã hoàn tất mới đánh giá được, mỗi mặt hàng một lần cho mỗi đơn.
+
+---
+
+## Cập nhật sau 16/12/2026
+
+> Phần trên giữ nguyên như bản nộp ngày 15/12/2026; phần này chỉ bổ sung điều thay đổi sau đó. Tổng hợp: [CAP_NHAT_SAU_16_12.md](CAP_NHAT_SAU_16_12.md).
+
+Các màn hình dưới đây thay đổi hoặc được thêm sau bản nộp ngày 15/12/2026. Ảnh nằm trong `docs/images`.
+
+**Hồ sơ bé: nhập tuổi.** Ở form thêm hoặc sửa bé, nhập tuổi theo số năm và số tháng, hoặc chọn "chưa rõ tuổi" (không còn nhập ngày sinh). Tuổi hiển thị tự tăng theo thời gian. Mỗi tài khoản có tối đa 10 bé đang dùng.
+
+![Hồ sơ bé](images/ho-so-be.webp)
+![Thêm bé](images/ho-so-be-them.webp)
+
+**Lộ trình chăm sóc.** Vào **Lộ trình** ở menu, chọn loài, độ dài lông, cân nặng và **giống** (bắt buộc; giống ngoài danh sách thì chọn "Giống khác / giống lai" rồi chọn nhóm lông). Khách đã đăng nhập có thể bấm "Lấy từ hồ sơ bé". Bấm "Xem lộ trình" để thấy bản đồ 3 chặng và giá từng mốc; mỗi mốc có nút **Đặt lịch ngày này** để sang trang Đặt lịch với dịch vụ và ngày đã chọn sẵn.
+
+![Biểu mẫu lộ trình](images/lo-trinh-form.webp)
+![Bản đồ lộ trình](images/lo-trinh-ban-do.webp)
+![Đặt lịch bước 1](images/dat-lich-buoc-1.webp)
+![Đặt lịch bước 2](images/dat-lich-buoc-2.webp)
+
+**Thành viên thân thiết.** Đăng nhập, vào **Thành viên** để xem hạng, điểm dùng được, điểm đang chờ 7 ngày và lịch sử. Kéo thanh hoặc bấm −/+ để chọn số điểm đổi, xem trước voucher rồi xác nhận; mã nhận được nhập ở bước xác nhận khi đặt hàng hoặc đặt lịch.
+
+![Thành viên](images/thanh-vien.webp)
+![Đổi điểm](images/thanh-vien-doi-diem.webp)
+
+**Quản trị: điểm thành viên.** Admin vào mục **Điểm thành viên** để tìm khách, xem sổ điểm và điều chỉnh có lý do. Khi hoàn tiền một đơn, dùng nút "Ghi nhận trả hàng/hoàn tiền và thu hồi điểm" ở trang chi tiết đơn.
+
+![Quản lý điểm](images/quan-tri-diem.webp)
