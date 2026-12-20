@@ -3901,3 +3901,12 @@ Người thực hiện: Nguyễn Hồng Hạnh · Thời gian: 15/12/2026 · Cô
 **Kết quả:** Mục "Cập nhật sau 16/12/2026" ở cuối các tài liệu thiết kế, `docs/CAP_NHAT_SAU_16_12.md`, `docs/KIEM_THU.md`, `docs/DON_REPO.md`; ảnh hướng dẫn trong `docs/images`. Không đổi mã chạy, không đổi gói; các tài liệu đã nộp giữ nguyên tên và nội dung, chỉ thêm cuối file.
 
 **Quyết định của nhóm:** Nhóm xem diff rồi mới commit.
+### Cập nhật tài liệu liền mạch, ảnh hướng dẫn mới, dọn repo (20/12/2026)
+
+**Công cụ:** Claude Code. **Người duyệt:** nhóm (từng quyết định được hỏi và trả lời trực tiếp trong phiên).
+
+**Mục đích:** Đưa nội dung "Cập nhật sau 16/12/2026" vào đúng mục của từng tài liệu rồi bỏ mục cuối file; viết lại `docs/HuongDanSuDung.md` và chụp lại ảnh bằng Playwright trên LocalDB tạm với dữ liệu `@pawcare.test`; dọn các file không còn dùng; kiểm tra skill `skills/lam-web-thuong-mai-dien-tu/SKILL.md` với mã nguồn.
+
+**Kết quả:** Đã sửa các tài liệu thiết kế, README, AGENTS, TEST_PLAN, CHANGELOG, `docs/CAP_NHAT_SAU_16_12.md`, hướng dẫn sử dụng (thêm A14 và B10), 16 ảnh trong `docs/images/hdsd` (4 ảnh thay cùng tên, 12 ảnh mới); xóa `docs/giao-viec/`, `backend/db/`, 13 ảnh `.webp` ở `docs/images/` và `docs/DON_REPO.md`; `.devcontainer/docker-compose.yml` đọc mật khẩu dev từ biến `MSSQL_SA_PASSWORD`. Không đổi mã chạy, không đổi gói. `dotnet build` 0 lỗi, `dotnet test` 216/216.
+
+**Quyết định của nhóm:** Không đánh mã F27 cho phần bổ sung mà thêm mục riêng trong `requirements.md`; xóa ba mục dọn repo đã báo; nhóm xem diff rồi mới commit.

@@ -88,6 +88,19 @@
 | F25 | Trang nội dung | Trang câu hỏi thường gặp; 7 trang chính sách (Đặt lịch, hủy và cọc · Đổi trả · Vận chuyển và lấy tại tiệm · Thanh toán · Bảo mật thông tin · Điều khoản sử dụng · Quy định tiếp nhận thú cưng); phần groomer trên trang Giới thiệu; chân trang 4 cột. | Khách chưa đăng nhập, Chủ nuôi | Trung bình | - Mở được các trang mà không cần đăng nhập.<br>- Chân trang dẫn tới các trang chính sách và câu hỏi thường gặp. |
 | F26 | Trợ lý PawCare | Hộp trò chuyện trả lời theo kịch bản dựng sẵn (không dùng AI): báo giá, giờ trống, câu hỏi thường gặp và chính sách, đơn của tôi. | Khách chưa đăng nhập, Chủ nuôi | Trung bình | - Giá và giờ trống lấy từ cùng cách tính của máy chủ với trang Báo giá và Đặt lịch.<br>- Chỉ trả lời về đơn của chính tài khoản đang đăng nhập.<br>- Mỗi phiên tối đa 30 yêu cầu mỗi phút. |
 
+### Bổ sung ngoài F01–F26 (12/2026)
+
+Các mục dưới đây được nhóm thống nhất sau ngày nộp báo cáo (15/12/2026) và không đánh mã F27. Bảng F01–F26 ở trên giữ nguyên như bản đã nộp.
+
+| Bổ sung | Mô tả | Người sử dụng | Tiêu chí nghiệm thu |
+| :--- | :--- | :---: | :--- |
+| Thành viên thân thiết | Ba hạng Thành viên, Bạc, Vàng tính theo chi tiêu 12 tháng gần nhất (từ 5.000.000 ₫ lên Bạc, từ 10.000.000 ₫ lên Vàng). Mỗi 1.000 ₫ tiền tính điểm của đơn hoàn tất được 1 điểm, nhân hệ số hạng (×1,0, ×1,2, ×1,5); điểm chờ 7 ngày, hết hạn sau 12 tháng. Hạng Bạc trở lên miễn phí giao tận nơi; hạng Vàng có mã quà 10% mỗi năm hạng. Khách đổi điểm lấy voucher (tối thiểu 100 điểm, bội số của 100; 1 điểm = 100 ₫; voucher hiệu lực 30 ngày; tối đa 3 mã chưa dùng). | Chủ nuôi | Số điểm, hạng, voucher do máy chủ tính; đơn bị hoàn tiền thì điểm bị thu hồi; voucher hết hạn không được hoàn điểm |
+| Quản lý điểm thành viên | Admin tìm khách, xem sổ điểm, điều chỉnh có lý do (từ 10 ký tự, tối đa ±5.000 điểm mỗi lần, không tự chỉnh cho chính mình) và thu hồi điểm khi ghi nhận trả hàng hoặc hoàn tiền. | Admin | Mọi biến động điểm đều ghi vào sổ và truy vết được người làm |
+| Tuổi của bé | Hồ sơ bé nhập tuổi theo số năm và số tháng hoặc chọn chưa rõ tuổi, thay cho ngày sinh; tuổi hiển thị tự tăng theo thời gian. Mỗi tài khoản tối đa 10 bé và tối đa 5 bé tạo trong 1 phút. | Chủ nuôi | Vượt giới hạn thì báo lỗi rõ ràng |
+| Lộ trình nối sang Đặt lịch | Lộ trình bắt buộc chọn giống (hoặc "Giống khác / giống lai" kèm nhóm lông), tính chu kỳ theo nhóm lông, có mục "Nguồn tham khảo". Nút "Đặt lịch ngày này" và "Đặt lịch cho bé …" mở Đặt lịch với bé, dịch vụ và ngày chọn sẵn. Mở rộng F22, không đổi tiêu chí của F22. | Chủ nuôi | Giá ở bước Đặt lịch khớp với mốc trên Lộ trình |
+
+Chức năng ghi "ngoài phạm vi" ở mục 2 vẫn không làm.
+
 ## 5. Yêu cầu phi chức năng
 - *Giao diện đáp ứng:* Hiển thị tốt và tự động tương thích trên các thiết bị (Desktop, Tablet, Mobile) bằng Bootstrap 5.
 - *Kiểm tra dữ liệu:* Dữ liệu đầu vào (biểu mẫu đăng ký, thông tin thú cưng, đặt lịch) được kiểm tra tính hợp lệ trước khi xử lý.

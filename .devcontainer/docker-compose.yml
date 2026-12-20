@@ -5,7 +5,7 @@ services:
       - ../..:/workspaces:cached
     command: sleep infinity
     environment:
-      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=PawCareDev;User Id=sa;Password=PawCare@Dev2026;TrustServerCertificate=True;MultipleActiveResultSets=true"
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=PawCareDev;User Id=sa;Password=${MSSQL_SA_PASSWORD:-PawCare@Dev2026};TrustServerCertificate=True;MultipleActiveResultSets=true"
     depends_on:
       - db
 
@@ -14,7 +14,7 @@ services:
     restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "PawCare@Dev2026"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-PawCare@Dev2026}"
       MSSQL_PID: "Developer"
     volumes:
       - mssql-data:/var/opt/mssql

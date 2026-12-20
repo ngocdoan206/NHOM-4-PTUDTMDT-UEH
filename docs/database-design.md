@@ -11,6 +11,8 @@ Model nằm trong `backend/PawCare.Web/Models/`, mỗi lớp và thuộc tính q
 | `ThemBangEmailOtp`, `CapNhatEmailDaXacThuc` | 12/12/2026 | Bảng `EmailOtps`; đặt `EmailConfirmed = 1` cho tài khoản đã có |
 | `ThemCachNhanHang` | 12/12/2026 | `Orders.FulfillmentMethod`, `Orders.PickupDueAt` |
 | `B3_CocLoHen` | 12/12/2026 | Cột cọc, hoàn tiền, không đến; bảng `WaitlistEntries` |
+| `ThanhVienThanThiet` (bổ sung 12/2026) | 16/12/2026 | Bảng `LoyaltyAccounts`, `LoyaltyTransactions`; `Vouchers.OwnerUserId`, `Vouchers.Source`; `Orders.PhiGiaoDuocMien` |
+| `PetTuoiThayNgaySinh` (bổ sung 12/2026) | 19/12/2026 | `Pets.AgeMonthsAtRecord`, `Pets.AgeRecordedOn` thay cột `BirthDate`; dữ liệu cũ được đổi từ ngày sinh sang tuổi |
 
 ## 1. Danh sách bảng
 
@@ -37,8 +39,12 @@ Model nằm trong `backend/PawCare.Web/Models/`, mỗi lớp và thuộc tính q
 | Phản hồi | `Reviews` | Đánh giá 1–5 sao | F18 |
 | | `GroomingReports` | Phiếu kết quả sau grooming | F21 |
 | Khách hàng | `WishlistItems`, `ProductViews` | Yêu thích; đã xem gần đây | F23 |
+| Thành viên thân thiết (bổ sung 12/2026) | `LoyaltyAccounts` | Mỗi khách một dòng: hạng, mốc vào hạng, ân hạn xuống hạng, điểm nợ | Chương trình bổ sung, ngoài F01–F26 |
+| | `LoyaltyTransactions` | Sổ cái điểm, chỉ thêm dòng: loại giao dịch, số điểm, số điểm còn lại của lô, hạn dùng, hạn chờ, người thực hiện | Chương trình bổ sung, ngoài F01–F26 |
 
 Trang nội dung (F25) và Trợ lý PawCare (F26) không lưu dữ liệu riêng trong cơ sở dữ liệu.
+
+Hai bảng `LoyaltyAccounts` và `LoyaltyTransactions` được bổ sung từ 12/2026 (migration `ThanhVienThanThiet`). Con số 24 bảng nghiệp vụ ở đầu tài liệu là số của bản nộp ngày 15/12/2026; từ 12/2026 `ApplicationDbContext` khai báo 26 `DbSet` nghiệp vụ.
 
 ### Cột phục vụ cọc, hoàn tiền, cách xếp và thành phần dịch vụ
 
@@ -53,6 +59,9 @@ Trang nội dung (F25) và Trợ lý PawCare (F26) không lưu dữ liệu riên
 | `Appointments.CheckedInAt`, `NoShowAt`, `NoShowUndoneAt` | Mốc check-in, chuyển Không đến và Admin hoàn tác |
 | `Appointments.AdjustedPrice`, `AdjustmentNote`, `IsAdjustmentConfirmed` | Giá đề nghị mới sau check-in và xác nhận của khách |
 | `Products.ThanhPhan` | Thành phần dịch vụ (cờ bit) để chặn chọn trùng trong một bé |
+| `Pets.AgeMonthsAtRecord`, `AgeRecordedOn` (bổ sung 12/2026) | Tuổi của bé tính bằng tháng (0 đến 360) tại ngày ghi, thay cho `BirthDate`. Tuổi hiện tại = tuổi lúc ghi cộng số tháng tròn từ ngày ghi đến hôm nay; cả hai cột cùng trống nghĩa là chưa rõ tuổi |
+| `Vouchers.OwnerUserId`, `Source` (bổ sung 12/2026) | Mã riêng của một khách (mã đổi từ điểm, quà hạng Vàng) và nguồn của mã (Admin hoặc Loyalty) |
+| `Orders.PhiGiaoDuocMien` (bổ sung 12/2026) | Phí giao được miễn nhờ hạng thành viên |
 
 ## 2. Sơ đồ quan hệ (các bảng chính)
 
@@ -63,6 +72,9 @@ erDiagram
     AspNetUsers ||--o{ CartItems : "có giỏ"
     AspNetUsers ||--o{ EmailOtps : "nhận mã"
     AspNetUsers ||--o{ Reviews : "viết"
+    AspNetUsers ||..o| LoyaltyAccounts : "điểm thành viên (bổ sung 12/2026)"
+    AspNetUsers ||..o{ LoyaltyTransactions : "sổ cái điểm (bổ sung 12/2026)"
+    Orders |o..o{ LoyaltyTransactions : "điểm của đơn (bổ sung 12/2026)"
     Categories ||--o{ Products : "chứa"
     Products ||--o{ ProductImages : "có ảnh"
     Products ||--o{ CartItems : "trong giỏ"
@@ -129,6 +141,9 @@ erDiagram
 | `VoucherAudience` | TatCa, KhachMoi (chưa có đơn Hoàn tất) |
 | `CachXep` | CungLuc = 1, NoiTiep = 2 (mặc định, gồm cả đơn cũ) |
 | `ThanhPhanDichVu` (cờ bit) | KhongCo = 0, Tam = 1, CatTia = 2, Tai = 4, Mong = 8; combo cộng nhiều cờ |
+| `HangThanhVien` (bổ sung 12/2026) | ThanhVien = 1, Bac = 2, Vang = 3 |
+| `LoyaltyTxType` (bổ sung 12/2026) | Cong = 1, DoiVoucher = 2, HetHan = 3, ThuHoi = 4, DieuChinh = 5, QuaVang = 6 |
+| `VoucherSource` (bổ sung 12/2026) | Admin = 0, Loyalty = 1 |
 
 ## 4. Nguyên tắc thiết kế
 
@@ -138,6 +153,7 @@ erDiagram
 4. **Không xóa dây chuyền:** khóa ngoại giữa các bảng nghiệp vụ là `Restrict`, riêng `EmailOtps` xóa theo tài khoản. "Xóa" sản phẩm, groomer, hồ sơ bé là đặt `IsActive = false`.
 5. **Chỉ mục kiểm tra trùng lịch:** `Appointments (GroomerId, StartAt, EndAt)`.
 6. **Giữ chỗ trong một giao dịch:** khóa dòng tài khoản và các groomer liên quan (`UPDLOCK`), kiểm tra lại giờ trống rồi mới ghi cả lần hẹn.
+7. **Từ 12/2026, hai chỉ mục duy nhất của sổ điểm:** `LoyaltyTransactions (OrderId, Type)` khi `Type = 1` để mỗi đơn chỉ cộng điểm một lần; `LoyaltyTransactions (UserId, NamHang)` khi `Type = 6` để mỗi năm hạng chỉ tặng một mã quà Vàng. Giới hạn 10 bé đang dùng mỗi tài khoản và 5 bé tạo trong 1 phút nằm trong mã (`PetLimits`), không có ràng buộc ở cơ sở dữ liệu.
 
 ## 5. Dữ liệu mẫu (`Data/Seed/`)
 
@@ -153,14 +169,4 @@ erDiagram
 
 `SeedData` chỉ nạp vào bảng còn trống. Ngoài các tệp trên, nó tạo tài khoản Admin từ cấu hình `Seed:AdminEmail`, `Seed:AdminPassword`; khi có `Seed:DemoCustomerPassword` thì tạo tài khoản khách demo cùng đánh giá mẫu gắn với đơn có mã bắt đầu bằng `DEMO-`.
 
----
-
-## Cập nhật sau 16/12/2026
-
-> Phần trên giữ nguyên như bản nộp ngày 15/12/2026; phần này chỉ bổ sung điều thay đổi sau đó. Tổng hợp: [CAP_NHAT_SAU_16_12.md](CAP_NHAT_SAU_16_12.md).
-
-- **Bảng mới (migration `ThanhVienThanThiet`, 16/12/2026):** `LoyaltyAccounts` (mỗi khách một dòng: hạng, mốc vào hạng, ân hạn xuống hạng, điểm nợ) và `LoyaltyTransactions` (sổ cái điểm, chỉ thêm dòng). Thêm cột `Vouchers.OwnerUserId`, `Vouchers.Source` (mã riêng của khách) và `Orders.PhiGiaoDuocMien`.
-- **Chỉ mục duy nhất mới:** `LoyaltyTransactions (OrderId, Type)` khi `Type = 1` để mỗi đơn chỉ cộng điểm một lần; `LoyaltyTransactions (UserId, NamHang)` khi `Type = 6` để mỗi năm hạng chỉ tặng một mã quà Vàng.
-- **Tuổi thay ngày sinh (migration `PetTuoiThayNgaySinh`, 19/12/2026):** bảng `Pets` bỏ cột `BirthDate`, thêm `AgeMonthsAtRecord` (0 đến 360 tháng, có thể trống) và `AgeRecordedOn`. Tuổi hiện tại = tuổi lúc ghi cộng số tháng tròn đã trôi qua kể từ `AgeRecordedOn`; hai cột cùng trống nghĩa là "chưa rõ tuổi".
-- **Quy tắc chỉ nằm trong mã:** tối đa 10 bé đang dùng mỗi tài khoản và 5 bé tạo trong 1 phút (`PetLimits`).
-- **Tổng quan:** `ApplicationDbContext` hiện có 26 `DbSet`; migration mới nhất là `20261219200000_PetTuoiThayNgaySinh`.
+Bổ sung từ 12/2026: `vouchers.json` có 6 mã (PAWCARE10, KHACHMOI, SPA20K, THANTHIET15, CUOITUAN50, NAMMOI2027); `breed-care.json` vẫn chỉ là dữ liệu của bảng `BreedCareCycles`, chu kỳ lộ trình hiện tính theo 6 nhóm lông trong `CareBreeds.cs` (chó lông ngắn 28 ngày; chó lông xoăn và chó lông dài tắm 28 ngày, cắt tỉa 42 ngày; chó lông kép 35 ngày; mèo lông ngắn 42 ngày; mèo lông dài tắm 35 ngày, cắt tỉa 56 ngày). `SeedDemo` nạp tài khoản `@pawcare.test`, bé, đơn và điểm mẫu, chỉ chạy ở Development hoặc khi `Seed:Demo:Enabled = true` (xem [DEMO.md](DEMO.md)).

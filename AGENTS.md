@@ -8,7 +8,7 @@
 - Khách đặt lịch dịch vụ theo giờ trống của groomer; giỏ hàng chỉ chứa sản phẩm, lịch hẹn đi luồng riêng, hai loại đơn dùng chung bước đặt hàng và thanh toán.
 - Công nghệ: ASP.NET Core MVC (.NET 10), Entity Framework Core, SQL Server (LocalDB khi phát triển, Somee khi triển khai), ASP.NET Core Identity, Bootstrap 5, Chart.js, VNPay sandbox (bảng công nghệ trong [README.md](README.md)).
 - Mã backend: `backend/PawCare.Web`. Bản frontend tĩnh trong `frontend/` là baseline, không sửa nữa.
-- Tài liệu cần đọc trước khi làm việc: README.md, docs/requirements.md, docs/architecture.md, docs/database-design.md, docs/business-workflow.md.
+- Tài liệu cần đọc trước khi làm việc: README.md, docs/requirements.md, docs/architecture.md, docs/database-design.md, docs/business-workflow.md. Tài liệu bổ sung sau ngày nộp báo cáo (16/12/2026): [docs/CAP_NHAT_SAU_16_12.md](docs/CAP_NHAT_SAU_16_12.md); cách chạy test: [docs/KIEM_THU.md](docs/KIEM_THU.md).
 
 ## Cấu trúc thư mục
 
@@ -60,6 +60,7 @@ Git: AI không tự commit, push hay merge. Thành viên tự xem diff rồi com
 
 ## 5. Security
 
+- Cấu hình bí mật chỉ ghi tên khóa trong tài liệu, không ghi giá trị; `appsettings.json` chỉ chứa giá trị giữ chỗ.
 - Không đưa mật khẩu, API key hoặc token vào mã nguồn. Cấu hình bí mật đặt trong `dotnet user-secrets` (máy phát triển) hoặc `appsettings.Production.json` (đã chặn trong .gitignore).
 - Không tự ý vô hiệu hóa kiểm tra bảo mật.
 - Không sử dụng dữ liệu cá nhân thật khi chưa được phép.
@@ -67,8 +68,3 @@ Git: AI không tự commit, push hay merge. Thành viên tự xem diff rồi com
 ## 6. Communication
 
 Nếu yêu cầu chưa rõ, hãy hỏi lại trước khi triển khai.
-
-## Cập nhật sau 16/12/2026
-
-- Quy tắc ở trên không đổi. Tài liệu bổ sung sau ngày 16/12/2026 nằm ở [docs/CAP_NHAT_SAU_16_12.md](docs/CAP_NHAT_SAU_16_12.md) và [docs/KIEM_THU.md](docs/KIEM_THU.md) (cách chạy test).
-- Cấu hình bí mật chỉ ghi tên khóa trong tài liệu, không ghi giá trị; `appsettings.json` chỉ chứa giá trị giữ chỗ.

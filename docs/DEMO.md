@@ -20,8 +20,9 @@ Chỉ chạy khi môi trường là Development hoặc cấu hình `Seed:Demo:En
 | khachmoi@pawcare.test | Khách mới | Chưa có bé, chưa có điểm |
 | khachbac@pawcare.test | Khách hạng Bạc | 3 bé: Mochi (Poodle), Miu (mèo lông ngắn, 4 kg), Bơ (Corgi). Ba đơn hàng đã giao, một đơn hàng đang giao. Lịch đã hoàn thành, lịch đã hủy, lịch sắp tới (5 ngày nữa). Điểm dùng được và điểm đang chờ 7 ngày. Một voucher đổi từ điểm, chưa dùng |
 | khachvang@pawcare.test | Khách hạng Vàng | 2 bé: Đậu (Shih Tzu), Xám (mèo lông dài). Ba đơn hàng đã giao, một đơn đã hoàn trả để thấy điểm bị thu hồi. Có mã quà hạng Vàng |
-| quantri@pawcare.test | Quản trị | Chỉ tạo khi hệ thống chưa có tài khoản Admin nào |
 | khachdemo@pawcare.vn | Khách đánh giá mẫu | Chỉ tạo khi có `Seed:DemoCustomerPassword`; giữ 5 đánh giá mẫu hiển thị ở trang chủ, gắn với các đơn mã `DEMO-DANHGIA` |
+
+Tài khoản quản trị không nằm trong dữ liệu demo và không được ghi trong tài liệu; người triển khai tự tạo và giữ bí mật.
 
 Điểm và hạng do `LoyaltyService` tính (hằng số trong `LoyaltyRules`), số tiền các đơn suy ra từ ngưỡng hạng. Ngày của lịch sử tính lùi từ hôm nay. Các đơn `DEMO-...` không tính vào doanh thu của Dashboard.
 

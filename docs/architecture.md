@@ -31,9 +31,11 @@ flowchart LR
         H1[HoldCleanupService<br/>mỗi 1 phút]
         H2[ProductHoldExpiryService<br/>mỗi 20 giây]
         H3[NoShowService<br/>mỗi 1 phút]
+        H4[LoyaltyBackgroundService<br/>mỗi 1 giờ, bổ sung 12/2026]
     end
     H1 --> S
     H3 --> S
+    H4 --> S
     H2 --> D
 
     subgraph EXT[Dịch vụ ngoài]
@@ -53,16 +55,20 @@ flowchart LR
 | Lớp | Thư mục | Trách nhiệm | Không được làm |
 |---|---|---|---|
 | Controller | `Controllers/` | Nhận yêu cầu, `[Authorize]`, kiểm tra ModelState, gọi Service, chọn View | Viết công thức tính tiền |
-| Service | `Services/` | Nghiệp vụ: báo giá, giờ trống, giữ chỗ, chống trùng, mã giảm giá, phí giao, tạo đơn, hủy và lỡ hẹn | Đọc giá từ dữ liệu trình duyệt gửi lên |
+| Service | `Services/` | Nghiệp vụ: báo giá, giờ trống, giữ chỗ, chống trùng, mã giảm giá, phí giao, tạo đơn, hủy và lỡ hẹn; từ 12/2026 thêm điểm thành viên và lộ trình chăm sóc | Đọc giá từ dữ liệu trình duyệt gửi lên |
 | Model | `Models/` | Lớp dữ liệu, ràng buộc, hàm tính chung (`CurrentPrice()`, `IsOnSale()`, `DiscountPercent()`, `IsLowStock`) | – |
-| Data | `Data/` | `ApplicationDbContext`, migration, `SeedData` | – |
+| Data | `Data/` | `ApplicationDbContext`, migration, `SeedData`, `SeedDemo` (bổ sung 12/2026) | – |
 | View | `Views/` | Hiển thị, form, JavaScript giao diện | Tự tính tổng tiền làm căn cứ đặt hàng |
 
-Ba tác vụ nền chạy trong cùng tiến trình web:
+Ba tác vụ nền (bản ngày 15/12/2026; từ 12/2026 có bốn, xem tác vụ thứ tư ở đoạn sau danh sách) chạy trong cùng tiến trình web:
 
 - `HoldCleanupService` hủy các đơn lịch hẹn quá 10 phút giữ chỗ chưa thanh toán.
 - `ProductHoldExpiryService` hủy đơn sản phẩm chờ VNPay quá 10 phút và trả hàng về kho.
 - `NoShowService` chuyển bé quá giờ hẹn 15 phút chưa check-in sang Không đến.
+
+Từ 12/2026 có thêm tác vụ thứ tư: `LoyaltyBackgroundService` (mỗi 1 giờ, chờ 30 giây sau khi khởi động) trừ điểm thành viên hết hạn, xét xuống hạng có ân hạn và tặng quà hạng Vàng.
+
+Các dịch vụ bổ sung từ 12/2026: `LoyaltyService` và `LoyaltyRules` (điểm, hạng, đổi voucher, thu hồi điểm); `CareService`, `CareBreeds`, `CareSources`, `CareMapLayout` (Lộ trình chăm sóc theo nhóm lông, nguồn tham khảo, bố cục bản đồ 3 chặng); `PetService` (tuổi của bé, giới hạn số bé).
 
 Video ở trang Giới thiệu chỉ phát qua YouTube khi cấu hình `Media:IntroVideoYouTubeId`; để trống thì phát video đặt trong `wwwroot/media`.
 
@@ -81,6 +87,7 @@ Video ở trang Giới thiệu chỉ phát qua YouTube khi cấu hình `Media:In
 | Lượt mã giảm giá | `UPDLOCK` dòng `Vouchers`, kiểm tra lại điều kiện rồi mới tăng `UsedCount` | `VoucherService.ReserveAsync` |
 | Tồn kho | Trừ kho có điều kiện (`UPDATE ... WHERE Stock >= số lượng`); không trừ được thì không tạo đơn | `CheckoutService.PlaceAsync` |
 | Đơn hàng | `UPDLOCK` dòng `Orders` khi nhận kết quả VNPay, hủy, check-in hoặc đánh dấu không đến | `ThanhToanController`, `HuyLichService`, `AdminOrderService` |
+| Tài khoản điểm (bổ sung 12/2026) | Cập nhật `LoyaltyAccounts.UpdatedAt` để khóa dòng khi đổi điểm, thu hồi hoặc hoàn tất đơn | `LoyaltyService` |
 
 ## 4. Môi trường và triển khai
 
@@ -100,15 +107,10 @@ flowchart LR
 
 Somee chèn quảng cáo vào trang HTML, vì vậy máy chủ chỉ nén CSS, JavaScript, JSON và SVG, không nén HTML.
 
----
+### Cấu hình, dữ liệu demo và kiểm thử (bổ sung 12/2026)
 
-## Cập nhật sau 16/12/2026
+- `appsettings.json` trong repo chỉ có giá trị giữ chỗ (`YOUR_...`); chuỗi kết nối thật và các khóa SMTP, VNPay, Seed đặt bằng `dotnet user-secrets` hoặc biến môi trường. Production tự `Database.Migrate()` khi khởi động; môi trường Development không tự migrate nên cần chạy `dotnet ef database update`.
+- `SeedDemo.DuocPhepChay` chỉ đúng khi môi trường là Development hoặc cấu hình `Seed:Demo:Enabled = true`, nên Production mặc định không nạp dữ liệu demo (xem [DEMO.md](DEMO.md)).
+- Bộ test tích hợp dựng ứng dụng thật (`TestApp`) trên LocalDB riêng của mỗi lần chạy; chi tiết ở [KIEM_THU.md](KIEM_THU.md).
 
-> Phần trên giữ nguyên như bản nộp ngày 15/12/2026; phần này chỉ bổ sung điều thay đổi sau đó. Tổng hợp: [CAP_NHAT_SAU_16_12.md](CAP_NHAT_SAU_16_12.md).
-
-- **Dịch vụ mới:** `LoyaltyService` và `LoyaltyRules` (điểm, hạng, đổi voucher, thu hồi điểm); `LoyaltyBackgroundService` (tác vụ nền); `CareService`, `CareBreeds`, `CareSources`, `CareMapLayout` (Lộ trình chăm sóc, nhóm lông, nguồn tham khảo, bố cục bản đồ 3 chặng); `PetService` (tuổi của bé, giới hạn bé); `SeedDemo` (dữ liệu demo).
-- **Tác vụ nền:** nay có 4: giải phóng giữ chỗ (1 phút), hết hạn giữ hàng (20 giây), lịch không đến (1 phút), điểm thành viên (1 giờ: trừ điểm hết hạn, xét xuống hạng, tặng quà hạng Vàng).
-- **Khóa dòng:** thêm khóa cho tài khoản điểm (`LoyaltyAccounts.UpdatedAt`) khi đổi điểm, thu hồi hoặc hoàn tất đơn.
-- **Cấu hình:** `appsettings.json` trong repo chỉ có giá trị giữ chỗ (`YOUR_...`); chuỗi kết nối thật và các khóa SMTP, VNPay, Seed đặt bằng `dotnet user-secrets` hoặc biến môi trường. Production tự `Database.Migrate()` khi khởi động; môi trường Development không tự migrate (chạy `dotnet ef database update`).
-- **Dữ liệu demo:** `SeedDemo.DuocPhepChay` chỉ đúng khi môi trường là Development hoặc cấu hình `Seed:Demo:Enabled = true`, nên Production mặc định không nạp dữ liệu demo.
-- **Kiểm thử:** thêm bộ test tích hợp dựng ứng dụng thật (`TestApp`) trên LocalDB riêng của mỗi lần chạy; chi tiết ở [KIEM_THU.md](KIEM_THU.md).
+Tổng hợp thay đổi sau ngày nộp báo cáo: [CAP_NHAT_SAU_16_12.md](CAP_NHAT_SAU_16_12.md).

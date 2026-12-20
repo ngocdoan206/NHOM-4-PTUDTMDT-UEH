@@ -28,8 +28,8 @@ Cách chạy unit test và Playwright ghi ở [tài liệu cho nhà phát triể
 
 ## 4. Các lớp kiểm thử
 
-- **Unit test (xUnit):** 25 test trong `backend/PawCare.Tests`.
-- **Playwright:** thao tác như khách thật, đối chiếu CSDL và lưu ảnh. Gồm kịch bản F01–F02 (kết quả ở `tests/e2e/f01-f02-result.json`) và F16–F17 (`tests/e2e/f16-f17.js`).
+- **Unit test (xUnit):** ngày 15/12/2026: 25 test trong `backend/PawCare.Tests`; từ 12/2026: 133 phương thức kiểm thử, 216 ca, gồm kiểm thử tích hợp trên LocalDB riêng và kiểm thử Migrate. Cách chạy và ma trận: [docs/KIEM_THU.md](docs/KIEM_THU.md).
+- **Playwright:** thao tác như khách thật, đối chiếu CSDL và lưu ảnh. Gồm kịch bản F01–F02 (kết quả ở `tests/e2e/f01-f02-result.json`) và F16–F17 (`tests/e2e/f16-f17.js`); từ 12/2026 thêm kịch bản Lộ trình và Đặt lịch `tests/e2e/f4-lo-trinh-dat-lich.js`.
 - **Thủ công:** làm theo test case cho các chức năng còn lại, xem thêm ở khổ màn hình 320, 375, 768 và 1280 px.
 
 Ngoài ba lớp trên có hai nhóm kiểm thử riêng:
@@ -106,9 +106,17 @@ Ngày chạy: 14/12/2026. Người chạy: nhóm. Môi trường: localhost, SQL
 
 (*) Tình huống quá giờ được dựng bằng cách sửa mốc giờ trong CSDL demo, không chờ thời gian thật.
 
-## Cập nhật sau 16/12/2026
+### 6.4. Kết quả chạy lại sau ngày nộp báo cáo
 
-- **Số test:** bộ xUnit hiện có 133 phương thức kiểm thử, 216 ca (con số "25 test" ở trên là của bản nộp). Cách chạy và ma trận: [docs/KIEM_THU.md](docs/KIEM_THU.md).
-- **Kịch bản trình duyệt:** thêm `tests/e2e/f4-lo-trinh-dat-lich.js` (Lộ trình và Đặt lịch, 24 bước, kết quả ở `docs/testing/f4-lo-trinh-dat-lich-ket-qua.json`).
-- **F22:** kết quả "Poodle 7 kg: tắm 14 ngày, cắt tỉa 28 ngày; 90 ngày 2.460.000 đ" là kết quả ngày 14/12/2026. Từ 19/12/2026 chu kỳ tính theo nhóm lông: Poodle thuộc nhóm lông xoăn, tắm 28 ngày, cắt tỉa 42 ngày; con số tiền phải tính lại.
-- **Mới thêm vào phạm vi kiểm thử:** Thành viên thân thiết (điểm, hạng, đổi voucher, thu hồi điểm), tuổi của bé, giới hạn 10 bé.
+Các bảng 6.1–6.3 là kết quả ngày 14/12/2026 và giữ nguyên làm lịch sử. Phần này ghi kết quả chạy sau đó.
+
+| Ngày chạy | Phạm vi | Kết quả |
+|---|---|---|
+| 20/12/2026 | `dotnet build backend/PawCare.slnx --no-incremental` | 0 lỗi, 16 cảnh báo |
+| 20/12/2026 | `dotnet test backend/PawCare.slnx` (xUnit, môi trường LocalDB) | Đạt 216/216, không ca bị bỏ qua |
+| 19/12/2026 | Kịch bản Playwright `tests/e2e/f4-lo-trinh-dat-lich.js` (Lộ trình và Đặt lịch) | 32 bước đều đạt; kết quả ở `docs/testing/f4-lo-trinh-dat-lich-ket-qua.json` |
+
+Thay đổi so với kết quả cũ:
+
+- **F22 (Lộ trình chăm sóc):** dòng F22 ở bảng 6.3 ("Poodle 7 kg: tắm 14 ngày, cắt tỉa 28 ngày; 90 ngày 2.460.000 đ") là kết quả ngày 14/12/2026. Từ 19/12/2026 chu kỳ tính theo nhóm lông: Poodle thuộc nhóm lông xoăn, tắm 28 ngày, cắt tỉa 42 ngày, nên chi phí 90 ngày phải tính lại.
+- **Phạm vi mới:** Thành viên thân thiết (điểm, hạng, đổi voucher, thu hồi điểm), tuổi của bé, giới hạn 10 bé mỗi tài khoản, đặt lịch từ Lộ trình.
