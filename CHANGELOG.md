@@ -18,16 +18,39 @@ Ghi theo kiểu [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Ngày 
 | Màu nút #C93F2A | Chữ trắng trên nút cam khó đọc | Độ tương phản 4,97:1, so với 2,75:1 của màu #FC7060 |
 | Tự áp migration và giảm dung lượng tải | Không cập nhật được CSDL Somee từ máy; trang chủ tải nặng | Ứng dụng tự cập nhật CSDL khi khởi động; trang chủ giảm từ 3.374 KB còn 593 KB |
 
+## 20/12/2026: rà soát web, SEO và dọn tài liệu
+
+### Thêm
+
+- SEO cơ bản: `meta description` mặc định ở layout và mô tả riêng cho Trang chủ, Dịch vụ & Sản phẩm, Lộ trình, Báo giá, Giới thiệu, Hỏi đáp, chi tiết sản phẩm (đặt bằng `ViewData["Description"]`); thẻ `og:title`, `og:description`, `og:type`, `og:url` và `canonical`.
+- Địa chỉ gốc đọc từ khóa cấu hình `Site:BaseUrl` (giá trị cho máy phát triển ở `appsettings.Development.json`), không dùng header Host; thiếu khóa thì bỏ `canonical` và `og:url`.
+- `/robots.txt` và `/sitemap.xml` do ứng dụng sinh; sitemap chỉ có trang công khai và dịch vụ, sản phẩm đang bán, thiếu `Site:BaseUrl` thì trả 404.
+- `meta robots noindex` cho trang riêng tư: tài khoản, giỏ, thanh toán, đơn, đặt lịch, hồ sơ bé, thành viên, quản trị.
+- 12 ca test mới (SEO, một thẻ h1, đặt bé song song); `TestApp` hỗ trợ `PAWCARE_TEST_CHUOI_KET_NOI`.
+
+### Sửa
+
+- Trang Đăng nhập, Đăng ký và Xác thực email có đúng một thẻ h1, giữ nguyên cỡ chữ.
+- Nhãn Flash sale (chữ trắng trên `#FC7060`, 2,75:1) đổi sang `#C93F2A` (4,97:1); axe không còn lỗi tương phản ở các trang công khai.
+- Giới hạn 10 bé khóa theo dòng người dùng nên các yêu cầu song song không vượt giới hạn.
+- Xác nhận đặt lịch trả tại tiệm cập nhật có điều kiện (còn chờ thanh toán và còn hạn giữ chỗ).
+- Development không còn sập khi còn migration chưa áp: bỏ qua nạp dữ liệu mẫu và ghi cảnh báo.
+- `Stores.MaxLengthForKeys = 128` đặt rõ trong `Program.cs`; bỏ cảnh báo CS8632, CS9113, CS0105; chính tả "tùy" thống nhất.
+
+### Xóa
+
+- Bốn tài liệu phụ (rà soát web, bản tổng hợp cập nhật, dữ liệu demo, kiểm thử); nội dung còn dùng được chuyển sang `docs/TaiLieuChoNhaPhatTrien.md` (mục Dữ liệu demo cục bộ, Kiểm thử, Hạn chế đã biết).
+
 ## Cập nhật sau 16/12/2026
 
-Báo cáo nộp ngày 15/12/2026 là bản tham chiếu; mục này chỉ bổ sung. Tổng hợp theo ngày và tác giả: [docs/CAP_NHAT_SAU_16_12.md](docs/CAP_NHAT_SAU_16_12.md).
+Báo cáo nộp ngày 15/12/2026 là bản tham chiếu; mục này chỉ bổ sung.
 
 ### Thêm
 
 - Lộ trình chăm sóc tính chu kỳ theo 6 nhóm lông, có mục "Nguồn tham khảo", bản đồ 3 chặng; nút "Đặt lịch ngày này" nối sang Đặt lịch với "Thêm nhanh bé" điền sẵn.
 - Giới hạn 10 bé mỗi tài khoản và 5 bé tạo trong 1 phút.
-- Dữ liệu demo `@pawcare.test`, chỉ chạy ở Development hoặc khi `Seed:Demo:Enabled = true` ([docs/DEMO.md](docs/DEMO.md)).
-- Kiểm thử tích hợp trên LocalDB riêng, kiểm thử Migrate, kịch bản Playwright `f4` ([docs/KIEM_THU.md](docs/KIEM_THU.md)).
+- Dữ liệu demo `@pawcare.test`, chỉ chạy ở Development hoặc khi `Seed:Demo:Enabled = true`.
+- Kiểm thử tích hợp trên LocalDB riêng, kiểm thử Migrate, kịch bản Playwright `f4`.
 
 ### Sửa
 
@@ -40,7 +63,7 @@ Báo cáo nộp ngày 15/12/2026 là bản tham chiếu; mục này chỉ bổ s
 
 ### Tài liệu
 
-- Đưa nội dung cập nhật vào đúng mục của các tài liệu thiết kế, bỏ mục "Cập nhật sau 16/12/2026" ở cuối từng file; thêm `docs/KIEM_THU.md`, `docs/RA_SOAT_WEB.md`, `docs/CAP_NHAT_SAU_16_12.md`.
+- Đưa nội dung cập nhật vào đúng mục của các tài liệu thiết kế, bỏ mục "Cập nhật sau 16/12/2026" ở cuối từng file.
 - Viết lại `docs/HuongDanSuDung.md` (A3, A5, A12; thêm A14 Thành viên thân thiết, B10 Quản lý điểm thành viên) kèm ảnh mới trong `docs/images/hdsd`.
 - Thêm skill `skills/lam-web-thuong-mai-dien-tu/SKILL.md`.
 
@@ -156,4 +179,3 @@ Bản frontend tĩnh (HTML, CSS, JavaScript), đăng trên GitHub Pages.
 - Tìm kiếm, lọc, giỏ hàng lưu bằng `localStorage`, tính giá dịch vụ.
 - Luồng đặt lịch mô phỏng, trang nhân viên, trạng thái mở cửa. (#79)
 
-- Các thay đổi sau ngày nộp báo cáo (16/12/2026 trở đi): [docs/CAP_NHAT_SAU_16_12.md](docs/CAP_NHAT_SAU_16_12.md).

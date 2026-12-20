@@ -4,6 +4,7 @@
 @model PawCare.Web.ViewModels.CareResultViewModel
 @{
     ViewData["Title"] = "Lộ trình chăm sóc";
+    ViewData["Description"] = "Chọn giống, cân nặng và độ dài lông để xem lịch tắm, cắt tỉa gợi ý trong 90 ngày cùng chi phí dự kiến, rồi đặt lịch ngay.";
     var f = (CareForm)ViewBag.Form;
     var pets = (List<PetListItemViewModel>)ViewBag.Pets;
     var map = ViewBag.Map as CareMapLayout;
@@ -249,7 +250,7 @@ else if (Model.Submitted && map != null && Model.FieldErrors.Count == 0)
 
 <details class="faq-item lt-nguon">
     <summary>Nguồn tham khảo</summary>
-    <p class="lt-nguon__loi">Chu kỳ chỉ để tham khảo, tuỳ từng bé và tư vấn của bác sĩ thú y.</p>
+    <p class="lt-nguon__loi">Chu kỳ chỉ để tham khảo, tùy từng bé và tư vấn của bác sĩ thú y.</p>
     <ul class="lt-nguon__ds">
         @foreach (var s in CareSources.All)
         {

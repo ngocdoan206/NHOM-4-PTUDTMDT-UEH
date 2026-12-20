@@ -1,6 +1,7 @@
 @using Microsoft.AspNetCore.Identity
 @inject SignInManager<ApplicationUser> SignInManager
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject PawCare.Web.Services.SiteSeo Seo
 @{
     // Trang hiện tại, dùng để đánh dấu aria-current trên menu
     var area = ViewContext.RouteData.Values["area"]?.ToString();
@@ -31,6 +32,14 @@
         };
     }
     var mucMo = MucDangMo();
+
+    // SEO: mô tả riêng của trang (ViewData["Description"]) hoặc mô tả mặc định; trang riêng tư thì noindex.
+    // Địa chỉ tuyệt đối chỉ dựng từ Site:BaseUrl; chưa cấu hình thì bỏ canonical và og:url.
+    var tieuDeTrang = ViewData["Title"] is string tt && tt.Length > 0 ? tt + " – PawCare" : "PawCare";
+    var moTa = ViewData["Description"] as string is { Length: > 0 } md ? md : PawCare.Web.Services.SiteSeo.MoTaMacDinh;
+    var actName = ViewContext.RouteData.Values["action"]?.ToString();
+    var khongLapChiMuc = ViewData["NoIndex"] is true || PawCare.Web.Services.SiteSeo.LaTrangRiengTu(area, ctrl, actName);
+    var duongDanChuan = Seo.Absolute((Context.Request.Path.Value ?? "/").Length > 1 ? Context.Request.Path.Value.TrimEnd('/') : "/");
     string Menu(string muc) => mucMo == muc ? "page" : null;
 }
 <!DOCTYPE html>
@@ -38,7 +47,22 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@(ViewData["Title"] is string t && t.Length > 0 ? t + " – PawCare" : "PawCare")</title>
+    <title>@tieuDeTrang</title>
+    <meta name="description" content="@moTa" />
+    @if (khongLapChiMuc)
+    {
+        <meta name="robots" content="noindex, nofollow" />
+    }
+    else if (duongDanChuan != null)
+    {
+        <link rel="canonical" href="@duongDanChuan" />
+        <meta property="og:url" content="@duongDanChuan" />
+    }
+    <meta property="og:title" content="@tieuDeTrang" />
+    <meta property="og:description" content="@moTa" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="PawCare" />
     <link rel="icon" href="~/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="~/images/favicon/favicon-32.png" />
     <link rel="apple-touch-icon" href="~/images/favicon/apple-touch-icon.png" />

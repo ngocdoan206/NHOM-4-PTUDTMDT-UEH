@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using PawCare.Web.Data;
 using PawCare.Web.Models;
@@ -217,6 +218,19 @@ public static class PetLimits
         var gan = await db.Pets.CountAsync(p => p.OwnerId == userId && p.CreatedAt >= tu);
         if (gan >= MaxCreatesPerMinute)
             return "Bạn thêm bé quá nhanh. Vui lòng thử lại sau ít phút.";
+        return null;
+    }
+
+    // Kiểm tra giới hạn rồi tạo bé trong một transaction, khóa dòng người dùng (như BookingService.GiuChoAsync):
+    // hai yêu cầu song song của cùng tài khoản xếp hàng nên không vượt giới hạn. Trả về câu báo lỗi nếu bị chặn (chưa tạo gì), không thì null.
+    public static async Task<string> TaoCoGioiHanAsync(ApplicationDbContext db, string userId, Func<Task> tao)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
+        await db.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM AspNetUsers WITH (UPDLOCK, ROWLOCK) WHERE Id = {userId}");
+        var loi = await CheckCreateAsync(db, userId);
+        if (loi != null) return loi;
+        await tao();
+        await tx.CommitAsync();
         return null;
     }
 }

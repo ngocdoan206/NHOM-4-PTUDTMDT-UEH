@@ -110,7 +110,5 @@ Somee chèn quảng cáo vào trang HTML, vì vậy máy chủ chỉ nén CSS, J
 ### Cấu hình, dữ liệu demo và kiểm thử (bổ sung 12/2026)
 
 - `appsettings.json` trong repo chỉ có giá trị giữ chỗ (`YOUR_...`); chuỗi kết nối thật và các khóa SMTP, VNPay, Seed đặt bằng `dotnet user-secrets` hoặc biến môi trường. Production tự `Database.Migrate()` khi khởi động; môi trường Development không tự migrate nên cần chạy `dotnet ef database update`.
-- `SeedDemo.DuocPhepChay` chỉ đúng khi môi trường là Development hoặc cấu hình `Seed:Demo:Enabled = true`, nên Production mặc định không nạp dữ liệu demo (xem [DEMO.md](DEMO.md)).
-- Bộ test tích hợp dựng ứng dụng thật (`TestApp`) trên LocalDB riêng của mỗi lần chạy; chi tiết ở [KIEM_THU.md](KIEM_THU.md).
-
-Tổng hợp thay đổi sau ngày nộp báo cáo: [CAP_NHAT_SAU_16_12.md](CAP_NHAT_SAU_16_12.md).
+- `SeedDemo.DuocPhepChay` chỉ đúng khi môi trường là Development hoặc cấu hình `Seed:Demo:Enabled = true`, nên Production mặc định không nạp dữ liệu demo (xem mục "Dữ liệu demo cục bộ" trong [TaiLieuChoNhaPhatTrien.md](TaiLieuChoNhaPhatTrien.md)).
+- Bộ test tích hợp dựng ứng dụng thật (`TestApp`) trên LocalDB riêng của mỗi lần chạy; cách chạy ở mục Kiểm thử của [TaiLieuChoNhaPhatTrien.md](TaiLieuChoNhaPhatTrien.md).

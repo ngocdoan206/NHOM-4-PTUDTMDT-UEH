@@ -11,10 +11,10 @@ public interface ICatalogService
     Task<CatalogIndexViewModel> SearchAsync(CatalogFilterViewModel filter, CancellationToken cancellationToken = default);
     Task<List<Product>> SuggestAsync(string q, CancellationToken cancellationToken = default);
     Task<ProductDetailsViewModel> GetDetailsAsync(int id, CancellationToken cancellationToken = default);
-    Task<List<ProductCardViewModel>> GetCardsByIdsAsync(IEnumerable<int> ids, IReadOnlySet<int>? favoriteIds = null, CancellationToken cancellationToken = default);
+    Task<List<ProductCardViewModel>> GetCardsByIdsAsync(IEnumerable<int> ids, IReadOnlySet<int> favoriteIds = null, CancellationToken cancellationToken = default);
 }
 
-public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) : ICatalogService
+public class CatalogService(ApplicationDbContext db) : ICatalogService
 {
     public static readonly string[] ValidPriceRanges = ["0-100000", "100000-200000", "200000-300000", "300000-400000", "400000+"];
     public static readonly string[] ValidSortOptions = ["name-asc", "name-desc", "price-asc", "price-desc", "rating-asc", "rating-desc"];
@@ -253,7 +253,7 @@ public class CatalogService(ApplicationDbContext db, TimeProvider timeProvider) 
     // F23: Lấy danh sách thẻ theo danh sách Id, giữ đúng thứ tự ids truyền vào
     public async Task<List<ProductCardViewModel>> GetCardsByIdsAsync(
         IEnumerable<int> ids,
-        IReadOnlySet<int>? favoriteIds = null,
+        IReadOnlySet<int> favoriteIds = null,
         CancellationToken cancellationToken = default)
     {
         var orderedIds = ids.Distinct().ToList();

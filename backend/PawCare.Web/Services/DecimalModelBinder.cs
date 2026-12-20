@@ -36,7 +36,7 @@ public class DecimalModelBinder : IModelBinder
 // Áp bộ đọc trên cho mọi thuộc tính kiểu decimal
 public class DecimalModelBinderProvider : IModelBinderProvider
 {
-    public IModelBinder? GetBinder(ModelBinderProviderContext context)
+    public IModelBinder GetBinder(ModelBinderProviderContext context)
     {
         if (context.Metadata.ModelType == typeof(decimal) || context.Metadata.ModelType == typeof(decimal?))
             return new DecimalModelBinder();

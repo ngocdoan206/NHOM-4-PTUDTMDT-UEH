@@ -8,7 +8,7 @@
 - Khách đặt lịch dịch vụ theo giờ trống của groomer; giỏ hàng chỉ chứa sản phẩm, lịch hẹn đi luồng riêng, hai loại đơn dùng chung bước đặt hàng và thanh toán.
 - Công nghệ: ASP.NET Core MVC (.NET 10), Entity Framework Core, SQL Server (LocalDB khi phát triển, Somee khi triển khai), ASP.NET Core Identity, Bootstrap 5, Chart.js, VNPay sandbox (bảng công nghệ trong [README.md](README.md)).
 - Mã backend: `backend/PawCare.Web`. Bản frontend tĩnh trong `frontend/` là baseline, không sửa nữa.
-- Tài liệu cần đọc trước khi làm việc: README.md, docs/requirements.md, docs/architecture.md, docs/database-design.md, docs/business-workflow.md. Tài liệu bổ sung sau ngày nộp báo cáo (16/12/2026): [docs/CAP_NHAT_SAU_16_12.md](docs/CAP_NHAT_SAU_16_12.md); cách chạy test: [docs/KIEM_THU.md](docs/KIEM_THU.md).
+- Tài liệu cần đọc trước khi làm việc: README.md, docs/requirements.md, docs/architecture.md, docs/database-design.md, docs/business-workflow.md. Cách chạy web, chạy test và dữ liệu demo cục bộ: docs/TaiLieuChoNhaPhatTrien.md.
 
 ## Cấu trúc thư mục
 

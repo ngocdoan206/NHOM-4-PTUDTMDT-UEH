@@ -672,4 +672,4 @@ Có thể đi từ trang **Lộ trình chăm sóc** (xem [A12](#a12-xem-lộ-tr�
 
 ---
 
-Cập nhật: 20/12/2026. Tổng hợp thay đổi sau 16/12/2026: [CAP_NHAT_SAU_16_12.md](CAP_NHAT_SAU_16_12.md).
+Cập nhật: 20/12/2026.

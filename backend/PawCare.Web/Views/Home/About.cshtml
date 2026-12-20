@@ -2,6 +2,7 @@
 @inject Microsoft.Extensions.Configuration.IConfiguration CauHinh
 @{
     ViewData["Title"] = "Giới thiệu";
+    ViewData["Description"] = "Giới thiệu tiệm PawCare, đội ngũ groomer và cách tiệm chăm sóc chó mèo tại TP.HCM.";
     // Tùy chọn: có mã YouTube thì phát qua YouTube (đỡ tốn băng thông máy chủ), để trống thì dùng video tự host
     var maYouTube = CauHinh["Media:IntroVideoYouTubeId"]?.Trim();
 }
