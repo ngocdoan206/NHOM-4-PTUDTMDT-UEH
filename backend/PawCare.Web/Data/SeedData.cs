@@ -238,13 +238,15 @@ public static class SeedData
         }
 
         // Bé và nhận xét theo mã dịch vụ có thật trong products.json
+        // NgayTruoc tính từ hôm nay (không dùng ngày cố định) để dải chào của khách demo lúc nào cũng hợp lý:
+        // Đậu cắt tỉa cách 36 ngày và tắm lại cách 22 ngày (còn khoảng 6 ngày là đến hạn tắm), các bé còn lại tắm hoặc tỉa cách khoảng 12–20 ngày.
         var mau = new (string Sku, string Be, PetSpecies Loai, string Giong, decimal Kg, CoatLength Long, int Sao, int NgayTruoc, string NhanXet)[]
         {
             ("SPA-002", "Mochi", PetSpecies.Cho, "Poodle", 4, CoatLength.Dai, 5, 12, "Dáng lông tỉa gọn, nhân viên hỏi kỹ mong muốn trước khi làm."),
-            ("SPA-001", "Xám", PetSpecies.Meo, "Anh lông ngắn", 5, CoatLength.Ngan, 5, 40, "Tắm sấy xong lông khô hẳn và thơm nhẹ. Đến đúng giờ hẹn là được làm ngay."),
-            ("SPA-005", "Bơ", PetSpecies.Cho, "Corgi", 11, CoatLength.Ngan, 4, 68, "Đặt combo một lần là đủ, giá đúng như báo trên web."),
-            ("SPA-004", "Miu", PetSpecies.Meo, "Mèo ta", 4, CoatLength.Ngan, 5, 96, "Cắt móng nhẹ tay, đầu móng được mài nhẵn."),
-            ("SPA-006", "Đậu", PetSpecies.Cho, "Shih Tzu", 6, CoatLength.Dai, 5, 124, "Lông được gỡ rối và tỉa đều. Bé về nhà vẫn thoải mái.")
+            ("SPA-001", "Xám", PetSpecies.Meo, "Anh lông ngắn", 5, CoatLength.Ngan, 5, 15, "Tắm sấy xong lông khô hẳn và thơm nhẹ. Đến đúng giờ hẹn là được làm ngay."),
+            ("SPA-005", "Bơ", PetSpecies.Cho, "Corgi", 11, CoatLength.Ngan, 4, 18, "Đặt combo một lần là đủ, giá đúng như báo trên web."),
+            ("SPA-004", "Miu", PetSpecies.Meo, "Mèo ta", 4, CoatLength.Ngan, 5, 20, "Cắt móng nhẹ tay, đầu móng được mài nhẵn."),
+            ("SPA-006", "Đậu", PetSpecies.Cho, "Shih Tzu", 6, CoatLength.Dai, 5, NgayCatTiaGanNhatDemo, "Lông được gỡ rối và tỉa đều. Bé về nhà vẫn thoải mái.")
         };
         var skus = mau.Select(m => m.Sku).ToList();
         var dichVu = await db.Products.Where(p => skus.Contains(p.Sku)).ToDictionaryAsync(p => p.Sku);
@@ -291,7 +293,7 @@ public static class SeedData
                 pets.Add(pet);
             }
 
-            var lich = order.Appointments.FirstOrDefault(a => a.ServiceId == sp.Id);
+            var lich = order.Appointments.FirstOrDefault(a => a.ServiceId == sp.Id && a.PetName == m.Be);
             if (lich == null)
             {
                 var batDau = now.Date.AddDays(-m.NgayTruoc).AddHours(10);
@@ -304,6 +306,14 @@ public static class SeedData
                 };
                 order.Appointments.Add(lich);
             }
+            else if (lich.StartAt.Date != now.Date.AddDays(-m.NgayTruoc))
+            {
+                // Dòng demo có từ trước với ngày cũ: dời về ngày tương đối so với hôm nay (chỉ đơn mã DEMO-DANHGIA)
+                var dai = lich.EndAt - lich.StartAt;
+                lich.StartAt = now.Date.AddDays(-m.NgayTruoc).AddHours(10);
+                lich.EndAt = lich.StartAt + dai;
+                lich.CompletedAt = lich.EndAt;
+            }
 
             var dg = reviews.FirstOrDefault(r => r.ProductId == sp.Id);
             if (dg == null)
@@ -315,8 +325,32 @@ public static class SeedData
             dg.Comment = m.NhanXet;
             dg.CreatedAt = lich.EndAt.AddDays(1);
         }
+        // Đậu có thêm một lần tắm gần đây (không kèm đánh giá): bé vừa cắt tỉa cách 36 ngày, vừa tắm cách 22 ngày
+        if (dichVu.TryGetValue("SPA-001", out var tam) && pets.FirstOrDefault(p => p.Name == "Đậu") is { } dau)
+        {
+            var luc = now.Date.AddDays(-NgayTamGanNhatDemo).AddHours(10);
+            var lichTam = order.Appointments.FirstOrDefault(a => a.ServiceId == tam.Id && a.PetName == dau.Name);
+            if (lichTam == null)
+            {
+                var ketThuc = luc.AddMinutes(tam.DurationMinutes ?? 60);
+                order.Appointments.Add(new Appointment
+                {
+                    Pet = dau, PetName = dau.Name, PetSpecies = dau.Species, WeightKg = dau.WeightKg, Coat = dau.Coat,
+                    ServiceId = tam.Id, GroomerId = groomerId, StartAt = luc, EndAt = ketThuc,
+                    Price = 0, Status = OrderStatus.HoanTat, CompletedAt = ketThuc
+                });
+            }
+            else if (lichTam.StartAt.Date != luc.Date)
+            {
+                var dai = lichTam.EndAt - lichTam.StartAt;
+                lichTam.StartAt = luc; lichTam.EndAt = luc + dai; lichTam.CompletedAt = lichTam.EndAt;
+            }
+        }
         await db.SaveChangesAsync();
     }
+
+    public const int NgayTamGanNhatDemo = 22;      // Lần tắm gần nhất của bé Đậu (khách demo)
+    public const int NgayCatTiaGanNhatDemo = 36;   // Lần cắt tỉa gần nhất của bé Đậu (khách demo) cách hôm nay chừng này ngày
 
     private static T Read<T>(string seedDir, string file)
     {

@@ -1,6 +1,7 @@
 @model Order
 @using PawCare.Web.Services
 @inject VnPayService VnPay
+@inject PawCare.Web.Services.SiteSeo Seo
 @{
     ViewData["Title"] = "Đang giữ chỗ";
     int secondsLeft = ViewBag.SecondsLeft;
@@ -178,7 +179,7 @@
                             }
                             else
                             {
-                                <p class="bk-note">@(phaiCoc ? $"Thanh toán VNPay tạm thời chưa khả dụng nên chưa đặt cọc được. Vui lòng gọi {BookingRules.ShopPhone}." : "Thanh toán VNPay tạm thời chưa khả dụng")</p>
+                                <p class="bk-note">@(phaiCoc ? $"Thanh toán VNPay tạm thời chưa khả dụng nên chưa đặt cọc được. Vui lòng gọi {Seo.Phone}." : "Thanh toán VNPay tạm thời chưa khả dụng")</p>
                             }
                         </fieldset>
 

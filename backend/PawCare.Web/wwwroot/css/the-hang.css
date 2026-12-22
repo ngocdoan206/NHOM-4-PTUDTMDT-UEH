@@ -1,0 +1,60 @@
+/* =========================================================
+   PawCare – the-hang.css
+   Thẻ hạng thành viên (Thành viên / Bạc / Vàng) ở Trang chủ (.tvtc-the) và trang Thành viên (.tv-hang-the).
+   Màu vàng CHỈ dùng cho hạng Vàng. Chữ luôn nằm trên lớp ánh sáng nên không bị chìm.
+   Nghiêng ≤ 10° theo con trỏ do js/the-hang.js (chỉ chuột); vệt sáng quét 5 giây một lần.
+   Thành viên: gradient teal 135° (#006F63 → #00766A, chữ trắng ≥ 4,5:1 ngay cả khi vệt sáng đi qua).
+   Bạc / Vàng: kim loại; chữ tối.
+   ========================================================= */
+.the-hang {
+  --quet: .5;
+  position: relative; overflow: hidden; border: 1px solid rgba(255, 255, 255, .7); border-radius: var(--radius-card);
+  box-shadow: 0 10px 24px rgba(0, 50, 45, .18), inset 0 1px 0 rgba(255, 255, 255, .6);
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .15s ease-out, box-shadow .2s ease-out;
+}
+.the-hang--thanhvien { color: #FFFFFF; background: linear-gradient(135deg, #006F63 0%, #00766A 100%); --quet: .06; }
+.the-hang--bac  { color: #1F2A30; background: linear-gradient(135deg, #EEF1F3 0%, #B7C0C6 38%, #F6F8F9 52%, #A9B3BA 100%); }
+.the-hang--vang { color: #3A2A05; background: linear-gradient(135deg, #F8E7A8 0%, #D2A63A 38%, #FCF2CB 52%, #C4932A 100%); }
+
+/* Vệt sáng quét 5 giây một lần, nằm dưới chữ */
+.the-hang::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, var(--quet)) 50%, transparent 60%) no-repeat;
+  background-size: 300% 100%; background-position: 150% 0; animation: the-hang-quet 5s ease-in-out infinite;
+}
+.the-hang > * { position: relative; z-index: 1; }
+@keyframes the-hang-quet { 0% { background-position: 150% 0; } 40%, 100% { background-position: -50% 0; } }
+
+/* Huy hiệu hạng */
+.the-hang__huy { display: inline-grid; place-items: center; width: 36px; height: 36px; margin-bottom: 8px; border: 2px solid currentColor; border-radius: 50%; }
+.the-hang__huy .ti { width: 20px; height: 20px; }
+
+/* Chữ phụ, dấu ✓, thanh tiến độ kế thừa màu của thẻ (không dùng xám / màu chính vì sẽ chìm trên kim loại) */
+.the-hang :is(h3, p, li, strong, .tvtc-nguong, .tvtc-he-so, .tvtc-so, .tvtc-tien p) { color: inherit; }
+.the-hang .tvtc-ds li::before { color: inherit; }
+.the-hang .tvtc-tien { border-top-color: currentColor; }
+.the-hang .tvtc-thanh { background: rgba(0, 0, 0, .18); }
+.the-hang .tvtc-thanh span { background: currentColor; }
+.the-hang.tvtc-the { border: 1px solid rgba(255, 255, 255, .7); padding: 20px; }
+.the-hang.tvtc-the--chon { box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px var(--color-primary), 0 14px 28px rgba(0, 50, 45, .22); }
+.the-hang .tvtc-nhan { position: absolute; top: 12px; right: 12px; z-index: 2; color: #00665C; background: #FFFFFF; }
+
+/* Trang Thành viên: đầu thẻ không còn nền riêng, danh sách quyền lợi dùng màu của thẻ */
+.tv-hang-the.the-hang { background-clip: padding-box; }
+.tv-hang-the.the-hang--thanhvien { background: linear-gradient(135deg, #006F63 0%, #00766A 100%); }
+.tv-hang-the.the-hang--bac { background: linear-gradient(135deg, #EEF1F3 0%, #B7C0C6 38%, #F6F8F9 52%, #A9B3BA 100%); }
+.tv-hang-the.the-hang--vang { background: linear-gradient(135deg, #F8E7A8 0%, #D2A63A 38%, #FCF2CB 52%, #C4932A 100%); }
+.tv-hang-the.the-hang .tv-hang-the__dau { color: inherit; background: none; }
+.tv-hang-the.the-hang dt { color: inherit; }
+.tv-hang-the.the-hang dl > div { border-bottom-color: rgba(0, 0, 0, .22); }
+.tv-hang-the.the-hang--thanhvien dl > div { border-bottom-color: rgba(255, 255, 255, .35); }
+.tv-hang-the.the-hang .the-hang__huy { margin: 0 8px 0 0; }
+.tv-hang-the__dau { flex-wrap: wrap; }
+.tv-hang-the.the-hang .tv-hang-the__dau strong { margin-right: auto; }
+.tv-hang-the.the-hang.tv-hang-the--toi { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .the-hang { transform: none; transition: none; }
+  .the-hang::after { display: none; animation: none; }
+}

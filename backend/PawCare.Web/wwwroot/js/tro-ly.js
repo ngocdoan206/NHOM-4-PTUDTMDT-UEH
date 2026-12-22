@@ -330,9 +330,9 @@
   }, 6000);
   tl.addEventListener('toggle', function () { if (tl.open) dongBong(); });
 
-  // Trang Đặt lịch có thanh giá cố định ở đáy, Trang chủ (điện thoại) có thanh "Đặt lịch" dính đáy: đo mép trên thật
-  // của thanh (chiều cao + khoảng cách đáy) để nút không che nút đặt lịch. Thanh đang ẩn thì bằng 0.
-  const thanh = document.querySelector('.bk-bottombar, .home-dat-lich');
+  // Trang Đặt lịch có thanh giá cố định ở đáy: đo mép trên thật của thanh (chiều cao + khoảng cách đáy) để nút không che
+  // nút không che nút đặt lịch. Thanh đang ẩn thì bằng 0.
+  const thanh = document.querySelector('.bk-bottombar');
   if (thanh) {
     new ResizeObserver(function () { const cao = thanh.offsetHeight;
       tl.style.setProperty('--tl-day', (cao ? cao + parseFloat(getComputedStyle(thanh).bottom) : 0) + 'px'); }).observe(thanh);

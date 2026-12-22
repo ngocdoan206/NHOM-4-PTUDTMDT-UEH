@@ -27,6 +27,30 @@
   }
   window.SchedLogic = { snapMinutes: snapMinutes, minutesToText: minutesToText };
 
+  // ---------------------------------------------------------------- đường "giờ hiện tại"
+  // Gốc của trục giờ là mép trên cột giờ (dưới hàng tiêu đề groomer), không phải mép trên của lưới:
+  // top = offsetTop của cột giờ + (giờ hiện tại - giờ bắt đầu lưới) x px/phút. Giờ lấy theo Asia/Ho_Chi_Minh, không theo máy khách.
+  function capNhatDuongGio() {
+    var duong = grid && grid.querySelector('.sch-now');
+    var cot = grid && grid.querySelector('.sch-times');
+    if (!duong || !cot) return;
+    var gioVn = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false, hour: '2-digit', minute: '2-digit',
+      year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).reduce(function (o, p) { o[p.type] = p.value; return o; }, {});
+    var homNay = gioVn.year + '-' + gioVn.month + '-' + gioVn.day;
+    var ngayXem = (grid.querySelector('.sch-col') || {}).dataset;
+    var phut = (parseInt(gioVn.hour, 10) % 24) * 60 + parseInt(gioVn.minute, 10);
+    var batDau = parseFloat(grid.dataset.gridStartMin), ketThuc = parseFloat(grid.dataset.gridEndMin);
+    var hien = ngayXem && ngayXem.date === homNay && phut >= batDau && phut < ketThuc;
+    duong.classList.toggle('is-ready', !!hien);
+    if (!hien) return;
+    duong.style.top = (cot.offsetTop + (phut - batDau) * parseFloat(grid.dataset.pxPerMin)) + 'px';
+    var nhan = duong.querySelector('span');
+    if (nhan) nhan.textContent = gioVn.hour + ':' + gioVn.minute;
+  }
+  capNhatDuongGio();
+  setInterval(capNhatDuongGio, 60000);
+  window.addEventListener('resize', capNhatDuongGio);
+
   // ---------------------------------------------------------------- toast
   function showToast(message, opts) {
     opts = opts || {};

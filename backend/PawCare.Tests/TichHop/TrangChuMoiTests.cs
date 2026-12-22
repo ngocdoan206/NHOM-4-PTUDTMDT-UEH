@@ -50,15 +50,40 @@ public class TrangChuMoiTests(TestApp app)
     }
 
     [Fact]
-    public async Task DaiSoLieu_AnKhiChuaDuNguong()
+    public async Task KhoiSoLieu_LayTuCsdl_VaChiHienKhiDuBaMuc()
     {
-        // Cơ sở dữ liệu thử chưa có đủ bé đã chăm sóc nên dải bị ẩn hoặc chỉ hiện khi ≥ 2 mục đạt ngưỡng
         var html = await app.Client().Html("/");
-        var coDai = html.Contains("class=\"so-lieu");
         var soDichVu = await app.WithDb(db => db.Products.CountAsync(p => p.IsActive && p.Type == ItemType.DichVu));
+        var soGroomer = await app.WithDb(db => db.Groomers.CountAsync(g => g.IsActive));
+        var soGiong = CareBreeds.All.Count;     // đúng danh sách giống trang Lộ trình dùng
         var soDanhGia = await app.WithDb(db => db.Reviews.CountAsync());
+        var tb = soDanhGia == 0 ? 0 : await app.WithDb(db => db.Reviews.AverageAsync(r => (double)r.Rating));
         var soBe = await app.WithDb(db => db.Appointments.Where(a => a.Status == OrderStatus.HoanTat && a.PetId != null && !a.Order.Code.StartsWith("DEMO-")).Select(a => a.PetId).Distinct().CountAsync());
-        var mong = ThongKeTrangChu.Chon(soBe, 5, soDanhGia, soDichVu).Count >= 2;
-        Assert.Equal(mong, coDai);
+        var mong = ThongKeTrangChu.Chon(soBe, tb, soDanhGia, soDichVu, soGroomer, soGiong);
+        Assert.Equal(mong.Count > 0, html.Contains("class=\"so-lieu-khoi\""));
+        Assert.Equal(mong.Count > 0, html.Contains("Cam kết của PawCare"));
+        Assert.DoesNotContain("chạy bằng số thật", html);
+        if (mong.Count == 0) return;
+        Assert.Contains("PawCare trong vài con số", html);
+        // Số trong HTML là số thật từ CSDL (đã có sẵn, không cần JavaScript)
+        foreach (var m in mong) Assert.Contains($">{m.Chu}</strong><span class=\"so-lieu__nhan\">{m.Nhan}</span><span class=\"so-lieu__phu\">{m.Phu}</span>", html);
+        Assert.Contains($"data-dem=\"{soDichVu}\"", html);
+        Assert.Contains($"data-dem=\"{soGroomer}\"", html);
+        // Thẻ cam kết lấy hằng số từ BookingRules / LoyaltyRules
+        Assert.Contains($"hoàn cọc khi hủy trước {BookingRules.FullRefundHours} giờ", html);
+        Assert.Contains($"{BookingRules.HoldMinutes} phút", html);
+        Assert.Contains($"{LoyaltyRules.DongMoiDiemTichLuy:N0} đ = 1 điểm".Replace(',', '.'), html);
+        Assert.Contains("100 điểm đổi 10.000 đ", html);
+        Assert.DoesNotContain("<h1", html.Substring(html.IndexOf("so-lieu-khoi", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public async Task Hero_NgatDongCoDinh_MoTaMoi()
+    {
+        var html = await app.Client().Html("/");
+        Assert.Contains("<span class=\"hero-dong\">Chăm sóc thú cưng,</span>", html);
+        Assert.Contains("<span class=\"hero-gach\">an tâm</span> từng khoảnh khắc", html);
+        Assert.Contains("Grooming chuyên nghiệp, báo giá minh bạch và đặt lịch trực tuyến theo giờ trống thật của groomer.", html);
+        Assert.Contains("Đặt lịch ngay", html);
     }
 }

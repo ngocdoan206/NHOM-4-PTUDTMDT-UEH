@@ -460,6 +460,7 @@ body.adm-body {
 .sch-block:hover { filter: brightness(.97); }
 .sch-block-tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; opacity: .85; }
 .sch-block.b-bad { border-color: #D6584A; }
+.sch-now:not(.is-ready) { visibility: hidden; }
 .sch-now { position: absolute; left: 64px; right: 0; height: 0; border-top: 2px solid #D6584A; z-index: 5; pointer-events: none; }
 .sch-now span { position: absolute; left: -62px; top: -10px; padding: 1px 6px; border-radius: 999px; background: #D6584A; color: #fff; font-size: 11px; font-weight: 700; }
 

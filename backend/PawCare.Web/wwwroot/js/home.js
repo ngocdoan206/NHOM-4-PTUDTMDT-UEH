@@ -274,9 +274,8 @@
   });
 })();
 
-// ===== Hiệu ứng Trang chủ (mục F): ảnh hero trôi, đếm số, thẻ nghiêng, thanh đặt lịch dính đáy =====
-// Chỉ dùng IntersectionObserver, requestAnimationFrame và listener passive. Giảm chuyển động thì không chạy hiệu ứng nào
-// (riêng thanh đặt lịch dính đáy là chức năng nên vẫn chạy, không có chuyển động).
+// ===== Hiệu ứng Trang chủ (mục F): ảnh hero trôi, đếm số, thẻ nghiêng =====
+// Chỉ dùng IntersectionObserver, requestAnimationFrame và listener passive. Giảm chuyển động thì không chạy hiệu ứng nào.
 (function () {
   'use strict';
 
@@ -335,21 +334,5 @@
       }, { passive: true });
       o.addEventListener('pointerleave', function () { px = 0; py = 0; ghi(); });
     });
-  }
-
-  // Thanh "Đặt lịch" dính đáy (điện thoại): hiện sau khi cuộn qua hero, ẩn khi chân trang vào khung nhìn
-  var thanh = document.querySelector('[data-dat-lich]');
-  var hero = document.querySelector('.hero');
-  var chan = document.querySelector('.site-footer');
-  if (thanh && hero && 'IntersectionObserver' in window) {
-    var quaHero = false, thayChan = false;
-    var capNhat = function () { thanh.hidden = !(quaHero && !thayChan); };
-    new IntersectionObserver(function (ds) {
-      quaHero = !ds[0].isIntersecting && ds[0].boundingClientRect.bottom < 0;
-      capNhat();
-    }).observe(hero);
-    if (chan) {
-      new IntersectionObserver(function (ds) { thayChan = ds[0].isIntersecting; capNhat(); }).observe(chan);
-    }
   }
 })();

@@ -403,13 +403,15 @@
 .chan-logo { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 20px; font-weight: 700; text-decoration: none; }
 .chan .chan-thuong-hieu p { margin-bottom: 16px; color: var(--color-muted); }
 .chan-ds { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.chan-thuong-hieu li { display: flex; align-items: flex-start; gap: 8px; overflow-wrap: anywhere; }
+.chan-thuong-hieu li { display: flex; align-items: flex-start; gap: 8px; overflow-wrap: break-word; }
 .chan-thuong-hieu .ti { margin-top: 3px; color: var(--color-primary); }
 .chan-muc summary { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; list-style: none; }
 .chan-muc summary::-webkit-details-marker { display: none; }
 .chan-muc h2 { margin: 0; font-size: 16px; line-height: 1.5; }
-.chan-duoi { margin-top: 32px; }
-.chan .copyright { margin-top: 0; }
+/* Dòng bản quyền căn giữa dưới đường kẻ mảnh; khoảng cách dọc gọn (bội số 8px) */
+.site-footer.chan { padding-bottom: var(--space-2); }
+.chan-duoi { margin-top: var(--space-2); padding-top: var(--space-1); border-top: 1px solid var(--color-header-line); text-align: center; }
+.chan .copyright { margin: 0; padding: 0; text-align: center; border-top: 0; }
 
 @media (min-width: 768px) {
   .chan-muc summary { cursor: default; }
@@ -424,7 +426,7 @@
   .chan-muc summary { min-height: 48px; margin: 0; cursor: pointer; }
   .chan-muc[open] summary .ti { transform: rotate(180deg); }
   .chan-muc .chan-ds { padding-bottom: 16px; }
-  .chan-hinh { width: 112px; height: 56px; right: 16px; }
+  .chan-hinh { width: 128px; height: 64px; right: 16px; }
 }
 
 /* Nút cao 40px và cùng hàng bằng nhau (header và trang nội dung) */

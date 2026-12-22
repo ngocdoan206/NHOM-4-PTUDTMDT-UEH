@@ -162,12 +162,11 @@ chiều rộng cố định của giao diện.
     - **Menu:** chữ `#212529`. Hover: chữ `#00665C`, nền trắng, viền `#00665C`. Trang hiện tại (`aria-current`): chữ `#007A6E`, nền trắng, viền `#007A6E`.
     - **Ô tìm kiếm:** nền trắng, viền `1px` `#5C6570`, bo tròn hoàn toàn (`999px`), icon kính lúp bên trái. Hover: viền `#007A6E`. Focus: viền `#00665C` kèm vầng sáng `#BFDEDB`. Nhãn "Tìm kiếm" chỉ dành cho trình đọc màn hình. Hỗ trợ gợi ý dịch vụ, sản phẩm khi người dùng nhập từ khóa.
     - **Giỏ hàng:** ô vuông `40px`, nền trắng, viền `1px` `#5C6570`, bo góc `8px`, icon giỏ hàng màu Chính `#007A6E`.
-  - **Footer (chân trang):** 4 cột và một hàng dưới.
-    - Cột 1: logo, giới thiệu, địa chỉ, hotline, giờ mở cửa.
-    - Cột 2: Dịch vụ.
-    - Cột 3: Mua sắm.
-    - Cột 4: Hỗ trợ.
-    - Hàng dưới: liên kết các trang chính sách (Đặt lịch, hủy và cọc · Đổi trả · Vận chuyển và lấy tại tiệm · Thanh toán · Bảo mật thông tin · Điều khoản sử dụng · Quy định tiếp nhận thú cưng) và dòng bản quyền.
+  - **Footer (chân trang):** nền `#E8F5F3`, mép gợn sóng; nội dung trải theo đúng chiều rộng `.container` của trang (cùng khung với phần thân), 4 cột `2fr + 3 × 1fr`, khoảng cách cột `32px`.
+    - Cột 1: logo, giới thiệu, địa chỉ, số điện thoại (khóa `Site:Phone`), email, giờ mở cửa (từ `BookingRules`).
+    - Cột 2–4: Dịch vụ, Mua sắm, Hỗ trợ (mục "Dành cho nhân viên" chỉ Admin thấy). Dưới `768px` ba nhóm này gập bằng `details`.
+    - Hình cún và mèo vẽ tự do nằm trên mép sóng; điện thoại hiện đủ cả hai (rộng `128px`, không cắt, không tràn ngang). Trang chủ trong dịp Giáng sinh đội mũ Noel cho cả hai hình.
+    - Hàng dưới: đường kẻ mảnh `#B8DCD7`, dòng "© 2026 PawCare – Đồ án học phần sinh viên UEH" căn giữa. Khoảng cách dọc theo bội số `8px` (`--space-1`, `--space-2`); đệm đáy phụ thuộc `Site:SomeeAds`. Liên kết các trang chính sách nằm ở mục Hỗ trợ > Chính sách, không còn hàng riêng.
   - **Biểu tượng (Icons):** Ưu tiên sử dụng SVG theo phong cách outline, với `stroke-width="2"` và màu kế thừa qua `currentColor`. Header sử dụng SVG inline, chủ yếu có kích thước `20px`. Các thành phần nghiệp vụ sử dụng thêm bộ biểu tượng Tabler Icons (giấy phép MIT) thông qua `_Icon.cshtml`, với kích thước hiển thị `18px` (`.ti`) hoặc `32px` (`.ti-32`). Kích thước biểu tượng được điều chỉnh phù hợp với từng thành phần.
   - **Liên kết và focus:** Liên kết sử dụng màu Chính `#007A6E`, hover `#00665C`. Focus bàn phím (`:focus-visible`) sử dụng vòng viền thường là `3px`, cách `2px`, với màu `#00665C` hoặc `--color-focus-ring` (`#BFDEDB`) tùy thành phần. Các ô nhập và lựa chọn trong biểu mẫu có thể sử dụng thêm viền hoặc hiệu ứng box-shadow màu teal để thể hiện trạng thái focus.
 - **Quy ước viết code giao diện:**
@@ -191,6 +190,8 @@ chiều rộng cố định của giao diện.
 | Nền họa tiết dấu chân (`.tt-nen-chan`) | Tăng tính nhận diện thương hiệu |
 | Hình cún ló đầu (`.tt-lo-dau`) | Tạo điểm nhấn trang trí cho khu vực đặt lịch |
 | Mép gợn sóng giữa các khối và chân trang (`.tt-song`) | Phân tách nội dung mềm mại, đồng bộ nhận diện |
+| Sao lấp lánh (`.lap-lanh`) và vệt sáng quét (`.anh-bong`) | Một hệ lấp lánh nhẹ dùng đồng đều, xem mục 10 |
+| Chủ đề Giáng sinh (`noel.css`) | Tự bật 21/12/2026 đến hết 05/01/2027, xem mục 10 |
 
 ### 7.1. Triển khai kỹ thuật
 
@@ -242,5 +243,18 @@ Chỉ dùng màu, bo góc và nút CTA có sẵn ở các mục trên; không th
 - **Dải chào (Trang chủ):** thẻ nền trắng, viền mảnh, viền trái `4px` màu chính; hình tròn `44px` nền `#E8F5F3` có icon dấu chân, hai dòng chữ, nút CTA và nút đóng. Điện thoại xếp dọc, nút rộng hết khung. Chỉ hiện khi bé còn tối đa 7 ngày là đến hạn hoặc đã quá hạn.
 - **Khối điểm (Giỏ hàng, Thanh toán):** partial dùng chung `_TomTatDiem`; số điểm lớn trên nền `#E8F5F3`, dòng nhỏ hạng và hệ số, thanh tiến độ lên hạng chỉ cho hạng Thành viên. Phí giao là một dòng: hạng Bạc/Vàng thấy giá gốc gạch ngang và chữ "Miễn phí" màu chính.
 - **Thẻ đổi điểm (Thành viên):** nền trắng, viền `#B8DCD7`, vòng tròn màu chính có dấu tích, mã trong khung nét đứt, nút "Chép mã"; lỗi dùng màu cảnh báo `#FFF1E3`/`#6B3A00`.
-- **Trang chủ:** thứ tự khối Hero, Dải số liệu, Dịch vụ nổi bật, Quy trình 4 bước, Flash sale và bán chạy, Thành viên thân thiết, Khách hàng nói gì, Về PawCare, Hỏi đáp. Dải số liệu chỉ hiện mục đạt ngưỡng (`ThongKeTrangChu`). Thanh "Đặt lịch" dính đáy chỉ hiện dưới `768px`, nút Trợ lý dời lên trên thanh.
+- **Trang chủ (cập nhật ở mục 10):** thứ tự khối Hero, PawCare trong vài con số, Cam kết, Dịch vụ nổi bật (dải chào ở đầu khối), Quy trình 4 bước, Flash sale và bán chạy, Thành viên thân thiết, Khách hàng nói gì, Về PawCare, Hỏi đáp. Khối số liệu chỉ hiện khi đủ ngưỡng (`ThongKeTrangChu`). Trên điện thoại Trang chủ không có thanh dính ở đáy; nút "Đặt lịch ngay" nằm ở hero và các khối nội dung, nút Trợ lý theo `Site:SomeeAds` (88 px hoặc 20 px).
 - **Chuyển động:** bong bóng hero, vòng sáng nút CTA, ảnh hero trôi (tối đa `24px`), đếm số `1,4 s`, thẻ nghiêng (tối đa `4°`, chỉ khi có chuột) đều tắt khi `prefers-reduced-motion: reduce`.
+
+## 10. Hoàn thiện giao diện (22/12/2026, đợt 3)
+
+- **Hero:** tiêu đề ngắt dòng cố định "Chăm sóc thú cưng," / "an tâm từng khoảnh khắc" (`text-wrap: balance`); gạch nền san hô `var(--color-accent)` dưới "an tâm" vẽ từ trái trong `0,7 s`; các dòng chỉ fade-up nhẹ lần lượt. Nút "Đặt lịch ngay" dùng `btn btn-cta` kèm icon chân thú vẫy, vệt sáng quét `4 s` một lần, vòng sáng lan (`scale(1,06; 1,35)` để không tràn ngang ở điện thoại); tất cả dừng khi hover hoặc focus.
+- **Hệ lấp lánh dùng chung** (`css/lap-lanh.css`, nạp ở layout khách; Admin không nạp): partial `_LapLanh` đặt 2–4 ngôi sao 4 cánh (`.lap-lanh > .ll`) ở góc khối, nhấp nháy mờ–hiện `3,6 s` lệch pha qua `--d`; màu `#7FD1C5` trên nền sáng, `#CFF3EC` trên nền xanh đậm, độ mờ tối đa `.7`. Quy tắc: sao chỉ ở mép và góc (khối có chữ sát mép như tiêu đề trang, đầu khối và chân trang chỉ dùng dải mép trên/dưới), `pointer-events: none`, tối đa 4 sao mỗi khối và 12 sao trong một màn hình, không dùng JavaScript. `.anh-bong` là vệt sáng quét chéo một lần (`0,9 s`) khi rê chuột hoặc focus bàn phím. Dưới `prefers-reduced-motion: reduce` sao đứng yên (mờ `.45`), vệt sáng tắt. Đã áp: tiêu đề trang (`_PageHero`: Dịch vụ, Cửa hàng, Giỏ, Thanh toán, Lộ trình, Đặt lịch hoàn tất), khối số liệu, đầu khối Dịch vụ nổi bật, khung điểm ở Giỏ/Thanh toán, banner Thành viên, chân trang; `.anh-bong` ở thẻ sản phẩm và thẻ Cam kết.
+- **PawCare trong vài con số** (nền `#00443D → #00665C`, tiêu đề "PawCare trong vài con số"): các ô gồm số dịch vụ đang bán, số groomer đang hoạt động, số giống có dữ liệu lộ trình (lấy từ `CareBreeds`, hiện 36 giống; bảng `BreedCareCycles` chỉ có 1 dòng nên không dùng), điểm đánh giá trung bình (chỉ khi từ **5** lượt) và số bé đã chăm (chỉ khi từ **30**, không tính lịch mẫu `DEMO-`). Khối chỉ hiện khi có từ **3** ô đạt, nếu không thì ẩn cả khối. Số có sẵn trong HTML, JavaScript chỉ đếm lên `1,4 s` khi cuộn tới (reduced-motion: hiện thẳng).
+- **Cam kết của PawCare** (nền `#F4FAF9`, liền ngay dưới khối số liệu): 4 thẻ lấy số từ `BookingRules` (hoàn cọc `FullRefundHours`, giữ chỗ `HoldMinutes`) và `LoyaltyRules` (điểm, đổi điểm); số lớn gradient `#006F63 → #008577`, hover nâng nhẹ kèm vệt sáng. Không có khối đối tác hay khách hàng tiêu biểu.
+- **Thẻ hạng** (`css/the-hang.css`, `js/the-hang.js`, ở Trang chủ và trang Thành viên): Thành viên teal `#006F63 → #00766A` (chữ trắng; điểm cuối chỉnh từ `#00A090` vì trắng trên `#00A090` chỉ đạt 3,3:1, và còn phải chịu thêm vệt sáng `6%` đi qua), Bạc kim loại `#EEF1F3 → #B7C0C6 → #F6F8F9 → #A9B3BA` (chữ `#1F2A30`), Vàng kim loại `#F8E7A8 → #D2A63A → #FCF2CB → #C4932A` (chữ `#3A2A05`; màu vàng chỉ dùng cho hạng Vàng). Vệt sáng quét `5 s`, nghiêng tối đa `10°` theo con trỏ (chỉ `pointer: fine`), huy hiệu hạng; hạng hiện tại có nhãn "Hạng của bạn". Dữ liệu lấy từ `LoyaltyRules.CacHang`.
+- **Chân trang:** xem mục 6 (rộng theo container, 4 cột, bản quyền căn giữa, mobile đủ cún và mèo).
+- **Quảng cáo Somee** (khóa `Site:SomeeAds`): class `has-host-ads` (mặc định) hoặc `no-host-ads` trên `<body>`. Có quảng cáo: nút Trợ lý cách đáy ≥ `88px`, chân trang đệm `72px`. Không quảng cáo: nút Trợ lý cách đáy ≥ `20px`, chân trang đệm `24px` (điện thoại vẫn `72px` để nút tròn không che dòng bản quyền). Không ẩn quảng cáo bằng CSS hay JavaScript.
+- **Chủ đề Giáng sinh** (`Services/ChuDeGiangSinh.cs`, `css/noel.css`): tự bật từ **21/12/2026** đến hết **05/01/2027**. Gồm nơ đỏ ở nhãn Flash sale, mũ Noel trên linh vật ở Hồ sơ bé và trên hình cún, mèo ở chân trang Trang chủ, 6 bông tuyết ở hero (chỉ máy tính bảng trở lên). Trang Lộ trình không đội mũ.
+- **Tương phản:** `tests/e2e/tuong-phan.js` kiểm 43 cặp màu (trang chủ, chân trang, Thành viên, Giỏ) từ computed style, tính cặp xấu nhất trên nền gradient; chữ thường ≥ 4,5:1, chữ lớn và biểu tượng ≥ 3:1, tất cả đạt (thấp nhất: nút CTA 4,97; thẻ Thành viên 4,93; thẻ Vàng 4,99; liên kết chân trang 4,69; số gradient Cam kết 4,54 trên ngưỡng 3).
+- **Chừa chỗ cho hiệu ứng sau này:** CSS mới đặt trong file riêng và dùng tiền tố `pc-`.

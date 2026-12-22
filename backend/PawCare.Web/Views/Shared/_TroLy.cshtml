@@ -1,3 +1,4 @@
+@inject PawCare.Web.Services.SiteSeo Seo
 @using System.Security.Claims
 @using System.Security.Cryptography
 @using System.Text
@@ -47,7 +48,7 @@
                 <input id="tl-cau" type="text" maxlength="200" autocomplete="off" placeholder="Ví dụ: giá tắm cho mèo" />
                 <button type="submit">Gửi</button>
             </form>
-            <noscript><p>Trợ lý cần bật JavaScript. Bạn có thể xem <a href="~/BaoGia">Báo giá</a> hoặc gọi 0123456789.</p></noscript>
+            <noscript><p>Trợ lý cần bật JavaScript. Bạn có thể xem <a href="~/BaoGia">Báo giá</a> hoặc gọi @Seo.Phone.</p></noscript>
         </div>
 
         @* Nội dung có sẵn, tro-ly.js chép vào khung tin nhắn khi cần *@
@@ -60,7 +61,7 @@
         <template data-mau="giomocua">
             <p>Tiệm mở cửa @(BookingRules.OpenTime.ToString("H:mm"))–@(BookingRules.CloseTime.ToString("H:mm")).</p>
             <p>279 Nguyễn Tri Phương, Phường Diên Hồng.</p>
-            <p><a href="tel:0123456789">Gọi 0123456789</a></p>
+            <p><a href="tel:@Seo.Phone">Gọi @Seo.Phone</a></p>
         </template>
         @Html.AntiForgeryToken()
     </div>

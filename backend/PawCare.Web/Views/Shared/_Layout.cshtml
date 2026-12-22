@@ -99,12 +99,14 @@
     @await RenderSectionAsync("Styles", required: false)
     <link rel="stylesheet" href="~/css/effects.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/trang-tri.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/lap-lanh.css" asp-append-version="true" />
     @if (noel)
     {
         <link rel="stylesheet" href="~/css/noel.css" asp-append-version="true" />
     }
 </head>
-<body class="@lopBody">
+@* has-host-ads / no-host-ads: khóa Site:SomeeAds quyết định chỗ chừa cho quảng cáo của host (nút Trợ lý, chân trang) *@
+<body class="@lopBody @(Seo.SomeeAds ? "has-host-ads" : "no-host-ads")">
     <a class="skip-link" href="#main">Bỏ qua menu, tới nội dung chính</a>
 
     @if (User.IsInRole("Admin"))

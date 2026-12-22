@@ -1,5 +1,6 @@
 @model PawCare.Web.ViewModels.CheckoutPageViewModel
 @inject PawCare.Web.Services.VnPayService VnPay
+@inject PawCare.Web.Services.SiteSeo Seo
 @{
     ViewData["Title"] = "Thanh toán";
 
@@ -86,7 +87,7 @@
             <section id="co-pickup" class="co-card co-pickup" aria-labelledby="co-pickup-title" hidden="@(!pickup)">
                 <h2 id="co-pickup-title" class="co-title">Nhận hàng tại tiệm</h2>
                 <p class="co-line"><strong>Địa chỉ:</strong> 279 Nguyễn Tri Phương, Phường Diên Hồng</p>
-                <p class="co-line"><strong>Hotline:</strong> 0123456789</p>
+                <p class="co-line"><strong>Hotline:</strong> @Seo.Phone</p>
                 <p class="co-line">Tiệm giữ hàng 3 ngày kể từ khi đặt.</p>
             </section>
 

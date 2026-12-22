@@ -358,13 +358,76 @@
 
 .hero .hero-img { transform: translate3d(0, var(--hero-dy, 0px), 0); will-change: transform; }
 
-/* ---------- F2. Dải số liệu: ba số lớn màu chính, chữ nhỏ xám, vạch mảnh ngăn cách ---------- */
-.so-lieu { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); margin: 0 0 32px; padding: 0; list-style: none; }
-.so-lieu > li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 12px; text-align: center; }
-.so-lieu > li + li { border-left: 1px solid var(--color-header-line); }
-.so-lieu__so { font-size: clamp(1.75rem, 5vw, 2.75rem); font-weight: 800; line-height: 1.1; color: var(--color-primary); font-variant-numeric: tabular-nums; }
-.so-lieu__nhan { font-size: .9375rem; color: var(--color-muted); text-wrap: balance; }
-@media (max-width: 479px) { .so-lieu > li { padding: 4px 6px; } .so-lieu__nhan { font-size: .8125rem; } }
+/* ---------- Hero: hai dòng tiêu đề ngắt cố định, gạch san hô dưới "an tâm", các dòng hiện lần lượt ---------- */
+.hero-title { text-wrap: balance; }
+.hero-title .hero-dong { display: block; }
+.hero-dong { animation: hero-dong-vao .6s ease-out both; }
+.hero-title .hero-dong:nth-child(1) { animation-delay: .05s; }
+.hero-title .hero-dong:nth-child(2) { animation-delay: .2s; }
+.hero-text.hero-dong { animation-delay: .4s; }
+@keyframes hero-dong-vao { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.hero-gach {
+  padding: 0 .08em; background: linear-gradient(var(--color-accent), var(--color-accent)) no-repeat 0 92% / 0 .24em;
+  animation: hero-gach .7s .5s ease-out forwards;
+}
+@keyframes hero-gach { to { background-size: 100% .24em; } }
+
+/* Nút "Đặt lịch ngay": vệt sáng quét 4 giây một lần (nằm trong nền nút), vòng sáng lan, chân thú vẫy; dừng khi rê chuột / focus */
+.hero-actions .btn-tho { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.hero-actions .btn-tho {
+  background-image: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .45) 50%, transparent 60%);
+  background-repeat: no-repeat; background-size: 250% 100%; background-position: 150% 0;
+  animation: btn-tho-bong 4s ease-in-out infinite;
+}
+@keyframes btn-tho-bong { 0%, 55% { background-position: 150% 0; } 85%, 100% { background-position: -50% 0; } }
+.btn-tho__chan { flex: 0 0 auto; width: 1.1em; height: 1.1em; transform-origin: 70% 80%; animation: btn-tho-chan 4s ease-in-out infinite; }
+@keyframes btn-tho-chan { 0%, 60%, 100% { transform: rotate(0); } 68% { transform: rotate(-14deg); } 76% { transform: rotate(12deg); } 84% { transform: rotate(-8deg); } 92% { transform: rotate(0); } }
+.hero-actions .btn-tho:hover, .hero-actions .btn-tho:focus-visible { animation: none; background-image: none; }
+.hero-actions .btn-tho:hover .btn-tho__chan, .hero-actions .btn-tho:focus-visible .btn-tho__chan { animation: none; }
+
+/* ---------- PawCare trong vài con số: nền xanh đậm, sao lấp lánh ở mép, số lớn có ánh sáng nhẹ ---------- */
+.so-lieu-khoi { position: relative; overflow: hidden; padding: 48px 0 44px; color: #FFFFFF; background: linear-gradient(135deg, #00443D 0%, #00665C 100%); }
+.so-lieu-khoi > .container { position: relative; z-index: 1; }
+.so-lieu-khoi__tieu-de { margin: 0 0 28px; text-align: center; font-size: clamp(1.375rem, 3.4vw, 1.75rem); font-weight: 800; line-height: 1.3; letter-spacing: 0; text-transform: none; color: #FFFFFF; }
+.so-lieu { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.so-lieu > li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 16px; text-align: center; }
+.so-lieu > li + li { border-left: 1px solid rgba(207, 243, 236, .3); }
+.so-lieu__so { font-size: clamp(2rem, 6vw, 3rem); font-weight: 800; line-height: 1.1; color: #FFFFFF; text-shadow: 0 0 18px rgba(127, 209, 197, .6); font-variant-numeric: tabular-nums; }
+.so-lieu__nhan { font-size: 1rem; font-weight: 700; color: #E8F5F3; text-wrap: balance; }
+.so-lieu__phu { font-size: .875rem; color: #CFF3EC; text-wrap: balance; }
+@media (max-width: 767px) {
+  .so-lieu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .so-lieu > li { padding: 14px 8px; }
+  .so-lieu > li + li { border-left: 0; }
+  .so-lieu > li:nth-child(even) { border-left: 1px solid rgba(207, 243, 236, .3); }
+  .so-lieu > li:nth-child(n+3) { border-top: 1px solid rgba(207, 243, 236, .3); }
+  .so-lieu > li:last-child:nth-child(odd) { grid-column: 1 / -1; border-left: 0; }
+}
+@media (max-width: 479px) { .so-lieu__nhan { font-size: .9375rem; } .so-lieu__phu { font-size: .8125rem; } }
+
+/* ---------- Cam kết của PawCare: bốn thẻ trên nền sáng ---------- */
+.cam-ket { padding: 44px 0 48px; background: #F4FAF9; }
+.cam-ket__tieu-de { margin: 0 0 24px; text-align: center; font-size: clamp(1.375rem, 3.4vw, 1.75rem); font-weight: 800; letter-spacing: 0; text-transform: none; }
+.cam-ket__ds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.cam-ket__the {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 14px 20px; text-align: center;
+  background: #FFFFFF; border: 1px solid var(--color-header-line); border-radius: var(--radius-card);
+  transition: transform .2s ease-out, box-shadow .2s ease-out;
+}
+.cam-ket__the:hover { transform: translateY(-4px); box-shadow: 0 10px 22px rgba(0, 50, 45, .12); }
+.cam-ket__the .ti { width: 28px; height: 28px; color: var(--color-primary); }
+.cam-ket__the strong {
+  font-size: clamp(1.5rem, 3vw, 1.875rem); font-weight: 800; line-height: 1.15; color: #006F63; text-wrap: balance;
+  background: linear-gradient(135deg, #006F63, #008577); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.cam-ket__the span { font-size: .9375rem; color: var(--color-muted); text-wrap: balance; }
+@media (max-width: 991px) { .cam-ket__ds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 479px) {
+  .cam-ket__ds { gap: 12px; }
+  .cam-ket__the { gap: 4px; padding: 16px 8px 14px; }
+  .cam-ket__the strong { font-size: 1.25rem; }
+  .cam-ket__the span { font-size: .8125rem; }
+}
 
 /* ---------- F3. Thẻ dịch vụ: hiện lần lượt, nghiêng nhẹ theo chuột ---------- */
 .dv-the { display: flex; }
@@ -414,26 +477,14 @@
 .tvtc.reveal-pending .tvtc-thanh span { width: 0; }
 @media (max-width: 767px) { .tvtc { grid-template-columns: minmax(0, 1fr); } }
 
-/* ---------- F6. Thanh "Đặt lịch" dính đáy: chỉ điện thoại, nằm trên thanh quảng cáo Somee 65px ---------- */
-.home-dat-lich { display: none; }
-@media (max-width: 767px) {
-  .home-dat-lich:not([hidden]) {
-    position: fixed; left: 0; right: 0; bottom: 72px; z-index: 35; display: flex; align-items: center; min-height: 56px;
-    padding: 4px 16px calc(4px + env(safe-area-inset-bottom)); background: #FFFFFF; border-top: 1px solid var(--color-header-line); box-shadow: 0 -4px 16px rgba(0, 0, 0, .08);
-  }
-  .home-dat-lich .btn { width: 100%; min-height: 48px; justify-content: center; }
-  /* Chừa chỗ để thanh và nút Trợ lý không che nội dung, chân trang */
-  body.pc-khach:has(.home-dat-lich) { padding-bottom: 168px; }
-}
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  .home-dat-lich:not([hidden]) { animation: dat-lich-vao .25s ease-out; }
-}
-@keyframes dat-lich-vao { from { transform: translateY(100%); } to { transform: none; } }
-
 /* ---------- Giảm chuyển động: hiện kết quả cuối ngay ---------- */
 @media (prefers-reduced-motion: reduce) {
   .hero-bot { display: none; }
   .hero-actions .btn-tho::after { display: none; animation: none; }
+  .hero-actions .btn-tho, .btn-tho__chan, .hero-dong { animation: none; background-image: none; }
+  .hero-gach { animation: none; background-size: 100% .24em; }
+  .cam-ket__the { transition: none; }
+  .cam-ket__the:hover { transform: none; }
   .hero .hero-img { transform: none; will-change: auto; }
   .dv-the > .card { transform: none; transition: none; }
   .qt-duong, .qt .qt-buoc, .tvtc-thanh span { transition: none; }
