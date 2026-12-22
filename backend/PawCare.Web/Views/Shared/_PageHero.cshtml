@@ -5,6 +5,7 @@
 *@
 @model PawCare.Web.Models.PageHero
 <section class="page-hero @(Model.Compact ? "page-hero--compact" : "")">
+    @if (!Model.Compact) { <partial name="_LapLanh" model="3" /> }
     <div class="container page-hero__inner">
         <div class="page-hero__text">
             @{

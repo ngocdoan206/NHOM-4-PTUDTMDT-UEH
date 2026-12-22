@@ -10,8 +10,20 @@ public class SiteSeo
 
     public string BaseUrl { get; }
 
+    // Số điện thoại hiển thị trên trang (khóa Site:Phone); thiếu thì dùng số mặc định BookingRules.ShopPhone.
+    // Đổi số thật chỉ cần sửa cấu hình, không sửa view.
+    public string Phone { get; }
+
+    // Khóa Site:SomeeAds (mặc định true): gói Somee miễn phí chèn quảng cáo ở đáy trang nên nút Trợ lý và chân trang chừa chỗ.
+    // Đặt false khi nâng gói / không còn quảng cáo: Trợ lý hạ thấp, chân trang không đệm thêm.
+    public bool SomeeAds { get; }
+
     public SiteSeo(IConfiguration config)
     {
+        var phone = config["Site:Phone"]?.Trim();
+        Phone = string.IsNullOrEmpty(phone) ? BookingRules.ShopPhone : phone;
+        SomeeAds = config.GetValue("Site:SomeeAds", true);
+
         var raw = config["Site:BaseUrl"]?.Trim();
         if (Uri.TryCreate(raw, UriKind.Absolute, out var uri)
             && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)

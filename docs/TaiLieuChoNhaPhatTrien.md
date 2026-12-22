@@ -32,6 +32,8 @@ Khóa bí mật và mật khẩu đặt bằng `dotnet user-secrets`, không ghi
 | `Seed:DemoCustomerPassword` | Tạo tài khoản khách demo và các đánh giá mẫu; từ 12/2026 còn nạp các tài khoản `@pawcare.test` (xem mục "Dữ liệu demo cục bộ") | Bỏ qua phần này |
 | `Seed:Demo:Enabled` (bổ sung 12/2026) | Đặt `true` để chạy dữ liệu demo ngoài Development; ở Development dữ liệu demo luôn được phép chạy | Production không chạy dữ liệu demo |
 | `Seed:KhachDemo:Enabled` (bổ sung 12/2026) | Đặt `true` để bổ sung dữ liệu cho tài khoản `khachdemo@pawcare.vn` đã có sẵn (xem mục "Dữ liệu demo cục bộ"); bật một lần rồi tắt | Tắt, không nạp gì |
+| `Site:SomeeAds` (bổ sung 22/12/2026) | `true` (mặc định): gói Somee có quảng cáo ở đáy trang nên nút Trợ lý ≥ 88px và chân trang đệm 72px. Đặt `false` khi nâng gói / hết quảng cáo: nút Trợ lý hạ xuống, chân trang không đệm thêm (class `no-host-ads` trên `<body>`) | Coi như `true` |
+| `Site:Phone` (bổ sung 22/12/2026) | Số điện thoại hiển thị ở chân trang, Hỏi đáp, Chính sách, Trợ lý, Thanh toán, Chi tiết đơn. Đổi số thật chỉ cần sửa khóa này, không sửa view | Dùng `BookingRules.ShopPhone` (số giả hiện tại) |
 | `ConnectionStrings:DefaultConnection` (bổ sung 12/2026) | Chuỗi kết nối CSDL; trong repo chỉ có giá trị giữ chỗ | Web không kết nối được CSDL |
 | `Smtp:Host`, `Smtp:Port`, `Smtp:FromName` (bổ sung 12/2026) | Máy chủ, cổng và tên người gửi của email OTP; `appsettings.json` có giá trị mẫu cho Gmail | Dùng giá trị mẫu |
 | `VnPay:BaseUrl`, `VnPay:ReturnPath`, `VnPay:Version` (bổ sung 12/2026) | Địa chỉ cổng sandbox, đường dẫn nhận kết quả, phiên bản API; `appsettings.json` có giá trị mẫu | Dùng giá trị mẫu |
@@ -111,7 +113,7 @@ dotnet test backend/PawCare.slnx
 dotnet test backend/PawCare.slnx --filter "FullyQualifiedName~LoyaltyRulesTests"   # chỉ một nhóm
 ```
 
-Bản ngày 15/12/2026 có 25 test; từ 12/2026 bộ test có 156 phương thức kiểm thử, chạy thành 240 ca (20/12/2026: đạt hết); sau đợt giao diện Trang chủ, Giỏ hàng, Thành viên và Admin Điểm (22/12/2026) chạy thành 296 ca, đạt hết. Đồng hồ giả lập bằng `FakeTimeProvider` nên không phải chờ thật.
+Bản ngày 15/12/2026 có 25 test; từ 12/2026 bộ test có 156 phương thức kiểm thử, chạy thành 240 ca (20/12/2026: đạt hết); sau đợt giao diện Trang chủ, Giỏ hàng, Thành viên và Admin Điểm (22/12/2026) chạy thành 296 ca, đạt hết; sau đợt hoàn thiện giao diện (22/12/2026, đợt 3: lấp lánh, khối số liệu, Cam kết, thẻ hạng, chân trang, `Site:SomeeAds`, `Site:Phone`, seed demo theo ngày tương đối) chạy thành 339 ca, đạt hết (22/12/2026, thêm test chân trang và test Trang chủ không còn thanh "Đặt lịch" dính đáy). Đồng hồ giả lập bằng `FakeTimeProvider` nên không phải chờ thật.
 
 - **Test hàm thuần và dịch vụ:** điểm và hạng thành viên (`LoyaltyRulesTests`, `LoyaltyHardeningTests`), chu kỳ và bản đồ Lộ trình (`CareCycleTests`, `CareFormTests`, `CareMapLayoutTests`), tuổi của bé (`PetTuoiTests`), OTP, gửi email, khóa đăng nhập, gợi ý tìm kiếm.
 - **Test tích hợp** (`backend/PawCare.Tests/TichHop`): bảo mật và quyền sở hữu, đặt lịch và đua giờ, giá và voucher, Lộ trình sang Đặt lịch, Migrate trên CSDL trống và có dữ liệu cũ, dữ liệu demo, SEO (robots, sitemap, noindex, canonical, một thẻ h1 ở trang tài khoản).
@@ -200,3 +202,27 @@ Các việc chưa làm sau đợt rà soát web ngày 19–20/12/2026:
 - Nhóm lông chọn ở Lộ trình ("Giống khác / giống lai") chưa lưu vào hồ sơ bé; cần thêm cột và migration nên chờ nhóm quyết định.
 - Bộ test cần SQL Server (LocalDB hoặc máy chủ khác qua `PAWCARE_TEST_CHUOI_KET_NOI`), chưa chạy được trên CI Linux không có SQL Server.
 - Chưa đo hiệu năng trên Somee và chưa quét khả năng truy cập các trang quản trị cùng bước 2, 3 của Đặt lịch.
+
+## Giao diện và dữ liệu demo (đợt 22/12/2026)
+
+- **Dải chào Trang chủ** (`Services/LoiChaoChamSoc.cs`): 6 trạng thái (còn 1–7 ngày, hôm nay, quá hạn 1–30 ngày, quá hạn trên 30 ngày nói theo tháng/năm, chưa có lịch sử); ẩn khi còn hơn `NgayNhacTruoc = 7` ngày hoặc không tính được. Dùng nhóm lông `CareBreeds` và cách sinh mốc `CareService.SinhNgay` như trang Lộ trình, nên một bé chỉ có một "lần chăm sóc gần nhất": sau 36 ngày kể từ lần cắt tỉa thì mốc kế tiếp là quá hạn tắm chứ không phải sắp đến hạn cắt tỉa.
+- **Tóm tắt điểm ở giỏ/thanh toán:** partial `_TomTatDiem`, số do `LoyaltyRules.GoiY` / `LoyaltyService.GoiYDonAsync` tính ở máy chủ; trình duyệt chỉ đổi chữ. Hạng Bạc/Vàng miễn phí giao theo `LoyaltyRules.CacHang`.
+- **Đổi điểm:** thẻ thông báo thành công/lỗi ở trang Thành viên, nút "Chép mã" dùng clipboard API và có phương án dự phòng.
+- **Admin > Điểm thân thiết:** `LoyaltyService.TimKhachAsync` liệt kê mọi khách trừ Admin (khách chưa có tài khoản điểm hiện hạng Thành viên, 0 điểm, không tạo dòng khi xem), lọc/sắp xếp/phân trang 20 dòng, có cột "Chờ đến" và "Chi tiêu 12 tháng". Lọc và sắp xếp làm trong bộ nhớ sau một truy vấn khách và một truy vấn gộp sổ điểm, đủ cho quy mô tiệm.
+- **Dữ liệu demo theo ngày tương đối:** đơn `DEMO-DANHGIA` của khachdemo (`SeedData.SeedDemoReviewsAsync`): Đậu cắt tỉa cách `NgayCatTiaGanNhatDemo = 36` ngày và tắm cách `NgayTamGanNhatDemo = 22` ngày, các bé còn lại cách 12–20 ngày; đơn `DEMO-KD-05` / `DEMO-KD-06` theo `SeedDemo.NgayCatTiaGanNhatKhachDemo` và `NgayLichSapToiKhachDemo`. Chạy lại tự dời ngày cũ về đúng, không nhân đôi, chỉ đụng đơn mã `DEMO-` của khachdemo. Production vẫn tắt `Seed:Demo:Enabled`.
+- **Số điện thoại:** `Site:Phone` do `SiteSeo.Phone` đọc và dùng cho footer, Hỏi đáp, Chính sách, Trợ lý, Thanh toán, Chi tiết đơn, Giới thiệu, trang Giữ chỗ. Ngoại lệ: `BookingRules.LockedMessage` (thông báo tài khoản bị khóa đặt online) là chuỗi tĩnh trong service nên vẫn in số mặc định `BookingRules.ShopPhone`; đổi số thật thì sửa cả hằng này.
+- **`Site:SomeeAds`:** `true` (mặc định) chừa chỗ quảng cáo của Somee, `false` hạ nút Trợ lý và bỏ đệm chân trang; đọc qua `SiteSeo.SomeeAds` vào class `has-host-ads` / `no-host-ads` của `<body>`.
+
+## Quy tắc khối "PawCare trong vài con số" (Trang chủ)
+
+Ngưỡng nằm ở `Services/ThongKeTrangChu.cs`: dịch vụ ≥ 1, groomer ≥ 1, giống có lộ trình ≥ 1 (số giống lấy từ `CareBreeds`), điểm đánh giá chỉ hiện khi từ 5 lượt (`NguongDanhGia`), số bé đã chăm chỉ hiện khi từ 30 (`NguongBe`, không tính lịch hẹn mẫu `DEMO-`). Khối chỉ hiện khi có từ 3 ô đạt (`ToiThieuMuc`). Muốn đổi ngưỡng chỉ sửa các hằng số ở file này và test `ThongKeTrangChuTests`.
+
+## Kiểm thử giao diện (22/12/2026)
+
+- `tests/e2e/trang-chu-thanh-vien.js`: ma trận Trang chủ, Thành viên, Giỏ, Thanh toán, Lộ trình ở 320/375/768/1024/1440 px (bình thường và `reducedMotion`): không tràn ngang, một h1, không lỗi console, sao lấp lánh không đè chữ, hiệu ứng dừng khi giảm chuyển động; phần 9 kiểm Trang chủ điện thoại (320/375/430 px) không còn phần tử dính ở đáy, không tràn ngang, Trợ lý không che dòng bản quyền; phần 8 kiểm chân trang (cùng chiều rộng container ở 1024/1440, bản quyền căn giữa, đủ cún và mèo ở 320/375/430, không bị nút Trợ lý che, cả `has-host-ads` và `no-host-ads`). Chạy: `E2E_PASSWORD=<mật khẩu> E2E_ADMIN=<email admin> [BROWSER=chromium|firefox|webkit] [OUT_DIR=<thư mục ảnh>] node trang-chu-thanh-vien.js`. Ảnh chụp mới nhất: `D:\pawcare\05_KiemThu_hoan_thien\bo-sung-22-12-v3b\`.
+- `tests/e2e/tuong-phan.js`: in bảng tỉ lệ tương phản (chữ thường ≥ 4,5:1, chữ lớn và biểu tượng ≥ 3:1), tính cặp xấu nhất trên nền gradient. Chạy: `E2E_PASSWORD=<mật khẩu> [OUT_FILE=<.md>] node tuong-phan.js`.
+
+## Hạn chế bổ sung (22/12/2026)
+
+- Ảnh minh họa trong `HuongDanSuDung.md` chưa chụp lại sau đợt giao diện mới (danh sách ảnh cũ nằm ở báo cáo của đợt này).
+- `BookingRules.LockedMessage` chưa đọc `Site:Phone` (xem trên).

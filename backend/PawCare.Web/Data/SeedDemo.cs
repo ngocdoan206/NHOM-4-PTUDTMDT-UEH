@@ -233,6 +233,11 @@ public static class SeedDemo
     // Khách demo chính (khachdemo@pawcare.vn): đơn hàng đã giao, lịch đã hoàn thành và sắp tới, điểm dùng được lẫn điểm chờ,
     // hạng Bạc, thu hồi điểm và voucher đã đổi chưa dùng (hai phần cuối do SeedKhachDemo.NapAsync nạp). Điểm do LoyaltyService tính; mọi đơn cũ hơn 7 ngày nên điểm đã qua thời gian chờ.
     // Khóa nhận biết là mã đơn DEMO-KD-01 (và bút toán đã có trong sổ điểm), không đếm dòng.
+    // Ngày của lịch demo tính theo hôm nay (không dùng ngày cố định) để dải chào Trang chủ lúc nào cũng hợp lý:
+    // lần cắt tỉa gần nhất của Mochi cách 36 ngày (chó Poodle cắt tỉa mỗi 42 ngày nên còn khoảng 6 ngày là đến hạn), lịch của Xám ở 6 ngày tới.
+    public const int NgayCatTiaGanNhatKhachDemo = 36;
+    public const int NgayLichSapToiKhachDemo = 6;
+
     private static async Task LichSuKhachDemoAsync(ApplicationDbContext db, LoyaltyService loyalty, string userId)
     {
         var groomerId = await db.Groomers.OrderBy(g => g.Id).Select(g => g.Id).FirstOrDefaultAsync();
@@ -255,15 +260,48 @@ public static class SeedDemo
             }
             if (cho != null)
             {
-                var xong = await DonLichAsync(db, "DEMO-KD-05", userId, cho, "SPA-006", groomerId, Truoc(30), OrderStatus.HoanTat);   // lịch đã hoàn thành
-                await LoyaltyService.GhiNhanHoanTatAsync(db, xong, Truoc(30));
+                var xong = await DonLichAsync(db, "DEMO-KD-05", userId, cho, "SPA-006", groomerId, Truoc(NgayCatTiaGanNhatKhachDemo), OrderStatus.HoanTat);   // lịch đã hoàn thành
+                await LoyaltyService.GhiNhanHoanTatAsync(db, xong, Truoc(NgayCatTiaGanNhatKhachDemo));
             }
             // Lịch sắp tới: 6 ngày nữa lúc 14:00, khác giờ với lịch demo của khách hạng Bạc để không chồng lịch groomer
             if (meo != null)
-                await DonLichAsync(db, "DEMO-KD-06", userId, meo, "SPA-001", groomerId, BookingRules.Now().Date.AddDays(6).AddHours(14), OrderStatus.DaXacNhan);
+                await DonLichAsync(db, "DEMO-KD-06", userId, meo, "SPA-001", groomerId, BookingRules.Now().Date.AddDays(NgayLichSapToiKhachDemo).AddHours(14), OrderStatus.DaXacNhan);
             await db.SaveChangesAsync();
             await tx.CommitAsync();
         }
+        else
+        {
+            await DoiNgayLichKhachDemoAsync(db, userId);
+        }
+    }
+
+    // Chạy lại khi dữ liệu demo đã có từ trước: đưa hai lịch demo của đúng khách này về ngày tương đối so với hôm nay.
+    // Chỉ đụng hai đơn mã DEMO-KD-05 / DEMO-KD-06 của khachdemo; đã đúng ngày thì không ghi gì (idempotent).
+    private static async Task DoiNgayLichKhachDemoAsync(ApplicationDbContext db, string userId)
+    {
+        var now = BookingRules.Now();
+        var dich = new Dictionary<string, DateTime>
+        {
+            ["DEMO-KD-05"] = Truoc(NgayCatTiaGanNhatKhachDemo),
+            ["DEMO-KD-06"] = now.Date.AddDays(NgayLichSapToiKhachDemo).AddHours(14)
+        };
+        var ds = await db.Appointments.Include(a => a.Order)
+            .Where(a => a.Order.UserId == userId && dich.Keys.Contains(a.Order.Code)).ToListAsync();
+        var doi = false;
+        foreach (var a in ds)
+        {
+            var luc = dich[a.Order.Code];
+            // Lịch sắp tới chỉ dời khi đã trôi vào quá khứ; lịch đã hoàn thành luôn bám theo số ngày cố định trước hôm nay
+            if (a.Order.Code == "DEMO-KD-06" && a.StartAt > now) continue;
+            if (a.StartAt == luc) continue;
+            var dai = a.EndAt - a.StartAt;
+            a.StartAt = luc; a.EndAt = luc + dai;
+            if (a.CompletedAt != null) a.CompletedAt = luc + dai;
+            a.Order.CreatedAt = luc.AddDays(a.Order.Code == "DEMO-KD-06" ? -1 : 0);
+            a.Order.UpdatedAt = luc;
+            doi = true;
+        }
+        if (doi) await db.SaveChangesAsync();
     }
 
     // Khách hạng Vàng: đạt ngưỡng Vàng từ hơn 7 ngày trước nên có quà Vàng; một đơn bị hoàn trả để thấy điểm bị thu hồi

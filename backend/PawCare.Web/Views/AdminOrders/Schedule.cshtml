@@ -25,7 +25,7 @@
     gridEndH = Math.Min(24, Math.Max(gridEndH, gridStartH + 1));
     int gridStartMin = gridStartH * 60;
     int gridEndMin = gridEndH * 60;
-    int Px(int minute) => ((minute - gridStartMin) * 6) / 5;
+    int Px(int minute) => PawCare.Web.Services.LuoiGioLich.Px(minute, gridStartMin);
     int gridHeight = Px(gridEndMin);
 
     // Số liệu ở cột trái: lấy từ các lịch đang hiện trong lưới ngày
@@ -345,9 +345,10 @@
                         </div>
                     }
 
-                    @if (Model.SelectedDate == today && now.Hour * 60 + now.Minute >= gridStartMin && now.Hour * 60 + now.Minute < gridEndMin)
+                    @* Đường giờ hiện tại: top = chiều cao hàng tiêu đề + vị trí trong lưới; admin-schedule.js đo hàng tiêu đề, đặt top và cập nhật mỗi phút *@
+                    @if (Model.SelectedDate == today && PawCare.Web.Services.LuoiGioLich.ViTriGioHienTai(now, gridStartMin, gridEndMin) is int viTriNow)
                     {
-                        <div class="sch-now" style="top: @(Px(now.Hour * 60 + now.Minute))px;" aria-hidden="true">
+                        <div class="sch-now" data-vi-tri="@viTriNow" aria-hidden="true">
                             <span>@now.ToString("HH:mm")</span>
                         </div>
                     }

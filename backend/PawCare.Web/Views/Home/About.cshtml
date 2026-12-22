@@ -1,5 +1,6 @@
 @model IReadOnlyList<Groomer>
 @inject Microsoft.Extensions.Configuration.IConfiguration CauHinh
+@inject PawCare.Web.Services.SiteSeo Seo
 @{
     ViewData["Title"] = "Giới thiệu";
     ViewData["Description"] = "Giới thiệu tiệm PawCare, đội ngũ groomer và cách tiệm chăm sóc chó mèo tại TP.HCM.";
@@ -154,7 +155,7 @@
         <dt>Địa chỉ</dt>
         <dd>279 Nguyễn Tri Phương, Phường Diên Hồng</dd>
         <dt>Hotline</dt>
-        <dd>0123456789</dd>
+        <dd>@Seo.Phone</dd>
         <dt>Email</dt>
         <dd>pawcare.nhom04.ueh@@gmail.com</dd>
         <dt>Giờ mở cửa</dt>

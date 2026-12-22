@@ -106,6 +106,9 @@ public class CatalogService(ApplicationDbContext db) : ICatalogService
             .Where(a => a.Status == OrderStatus.HoanTat && a.PetId != null && !a.Order.Code.StartsWith(SeedData.DemoOrderPrefix))
             .Select(a => a.PetId).Distinct().CountAsync(cancellationToken);
         var soDichVu = await db.Products.AsNoTracking().CountAsync(p => p.IsActive && p.Type == ItemType.DichVu, cancellationToken);
+        var soGroomer = await db.Groomers.AsNoTracking().CountAsync(g => g.IsActive, cancellationToken);
+        // Giống có dữ liệu lộ trình: đúng danh sách trang Lộ trình đang dùng (CareBreeds); bảng BreedCareCycles chỉ là dữ liệu tham khảo cũ, ít dòng
+        var soGiong = CareBreeds.All.Count;
 
         var quoteServices = await db.Products.AsNoTracking()
             .Where(p => p.IsActive && p.Type == ItemType.DichVu)
@@ -134,7 +137,9 @@ public class CatalogService(ApplicationDbContext db) : ICatalogService
             ReviewAverage = diem?.TrungBinh ?? 0,
             ReviewTotal = diem?.SoLuong ?? 0,
             SoBeDaChamSoc = soBe,
-            SoDichVu = soDichVu
+            SoDichVu = soDichVu,
+            SoGroomer = soGroomer,
+            SoGiong = soGiong
         };
     }
 

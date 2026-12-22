@@ -43,6 +43,7 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/thanh-vien.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/the-hang.css" asp-append-version="true" />
 }
 
 @* Nền cả trang đổi màu theo hạng thành viên (lớp tv-thanh-vien, tv-bac, tv-vang) *@
@@ -83,6 +84,7 @@
 
     @* ---------- Thẻ hạng ---------- *@
     <section class="tv-banner" aria-label="Hạng thành viên">
+        <partial name="_LapLanh" model="3" />
         <div class="tv-kinh">
             <p class="tv-nhan-nho">Hạng thành viên</p>
             <h1 class="tv-hang">@hang.Ten</h1>
@@ -262,8 +264,9 @@
             @foreach (var h in cac)
             {
                 var laToi = h.Hang == hang.Hang;
-                <div class="tv-hang-the @h.LopCss @(laToi ? "tv-hang-the--toi" : "")">
+                <div class="tv-hang-the the-hang the-hang--@h.Hang.ToString().ToLowerInvariant() @h.LopCss @(laToi ? "tv-hang-the--toi" : "")" data-the-hang>
                     <div class="tv-hang-the__dau">
+                        <span class="the-hang__huy" aria-hidden="true"><svg class="ti"><use href="#ti-paw" /></svg></span>
                         <strong>@h.Ten@(laToi ? " (hạng của bạn)" : "")</strong>
                         <span>@(h.NguongChiTieu == 0 ? "Mặc định" : "Từ " + Vnd(h.NguongChiTieu))</span>
                     </div>
@@ -313,4 +316,5 @@
 
 @section Scripts {
     <script src="~/js/thanh-vien.js" asp-append-version="true" defer></script>
+    <script src="~/js/the-hang.js" asp-append-version="true" defer></script>
 }

@@ -1,0 +1,50 @@
+/* =========================================================
+   PawCare – lap-lanh.css
+   Hệ lấp lánh dùng chung cho toàn web khách (một nguồn, chỉ CSS, không JavaScript).
+   - .lap-lanh : lớp phủ nằm ở góc khối chứa nó (khối cần position: relative), 2–4 ngôi sao 4 cánh nhấp nháy mờ-hiện.
+   - .anh-bong : vệt sáng quét chéo một lần (0,9 giây) khi rê chuột / focus bàn phím vào thẻ.
+   Quy tắc: sao chỉ ở mép và góc, không đè chữ; không bắt chuột; tối đa khoảng 12 sao trên một màn hình.
+   Màu: nền sáng #7FD1C5 (độ mờ ≤ .7); nền tối #CFF3EC (đổi bằng .lap-lanh--toi hoặc khối nền xanh đậm).
+   Giảm chuyển động: sao đứng yên, mờ; không còn vệt sáng quét.
+   ========================================================= */
+.lap-lanh { position: absolute; inset: 0; z-index: 0; overflow: hidden; color: #7FD1C5; pointer-events: none; }
+.lap-lanh--toi, .so-lieu-khoi .lap-lanh { color: #CFF3EC; }
+.lap-lanh .ll {
+  position: absolute; width: var(--s, 12px); height: var(--s, 12px); background: currentColor; opacity: 0;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  animation: ll-nhap 3.6s ease-in-out infinite; animation-delay: var(--d, 0s);
+}
+.lap-lanh .ll:nth-child(1) { top: 8px;    left: 10px;  --s: 12px; --d: 0s; }
+.lap-lanh .ll:nth-child(2) { top: 12px;   right: 14px; --s: 16px; --d: 1.1s; }
+.lap-lanh .ll:nth-child(3) { bottom: 10px; right: 26px; --s: 10px; --d: 2.2s; }
+.lap-lanh .ll:nth-child(4) { bottom: 14px; left: 28px;  --s: 12px; --d: .6s; }
+/* Khối có chữ chạy tới sát mép (đầu khối, tiêu đề trang): sao chỉ nằm trên dải mép trên / mép dưới, không bao giờ trên dòng chữ */
+.section-head:has(> .lap-lanh), .page-hero { position: relative; }
+:is(.section-head, .page-hero) > .lap-lanh .ll:nth-child(1) { top: 3px;  left: auto; right: 10px; bottom: auto; --s: 12px; }
+:is(.section-head, .page-hero) > .lap-lanh .ll:nth-child(2) { top: 3px;  left: auto; right: 34px; bottom: auto; --s: 9px; }
+:is(.section-head, .page-hero) > .lap-lanh .ll:nth-child(3) { bottom: 3px; top: auto; left: auto; right: 22px; --s: 10px; }
+/* Chân trang: dòng bản quyền căn giữa sát đáy, nên sao đứng ở dải mép trên (phía trên các cột chữ) */
+.chan > .lap-lanh .ll:nth-child(3) { top: 28px; bottom: auto; right: 44px; }
+@keyframes ll-nhap {
+  0%, 100% { opacity: 0;  transform: scale(.5) rotate(0deg); }
+  50%      { opacity: .7; transform: scale(1) rotate(20deg); }
+}
+
+/* Vệt sáng quét chéo: nằm trong chính khung của thẻ nên không cần overflow: hidden */
+.anh-bong { position: relative; }
+.anh-bong::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .55) 50%, transparent 62%) no-repeat;
+  background-size: 260% 100%; background-position: 130% 0;
+}
+.anh-bong:hover::after, .anh-bong:has(:focus-visible)::after { animation: bong-quet .9s ease-out 1 both; }
+@keyframes bong-quet {
+  0%   { opacity: 1; background-position: 130% 0; }
+  85%  { opacity: 1; }
+  100% { opacity: 0; background-position: -30% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lap-lanh .ll { animation: none; opacity: .45; transform: none; }
+  .anh-bong::after { display: none; }
+}

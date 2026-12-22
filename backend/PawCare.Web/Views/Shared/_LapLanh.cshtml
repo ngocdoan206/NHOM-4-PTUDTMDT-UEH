@@ -1,0 +1,5 @@
+@model int?
+@* Lấp lánh dùng chung: vài ngôi sao 4 cánh nằm ở góc khối chứa nó (khối cần position: relative). Chỉ CSS, không JavaScript.
+   Dùng: <partial name="_LapLanh" /> (3 sao) hoặc <partial name="_LapLanh" model="4" />. Tối đa 4 sao mỗi khối; css/lap-lanh.css *@
+@{ var n = Math.Clamp(Model ?? 3, 1, 4); }
+<span class="lap-lanh" aria-hidden="true">@for (var i = 0; i < n; i++) { <i class="ll"></i> }</span>

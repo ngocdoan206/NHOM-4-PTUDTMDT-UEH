@@ -7,6 +7,7 @@
 @* F19 Trang chủ: giữ thiết kế chuyển từ frontend/index.html, thay nội dung tĩnh bằng dữ liệu thật từ ICatalogService.GetHomeAsync *@
 @section Styles {
   <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/css/the-hang.css" asp-append-version="true" />
 }
 
 <!-- ===== BANNER ===== -->
@@ -19,11 +20,11 @@
   }
   <div class="container hero-inner">
     <div>
-      <h1 class="hero-title" id="hero-title">Chăm sóc thú cưng, an tâm từng khoảnh khắc</h1>
-      <p class="hero-text">PawCare mang đến trải nghiệm chăm sóc thú cưng tiện lợi với dịch vụ grooming chuyên nghiệp,
-        báo giá minh bạch và đặt lịch trực tuyến theo thời gian trống của groomer.</p>
+      @* Ngắt dòng cố định; gạch san hô dưới "an tâm" vẽ ra từ trái (home.css) *@
+      <h1 class="hero-title" id="hero-title"><span class="hero-dong">Chăm sóc thú cưng,</span> <span class="hero-dong"><span class="hero-gach">an tâm</span> từng khoảnh khắc</span></h1>
+      <p class="hero-text hero-dong">Grooming chuyên nghiệp, báo giá minh bạch và đặt lịch trực tuyến theo giờ trống thật của groomer.</p>
         <div class="hero-actions">
-          <a class="btn btn-cta btn-tho" href="~/Booking">Đặt lịch ngay</a>
+          <a class="btn btn-cta btn-tho" href="~/Booking">Đặt lịch ngay<svg class="ti btn-tho__chan" aria-hidden="true"><use href="#ti-paw" /></svg></a>
           <a class="btn btn-outline" href="~/Products">Xem cửa hàng</a>
           <a class="btn btn-soft btn-video-link" href="~/Home/About#video">▶ Xem PawCare làm việc</a>
         </div>
@@ -82,6 +83,40 @@
 
 @* Bước 6b: các khối dưới hero nền xen kẽ trắng / #E8F5F3, nối bằng mép gợn sóng; khối trống thì bỏ và màu vẫn xen kẽ *@
 @{
+  var soLieu = PawCare.Web.Services.ThongKeTrangChu.Chon(Model.SoBeDaChamSoc, Model.ReviewAverage, Model.ReviewTotal, Model.SoDichVu, Model.SoGroomer, Model.SoGiong);
+  var vn = new System.Globalization.CultureInfo("vi-VN");
+}
+<!-- ===== PAWCARE TRONG VÀI CON SỐ: số lấy từ CSDL, đã có sẵn trong HTML (không JavaScript vẫn đúng); home.js chỉ đếm lên khi cuộn tới ===== -->
+@if (soLieu.Count > 0)
+{
+  <section class="so-lieu-khoi" aria-labelledby="so-lieu-title">
+    <partial name="_LapLanh" model="4" />
+    <div class="container">
+      <h2 class="so-lieu-khoi__tieu-de scroll-reveal" id="so-lieu-title">PawCare trong vài con số</h2>
+      <ul class="so-lieu scroll-reveal" style="--n:@soLieu.Count">
+        @foreach (var m in soLieu)
+        {
+          <li><strong class="so-lieu__so" data-dem="@m.GiaTri.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-thap-phan="@m.SoThapPhan">@m.Chu</strong><span class="so-lieu__nhan">@m.Nhan</span><span class="so-lieu__phu">@m.Phu</span></li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== CAM KẾT CỦA PAWCARE: số lấy từ BookingRules / LoyaltyRules ===== -->
+  <section class="cam-ket" aria-labelledby="cam-ket-title">
+    <div class="container">
+      <h2 class="cam-ket__tieu-de scroll-reveal" id="cam-ket-title">Cam kết của PawCare</h2>
+      <ul class="cam-ket__ds scroll-reveal">
+        <li class="cam-ket__the anh-bong"><svg class="ti" aria-hidden="true"><use href="#ti-cash" /></svg><strong>100%</strong><span>hoàn cọc khi hủy trước @PawCare.Web.Services.BookingRules.FullRefundHours giờ</span></li>
+        <li class="cam-ket__the anh-bong"><svg class="ti" aria-hidden="true"><use href="#ti-clock" /></svg><strong>@PawCare.Web.Services.BookingRules.HoldMinutes phút</strong><span>giữ chỗ giờ bạn đã chọn</span></li>
+        <li class="cam-ket__the anh-bong"><svg class="ti" aria-hidden="true"><use href="#ti-check" /></svg><strong>1 phiếu</strong><span>kết quả sau mỗi buổi: da, lông, tai, móng</span></li>
+        <li class="cam-ket__the anh-bong"><svg class="ti" aria-hidden="true"><use href="#ti-paw" /></svg><strong>@PawCare.Web.Services.LoyaltyRules.DongMoiDiemTichLuy.ToString("N0", vn) đ = 1 điểm</strong><span>@PawCare.Web.Services.LoyaltyRules.DiemToiThieuDoi.ToString("N0", vn) điểm đổi @PawCare.Web.Services.LoyaltyRules.GiaTriVoucher(PawCare.Web.Services.LoyaltyRules.DiemToiThieuDoi).ToString("N0", vn) đ</span></li>
+      </ul>
+    </div>
+  </section>
+}
+
+@{
   var soKhoi = 0;
   string Nen() => soKhoi++ % 2 == 0 ? "home-band home-band--trang" : "home-band home-band--xanh";
 }
@@ -103,19 +138,8 @@
       </aside>
       <script>try { if (sessionStorage.getItem('pc-chao') === '@chao.PetId') document.querySelector('[data-chao]').hidden = true; } catch (e) { }</script>
     }
-    @{ var soLieu = PawCare.Web.Services.ThongKeTrangChu.Chon(Model.SoBeDaChamSoc, Model.ReviewAverage, Model.ReviewTotal, Model.SoDichVu); }
-    @if (soLieu.Count > 0)
-    {
-      @* Dải số liệu: số cuối đã có sẵn trong HTML (không JavaScript vẫn đúng); home.js chỉ đếm lên khi cuộn tới *@
-      <ul class="so-lieu scroll-reveal" style="--n:@soLieu.Count" aria-label="PawCare trong những con số">
-        @foreach (var m in soLieu)
-        {
-          <li><strong class="so-lieu__so" data-dem="@m.GiaTri.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-thap-phan="@m.SoThapPhan">@m.Chu</strong><span class="so-lieu__nhan">@m.Nhan</span></li>
-        }
-      </ul>
-    }
-
     <div class="section-head scroll-reveal">
+      <partial name="_LapLanh" model="3" />
       <h2 id="services-title">Dịch vụ nổi bật</h2>
     </div>
 
@@ -252,11 +276,12 @@
       {
         var cuaToi = tvKhach != null && tvKhach.Hang.Hang == h.Hang;
         var nhan = tvKhach == null ? h.Hang == PawCare.Web.Models.HangThanhVien.Bac : cuaToi;   // khách: nhấn thẻ Bạc; đã đăng nhập: nhấn thẻ của mình
-        <article class="tvtc-the @(nhan ? "tvtc-the--chon" : "")">
+        <article class="tvtc-the the-hang the-hang--@h.Hang.ToString().ToLowerInvariant() @(nhan ? "tvtc-the--chon" : "")" data-the-hang>
           @if (cuaToi)
           {
             <span class="tvtc-nhan">Hạng của bạn</span>
           }
+          <span class="the-hang__huy" aria-hidden="true"><svg class="ti"><use href="#ti-paw" /></svg></span>
           <h3>@h.Ten</h3>
           <p class="tvtc-nguong">@(h.NguongChiTieu <= 0 ? "Mọi khách có tài khoản" : "Từ " + h.NguongChiTieu.ToString("N0", vi) + " ₫ / 12 tháng")</p>
           <p class="tvtc-he-so">×@PawCare.Web.Services.LoyaltyRules.HeSoChu(h) điểm</p>
@@ -379,11 +404,7 @@
   </div>
 </section>
 
-@* Thanh "Đặt lịch" dính đáy, chỉ điện thoại: home.js hiện sau khi cuộn qua hero và ẩn khi tới chân trang *@
-<div class="home-dat-lich" data-dat-lich hidden>
-  <a class="btn btn-cta" href="~/Booking">Đặt lịch ngay</a>
-</div>
-
 @section Scripts {
   <script src="~/js/home.js" asp-append-version="true" defer></script>
+  <script src="~/js/the-hang.js" asp-append-version="true" defer></script>
 }

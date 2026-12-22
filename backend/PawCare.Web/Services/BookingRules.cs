@@ -57,7 +57,10 @@ public static class BookingRules
 
     // Giờ Việt Nam, không phụ thuộc múi giờ của máy chủ (Somee đặt ở nước ngoài).
     // Mọi chỗ so sánh HoldExpiresAt, giờ hẹn nên dùng hàm này thay cho DateTime.Now.
-    public static DateTime Now() => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, VietnamZone);
+    public static DateTime Now() => ToVietnam(DateTime.UtcNow);
+
+    // Đổi một thời điểm UTC sang giờ Việt Nam
+    public static DateTime ToVietnam(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), VietnamZone);
 
     private static TimeZoneInfo FindZone()
     {

@@ -156,6 +156,8 @@ Có thể đi từ trang **Lộ trình chăm sóc** (xem [A12](#a12-xem-lộ-tr�
 
 **Kết quả:** Trang Xác nhận lịch hẹn mở ra cùng đồng hồ đếm ngược.
 
+**Nhắc lịch ở Trang chủ:** khi đã đăng nhập và có bé sắp đến hạn chăm sóc, đầu khối Dịch vụ nổi bật hiện dải chào ("Chào {tên}") kèm nút **Đặt lịch cho {tên bé}**. Dải có 6 trạng thái: còn 1–7 ngày, đến hạn hôm nay, quá hạn 1–30 ngày, quá hạn trên 30 ngày (nói theo tháng hoặc năm), chưa có lịch sử ("Đặt lịch lần đầu"). Còn hơn 7 ngày hoặc không tính được thì dải ẩn. Bấm × để ẩn đến hết phiên trình duyệt.
+
 **Lưu ý:** Giờ mở cửa 8:00–19:00, đặt trước ít nhất 60 phút và tối đa 30 ngày. Mỗi bé chỉ có một lịch mỗi ngày, tối đa 4 dịch vụ. Mỗi tài khoản có tối đa 2 lần hẹn chưa diễn ra; số này giảm nếu từng không đến. Nút **Sửa bé và dịch vụ** đưa về bước trước. Nếu giờ vừa bị người khác giữ, trang gợi ý 3 giờ trống kế tiếp sau giờ đã chọn.
 
 ### A6. Thanh toán và đặt cọc qua VNPay
@@ -257,7 +259,7 @@ Có thể đi từ trang **Lộ trình chăm sóc** (xem [A12](#a12-xem-lộ-tr�
 
 **Kết quả:** Giỏ hàng và danh sách yêu thích được lưu theo tài khoản.
 
-**Lưu ý:** Mỗi dòng mua 1–99 và không quá tồn kho. Ở trang chi tiết, chọn **Số lượng** rồi bấm **Thêm vào giỏ hàng**. Giỏ chỉ chứa sản phẩm; dịch vụ đi theo luồng đặt lịch.
+**Lưu ý:** Giỏ hiện khối "+N điểm sau khi đơn hoàn tất" (kèm hạng và hệ số; khách chưa đăng nhập thấy dòng "Đăng nhập để tích điểm cho đơn này"). Hạng Thành viên còn thấy thanh tiến độ lên hạng. Mỗi dòng mua 1–99 và không quá tồn kho. Ở trang chi tiết, chọn **Số lượng** rồi bấm **Thêm vào giỏ hàng**. Giỏ chỉ chứa sản phẩm; dịch vụ đi theo luồng đặt lịch.
 
 ### A10. Thanh toán đơn hàng
 
@@ -285,7 +287,7 @@ Có thể đi từ trang **Lộ trình chăm sóc** (xem [A12](#a12-xem-lộ-tr�
 
 **Kết quả:** Đơn được tạo và xuất hiện ở Đơn hàng & lịch hẹn.
 
-**Lưu ý:** Phí giao nội thành 20.000 ₫, ngoại thành 35.000 ₫, lấy tại tiệm miễn phí. Đơn lấy tại tiệm được giữ 3 ngày. Đơn chọn VNPay được giữ hàng 10 phút để thanh toán.
+**Lưu ý:** Phí giao nội thành 20.000 ₫, ngoại thành 35.000 ₫, lấy tại tiệm miễn phí; hạng Bạc và Vàng được miễn phí giao (giá gốc gạch ngang kèm chữ "Miễn phí", khi chọn lấy tại tiệm dòng phí ẩn). Trang thanh toán dùng cùng khối "+N điểm" như giỏ hàng. Đơn lấy tại tiệm được giữ 3 ngày. Đơn chọn VNPay được giữ hàng 10 phút để thanh toán.
 
 ### A11. Theo dõi đơn
 
@@ -348,6 +350,8 @@ Có thể đi từ trang **Lộ trình chăm sóc** (xem [A12](#a12-xem-lộ-tr�
 
 ![Bước 12 – Thêm nhanh bé điền sẵn](images/hdsd/kh12-12.png)
 
+**Trên điện thoại:** các nút trên bản đồ lộ trình xếp lại không chồng lên nhau (kiểm ở 320–430 px) và trang không có mũ Noel.
+
 **Kết quả:** Hiện bản đồ lộ trình theo chặng, giá từng mốc, khối chi phí và nguồn tham khảo; nút đặt lịch mở trang Đặt lịch với dịch vụ và ngày đã chọn sẵn.
 
 **Lưu ý:** Chu kỳ chỉ để tham khảo, thay đổi theo từng bé và theo nhóm lông; lộ trình hiển thị khoảng (ví dụ "Tắm mỗi 4 đến 8 tuần"). Nếu lần làm gần nhất đã quá 90 ngày, lộ trình tính lại từ hôm nay. Chưa chọn giống thì trang báo "Chọn giống để xem lộ trình."
@@ -371,7 +375,7 @@ Có thể đi từ trang **Lộ trình chăm sóc** (xem [A12](#a12-xem-lộ-tr�
 
 ### A14. Thành viên thân thiết
 
-**Mục đích:** Xem hạng và điểm tích lũy, đổi điểm lấy voucher.
+**Mục đích:** Xem hạng và điểm tích lũy, đổi điểm lấy voucher. Ba thẻ hạng (Thành viên, Bạc, Vàng) có màu riêng, vệt sáng và nghiêng nhẹ theo chuột; thẻ hạng của bạn có nhãn "Hạng của bạn".
 
 **Điều kiện:** Đã đăng nhập.
 
@@ -382,7 +386,7 @@ Có thể đi từ trang **Lộ trình chăm sóc** (xem [A12](#a12-xem-lộ-tr�
 ![Bước 1–3 – Trang Thành viên](images/hdsd/kh14-1.png)
 
 4. Ở phần đổi điểm, chọn số điểm bằng nút −/+, thanh kéo hoặc các chip gợi ý (100, 300, 500, số tối đa); xem trước giá trị voucher rồi bấm **Đổi voucher**.
-5. Hộp xác nhận hiện "Đổi N điểm lấy X ₫?", bấm **Xác nhận** (hoặc **Hủy**).
+5. Hộp xác nhận hiện "Đổi N điểm lấy X ₫?", bấm **Xác nhận** (hoặc **Hủy**). Đổi xong, đầu trang hiện thẻ "Đã đổi N điểm" kèm mã trong khung nét đứt, dòng "Giảm X đ cho đơn từ Y đ · dùng ở bước thanh toán" và nút **Chép mã** (báo "Đã chép" khi xong). Đổi không được thì thẻ màu cảnh báo nói rõ lý do.
 
 ![Bước 4–5 – Chọn điểm và xác nhận](images/hdsd/kh14-4.png)
 

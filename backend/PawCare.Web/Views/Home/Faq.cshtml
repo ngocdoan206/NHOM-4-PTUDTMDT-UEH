@@ -1,5 +1,6 @@
 @using PawCare.Web.ViewModels
 @model BangGiaViewModel
+@inject PawCare.Web.Services.SiteSeo Seo
 @{
     ViewData["Title"] = "Câu hỏi thường gặp";
     ViewData["Description"] = "Giải đáp về đặt lịch, hủy lịch, đặt cọc, giao hàng, đổi trả và tài khoản tại PawCare.";
@@ -90,7 +91,7 @@
     </section>
 
     <section class="cta-box" aria-labelledby="faq-cta">
-        <p class="cta-title" id="faq-cta">Chưa thấy câu trả lời? Gọi <a href="tel:0123456789">0123456789</a></p>
+        <p class="cta-title" id="faq-cta">Chưa thấy câu trả lời? Gọi <a href="tel:@Seo.Phone">@Seo.Phone</a></p>
         <a class="btn btn-cta" href="~/Booking">Đặt lịch</a>
     </section>
 </div>

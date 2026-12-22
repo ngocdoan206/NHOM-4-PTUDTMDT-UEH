@@ -119,3 +119,10 @@ body:has(.tl) .chan-duoi { padding-bottom: 72px; }
 }
 
 @media print { .tl, .tl-bong { display: none; } }
+
+/* Khóa Site:SomeeAds (class has-host-ads / no-host-ads trên <body>, đặt ở _Layout).
+   has-host-ads (mặc định): Somee chèn quảng cáo ở đáy trang nên nút Trợ lý ≥ 88px và chân trang đệm 72px (các quy tắc ở trên).
+   no-host-ads: không còn quảng cáo, nút hạ xuống gần mép; điện thoại vẫn đệm 72px để nút tròn không che dòng bản quyền. */
+.no-host-ads .tl { --tl-cach: max(20px, calc(var(--tl-day, 0px) + 16px)); }
+body.no-host-ads:has(.tl) .chan-duoi { padding-bottom: 24px; }
+@media (max-width: 767px) { body.no-host-ads:has(.tl) .chan-duoi { padding-bottom: 72px; } }

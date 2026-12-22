@@ -1,4 +1,5 @@
 @using PawCare.Web.Services
+@inject SiteSeo Seo
 @{
     // Trang Đặt lịch đã tự nạp bộ biểu tượng nên chân trang không nạp lần nữa (tránh trùng id)
     var daCoBieuTuong = ViewContext.RouteData.Values["controller"]?.ToString() == "Booking";
@@ -22,6 +23,7 @@
         <path d="M108 53c-5 6-7 15-6 24h36c1-9-1-18-6-24M114 77V66M126 77V66M138 75c12 2 17-9 11-18" />
     </svg>
 
+    <partial name="_LapLanh" model="3" />
     <div class="container">
         <div class="chan-cot">
             <div class="chan-thuong-hieu">
@@ -31,7 +33,7 @@
                 <p>Spa, grooming và cửa hàng thú cưng tại TP.HCM.</p>
                 <ul class="chan-ds">
                     <li><svg class="ti" aria-hidden="true"><use href="#ti-map-pin" /></svg><span>279 Nguyễn Tri Phương, Phường Diên Hồng</span></li>
-                    <li><svg class="ti" aria-hidden="true"><use href="#ti-phone" /></svg><a href="tel:0123456789">0123456789</a></li>
+                    <li><svg class="ti" aria-hidden="true"><use href="#ti-phone" /></svg><a href="tel:@Seo.Phone">@Seo.Phone</a></li>
                     <li><svg class="ti" aria-hidden="true"><use href="#ti-mail" /></svg><a href="mailto:pawcare.nhom04.ueh@@gmail.com">pawcare.nhom04.ueh@@gmail.com</a></li>
                     <li><svg class="ti" aria-hidden="true"><use href="#ti-clock" /></svg><span>Mở cửa @(BookingRules.OpenTime.ToString("H:mm"))–@(BookingRules.CloseTime.ToString("H:mm"))</span></li>
                 </ul>
@@ -72,7 +74,7 @@
         </div>
 
         <div class="chan-duoi">
-            <p class="copyright">© 2026 PawCare – website đồ án học phần</p>
+            <p class="copyright">© 2026 PawCare – Đồ án học phần sinh viên UEH</p>
         </div>
     </div>
 </footer>
