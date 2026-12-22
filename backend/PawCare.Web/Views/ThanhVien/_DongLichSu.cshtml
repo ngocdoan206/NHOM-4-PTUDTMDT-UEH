@@ -9,6 +9,6 @@
 }
 <li class="tv-ls__dong">
     <span class="tv-ls__ngay">@l.Ngay.ToString("dd/MM/yyyy")</span>
-    <span class="tv-ls__mo-ta">@l.MoTa@if (tt != "") {<span class="tv-ls__tt">@tt</span>}</span>
+    <span class="tv-ls__mo-ta">@(l.MoTa)@if (tt != "") {<span class="tv-ls__tt">@tt</span>}</span>
     <strong class="@(l.Diem > 0 ? "tv-cong" : "tv-tru")">@(l.Diem > 0 ? "+" : "−")@Math.Abs(l.Diem).ToString("N0")</strong>
 </li>

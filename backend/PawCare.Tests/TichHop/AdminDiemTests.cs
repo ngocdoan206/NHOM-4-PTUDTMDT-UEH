@@ -158,6 +158,40 @@ public class AdminDiemTests(TestApp app)
         Assert.True(t1.TongDiemLuuHanh >= 0);
     }
 
+    // Razor coi "chữ@Tên" là địa chỉ email nên in nguyên mã thay vì chạy: quét HTML các trang chính tìm mã Razor lọt ra
+    private static readonly System.Text.RegularExpressions.Regex MaRazorLot = new(@"@[A-Za-z_]\w*\(|@(Model|Context|Html|Url|Seo|ViewData|if|foreach)\b");
+
+    [Fact]
+    public async Task TrangChinh_KhongInNguyenMaRazor_MuiTenSapXepHienDung()
+    {
+        var khach = await app.TaoKhach("ad-razor@pawcare.test");
+        var admin = await TaoAdmin("ad-razor-admin@pawcare.test");
+        var cacTrang = new List<(HttpClient c, string url)>
+        {
+            (app.Client(), "/"), (app.Client(), "/Products"), (app.Client(), "/Cart"), (app.Client(), "/FAQ"),
+            (Khach(khach), "/ThanhVien"), (Khach(khach), "/Cart"), (Khach(khach), "/Checkout"), (Khach(khach), "/Orders"),
+            (QuanTri(admin), "/Admin"), (QuanTri(admin), "/Admin/Orders"), (QuanTri(admin), "/Admin/Orders/Schedule"), (QuanTri(admin), "/Admin/Diem"),
+            (QuanTri(admin), "/Admin/Diem?sort=hang&dir=desc"), (QuanTri(admin), "/Admin/Products"), (QuanTri(admin), "/Admin/Vouchers"),
+        };
+        foreach (var (c, url) in cacTrang)
+        {
+            var r = await c.GetAsync(url);
+            if (r.StatusCode != HttpStatusCode.OK) continue;                                                 // /Checkout giỏ rỗng chuyển hướng: không có HTML để quét
+            var html = WebUtility.HtmlDecode(await r.Content.ReadAsStringAsync());
+            Assert.DoesNotContain("@Mui(", html);
+            var lot = MaRazorLot.Match(html);
+            Assert.False(lot.Success, $"{url} in nguyên mã Razor: {lot.Value}");
+        }
+
+        // Mũi tên chỉ hiện ở cột đang sắp xếp, đúng chiều
+        var giam = await QuanTri(admin).Html("/Admin/Diem?sort=hang&dir=desc");
+        Assert.Contains("Hạng ↓</a>", giam);
+        Assert.DoesNotContain("Dùng được ↓", giam);
+        var tang = await QuanTri(admin).Html("/Admin/Diem?sort=chitieu&dir=asc");
+        Assert.Contains("Chi tiêu 12 tháng ↑</a>", tang);
+        Assert.DoesNotContain("Hạng ↑", tang);
+    }
+
     [Fact]
     public async Task TrangAdmin_ChiAdminVaoDuoc_ChiTietCoChuThich()
     {
@@ -175,8 +209,16 @@ public class AdminDiemTests(TestApp app)
         var html = await QuanTri(admin).Html("/Admin/Diem?q=ad-quyen");
         Assert.Contains("Tìm theo email, tên hoặc số điện thoại", html);
         Assert.Contains("đổi được ngay", html);
-        Assert.Contains("chờ 7 ngày sau khi đơn hoàn tất", html);
-        Assert.Contains("đã dùng nhưng đơn bị hoàn", html);
+        Assert.Contains("chờ 7 ngày sau đơn", html);
+        Assert.Contains("ngày điểm dùng được", html);
+        Assert.Contains("đã dùng, đơn bị hoàn", html);
+        // Chú thích cũ dài, bị bẻ dòng giữa cụm: không còn
+        Assert.DoesNotContain("sau khi đơn hoàn tất", html);
+        Assert.DoesNotContain("ngày điểm chờ dùng được", html);
+        Assert.DoesNotContain("đã dùng nhưng đơn bị hoàn", html);
+        // Chú thích tối đa 20 ký tự: vừa cột min-width 156px ở cỡ chữ 11,5px, không cần bẻ dòng
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(html, "dtm-chu-thich\">([^<]*)<"))
+            Assert.True(m.Groups[1].Value.Length <= 22, m.Groups[1].Value);
         Assert.Contains("Chờ đến", html);
         Assert.Contains("Chi tiêu 12 tháng", html);
         Assert.DoesNotContain("xem khách có điểm gần đây", html);
