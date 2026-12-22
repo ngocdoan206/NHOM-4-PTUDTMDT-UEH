@@ -77,12 +77,12 @@
                 <thead>
                     <tr>
                         <th scope="col">Khách</th>
-                        <th scope="col" aria-sort="@AriaSort("hang")"><a asp-action="Index" asp-route-q="@Model.Q" asp-route-hang="@Model.Hang" asp-route-sort="hang" asp-route-dir="@Dao("hang")">Hạng@Mui("hang")</a></th>
-                        <th scope="col" class="adm-num" aria-sort="@AriaSort("dungduoc")"><a asp-action="Index" asp-route-q="@Model.Q" asp-route-hang="@Model.Hang" asp-route-sort="dungduoc" asp-route-dir="@Dao("dungduoc")">Dùng được@Mui("dungduoc")</a><span class="dtm-chu-thich">đổi được ngay</span></th>
-                        <th scope="col" class="adm-num" aria-sort="@AriaSort("dangcho")"><a asp-action="Index" asp-route-q="@Model.Q" asp-route-hang="@Model.Hang" asp-route-sort="dangcho" asp-route-dir="@Dao("dangcho")">Đang chờ@Mui("dangcho")</a><span class="dtm-chu-thich">chờ @LoyaltyRules.ChoDiemNgay ngày sau khi đơn hoàn tất</span></th>
-                        <th scope="col" class="adm-num">Chờ đến<span class="dtm-chu-thich">ngày điểm chờ dùng được</span></th>
-                        <th scope="col" class="adm-num">Điểm nợ<span class="dtm-chu-thich">đã dùng nhưng đơn bị hoàn</span></th>
-                        <th scope="col" class="adm-num" aria-sort="@AriaSort("chitieu")"><a asp-action="Index" asp-route-q="@Model.Q" asp-route-hang="@Model.Hang" asp-route-sort="chitieu" asp-route-dir="@Dao("chitieu")">Chi tiêu 12 tháng@Mui("chitieu")</a></th>
+                        <th scope="col" aria-sort="@AriaSort("hang")"><a asp-action="Index" asp-route-q="@Model.Q" asp-route-hang="@Model.Hang" asp-route-sort="hang" asp-route-dir="@Dao("hang")">Hạng@(Mui("hang"))</a></th>
+                        <th scope="col" class="adm-num" aria-sort="@AriaSort("dungduoc")"><a asp-action="Index" asp-route-q="@Model.Q" asp-route-hang="@Model.Hang" asp-route-sort="dungduoc" asp-route-dir="@Dao("dungduoc")">Dùng được@(Mui("dungduoc"))</a><span class="dtm-chu-thich">đổi được ngay</span></th>
+                        <th scope="col" class="adm-num" aria-sort="@AriaSort("dangcho")"><a asp-action="Index" asp-route-q="@Model.Q" asp-route-hang="@Model.Hang" asp-route-sort="dangcho" asp-route-dir="@Dao("dangcho")">Đang chờ@(Mui("dangcho"))</a><span class="dtm-chu-thich">chờ @LoyaltyRules.ChoDiemNgay ngày sau đơn</span></th>
+                        <th scope="col" class="adm-num">Chờ đến<span class="dtm-chu-thich">ngày điểm dùng được</span></th>
+                        <th scope="col" class="adm-num">Điểm nợ<span class="dtm-chu-thich">đã dùng, đơn bị hoàn</span></th>
+                        <th scope="col" class="adm-num" aria-sort="@AriaSort("chitieu")"><a asp-action="Index" asp-route-q="@Model.Q" asp-route-hang="@Model.Hang" asp-route-sort="chitieu" asp-route-dir="@Dao("chitieu")">Chi tiêu 12 tháng@(Mui("chitieu"))</a></th>
                         <th scope="col" class="adm-num">Thao tác</th>
                     </tr>
                 </thead>
