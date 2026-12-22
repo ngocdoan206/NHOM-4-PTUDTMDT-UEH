@@ -80,6 +80,8 @@ public class HomeViewModel
     public double ReviewAverage { get; init; }
     public int ReviewTotal { get; init; }
     public IReadOnlyList<QuoteServiceOptionViewModel> QuoteServices { get; init; } = [];
+    public int SoBeDaChamSoc { get; init; }     // Số bé khác nhau có lịch hẹn hoàn tất, không tính lịch hẹn mẫu
+    public int SoDichVu { get; init; }          // Số dịch vụ đang bán
 }
 
 // Một thẻ flash sale: thẻ mặt hàng kèm thời điểm kết thúc khuyến mãi để đếm ngược

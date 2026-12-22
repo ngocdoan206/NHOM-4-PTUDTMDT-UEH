@@ -67,6 +67,7 @@ public class CartController(CartService cart) : Controller
             quantity = line?.Quantity ?? 0,
             lineTotal = line?.LineTotal ?? 0m,
             subtotal = vm.Subtotal,
+            diem = vm.GoiY.Diem,
             count = vm.Lines.Sum(l => l.Quantity),
             lines = vm.Lines.Count,
             hasProblem = vm.HasProblem

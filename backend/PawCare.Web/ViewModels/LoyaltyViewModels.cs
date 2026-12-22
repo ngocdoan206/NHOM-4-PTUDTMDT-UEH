@@ -27,13 +27,28 @@ public class LoyaltyPageViewModel
     public List<Voucher> VoucherCuaToi { get; set; } = new();
 }
 
-// Admin: danh sách khách và số điểm
-public record AdminDiemRow(string UserId, string Email, string HoTen, int DungDuoc, int DangCho, int DiemNo, ThongTinHang Hang);
+// Admin: danh sách khách và số điểm. ChoDen: ngày sớm nhất số điểm đang chờ được dùng (null nếu không có điểm chờ).
+public record AdminDiemRow(string UserId, string Email, string HoTen, int DungDuoc, int DangCho, DateTime? ChoDen, int DiemNo,
+    decimal ChiTieu12Thang, ThongTinHang Hang);
+
+// Tham số của trang danh sách; giá trị lạ được chuẩn hóa về mặc định trong LoyaltyService.TimKhachAsync
+public record AdminDiemQuery(string Q = null, string Sort = null, string Dir = null, string Hang = null, int Page = 1);
 
 public class AdminDiemIndexViewModel
 {
+    public const int CoTrang = 20;
     public string Q { get; set; }
+    public string Sort { get; set; } = "hang";          // hang | dungduoc | dangcho | chitieu | moi
+    public string Dir { get; set; } = "desc";           // asc | desc
+    public string Hang { get; set; } = "tatca";         // tatca | thanhvien | bac | vang
+    public int Page { get; set; } = 1;
+    public int TotalPages { get; set; } = 1;
+    public int TotalItems { get; set; }                 // Số khách sau khi lọc
     public List<AdminDiemRow> Rows { get; set; } = new();
+    // Dải tóm tắt (tính trên toàn bộ khách, không theo bộ lọc)
+    public int TongKhach { get; set; }
+    public Dictionary<HangThanhVien, int> KhachTheoHang { get; set; } = new();
+    public long TongDiemLuuHanh { get; set; }           // Dùng được + đang chờ của mọi khách
 }
 
 // Admin: sổ cái của một khách

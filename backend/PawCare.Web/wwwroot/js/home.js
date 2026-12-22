@@ -262,3 +262,94 @@
     if (!dungChuot && !dungFocus && !daCham && !giam.matches && !document.hidden) di(1);
   }, 5000);
 })();
+
+// Dải chào: đóng lại thì nhớ trong phiên trình duyệt
+(function () {
+  'use strict';
+  var dai = document.querySelector('[data-chao]');
+  if (!dai) return;
+  dai.querySelector('[data-chao-dong]').addEventListener('click', function () {
+    dai.hidden = true;
+    try { sessionStorage.setItem('pc-chao', dai.getAttribute('data-chao')); } catch (e) { /* bỏ qua */ }
+  });
+})();
+
+// ===== Hiệu ứng Trang chủ (mục F): ảnh hero trôi, đếm số, thẻ nghiêng, thanh đặt lịch dính đáy =====
+// Chỉ dùng IntersectionObserver, requestAnimationFrame và listener passive. Giảm chuyển động thì không chạy hiệu ứng nào
+// (riêng thanh đặt lịch dính đáy là chức năng nên vẫn chạy, không có chuyển động).
+(function () {
+  'use strict';
+
+  var giam = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Ảnh hero trôi chậm khi cuộn: dịch tối đa 24 px, một lần ghi mỗi khung hình
+  var anh = document.querySelector('.hero .hero-img');
+  if (anh && !giam.matches) {
+    var cho = false;
+    var ghi = function () {
+      cho = false;
+      anh.style.setProperty('--hero-dy', Math.min(24, window.pageYOffset * 0.06).toFixed(1) + 'px');
+    };
+    window.addEventListener('scroll', function () {
+      if (!cho) { cho = true; requestAnimationFrame(ghi); }
+    }, { passive: true });
+  }
+
+  // Dải số liệu: HTML đã có số cuối; chỉ khi cuộn tới mới đếm từ 0 lên trong 1,4 giây
+  var dai = document.querySelector('.so-lieu');
+  if (dai && !giam.matches && 'IntersectionObserver' in window) {
+    var so = Array.prototype.slice.call(dai.querySelectorAll('[data-dem]'));
+    var dinhDang = function (v, tp) { return v.toLocaleString('vi-VN', { minimumFractionDigits: tp, maximumFractionDigits: tp }); };
+    var cuoi = so.map(function (e) { return e.textContent; });
+    so.forEach(function (e) { e.textContent = dinhDang(0, Number(e.getAttribute('data-thap-phan')) || 0); });
+    new IntersectionObserver(function (ds, quanSat) {
+      if (!ds[0].isIntersecting) return;
+      quanSat.disconnect();
+      var batDau = null;
+      var chay = function (t) {
+        if (batDau === null) batDau = t;
+        var p = Math.min(1, (t - batDau) / 1400);
+        var m = 1 - Math.pow(1 - p, 3);   // chậm dần về cuối
+        so.forEach(function (e, i) {
+          e.textContent = p >= 1 ? cuoi[i] : dinhDang(Number(e.getAttribute('data-dem')) * m, Number(e.getAttribute('data-thap-phan')) || 0);
+        });
+        if (p < 1) requestAnimationFrame(chay);
+      };
+      requestAnimationFrame(chay);
+    }, { threshold: 0.4 }).observe(dai);
+  }
+
+  // Thẻ dịch vụ nghiêng nhẹ (tối đa 4°) theo chuột, chỉ khi thiết bị có chuột; rời chuột thì trả về phẳng
+  if (!giam.matches && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('[data-nghieng]').forEach(function (o) {
+      var the = o.firstElementChild;
+      while (the && !the.classList.contains('card')) the = the.nextElementSibling;
+      if (!the) return;
+      var cho = false, px = 0, py = 0;
+      var ghi = function () { cho = false; the.style.setProperty('--rx', (-py * 4).toFixed(2) + 'deg'); the.style.setProperty('--ry', (px * 4).toFixed(2) + 'deg'); };
+      o.addEventListener('pointermove', function (e) {
+        var r = o.getBoundingClientRect();
+        px = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+        py = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+        if (!cho) { cho = true; requestAnimationFrame(ghi); }
+      }, { passive: true });
+      o.addEventListener('pointerleave', function () { px = 0; py = 0; ghi(); });
+    });
+  }
+
+  // Thanh "Đặt lịch" dính đáy (điện thoại): hiện sau khi cuộn qua hero, ẩn khi chân trang vào khung nhìn
+  var thanh = document.querySelector('[data-dat-lich]');
+  var hero = document.querySelector('.hero');
+  var chan = document.querySelector('.site-footer');
+  if (thanh && hero && 'IntersectionObserver' in window) {
+    var quaHero = false, thayChan = false;
+    var capNhat = function () { thanh.hidden = !(quaHero && !thayChan); };
+    new IntersectionObserver(function (ds) {
+      quaHero = !ds[0].isIntersecting && ds[0].boundingClientRect.bottom < 0;
+      capNhat();
+    }).observe(hero);
+    if (chan) {
+      new IntersectionObserver(function (ds) { thayChan = ds[0].isIntersecting; capNhat(); }).observe(chan);
+    }
+  }
+})();

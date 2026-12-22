@@ -49,13 +49,28 @@
 <div class="tv-page @hang.LopCss">
 <div class="container page tv-main">
 
-    @if (TempData["TvThongBao"] is string ok)
+    @if (TempData["TvDoiMa"] is string maDoi)
     {
-        <div class="alert alert-success" role="status">@ok</div>
+        @* Thẻ báo đổi điểm thành công: mã chép được bằng một nút; "Đã chép" báo qua vùng aria-live *@
+        <section class="tv-tb tv-tb--ok" aria-label="Đổi điểm thành công">
+            <span class="tv-tb__icon" aria-hidden="true"><svg class="ti"><use href="#ti-check" /></svg></span>
+            <div class="tv-tb__chu">
+                <p class="tv-tb__tieu-de">Đã đổi @(((int)TempData["TvDoiDiem"]).ToString("N0")) điểm</p>
+                <div class="tv-tb__ma">
+                    <code class="tv-tb__code" data-ma-doi>@maDoi</code>
+                    <button type="button" class="tv-nut-vien tv-nut-vien--nho" data-chep="@maDoi">Chép mã</button>
+                </div>
+                <p class="tv-tb__nho">Giảm @(((int)TempData["TvDoiGiam"]).ToString("N0")) ₫ cho đơn từ @(((int)TempData["TvDoiTu"]).ToString("N0")) ₫ · dùng ở bước thanh toán</p>
+            </div>
+            <span class="visually-hidden" role="status" aria-live="polite" data-chep-live></span>
+        </section>
     }
     @if (TempData["TvLoi"] is string loi)
     {
-        <div class="alert alert-danger" role="alert">@loi</div>
+        <div class="tv-tb tv-tb--loi" role="alert">
+            <span class="tv-tb__icon" aria-hidden="true"><svg class="ti"><use href="#ti-alert-triangle" /></svg></span>
+            <div class="tv-tb__chu"><p class="tv-tb__tieu-de">Chưa đổi được điểm</p><p class="tv-tb__nho">@loi</p></div>
+        </div>
     }
     @if (Model.DiemNo > 0)
     {

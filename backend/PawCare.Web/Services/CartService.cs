@@ -48,6 +48,7 @@ public class CartService(ApplicationDbContext db)
             });
         }
         vm.Subtotal = vm.Lines.Sum(l => l.LineTotal);
+        vm.GoiY = await LoyaltyService.GoiYDonAsync(db, userId, vm.Subtotal);
         vm.MinShippingFee = await db.ShippingZones.MinAsync(z => (decimal?)z.Fee);
         vm.Suggestions = await GetSuggestionsAsync(items, now);
         return vm;

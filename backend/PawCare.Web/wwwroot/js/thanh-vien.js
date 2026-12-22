@@ -82,18 +82,35 @@
         tabs.forEach(function (t) { t.addEventListener('click', function () { loc(t.getAttribute('data-loc')); }); });
         if (tabs.length) loc('dung');
 
-        khu.querySelectorAll('[data-chep]').forEach(function (nut) {
-            nut.addEventListener('click', function () {
-                var ma = nut.getAttribute('data-chep');
-                var xong = function () {
-                    nut.textContent = 'Đã chép';
-                    nut.classList.add('tv-nut-vien--da-chep');
-                    setTimeout(function () { nut.textContent = 'Chép mã'; nut.classList.remove('tv-nut-vien--da-chep'); }, 2000);
-                };
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(ma).then(xong, function () { });
-                }
-            });
-        });
     }
+
+    // Nút "Chép mã" (danh sách voucher và thẻ báo đổi điểm): clipboard API, không có thì dùng ô tạm + execCommand
+    var chepDuPhong = function (ma) {
+        var o = document.createElement('textarea');
+        o.value = ma;
+        o.setAttribute('readonly', '');
+        o.style.position = 'fixed';
+        o.style.opacity = '0';
+        document.body.appendChild(o);
+        o.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { /* bỏ qua */ }
+        document.body.removeChild(o);
+        return ok;
+    };
+    document.querySelectorAll('[data-chep]').forEach(function (nut) {
+        nut.addEventListener('click', function () {
+            var ma = nut.getAttribute('data-chep');
+            var live = nut.closest('.tv-tb') && nut.closest('.tv-tb').querySelector('[data-chep-live]');
+            var xong = function () {
+                nut.textContent = 'Đã chép';
+                nut.classList.add('tv-nut-vien--da-chep');
+                if (live) live.textContent = 'Đã chép mã ' + ma;
+                setTimeout(function () { nut.textContent = 'Chép mã'; nut.classList.remove('tv-nut-vien--da-chep'); if (live) live.textContent = ''; }, 2000);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(ma).then(xong, function () { if (chepDuPhong(ma)) xong(); });
+            } else if (chepDuPhong(ma)) xong();
+        });
+    });
 })();

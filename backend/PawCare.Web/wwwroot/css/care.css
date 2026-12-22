@@ -74,6 +74,17 @@
 .lt-dat:hover { color: #212529; background: #EF6551; }
 .lt-nut--qua .medal { opacity: .85; }
 
+/* Dòng thời gian dọc (điện thoại, máy tính bảng): một cột theo ngày, khoảng cách đều, vạch nối các mốc */
+@media (max-width: 1119px) {
+    .lt-nut + .lt-nut { margin-top: 4px; }
+    .lt-nut + .lt-nut::before { content: ""; position: absolute; left: 40px; top: -16px; width: 4px; height: 16px; background: #B8DCD7; }
+    .lt-nut--tiep + .lt-nut::before { top: -19px; }
+    .lt-nut .medal { overflow: hidden; }
+    .lt-nut .medal img { width: 46px; height: 46px; }
+    .lt-the-nut { flex: 1; }
+    .lt-the-nut .lt-dat { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; }
+}
+
 /* ---------- Bản đồ 3 chặng (từ 1120px) ---------- */
 @media (min-width: 1120px) {
     .lt-map { width: 1052px; height: var(--lt-h); margin: 22px auto 0; }
@@ -93,7 +104,7 @@
     .lt-be img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 6px 5px rgba(0, 60, 50, .2)); animation: lt-nhun 3.6s ease-in-out infinite; }
     .lt-be__bong { position: absolute; left: 15%; bottom: -6px; width: 70%; height: 14px; background: rgba(0, 60, 50, .28); border-radius: 50%; filter: blur(4px); }
     .lt-nut-ds { display: block; }
-    .lt-nut { position: absolute; z-index: 3; width: 190px; margin-left: -95px; flex-direction: column; gap: 0; padding: 0; background: none; border-radius: 0; box-shadow: none; }
+    .lt-nut { position: absolute; left: var(--x); top: var(--y); z-index: 3; width: 190px; margin-left: -95px; flex-direction: column; gap: 0; padding: 0; background: none; border-radius: 0; box-shadow: none; }
     .lt-nut--ngoai { display: none; }
     .lt-nut--tiep { box-shadow: none; }
     .medal { width: var(--sz); height: var(--sz); border-width: 5px; box-shadow: 0 10px 22px rgba(0, 60, 50, .22); will-change: transform; }

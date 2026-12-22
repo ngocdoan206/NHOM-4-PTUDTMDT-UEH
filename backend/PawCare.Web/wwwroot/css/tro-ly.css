@@ -14,6 +14,29 @@
 .tl > .tl-nut:hover { background: var(--color-primary-hover); }
 .tl > .tl-nut:focus-visible { outline: 3px solid var(--color-text); outline-offset: 2px; }
 
+/* Hai vòng sáng lan tỏa quanh nút, dừng khi khung chat đang mở hoặc khi rê chuột, focus */
+.tl > .tl-nut { position: relative; }
+.tl > .tl-nut::before, .tl > .tl-nut::after {
+  content: ""; position: absolute; inset: 0; border: 2px solid #5CC9BB; border-radius: inherit; pointer-events: none;
+  animation: tl-lan 2.4s ease-out infinite;
+}
+.tl > .tl-nut::after { animation-delay: 1.2s; }
+.tl[open] > .tl-nut::before, .tl[open] > .tl-nut::after,
+.tl > .tl-nut:hover::before, .tl > .tl-nut:hover::after,
+.tl > .tl-nut:focus-visible::before, .tl > .tl-nut:focus-visible::after { display: none; }
+@keyframes tl-lan { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.4, 1.6); } }
+
+/* Bong bóng gợi ý phía trên nút (tro-ly.js đặt vị trí) */
+.tl-bong {
+  position: fixed; z-index: 38; display: flex; align-items: center; gap: 2px; max-width: calc(100vw - 32px); padding: 2px 2px 2px 4px;
+  background: #FFFFFF; border: 2px solid #007A6E; border-radius: 16px 16px 4px 16px; box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+}
+.tl-bong button { font: inherit; cursor: pointer; background: none; border: 0; border-radius: 10px; }
+.tl-bong__mo { min-height: 40px; padding: 4px 10px; font-size: 0.875rem; font-weight: 700; color: #00564D; }
+.tl-bong__dong { flex: none; width: 36px; height: 36px; font-size: 1.25rem; line-height: 1; color: #3F4A52; }
+.tl-bong button:focus-visible { outline: 3px solid #00665C; outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .tl > .tl-nut::before, .tl > .tl-nut::after { display: none; animation: none; } }
+
 /* Khung: đầu cố định, tin nhắn cuộn ở giữa, gợi ý và ô gõ ở cuối */
 .tl-khung {
   position: absolute; right: 0; bottom: calc(100% + 8px);
@@ -95,4 +118,4 @@ body:has(.tl) .chan-duoi { padding-bottom: 72px; }
   .tl-nhan { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
-@media print { .tl { display: none; } }
+@media print { .tl, .tl-bong { display: none; } }

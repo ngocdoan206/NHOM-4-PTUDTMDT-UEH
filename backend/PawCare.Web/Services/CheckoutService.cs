@@ -11,7 +11,7 @@ public record PlaceResult(bool Ok, string Message, string Code);
 
 // Đặt hàng sản phẩm (F10): tính tiền, trừ kho, tạo đơn trong một transaction
 // Báo giá trang Đặt hàng: phí giao theo khu vực, giảm giá theo mã (F16), tổng do máy chủ tính
-public record CheckoutQuote(decimal Fee, decimal Subtotal, decimal Discount, decimal Total, bool VoucherOk, string VoucherMessage);
+public record CheckoutQuote(decimal Fee, decimal Subtotal, decimal Discount, decimal Total, bool VoucherOk, string VoucherMessage, GoiYDonHang GoiY, decimal FeeGoc);
 
 public class CheckoutService(ApplicationDbContext db, CartService carts, VoucherService vouchers)
 {
@@ -35,9 +35,10 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
         vm.Form = form;
         vm.Hang = await LoyaltyService.HangHienTaiAsync(db, userId);
         // Lấy tại tiệm thì miễn phí giao
-        vm.ShippingFee = form.FulfillmentMethod == FulfillmentMethod.LayTaiTiem
+        vm.PhiGiaoGoc = form.FulfillmentMethod == FulfillmentMethod.LayTaiTiem
             ? 0
-            : PhiGiao(vm.Zones.FirstOrDefault(z => z.Id == form.ShippingZoneId)?.Fee ?? 0, vm.Hang);
+            : vm.Zones.FirstOrDefault(z => z.Id == form.ShippingZoneId)?.Fee ?? 0;
+        vm.ShippingFee = PhiGiao(vm.PhiGiaoGoc, vm.Hang);
 
         // Khách đã nhập mã: xem trước mức giảm trên tạm tính (chưa gồm phí giao)
         if (!string.IsNullOrWhiteSpace(form.VoucherCode))
@@ -49,6 +50,8 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
         }
         vm.VoucherOptions = await vouchers.ListForCustomerAsync(userId, vm.Cart.Subtotal, BookingRules.Now(),
             vm.VoucherOk ? form.VoucherCode : null);
+        // Điểm tính trên tiền hàng sau giảm giá, không gồm phí giao (như lúc đơn hoàn tất)
+        vm.GoiY = await LoyaltyService.GoiYDonAsync(db, userId, vm.Cart.Subtotal - vm.Discount);
         return vm;
     }
 
@@ -58,7 +61,8 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
         FulfillmentMethod method = FulfillmentMethod.GiaoTanNoi)
     {
         var zone = method == FulfillmentMethod.LayTaiTiem ? null : await db.ShippingZones.FindAsync(zoneId);
-        var fee = PhiGiao(zone?.Fee ?? 0, await LoyaltyService.HangHienTaiAsync(db, userId));
+        var feeGoc = zone?.Fee ?? 0;
+        var fee = PhiGiao(feeGoc, await LoyaltyService.HangHienTaiAsync(db, userId));
         var cart = await carts.GetAsync(userId);
 
         decimal discount = 0;
@@ -71,7 +75,8 @@ public class CheckoutService(ApplicationDbContext db, CartService carts, Voucher
             discount = check.Discount;
             message = check.Ok ? $"Áp mã {check.Voucher.Code}: giảm {check.Discount:N0} ₫." : check.Message;
         }
-        return new CheckoutQuote(fee, cart.Subtotal, discount, cart.Subtotal - discount + fee, ok, message);
+        var goiY = await LoyaltyService.GoiYDonAsync(db, userId, cart.Subtotal - discount);
+        return new CheckoutQuote(fee, cart.Subtotal, discount, cart.Subtotal - discount + fee, ok, message, goiY, feeGoc);
     }
 
     public async Task<PlaceResult> PlaceAsync(string userId, CheckoutForm form)

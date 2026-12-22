@@ -105,6 +105,7 @@
 
       if (window.PawShop) window.PawShop.setCartCount(data.count);
       document.getElementById('cart-total').textContent = money(data.subtotal);
+      if (window.PawShop) window.PawShop.capNhatDiem(data.diem);
 
       if (data.lines === 0) { showEmpty(); return; }
 

@@ -111,7 +111,7 @@ dotnet test backend/PawCare.slnx
 dotnet test backend/PawCare.slnx --filter "FullyQualifiedName~LoyaltyRulesTests"   # chỉ một nhóm
 ```
 
-Bản ngày 15/12/2026 có 25 test; từ 12/2026 bộ test có 156 phương thức kiểm thử, chạy thành 240 ca (20/12/2026: đạt hết). Đồng hồ giả lập bằng `FakeTimeProvider` nên không phải chờ thật.
+Bản ngày 15/12/2026 có 25 test; từ 12/2026 bộ test có 156 phương thức kiểm thử, chạy thành 240 ca (20/12/2026: đạt hết); sau đợt giao diện Trang chủ, Giỏ hàng, Thành viên và Admin Điểm (22/12/2026) chạy thành 296 ca, đạt hết. Đồng hồ giả lập bằng `FakeTimeProvider` nên không phải chờ thật.
 
 - **Test hàm thuần và dịch vụ:** điểm và hạng thành viên (`LoyaltyRulesTests`, `LoyaltyHardeningTests`), chu kỳ và bản đồ Lộ trình (`CareCycleTests`, `CareFormTests`, `CareMapLayoutTests`), tuổi của bé (`PetTuoiTests`), OTP, gửi email, khóa đăng nhập, gợi ý tìm kiếm.
 - **Test tích hợp** (`backend/PawCare.Tests/TichHop`): bảo mật và quyền sở hữu, đặt lịch và đua giờ, giá và voucher, Lộ trình sang Đặt lịch, Migrate trên CSDL trống và có dữ liệu cũ, dữ liệu demo, SEO (robots, sitemap, noindex, canonical, một thẻ h1 ở trang tài khoản).
@@ -134,6 +134,8 @@ npx playwright install chromium
   ```
 
   Biến tùy chọn: `BASE` (mặc định `http://localhost:5199`), `AXE_PATH` (đường dẫn `axe.min.js`, nếu có thì chạy thêm kiểm tra WCAG A/AA), `OUT_DIR` (nơi lưu ảnh và `f4-ket-qua.json`). Kết quả mẫu: `docs/testing/f4-lo-trinh-dat-lich-ket-qua.json`.
+
+- **`trang-chu-thanh-vien.js`** (bổ sung 22/12/2026): khách chưa đăng nhập và `khachdemo` xem Trang chủ, thêm vào giỏ (ảnh bay, số lượng), khối điểm ở giỏ và thanh toán, đổi điểm, Admin > Điểm thân thiết thấy khách mới, Lộ trình 375 px. Ghi dữ liệu nên chỉ chạy trên CSDL riêng như kịch bản trên; Admin dùng tài khoản của CSDL đó. Chạy: `E2E_PASSWORD=<mật khẩu> E2E_ADMIN=<email admin> BROWSER=chromium node trang-chu-thanh-vien.js` (`BROWSER` có thể là `firefox` hoặc `webkit` sau `npx playwright install firefox webkit`).
 - **`f16-f17.js`**: mã giảm giá và phí giao hàng, nhắm `http://localhost:5211` (máy local, không phải Somee). Script cần web đang chạy ở cổng 5211, dùng **CSDL LocalDB chính của dự án** (tên trong hằng `SQL_DB` đầu tệp), giả định CSDL còn sạch, và **ghi đè** ảnh cùng `ket-qua.md` trong `docs/testing/`. Cần `ADMIN_EMAIL`, `ADMIN_PASSWORD` (tài khoản quản trị đã seed, tự đặt) và `WEB_LOG` (đường dẫn `web.log` để đọc mã OTP khi đăng ký; chạy web bằng `dotnet run > web.log 2>&1`, để trống `Smtp__User` và `Smtp__Password`). Ngày 14/12/2026 mới chạy lại các bước TC05, TC08, TC09. Chạy: `node f16-f17.js`; kết quả ghi vào `tests/e2e/f16-f17-result.json` và `docs/testing/`.
 - **Kịch bản chạy tay:** [tests/e2e/kich-ban-dong-thoi-diem.md](../tests/e2e/kich-ban-dong-thoi-diem.md), tranh chấp điểm thành viên bằng hai tab trình duyệt.
 

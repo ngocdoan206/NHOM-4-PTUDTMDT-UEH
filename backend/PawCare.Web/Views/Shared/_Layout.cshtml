@@ -41,6 +41,9 @@
     var khongLapChiMuc = ViewData["NoIndex"] is true || PawCare.Web.Services.SiteSeo.LaTrangRiengTu(area, ctrl, actName);
     var duongDanChuan = Seo.Absolute((Context.Request.Path.Value ?? "/").Length > 1 ? Context.Request.Path.Value.TrimEnd('/') : "/");
     string Menu(string muc) => mucMo == muc ? "page" : null;
+
+    var noel = PawCare.Web.Services.ChuDeGiangSinh.DangBat(PawCare.Web.Services.BookingRules.Now());
+    var lopBody = !noel ? "pc-khach" : isHome && actName == "Index" ? "pc-khach tt-noel tt-trang-chu" : "pc-khach tt-noel";
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -96,8 +99,12 @@
     @await RenderSectionAsync("Styles", required: false)
     <link rel="stylesheet" href="~/css/effects.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/trang-tri.css" asp-append-version="true" />
+    @if (noel)
+    {
+        <link rel="stylesheet" href="~/css/noel.css" asp-append-version="true" />
+    }
 </head>
-<body class="pc-khach">
+<body class="@lopBody">
     <a class="skip-link" href="#main">Bỏ qua menu, tới nội dung chính</a>
 
     @if (User.IsInRole("Admin"))

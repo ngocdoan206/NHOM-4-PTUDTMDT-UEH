@@ -56,6 +56,16 @@ public class LoyaltyService(ApplicationDbContext db)
         return LoyaltyRules.ThongTin(tier ?? HangThanhVien.ThanhVien);
     }
 
+    // Tóm tắt điểm cho đơn đang đặt, dùng đúng hạng, chi tiêu và điểm nợ hiện tại của khách
+    public static async Task<GoiYDonHang> GoiYDonAsync(ApplicationDbContext ctx, string userId, decimal tienTinhDiem)
+    {
+        var acc = await ctx.LoyaltyAccounts.AsNoTracking().Where(a => a.UserId == userId)
+            .Select(a => new { a.Tier, a.DiemNo }).FirstOrDefaultAsync();
+        var hang = LoyaltyRules.ThongTin(acc?.Tier ?? HangThanhVien.ThanhVien);
+        var chiTieu = await ChiTieu12ThangAsync(ctx, userId, BookingRules.Now());
+        return LoyaltyRules.GoiY(hang, chiTieu, tienTinhDiem, acc?.DiemNo ?? 0);
+    }
+
     // Trừ điểm vào các lô còn hạn, lô sắp hết hạn dùng trước. Trả về số điểm chưa trừ được.
     private static async Task<int> TruLoAsync(ApplicationDbContext ctx, string userId, int so, DateTime now, bool gomCaDiemCho)
     {
@@ -248,25 +258,88 @@ public class LoyaltyService(ApplicationDbContext db)
 
     // ================================================================ Admin
 
-    public async Task<AdminDiemIndexViewModel> TimKhachAsync(string q)
+    // Danh sách Admin: mọi khách trừ tài khoản Admin; khách chưa có tài khoản điểm hiện hạng Thành viên, 0 điểm
+    // (chỉ đọc, không tạo dòng nào). Số dư và chi tiêu tính bằng MỘT truy vấn gom nhóm theo khách (không N+1),
+    // đúng cùng điều kiện với SoDuAsync và ChiTieu12ThangAsync. Lọc, sắp xếp, phân trang làm trong bộ nhớ vì
+    // số khách của tiệm nhỏ; nếu lên hàng chục nghìn khách thì cần chuyển sang phân trang ở CSDL.
+    public async Task<AdminDiemIndexViewModel> TimKhachAsync(AdminDiemQuery query, DateTime? bayGio = null)
     {
-        var now = BookingRules.Now();
-        q = q?.Trim();
-        var users = string.IsNullOrEmpty(q)
-            ? await db.LoyaltyAccounts.AsNoTracking().OrderByDescending(a => a.UpdatedAt).Take(20)
-                .Join(db.Users, a => a.UserId, u => u.Id, (a, u) => new { u.Id, u.Email, u.FullName }).ToListAsync()
-            : await db.Users.AsNoTracking()
-                .Where(u => u.Email.Contains(q) || u.FullName.Contains(q) || u.PhoneNumber.Contains(q))
-                .OrderBy(u => u.Email).Take(20).Select(u => new { u.Id, u.Email, u.FullName }).ToListAsync();
+        var now = bayGio ?? BookingRules.Now();
+        var tu = now.AddMonths(-LoyaltyRules.ThangTinhHang);
 
-        var vm = new AdminDiemIndexViewModel { Q = q };
-        foreach (var u in users)
+        var khach = await (
+            from u in db.Users.AsNoTracking()
+            where !(from ur in db.UserRoles join r in db.Roles on ur.RoleId equals r.Id
+                    where ur.UserId == u.Id && r.Name == SeedData.AdminRole select 1).Any()
+            join a in db.LoyaltyAccounts.AsNoTracking() on u.Id equals a.UserId into acc
+            from a in acc.DefaultIfEmpty()
+            select new { u.Id, u.Email, u.FullName, u.PhoneNumber, u.CreatedAt, Tier = (HangThanhVien?)a.Tier, DiemNo = (int?)a.DiemNo }).ToListAsync();
+
+        var tongHop = (await db.LoyaltyTransactions.AsNoTracking()
+            .GroupBy(t => t.UserId)
+            .Select(g => new
+            {
+                UserId = g.Key,
+                Dung = g.Sum(t => t.ConLai > 0 && (t.ExpiresAt == null || t.ExpiresAt > now) && (t.AvailableAt == null || t.AvailableAt <= now) ? t.ConLai : 0),
+                Cho = g.Sum(t => t.ConLai > 0 && (t.ExpiresAt == null || t.ExpiresAt > now) && t.AvailableAt != null && t.AvailableAt > now ? t.ConLai : 0),
+                ChoDen = g.Min(t => t.ConLai > 0 && (t.ExpiresAt == null || t.ExpiresAt > now) && t.AvailableAt != null && t.AvailableAt > now ? t.AvailableAt : null),
+                ChiTieu = g.Sum(t => (t.Type == LoyaltyTxType.Cong || t.Type == LoyaltyTxType.ThuHoi) && t.ThoiDiemHoanTat >= tu ? t.SoTienTinhDiem : 0m)
+            }).ToListAsync()).ToDictionary(x => x.UserId);
+
+        var dong = khach.Select(k =>
         {
-            var acc = await db.LoyaltyAccounts.AsNoTracking().FirstOrDefaultAsync(a => a.UserId == u.Id);
-            var soDu = await SoDuAsync(db, u.Id, now);
-            vm.Rows.Add(new AdminDiemRow(u.Id, u.Email, u.FullName, soDu.DungDuoc, soDu.DangCho, acc?.DiemNo ?? 0,
-                LoyaltyRules.ThongTin(acc?.Tier ?? HangThanhVien.ThanhVien)));
+            tongHop.TryGetValue(k.Id, out var th);
+            return new AdminDiemRow(k.Id, k.Email, k.FullName, Math.Max(0, th?.Dung ?? 0), Math.Max(0, th?.Cho ?? 0),
+                th?.ChoDen, k.DiemNo ?? 0, Math.Max(0m, th?.ChiTieu ?? 0m),
+                LoyaltyRules.ThongTin(k.Tier ?? HangThanhVien.ThanhVien));
+        }).ToList();
+        var ngayTao = khach.ToDictionary(k => k.Id, k => k.CreatedAt);
+        var dienThoai = khach.ToDictionary(k => k.Id, k => k.PhoneNumber);
+
+        var vm = new AdminDiemIndexViewModel
+        {
+            TongKhach = dong.Count,
+            TongDiemLuuHanh = dong.Sum(r => (long)r.DungDuoc + r.DangCho)
+        };
+        foreach (var h in LoyaltyRules.CacHang) vm.KhachTheoHang[h.Hang] = dong.Count(r => r.Hang.Hang == h.Hang);
+
+        // Chuẩn hóa tham số: giá trị lạ về mặc định
+        var q = query?.Q?.Trim();
+        vm.Q = q;
+        vm.Sort = query?.Sort?.ToLowerInvariant() is "hang" or "dungduoc" or "dangcho" or "chitieu" or "moi" ? query.Sort.ToLowerInvariant() : "hang";
+        vm.Dir = query?.Dir?.ToLowerInvariant() == "asc" ? "asc" : "desc";
+        vm.Hang = query?.Hang?.ToLowerInvariant() is "thanhvien" or "bac" or "vang" ? query.Hang.ToLowerInvariant() : "tatca";
+
+        IEnumerable<AdminDiemRow> loc = dong;
+        if (vm.Hang != "tatca")
+        {
+            var hangLoc = vm.Hang switch { "bac" => HangThanhVien.Bac, "vang" => HangThanhVien.Vang, _ => HangThanhVien.ThanhVien };
+            loc = loc.Where(r => r.Hang.Hang == hangLoc);
         }
+        if (!string.IsNullOrEmpty(q))
+        {
+            bool Co(string s) => s != null && s.Contains(q, StringComparison.OrdinalIgnoreCase);
+            loc = loc.Where(r => Co(r.Email) || Co(r.HoTen) || Co(dienThoai[r.UserId]));
+        }
+
+        var giam = vm.Dir == "desc";
+        Func<AdminDiemRow, object> khoa = vm.Sort switch
+        {
+            "dungduoc" => r => r.DungDuoc,
+            "dangcho" => r => r.DangCho,
+            "chitieu" => r => r.ChiTieu12Thang,
+            "moi" => r => ngayTao[r.UserId],
+            _ => r => (int)r.Hang.Hang
+        };
+        var sx = giam ? loc.OrderByDescending(khoa) : loc.OrderBy(khoa);
+        // Mặc định (hạng giảm dần) rồi dùng được giảm dần; các kiểu khác đồng hạng thì xếp theo email cho ổn định
+        sx = vm.Sort == "hang" ? sx.ThenByDescending(r => r.DungDuoc).ThenBy(r => r.Email) : sx.ThenBy(r => r.Email);
+        var ds = sx.ToList();
+
+        vm.TotalItems = ds.Count;
+        vm.TotalPages = Math.Max(1, (int)Math.Ceiling(ds.Count / (double)AdminDiemIndexViewModel.CoTrang));
+        vm.Page = Math.Clamp(query?.Page ?? 1, 1, vm.TotalPages);
+        vm.Rows = ds.Skip((vm.Page - 1) * AdminDiemIndexViewModel.CoTrang).Take(AdminDiemIndexViewModel.CoTrang).ToList();
         return vm;
     }
 

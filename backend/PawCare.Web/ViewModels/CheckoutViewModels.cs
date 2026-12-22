@@ -43,6 +43,8 @@ public class CheckoutPageViewModel
     public bool VoucherOk { get; set; }
     public List<PawCare.Web.Services.VoucherOption> VoucherOptions { get; set; } = new(); // Danh sách "Chọn mã"
     public decimal ShippingFee { get; set; }
+    public PawCare.Web.Services.GoiYDonHang GoiY { get; set; } = PawCare.Web.Services.GoiYDonHang.KhachChuaDangNhap;
+    public decimal PhiGiaoGoc { get; set; }   // Phí giao trước ưu đãi hạng, để gạch giá khi được miễn phí
     public PawCare.Web.Services.ThongTinHang Hang { get; set; } = PawCare.Web.Services.LoyaltyRules.CacHang[0];   // Hạng thành viên, để ghi chú miễn phí giao
     public decimal Total => Cart.Subtotal - Discount + ShippingFee;
 }

@@ -624,7 +624,7 @@ Có thể đi từ trang **Lộ trình chăm sóc** (xem [A12](#a12-xem-lộ-tr�
 **Điều kiện:** Đăng nhập bằng tài khoản quản trị.
 
 1. Bấm **Điểm thân thiết** ở nhóm MARKETING của menu trái.
-2. Nhập email, họ tên hoặc số điện thoại vào ô **Tìm khách** rồi bấm **Tìm** (bỏ trống để xem khách có điểm gần đây).
+2. Trang liệt kê mọi khách (trừ tài khoản quản trị), 20 khách mỗi trang, hạng cao đứng trước. Dải đầu trang cho biết tổng số khách, số khách mỗi hạng và tổng điểm đang lưu hành. Dùng ô **Tìm theo email, tên hoặc số điện thoại**, lọc **Hạng** và chọn **Sắp xếp** (hạng, dùng được, đang chờ, chi tiêu 12 tháng, mới tham gia) rồi bấm **Tìm**. Cột **Chờ đến** là ngày sớm nhất số điểm đang chờ dùng được; khách chưa có tài khoản điểm hiện hạng Thành viên, 0 điểm.
 3. Bấm **Mở sổ cái** ở khách cần xem.
 
 ![Bước 1–3 – Danh sách khách và tìm kiếm](images/hdsd/qt10-1.png)

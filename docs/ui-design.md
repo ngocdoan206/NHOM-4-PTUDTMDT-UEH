@@ -234,3 +234,13 @@ Các hiệu ứng chuyển động chính hỗ trợ `prefers-reduced-motion` nh
 ### Màn hoàn tất
 
 - Báo đặt lịch thành công, nút "Xem lịch hẹn" và "Đặt tiếp cho bé còn lại".
+
+## 9. Thành phần bổ sung (22/12/2026)
+
+Chỉ dùng màu, bo góc và nút CTA có sẵn ở các mục trên; không thêm màu mới.
+
+- **Dải chào (Trang chủ):** thẻ nền trắng, viền mảnh, viền trái `4px` màu chính; hình tròn `44px` nền `#E8F5F3` có icon dấu chân, hai dòng chữ, nút CTA và nút đóng. Điện thoại xếp dọc, nút rộng hết khung. Chỉ hiện khi bé còn tối đa 7 ngày là đến hạn hoặc đã quá hạn.
+- **Khối điểm (Giỏ hàng, Thanh toán):** partial dùng chung `_TomTatDiem`; số điểm lớn trên nền `#E8F5F3`, dòng nhỏ hạng và hệ số, thanh tiến độ lên hạng chỉ cho hạng Thành viên. Phí giao là một dòng: hạng Bạc/Vàng thấy giá gốc gạch ngang và chữ "Miễn phí" màu chính.
+- **Thẻ đổi điểm (Thành viên):** nền trắng, viền `#B8DCD7`, vòng tròn màu chính có dấu tích, mã trong khung nét đứt, nút "Chép mã"; lỗi dùng màu cảnh báo `#FFF1E3`/`#6B3A00`.
+- **Trang chủ:** thứ tự khối Hero, Dải số liệu, Dịch vụ nổi bật, Quy trình 4 bước, Flash sale và bán chạy, Thành viên thân thiết, Khách hàng nói gì, Về PawCare, Hỏi đáp. Dải số liệu chỉ hiện mục đạt ngưỡng (`ThongKeTrangChu`). Thanh "Đặt lịch" dính đáy chỉ hiện dưới `768px`, nút Trợ lý dời lên trên thanh.
+- **Chuyển động:** bong bóng hero, vòng sáng nút CTA, ảnh hero trôi (tối đa `24px`), đếm số `1,4 s`, thẻ nghiêng (tối đa `4°`, chỉ khi có chuột) đều tắt khi `prefers-reduced-motion: reduce`.

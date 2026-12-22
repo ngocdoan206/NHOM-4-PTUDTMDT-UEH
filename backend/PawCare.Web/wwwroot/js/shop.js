@@ -68,9 +68,60 @@
     });
   }
 
-  function reportAdd(result) {
+  // ---------- Ảnh bay vào giỏ (chỉ sau khi máy chủ báo thành công) ----------
+  function nayLen(el, lop) {
+    el.classList.remove(lop);
+    void el.offsetWidth; // ép vẽ lại để hoạt ảnh chạy lại từ đầu
+    el.classList.add(lop);
+  }
+
+  // Trả Promise xong khi ảnh tới giỏ; không bay được (giảm chuyển động, không có ảnh) thì xong ngay
+  function bayVaoGio(anh) {
+    var gio = document.querySelector('.cart-box');
+    var giam = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!anh || !gio || giam || !anh.animate) return Promise.resolve();
+    var a = anh.getBoundingClientRect(), b = gio.getBoundingClientRect();
+    if (!a.width || !b.width) return Promise.resolve();
+
+    var co = Math.min(96, a.width);
+    // Ảnh sản phẩm đã cuộn khuất thì xuất phát trong màn hình để khách vẫn thấy
+    var x0 = a.left + (a.width - co) / 2, y0 = Math.max(a.top + (a.height - co) / 2, 140);
+    var dx = b.left + b.width / 2 - (x0 + co / 2), dy = Math.max(b.top + b.height / 2, 12) - (y0 + co / 2); // giỏ đã cuộn khuất thì bay tới mép trên
+    var ban = anh.cloneNode(false);
+    ban.removeAttribute('id');
+    ban.alt = '';
+    ban.setAttribute('aria-hidden', 'true');
+    ban.className = 'pc-bay';
+    ban.style.cssText = 'left:' + x0 + 'px;top:' + y0 + 'px;width:' + co + 'px;height:' + co + 'px';
+    document.body.appendChild(ban);
+
+    // Đường cong: điểm giữa nhô cao hơn đường thẳng
+    var hoat = ban.animate([
+      { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+      { transform: 'translate(' + dx * 0.45 + 'px,' + Math.max(dy * 0.55 - 90, 8 - y0) + 'px) scale(.6)', opacity: 1, offset: 0.5 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.2)', opacity: 0.4 }
+    ], { duration: 600, easing: 'ease-in-out' });
+    return new Promise(function (xong) {
+      var het = function () { ban.remove(); xong(); };
+      hoat.onfinish = het;
+      hoat.oncancel = het;
+    });
+  }
+
+  function capNhatGio(n, anh) {
+    bayVaoGio(anh).then(function () {
+      setCartCount(n);
+      var gio = document.querySelector('.cart-box');
+      var so = document.getElementById('cart-count');
+      var giam = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (so) nayLen(so, 'pc-nay-so');
+      if (gio && !giam) nayLen(gio, 'pc-nay');
+    });
+  }
+
+  function reportAdd(result, anh) {
     if (result.kind === 'ok') {
-      setCartCount(result.data.count);
+      capNhatGio(result.data.count, anh);
       showToast(result.data.message, { href: meta('pc-cart-url') || '/Cart', linkText: 'Xem giỏ' });
     } else if (result.kind === 'fail') {
       showToast(result.data.message, { error: true });
@@ -91,7 +142,8 @@
       if (result.kind === 'login') {
         openLogin({ productId: data.get('productId'), quantity: data.get('quantity') || '1' });
       } else {
-        reportAdd(result);
+        var the = form.closest('.pc');
+        reportAdd(result, the && the.querySelector('.pc-media img'));
       }
     }).catch(function () {
       showToast('Không kết nối được máy chủ. Vui lòng thử lại.', { error: true });
@@ -178,7 +230,7 @@
     fd.append('productId', item.productId);
     fd.append('quantity', item.quantity || '1');
     fd.append('__RequestVerificationToken', meta('pc-csrf'));
-    postAdd(fd).then(reportAdd).catch(function () {
+    postAdd(fd).then(function (result) { reportAdd(result); }).catch(function () {
       showToast('Không thêm được vào giỏ. Vui lòng thử lại.', { error: true });
     });
   })();
@@ -221,5 +273,14 @@
   refresh();
 
   // Cho các script khác (bộ lọc, giỏ hàng) dùng lại
-  window.PawShop = { showToast: showToast, setCartCount: setCartCount, openLogin: openLogin, tick: tick, refresh: refresh };
+  // Khối điểm của đơn (partial _TomTatDiem): chỉ đổi số điểm máy chủ vừa trả về; 0 điểm thì ẩn khối
+  function capNhatDiem(n) {
+    var khoi = document.querySelector('[data-dtt-khoi]');
+    if (!khoi || typeof n !== 'number') return;
+    khoi.hidden = n <= 0;
+    var so = khoi.querySelector('[data-dtt-so]');
+    if (so) so.textContent = '+' + n.toLocaleString('vi-VN');
+  }
+
+  window.PawShop = { showToast: showToast, setCartCount: setCartCount, capNhatDiem: capNhatDiem, openLogin: openLogin, tick: tick, refresh: refresh };
 })();
