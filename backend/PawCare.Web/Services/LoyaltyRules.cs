@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using PawCare.Web.Models;
 
@@ -15,6 +16,27 @@ public record ThongTinHang(
 
 // Số dư điểm của khách: dùng được ngay và đang chờ (trong thời gian đổi trả)
 public record SoDuDiem(int DungDuoc, int DangCho);
+
+// Tóm tắt điểm của đơn đang đặt, hiện dưới tổng tiền ở giỏ hàng và trang thanh toán (partial _TomTatDiem).
+// Chỉ chứa số liệu; trình duyệt không tự tính gì.
+public record GoiYDonHang(
+    bool DangNhap,
+    int Diem,                 // Điểm khách thực nhận khi đơn hoàn tất (đã trừ điểm nợ)
+    string TenHang,
+    string HeSo,              // "1,0" / "1,2" / "1,5"
+    bool MienPhiGiao,
+    decimal ChiTieu12Thang,
+    decimal Nguong,           // Ngưỡng chi tiêu của hạng kế tiếp (0 nếu không có)
+    decimal ConThieu,
+    string TenHangTiep)
+{
+    // Chưa đăng nhập: không có điểm để hiện
+    public static readonly GoiYDonHang KhachChuaDangNhap = new(false, 0, null, null, false, 0m, 0m, 0m, null);
+
+    // Thanh tiến độ lên hạng chỉ dành cho hạng chưa được miễn phí giao (hạng Thành viên)
+    public bool HienTienDo => DangNhap && !MienPhiGiao && Nguong > 0 && TenHangTiep != null;
+    public int PhanTramTienDo => Nguong <= 0 ? 0 : (int)Math.Clamp(Math.Floor(ChiTieu12Thang * 100m / Nguong), 0m, 100m);
+}
 
 // Hằng số và hàm thuần của chương trình khách hàng thân thiết, không đụng CSDL nên kiểm thử trực tiếp được.
 // Mọi phép tính tiền và điểm chạy ở máy chủ, trình duyệt chỉ hiển thị.
@@ -41,6 +63,8 @@ public static class LoyaltyRules
     public const decimal QuaVangGiamToiDa = 150_000m;
     public const decimal QuaVangDonToiThieu = 200_000m;
 
+    private static readonly CultureInfo Vi = new("vi-VN");
+
     public static readonly IReadOnlyList<ThongTinHang> CacHang = new[]
     {
         new ThongTinHang(HangThanhVien.ThanhVien, "Thành viên", "tv-thanh-vien", 0m, 10, false, false),
@@ -62,6 +86,19 @@ public static class LoyaltyRules
     // T = Subtotal − Discount của đơn lúc hoàn tất, không gồm phí giao. Ví dụ T = 1.250.000: 1.250, 1.500, 1.875 điểm.
     public static int DiemTichLuy(decimal tienTinhDiem, ThongTinHang hang) =>
         tienTinhDiem <= 0 ? 0 : (int)Math.Floor(tienTinhDiem * hang.HeSoMuoi / (DongMoiDiemTichLuy * 10m));
+
+    // Hệ số điểm của hạng, định dạng kiểu Việt: 1,0 / 1,2 / 1,5
+    public static string HeSoChu(ThongTinHang hang) => (hang.HeSoMuoi / 10m).ToString("0.0", Vi);
+
+    // Tóm tắt cho đơn sản phẩm đang đặt. tienTinhDiem = tạm tính − giảm giá (không gồm phí giao);
+    // điểm = DiemTichLuy trừ điểm nợ, đúng số được cộng khi đơn hoàn tất.
+    public static GoiYDonHang GoiY(ThongTinHang hang, decimal chiTieu12Thang, decimal tienTinhDiem, int diemNo)
+    {
+        var tiep = HangTiepTheo(hang);
+        var nguong = tiep?.NguongChiTieu ?? 0m;
+        return new GoiYDonHang(true, Math.Max(0, DiemTichLuy(tienTinhDiem, hang) - diemNo), hang.Ten, HeSoChu(hang),
+            hang.MienPhiGiao, chiTieu12Thang, nguong, Math.Max(0m, nguong - chiTieu12Thang), tiep?.Ten);
+    }
 
     // Giá trị voucher đổi được và đơn tối thiểu để dùng
     public static decimal GiaTriVoucher(int diem) => diem * DongMoiDiemDoi;

@@ -1,18 +1,72 @@
+@using PawCare.Web.Models
+@using PawCare.Web.Services
 @model PawCare.Web.ViewModels.AdminDiemIndexViewModel
 @{
     ViewData["Title"] = "Điểm thân thiết";
+    var cult = new System.Globalization.CultureInfo("vi-VN");
+    var coLoc = !string.IsNullOrEmpty(Model.Q) || Model.Hang != "tatca";
+    var dau = Model.TotalItems == 0 ? 0 : (Model.Page - 1) * PawCare.Web.ViewModels.AdminDiemIndexViewModel.CoTrang + 1;
+    var cuoi = dau == 0 ? 0 : dau + Model.Rows.Count - 1;
+    var trang = new List<int>();
+    for (var p = 1; p <= Model.TotalPages; p++)
+        if (p == 1 || p == Model.TotalPages || Math.Abs(p - Model.Page) <= 1) trang.Add(p);
+    // Liên kết tiêu đề cột: bấm lại cùng cột thì đảo chiều
+    string Dao(string cot) => Model.Sort == cot && Model.Dir == "desc" ? "asc" : "desc";
+    string Mui(string cot) => Model.Sort != cot ? "" : Model.Dir == "desc" ? " ↓" : " ↑";
+    string AriaSort(string cot) => Model.Sort != cot ? null : Model.Dir == "desc" ? "descending" : "ascending";
 }
 
 <div class="adm-stack">
+    <section class="adm-card adm-card-pad" aria-label="Tóm tắt chương trình">
+        <dl class="dtm-tomtat">
+            <div><dt>Tổng số khách</dt><dd>@Model.TongKhach.ToString("N0", cult)</dd></div>
+            @foreach (var h in LoyaltyRules.CacHang)
+            {
+                <div><dt>Hạng @h.Ten</dt><dd>@Model.KhachTheoHang[h.Hang].ToString("N0", cult)</dd></div>
+            }
+            <div><dt>Điểm đang lưu hành</dt><dd>@Model.TongDiemLuuHanh.ToString("N0", cult)</dd><dd class="dtm-nho">dùng được + đang chờ</dd></div>
+        </dl>
+    </section>
+
     <section class="adm-card adm-card-pad">
         <h2 class="adm-card-title">Tìm khách</h2>
-        <form method="get" class="mt-3" style="display:flex; gap:12px; align-items:flex-end;">
-            <div style="flex:1;">
-                <label for="q" class="adm-label">Email, họ tên hoặc số điện thoại</label>
-                <input id="q" name="q" value="@Model.Q" class="adm-input" placeholder="Bỏ trống để xem khách có điểm gần đây" />
+        <form method="get" class="adm-filter-row mt-3" role="search">
+            <div class="dtm-truong dtm-truong--rong">
+                <label for="q" class="adm-label">Tìm theo email, tên hoặc số điện thoại</label>
+                <input id="q" name="q" value="@Model.Q" class="adm-input" />
             </div>
-            <div>
+            <div class="dtm-truong">
+                <label for="hang" class="adm-label">Hạng</label>
+                <select id="hang" name="hang" class="adm-select">
+                    <option value="tatca" selected="@(Model.Hang == "tatca")">Tất cả</option>
+                    <option value="thanhvien" selected="@(Model.Hang == "thanhvien")">Thành viên</option>
+                    <option value="bac" selected="@(Model.Hang == "bac")">Bạc</option>
+                    <option value="vang" selected="@(Model.Hang == "vang")">Vàng</option>
+                </select>
+            </div>
+            <div class="dtm-truong">
+                <label for="sort" class="adm-label">Sắp xếp</label>
+                <select id="sort" name="sort" class="adm-select">
+                    <option value="hang" selected="@(Model.Sort == "hang")">Hạng</option>
+                    <option value="dungduoc" selected="@(Model.Sort == "dungduoc")">Dùng được</option>
+                    <option value="dangcho" selected="@(Model.Sort == "dangcho")">Đang chờ</option>
+                    <option value="chitieu" selected="@(Model.Sort == "chitieu")">Chi tiêu 12 tháng</option>
+                    <option value="moi" selected="@(Model.Sort == "moi")">Mới tham gia</option>
+                </select>
+            </div>
+            <div class="dtm-truong">
+                <label for="dir" class="adm-label">Thứ tự</label>
+                <select id="dir" name="dir" class="adm-select">
+                    <option value="desc" selected="@(Model.Dir == "desc")">Giảm dần</option>
+                    <option value="asc" selected="@(Model.Dir == "asc")">Tăng dần</option>
+                </select>
+            </div>
+            <div class="dtm-truong">
                 <button type="submit" class="adm-btn adm-btn-primary">Tìm</button>
+                @if (coLoc)
+                {
+                    <a class="adm-btn" asp-action="Index">Xóa lọc</a>
+                }
             </div>
         </form>
     </section>
@@ -22,18 +76,20 @@
             <table class="adm-table">
                 <thead>
                     <tr>
-                        <th>Khách</th>
-                        <th>Hạng</th>
-                        <th class="adm-num">Dùng được</th>
-                        <th class="adm-num">Đang chờ</th>
-                        <th class="adm-num">Điểm nợ</th>
-                        <th class="adm-num">Thao tác</th>
+                        <th scope="col">Khách</th>
+                        <th scope="col" aria-sort="@AriaSort("hang")"><a asp-action="Index" asp-route-q="@Model.Q" asp-route-hang="@Model.Hang" asp-route-sort="hang" asp-route-dir="@Dao("hang")">Hạng@Mui("hang")</a></th>
+                        <th scope="col" class="adm-num" aria-sort="@AriaSort("dungduoc")"><a asp-action="Index" asp-route-q="@Model.Q" asp-route-hang="@Model.Hang" asp-route-sort="dungduoc" asp-route-dir="@Dao("dungduoc")">Dùng được@Mui("dungduoc")</a><span class="dtm-chu-thich">đổi được ngay</span></th>
+                        <th scope="col" class="adm-num" aria-sort="@AriaSort("dangcho")"><a asp-action="Index" asp-route-q="@Model.Q" asp-route-hang="@Model.Hang" asp-route-sort="dangcho" asp-route-dir="@Dao("dangcho")">Đang chờ@Mui("dangcho")</a><span class="dtm-chu-thich">chờ @LoyaltyRules.ChoDiemNgay ngày sau khi đơn hoàn tất</span></th>
+                        <th scope="col" class="adm-num">Chờ đến<span class="dtm-chu-thich">ngày điểm chờ dùng được</span></th>
+                        <th scope="col" class="adm-num">Điểm nợ<span class="dtm-chu-thich">đã dùng nhưng đơn bị hoàn</span></th>
+                        <th scope="col" class="adm-num" aria-sort="@AriaSort("chitieu")"><a asp-action="Index" asp-route-q="@Model.Q" asp-route-hang="@Model.Hang" asp-route-sort="chitieu" asp-route-dir="@Dao("chitieu")">Chi tiêu 12 tháng@Mui("chitieu")</a></th>
+                        <th scope="col" class="adm-num">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
                     @if (Model.Rows.Count == 0)
                     {
-                        <tr><td colspan="6" class="adm-empty">Không có khách phù hợp.</td></tr>
+                        <tr><td colspan="8" class="adm-empty">Không có khách phù hợp.</td></tr>
                     }
                     @foreach (var r in Model.Rows)
                     {
@@ -43,14 +99,44 @@
                                 <span class="adm-cell-sub">@r.Email</span>
                             </td>
                             <td><span class="adm-badge b-ok">@r.Hang.Ten</span></td>
-                            <td class="adm-num">@r.DungDuoc.ToString("N0")</td>
-                            <td class="adm-num">@r.DangCho.ToString("N0")</td>
-                            <td class="adm-num">@r.DiemNo.ToString("N0")</td>
+                            <td class="adm-num">@r.DungDuoc.ToString("N0", cult)</td>
+                            <td class="adm-num">@r.DangCho.ToString("N0", cult)</td>
+                            <td class="adm-num">@(r.ChoDen.HasValue ? r.ChoDen.Value.ToString("dd/MM/yyyy") : "")</td>
+                            <td class="adm-num">@r.DiemNo.ToString("N0", cult)</td>
+                            <td class="adm-num">@r.ChiTieu12Thang.ToString("N0", cult) ₫</td>
                             <td class="adm-num"><a class="adm-btn adm-btn-sm" asp-action="Details" asp-route-userId="@r.UserId">Mở sổ cái</a></td>
                         </tr>
                     }
                 </tbody>
             </table>
+        </div>
+        <div class="adm-pager">
+            <span class="adm-pager-info">Hiển thị @dau–@cuoi trong @Model.TotalItems khách</span>
+            @if (Model.TotalPages > 1)
+            {
+                <ul class="adm-pages" aria-label="Phân trang">
+                    <li>
+                        <a class="adm-page @(Model.Page <= 1 ? "is-disabled" : "")" aria-label="Trang trước" asp-action="Index" asp-route-page="@(Model.Page - 1)"
+                           asp-route-q="@Model.Q" asp-route-hang="@Model.Hang" asp-route-sort="@Model.Sort" asp-route-dir="@Model.Dir">‹</a>
+                    </li>
+                    @for (var i = 0; i < trang.Count; i++)
+                    {
+                        var p = trang[i];
+                        if (i > 0 && p - trang[i - 1] > 1)
+                        {
+                            <li><span class="adm-page-gap" aria-hidden="true">…</span></li>
+                        }
+                        <li>
+                            <a class="adm-page" asp-action="Index" asp-route-page="@p" asp-route-q="@Model.Q" asp-route-hang="@Model.Hang"
+                               asp-route-sort="@Model.Sort" asp-route-dir="@Model.Dir" aria-current="@(p == Model.Page ? "page" : null)">@p</a>
+                        </li>
+                    }
+                    <li>
+                        <a class="adm-page @(Model.Page >= Model.TotalPages ? "is-disabled" : "")" aria-label="Trang sau" asp-action="Index" asp-route-page="@(Model.Page + 1)"
+                           asp-route-q="@Model.Q" asp-route-hang="@Model.Hang" asp-route-sort="@Model.Sort" asp-route-dir="@Model.Dir">›</a>
+                    </li>
+                </ul>
+            }
         </div>
     </section>
 </div>

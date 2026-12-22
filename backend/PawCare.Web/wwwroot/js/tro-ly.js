@@ -301,9 +301,38 @@
     if (tl.open && !e.composedPath().includes(tl)) tl.open = false;
   });
 
-  // Trang Đặt lịch có thanh giá cố định ở đáy (màn hình hẹp): đo mép trên thật của thanh (chiều cao + khoảng cách đáy)
-  // để nút không che nút đặt lịch. Thanh đang ẩn thì bằng 0.
-  const thanh = document.querySelector('.bk-bottombar');
+  // ------------------------------------------------------------ bong bóng gợi ý: một lần mỗi phiên, tự ẩn sau 6 giây
+  let bong = null;
+  function dongBong() { if (bong) { bong.remove(); bong = null; } }
+  setTimeout(function () {
+    // Điện thoại ở trang giỏ hàng: không hiện để khỏi che dòng Tạm tính
+    if (tl.open || (window.innerWidth < 600 && document.getElementById('cart-total'))) return;
+    try {
+      if (sessionStorage.getItem('tl-bong')) return;
+      sessionStorage.setItem('tl-bong', '1');
+    } catch (e) { return; } // không nhớ được thì không hiện, tránh hiện lại ở mỗi trang
+
+    bong = el('div', 'tl-bong');
+    const mo = el('button', 'tl-bong__mo', 'Hỏi giờ trống, báo giá');
+    mo.type = 'button';
+    mo.addEventListener('click', function (e) { e.stopPropagation(); dongBong(); tl.open = true; });
+    const dong = el('button', 'tl-bong__dong', '×');
+    dong.type = 'button';
+    dong.setAttribute('aria-label', 'Đóng gợi ý');
+    dong.addEventListener('click', dongBong);
+    bong.appendChild(mo);
+    bong.appendChild(dong);
+    const nutMo = tl.querySelector('.tl-nut').getBoundingClientRect();
+    bong.style.right = (document.documentElement.clientWidth - nutMo.right) + 'px';
+    bong.style.bottom = (document.documentElement.clientHeight - nutMo.top + 14) + 'px';
+    document.body.appendChild(bong);
+    setTimeout(dongBong, 6000);
+  }, 6000);
+  tl.addEventListener('toggle', function () { if (tl.open) dongBong(); });
+
+  // Trang Đặt lịch có thanh giá cố định ở đáy, Trang chủ (điện thoại) có thanh "Đặt lịch" dính đáy: đo mép trên thật
+  // của thanh (chiều cao + khoảng cách đáy) để nút không che nút đặt lịch. Thanh đang ẩn thì bằng 0.
+  const thanh = document.querySelector('.bk-bottombar, .home-dat-lich');
   if (thanh) {
     new ResizeObserver(function () { const cao = thanh.offsetHeight;
       tl.style.setProperty('--tl-day', (cao ? cao + parseFloat(getComputedStyle(thanh).bottom) : 0) + 'px'); }).observe(thanh);

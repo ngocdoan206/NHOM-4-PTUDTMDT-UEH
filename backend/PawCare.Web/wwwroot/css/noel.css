@@ -1,0 +1,32 @@
+/* Chủ đề Giáng sinh nhẹ: tệp này chỉ được nạp khi ChuDeGiangSinh.DangBat (21/12/2026 – 05/01/2027).
+   Gỡ chủ đề: xóa tệp này, Services/ChuDeGiangSinh.cs, images/noel và các chỗ gọi nó. */
+
+/* Nơ đỏ ở nhãn Flash sale và tiêu đề khối Flash sale */
+.tt-noel .pc-badge-flash::after { content: ""; position: absolute; top: -12px; right: -16px; width: 28px; height: 24px; background: url("../images/noel/no-do.svg") center / contain no-repeat; pointer-events: none; }
+.tt-noel .flash-sale:has(.pc-badge-flash) #deal-title::after { content: ""; display: inline-block; width: 34px; height: 28px; margin-left: 8px; vertical-align: middle; background: url("../images/noel/no-do.svg") center / contain no-repeat; }
+
+/* Mũ Noel vẽ chồng lên linh vật ở Hồ sơ bé (trang Lộ trình không đội mũ) */
+.tt-noel .hb-anh::after, .tt-noel .hb-chon__anh::after {
+    content: ""; position: absolute; z-index: 1; background: url("../images/noel/mu-noel.svg") center / contain no-repeat; pointer-events: none;
+}
+.tt-noel .hb-anh, .tt-noel .hb-chon__anh { position: relative; }
+.tt-noel .hb-anh::after { left: 22px; top: 0; width: 42px; height: 34px; transform: rotate(-10deg); }
+.tt-noel .hb-chon__anh::after { left: 14px; top: 0; width: 26px; height: 21px; transform: rotate(-10deg); }
+
+/* Trang chủ không có ảnh linh vật: đội mũ cho hình cún và mèo ở mép chân trang */
+.tt-noel.tt-trang-chu .chan-hinh { background: url("../images/noel/mu-noel.svg") 20% 3% / 19% 30% no-repeat, url("../images/noel/mu-noel.svg") 79% 11% / 19% 30% no-repeat; }
+
+/* Tuyết thưa ở hero Trang chủ: 6 bông (cùng 6 bong bóng của hero là 12 phần tử trang trí), chỉ máy tính bảng trở lên và khi không giảm chuyển động */
+.noel-tuyet { display: none; }
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .tt-noel .hero { position: relative; }
+    .noel-tuyet { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .noel-tuyet span { position: absolute; top: 0; width: 8px; height: 8px; margin-top: -10px; background: #8FCBE0; border-radius: 50%; opacity: 0; animation: noel-roi 9s linear infinite; }
+    .noel-tuyet span:nth-child(1) { left: 4%; }
+    .noel-tuyet span:nth-child(2) { left: 12%; animation-delay: 3.5s; width: 5px; height: 5px; }
+    .noel-tuyet span:nth-child(3) { left: 21%; animation-delay: 6s; }
+    .noel-tuyet span:nth-child(4) { left: 29%; animation-delay: 1.5s; width: 6px; height: 6px; }
+    .noel-tuyet span:nth-child(5) { left: 37%; animation-delay: 7.5s; width: 5px; height: 5px; }
+    .noel-tuyet span:nth-child(6) { left: 46%; animation-delay: 4.5s; }
+}
+@keyframes noel-roi { 0% { opacity: 0; transform: translate(0, 0); } 10% { opacity: .85; } 90% { opacity: .85; } 100% { opacity: 0; transform: translate(24px, 480px); } }

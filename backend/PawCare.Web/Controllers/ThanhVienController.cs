@@ -17,7 +17,15 @@ public class ThanhVienController(LoyaltyService loyalty) : Controller
     public async Task<IActionResult> DoiDiem(int diem)
     {
         var r = await loyalty.DoiDiemAsync(UserId, diem);
-        TempData[r.Ok ? "TvThongBao" : "TvLoi"] = r.Message;
+        if (r.Ok)
+        {
+            // Thẻ thông báo cần từng số liệu riêng; TempData không chứa decimal nên đổi sang số nguyên (đồng)
+            TempData["TvDoiDiem"] = diem;
+            TempData["TvDoiMa"] = r.Voucher.Code;
+            TempData["TvDoiGiam"] = (int)r.Voucher.Value;
+            TempData["TvDoiTu"] = (int)r.Voucher.MinOrder;
+        }
+        else TempData["TvLoi"] = r.Message;
         return RedirectToAction(nameof(Index));
     }
 }

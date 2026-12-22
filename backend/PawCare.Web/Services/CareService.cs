@@ -10,8 +10,8 @@ namespace PawCare.Web.Services;
 public class CareService(ApplicationDbContext db, IPricingService pricing)
 {
     public const int HorizonDays = 90;
-    private const string BathSku = "SPA-001";        // Tắm sấy
-    private const string GroomingSku = "SPA-006";    // Combo Tắm sấy + Cắt tỉa
+    public const string BathSku = "SPA-001";         // Tắm sấy
+    public const string GroomingSku = "SPA-006";     // Combo Tắm sấy + Cắt tỉa
 
     public async Task<CareResultViewModel> BuildAsync(CareForm f, DateOnly today)
     {

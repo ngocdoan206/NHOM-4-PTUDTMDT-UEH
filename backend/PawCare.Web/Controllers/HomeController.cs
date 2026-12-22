@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PawCare.Web.Data;
@@ -11,8 +12,15 @@ namespace PawCare.Web.Controllers;
 public class HomeController(ICatalogService catalog) : Controller
 {
     // Trang chủ (F19): banner, flash sale, dịch vụ hot, sản phẩm bán chạy, báo giá nhanh, feedback
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    public async Task<IActionResult> Index([FromServices] ApplicationDbContext db, CancellationToken cancellationToken)
     {
+        // Dải chào cá nhân hóa: chỉ cho khách đã đăng nhập
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            ViewBag.LoiChao = await LoiChaoChamSoc.TaiAsync(db, userId, BookingRules.Now(), cancellationToken);
+            ViewBag.ThanhVien = await ThanhVienTrangChu.TaiAsync(db, userId, BookingRules.Now());
+        }
         return View(await catalog.GetHomeAsync(cancellationToken));
     }
 

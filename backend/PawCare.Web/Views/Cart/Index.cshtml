@@ -95,11 +95,22 @@ else
 
         <div class="cart-summary">
             <p class="cart-total-line">Tạm tính: <span id="cart-total" class="pc-money">@Vnd(Model.Subtotal)</span></p>
-            <p class="small text-muted">Thành viên hạng Bạc trở lên được miễn phí giao hàng tận nơi.</p>
+            @* Phí giao là một dòng: hạng Bạc/Vàng thấy giá gốc bị gạch và chữ Miễn phí; lấy tại tiệm luôn miễn phí *@
             @if (Model.MinShippingFee.HasValue)
             {
-                <p class="cart-ship-note">Phí giao từ <span class="nowrap">@Vnd(Model.MinShippingFee.Value)</span> · Lấy tại tiệm miễn phí</p>
+                <p class="cart-phi-giao">
+                    <span>Phí giao</span>
+                    @if (Model.GoiY.MienPhiGiao)
+                    {
+                        <span><s class="cart-phi-goc">@Vnd(Model.MinShippingFee.Value)</s> <strong class="phi-mien">Miễn phí</strong></span>
+                    }
+                    else
+                    {
+                        <span>từ <span class="nowrap">@Vnd(Model.MinShippingFee.Value)</span></span>
+                    }
+                </p>
             }
+            <partial name="_TomTatDiem" model="Model.GoiY" />
             @if (Model.HasProblem)
             {
                 <p class="text-danger">Vui lòng xử lý các sản phẩm báo lỗi trước khi đặt hàng.</p>

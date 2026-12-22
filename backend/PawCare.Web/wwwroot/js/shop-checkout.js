@@ -60,9 +60,17 @@
       return res.json();
     }).then(function (q) {
       if (mine !== seq) return; // đã có yêu cầu mới hơn
-      document.getElementById('fee').textContent = method() === 'LayTaiTiem' ? 'Miễn phí' : money(q.fee);
+      // Phí giao: nhận tại tiệm thì ẩn dòng; được miễn phí thì gạch giá gốc (nếu đã chọn khu vực)
+      var pickup = method() === 'LayTaiTiem';
+      var mien = !pickup && q.fee === 0 && q.feeGoc > 0;
+      document.getElementById('fee-row').hidden = pickup;
+      document.getElementById('fee-goc').hidden = !mien;
+      document.getElementById('fee-goc').textContent = money(q.feeGoc);
+      var phi = document.getElementById('fee');
+      phi.textContent = mien || (!pickup && q.feeGoc === 0 && phi.classList.contains('phi-mien')) ? 'Miễn phí' : money(q.fee);
       document.getElementById('discount').textContent = (q.discount > 0 ? '−' : '') + money(q.discount);
       document.getElementById('total').textContent = money(q.total);
+      if (window.PawShop) window.PawShop.capNhatDiem(q.diem);
       msg.textContent = q.voucherMessage || '';
       msg.className = 'small mt-1 ' + (q.voucherOk ? 'text-success' : 'text-danger');
       markApplied(q.voucherOk ? voucher.value.trim().toUpperCase() : '');

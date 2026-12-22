@@ -179,3 +179,18 @@
     .tv-linh-vat, .tv-thanh__cun, .tv-thanh__day { animation: none; }
     .tv-nut-ink, .tv-nut-chinh, .tv-nut-vien, .tv-qd summary::after { transition: none; }
 }
+
+/* Thẻ thông báo đổi điểm: thành công (viền teal nhạt, vòng tròn teal có dấu tích) và lỗi (màu cảnh báo của site) */
+.tv-tb { display: flex; align-items: flex-start; gap: 14px; padding: 16px; border: 1px solid; border-radius: 14px; }
+.tv-tb--ok { background: #FFFFFF; border-color: #B8DCD7; }
+.tv-tb--loi { color: #6B3A00; background: #FFF1E3; border-color: #F5D9B8; }
+.tv-tb__icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.tv-tb__icon .ti { width: 22px; height: 22px; }
+.tv-tb--ok .tv-tb__icon { color: #FFFFFF; background: #007A6E; }
+.tv-tb--loi .tv-tb__icon { color: #6B3A00; background: #FBDDBA; }
+.tv-tb__chu { min-width: 0; flex: 1; }
+.tv-tb__tieu-de { margin: 0; font-weight: 700; font-size: 1.0625rem; }
+.tv-tb__ma { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0 8px; }
+.tv-tb__code { padding: 8px 14px; font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: 1.125rem; font-weight: 700; letter-spacing: .08em; color: #212529; background: #F4FAF9; border: 2px dashed #007A6E; border-radius: 10px; user-select: all; }
+.tv-tb__nho { margin: 4px 0 0; font-size: 0.875rem; }
+.tv-tb--ok .tv-tb__nho { color: #4A545C; }

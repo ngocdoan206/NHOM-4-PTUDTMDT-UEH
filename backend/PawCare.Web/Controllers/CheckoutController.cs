@@ -28,7 +28,8 @@ public class CheckoutController(CheckoutService checkout, VnPayService vnPay) : 
         return Json(new
         {
             fee = q.Fee, subtotal = q.Subtotal, discount = q.Discount, total = q.Total,
-            voucherOk = q.VoucherOk, voucherMessage = q.VoucherMessage
+            voucherOk = q.VoucherOk, voucherMessage = q.VoucherMessage,
+            feeGoc = q.FeeGoc, diem = q.GoiY.Diem
         });
     }
 

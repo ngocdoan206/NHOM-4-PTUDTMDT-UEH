@@ -1,0 +1,28 @@
+@model PawCare.Web.Services.GoiYDonHang
+@* Khối điểm dùng chung cho giỏ hàng và thanh toán. Số liệu do máy chủ tính (LoyaltyRules.GoiY); shop-cart.js / shop-checkout.js chỉ đổi chữ số điểm. *@
+@if (!Model.DangNhap)
+{
+    <p class="dtt-dangnhap"><a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path.Value)">Đăng nhập để tích điểm cho đơn này</a></p>
+}
+else
+{
+    <div class="dtt" data-dtt>
+        <div class="dtt__diem" data-dtt-khoi hidden="@(Model.Diem <= 0)">
+            <span class="dtt__icon" aria-hidden="true"><svg class="ti"><use href="#ti-paw" /></svg></span>
+            <div class="dtt__chu">
+                <p class="dtt__so" aria-live="polite"><strong data-dtt-so>+@Model.Diem.ToString("N0")</strong> điểm sau khi đơn hoàn tất</p>
+                <p class="dtt__nho">Hạng @Model.TenHang ×@Model.HeSo · dùng được sau @PawCare.Web.Services.LoyaltyRules.ChoDiemNgay ngày</p>
+            </div>
+        </div>
+        @if (Model.HienTienDo)
+        {
+            <div class="dtt__tien">
+                <p class="dtt__tien-chu">Còn <strong>@Model.ConThieu.ToString("N0") ₫</strong> chi tiêu nữa để lên hạng @Model.TenHangTiep, miễn phí giao</p>
+                <div class="dtt__thanh" role="progressbar" aria-label="Tiến độ lên hạng @Model.TenHangTiep" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Model.PhanTramTienDo">
+                    <span style="width:@(Model.PhanTramTienDo)%"></span>
+                </div>
+                <p class="dtt__nho">@Model.ChiTieu12Thang.ToString("N0") / @Model.Nguong.ToString("N0") ₫ trong 12 tháng</p>
+            </div>
+        }
+    </div>
+}

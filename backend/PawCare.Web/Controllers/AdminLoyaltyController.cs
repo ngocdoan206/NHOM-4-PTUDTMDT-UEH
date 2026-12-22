@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PawCare.Web.Data;
 using PawCare.Web.Services;
+using PawCare.Web.ViewModels;
 
 namespace PawCare.Web.Controllers;
 
@@ -15,7 +16,8 @@ public class AdminLoyaltyController(LoyaltyService loyalty) : Controller
     private string NguoiLamId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(string q) => View(await loyalty.TimKhachAsync(q));
+    public async Task<IActionResult> Index(string q, string sort, string dir, string hang, int page = 1) =>
+        View(await loyalty.TimKhachAsync(new AdminDiemQuery(q, sort, dir, hang, page)));
 
     [HttpGet("Khach/{userId}")]
     public async Task<IActionResult> Details(string userId)

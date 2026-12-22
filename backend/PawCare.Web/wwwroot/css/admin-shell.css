@@ -621,3 +621,20 @@ button.adm-switch-btn:focus-visible { outline: 3px solid rgba(0,122,110,.45); ou
 .wl-form { display: grid; gap: 6px; margin-top: 10px; }
 .wl-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .wl-quick[hidden] { display: none; }
+
+/* Admin > Điểm thân thiết: dải tóm tắt, ô lọc và chú thích dưới tên cột */
+.dtm-tomtat { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; }
+.dtm-tomtat > div { min-width: 120px; }
+.dtm-tomtat dt { font-size: 13px; font-weight: 400; color: var(--adm-muted); }
+.dtm-tomtat dd { margin: 0; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dtm-tomtat .dtm-nho { font-size: 12px; font-weight: 400; color: var(--adm-muted); }
+.dtm-truong { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
+.dtm-truong:last-child { flex-direction: row; align-items: flex-end; gap: 8px; }
+.dtm-truong--rong { flex: 1 1 260px; }
+.dtm-truong--rong .adm-input { width: 100%; }
+.dtm-chu-thich { display: block; font-size: 12px; font-weight: 400; color: var(--adm-muted); white-space: normal; max-width: 160px; margin-left: auto; }
+.adm-table th a { color: inherit; text-decoration: none; }
+.adm-table th a:hover { text-decoration: underline; }
+.adm-table th a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+/* Khối trong .adm-stack không được nới theo bảng rộng: bảng tự cuộn ngang trong .adm-table-wrap */
+.adm-stack > .adm-card { min-width: 0; }

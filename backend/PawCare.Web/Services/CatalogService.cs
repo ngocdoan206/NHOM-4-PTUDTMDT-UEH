@@ -101,6 +101,12 @@ public class CatalogService(ApplicationDbContext db) : ICatalogService
             .Select(g => new { TrungBinh = g.Average(r => (double)r.Rating), SoLuong = g.Count() })
             .FirstOrDefaultAsync(cancellationToken);
 
+        // Số liệu cho dải số liệu: bé khác nhau đã được chăm sóc xong (loại lịch hẹn mẫu, giống khối dịch vụ hot ở trên)
+        var soBe = await db.Appointments.AsNoTracking()
+            .Where(a => a.Status == OrderStatus.HoanTat && a.PetId != null && !a.Order.Code.StartsWith(SeedData.DemoOrderPrefix))
+            .Select(a => a.PetId).Distinct().CountAsync(cancellationToken);
+        var soDichVu = await db.Products.AsNoTracking().CountAsync(p => p.IsActive && p.Type == ItemType.DichVu, cancellationToken);
+
         var quoteServices = await db.Products.AsNoTracking()
             .Where(p => p.IsActive && p.Type == ItemType.DichVu)
             .OrderBy(p => p.Id)
@@ -126,7 +132,9 @@ public class CatalogService(ApplicationDbContext db) : ICatalogService
             }).ToList(),
             QuoteServices = quoteServices,
             ReviewAverage = diem?.TrungBinh ?? 0,
-            ReviewTotal = diem?.SoLuong ?? 0
+            ReviewTotal = diem?.SoLuong ?? 0,
+            SoBeDaChamSoc = soBe,
+            SoDichVu = soDichVu
         };
     }
 
